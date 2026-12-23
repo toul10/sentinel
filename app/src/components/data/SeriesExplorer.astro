@@ -204,7 +204,7 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
   // — το ίδιο markup με τον πίνακα, όχι δεύτερο τοπικό λεξικό.
   const SRC_COL: Record<string, string> = {
     in_situ: '#0F6C79', satellite: '#2C5670', model: '#8A5A22',
-    meteorology: '#6F9E2A', official: '#BE2F79', derived: '#4C6A72',
+    meteorology: '#6F9E2A', official: '#BE2F79', derived: '#4F5B78',
   };
   const srcBadge = (x: C) => badgeHtml({
     kind: 'source', value: x.source, compact: true,
@@ -364,8 +364,8 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
           WWW: ['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'],
         }),
         axes: [
-          { stroke: '#4C6A72', grid: { stroke: '#E3ECEA' }, ticks: { stroke: '#C6D9D5' } },
-          { stroke: '#4C6A72', grid: { stroke: '#E3ECEA' }, ticks: { stroke: '#C6D9D5' },
+          { stroke: '#4F5B78', grid: { stroke: '#E4EBF6' }, ticks: { stroke: '#CBD5E4' } },
+          { stroke: '#4F5B78', grid: { stroke: '#E4EBF6' }, ticks: { stroke: '#CBD5E4' },
             label: unit || undefined, labelSize: unit ? 30 : 0,
             values: (_u, vs) => vs.map((n) => gr(n, Math.abs(n) < 10 ? 1 : 0)) },
         ],
@@ -373,7 +373,7 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
         hooks: isAnom ? { draw: [(u) => {
           const y = u.valToPos(0, 'y', true);
           const c = (u as any).ctx as CanvasRenderingContext2D;
-          c.save(); c.strokeStyle = '#94ABA8'; c.setLineDash([4, 4]); c.lineWidth = devicePixelRatio;
+          c.save(); c.strokeStyle = '#9BA6BD'; c.setLineDash([4, 4]); c.lineWidth = devicePixelRatio;
           c.beginPath(); c.moveTo(u.bbox.left, y); c.lineTo(u.bbox.left + u.bbox.width, y); c.stroke();
           c.restore();
         }] } : {},

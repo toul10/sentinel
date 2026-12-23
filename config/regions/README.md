@@ -20,6 +20,7 @@
 | `sea` | πού βρίσκεται (`near`), το κοντινότερο pixel θάλασσας 1 km (`pixel`), το κουτί λήψης (`box`) |
 | `weather` | τόπος σε φράση (`at`, `of`), το όργανο της δοκιμής από το GHCNh της NOAA (`station`), και `point` αν η πρόγνωση διαβάζεται αλλού |
 | `air` | κουτί λήψης του CAMS, πόλη και σταθμοί του ΕΟΠ, προαιρετικά ένας σταθμός δρόμου |
+| `scene` | προαιρετικό: η τρισδιάστατη σκηνή της αρχικής. Κάδρο, πόσο μεγαλώνουν ύψη και βάθη, το όνομα του σημείου κάθε θέματος, τοπωνύμια. Χωρίς αυτό η αρχική δείχνει τον χάρτη των σημείων |
 | `wave` | τόπος, κουτί λήψης, και η έκταση (`area`) απ' όπου βγαίνει το ψηλότερο κύμα |
 | `shellfish` | η αρμόδια υπηρεσία. Σήμερα μόνο ο Θερμαϊκός: η Διαύγεια ψάχνεται ακόμη ανά ζώνη |
 
@@ -62,7 +63,15 @@ $V tools/conclusions/backtest.py --region $X
 $V tools/conclusions/build.py --region $X && $V tools/conclusions/build_test.py --region $X
 ```
 
-**5. Οι σελίδες,** μόνο στον υπολογιστή σου, στο `app/dist-regions`.
+**5. Η σκηνή της αρχικής,** αν η περιοχή έχει `scene`. Θέλει δικό της venv (`tools/scene/requirements.txt`) και πρόσφατη εικόνα Sentinel-2 στο `sentinel2_latest.json`.
+
+```bash
+tools/scene/.venv/bin/python3 tools/scene/build_scene.py --region $X && node tools/scene/poster.mjs $X && python3 tools/scene/fetch_field.py --region $X
+```
+
+Το `poster.mjs` θέλει μία φορά `npm ci` στο `tools/ui-audit`, και Chrome με κάρτα γραφικών. Βγάζει τις ακίνητες εικόνες, και ξανατρέχει μετά από κάθε `build_scene.py`.
+
+**6. Οι σελίδες,** μόνο στον υπολογιστή σου, στο `app/dist-regions`.
 
 ```bash
 cd app && npm run test:regions && REGIONS=all npm run preview

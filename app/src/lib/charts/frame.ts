@@ -24,7 +24,7 @@
  *     πλάτους στο οποίο δεν χωράει. Το CSS είναι στο `app.css` §ΙΓ.
  */
 
-export const MUT = '#4C6A72';
+export const MUT = '#4F5B78';
 
 export const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

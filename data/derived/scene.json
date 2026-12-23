@@ -1,0 +1,131 @@
+{
+ "_meta": {
+  "generator": "tools/scene/build_scene.py",
+  "region": "thermaikos",
+  "box": {
+   "west": 22.2,
+   "east": 23.35,
+   "south": 39.95,
+   "north": 40.8
+  },
+  "unit_m": 0.1,
+  "land_x": 3,
+  "sea_x": 30,
+  "image": {
+   "acquired_at": "2026-12-13T09:29:09Z",
+   "empty_pct": 0,
+   "tiles": [
+    "34TFL",
+    "34TFK"
+   ]
+  },
+  "relief": {
+   "top_m": 2841,
+   "bottom_m": -159,
+   "sea_share_pct": 34.2
+  },
+  "files": {
+   "thermaikos-relief-l.bin": {
+    "bytes": 1144320,
+    "sha256": "6de83085bd4f27f4acb6cb1cc5fc19a1f6ac70bb42eed949479c796e8ac4d0fe",
+    "width": 768,
+    "height": 745
+   },
+   "thermaikos-mask-l.webp": {
+    "bytes": 79766,
+    "sha256": "eb7905af368713aab367d9f1f930aa73a643c5e57d8d63dff8a8eaaf2d7eb04b",
+    "width": 1024,
+    "height": 994
+   },
+   "thermaikos-skin-l.webp": {
+    "bytes": 431512,
+    "sha256": "b28aa00ea9735eed14526bd807411a338b3ad58539a38f8ec51e48ce6e3588f7",
+    "width": 2048,
+    "height": 1987
+   },
+   "thermaikos-relief-s.bin": {
+    "bytes": 508928,
+    "sha256": "05f564bf8850171db8df66381f5a4c80e582a9f1be88d4143eee3af051fc8ef0",
+    "width": 512,
+    "height": 497
+   },
+   "thermaikos-mask-s.webp": {
+    "bytes": 23650,
+    "sha256": "2855dcac927c18d03e951ffc0a4f08b96484c72932096427f627085bf728ed84",
+    "width": 512,
+    "height": 497
+   },
+   "thermaikos-skin-s.webp": {
+    "bytes": 126414,
+    "sha256": "2ed206292442d1c9dd2d028d83f7e3c1ff994897a2845bc829ec7592dfdd10a4",
+    "width": 1024,
+    "height": 994
+   }
+  },
+  "sources": [
+   {
+    "id": "emodnet-bathymetry-dtm",
+    "what": "υψόμετρα και βάθη",
+    "url": "https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=GetCoverage&CoverageId=emodnet__mean",
+    "licence": "CC BY 4.0"
+   },
+   {
+    "id": "esa-worldcover-2021",
+    "what": "θάλασσα και δομημένες περιοχές",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_…_Map.tif",
+    "licence": "CC BY 4.0"
+   },
+   {
+    "id": "sentinel2-l2a-tci",
+    "what": "εικόνα",
+    "licence": "Copernicus Sentinel data"
+   }
+  ],
+  "shots": {
+   "sea": {
+    "rect": [
+     22.9315,
+     40.60794522412586,
+     22.9435,
+     40.61705477587414
+    ],
+    "left": 50,
+    "top": 25.8,
+    "sha256": "f9a40e400fb48bb3788af712a7569c0c0534d8f0a5f040791636a4533e3c2fec"
+   },
+   "weather": {
+    "rect": [
+     22.9583,
+     40.51987907416381,
+     22.982300000000002,
+     40.538120925836196
+    ],
+    "left": 50,
+    "top": 26.4,
+    "sha256": "11254e3260f6cc3b9a26224979c1292d31918cd366b48b4d1929748f41210fdb"
+   },
+   "air": {
+    "rect": [
+     22.9,
+     40.6,
+     23,
+     40.699999999999996
+    ],
+    "left": 50,
+    "top": 29.8,
+    "sha256": "635d37a0a9dc08826ba9962a82d1a02285736d03b239f28fd2f40c289679fe65"
+   },
+   "wave": {
+    "rect": [
+     22.55,
+     40.2,
+     23.2,
+     40.5
+    ],
+    "left": 50,
+    "top": 48.4,
+    "sha256": "66abaf8c884bdd9691be991eaa58824b63e24acfe7502ff52e79c94b929fc709"
+   }
+  }
+ }
+}

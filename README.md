@@ -8,6 +8,11 @@
 Thermaic Gulf, each one checked against past data before it is allowed to speak. It has no sensors of its own. Code is MIT; every
 data file keeps the licence of its source, listed in [`DATA-LICENSES.md`](DATA-LICENSES.md).*
 
+![Ο Θερμαϊκός ως τρισδιάστατη μακέτα, με τον Όλυμπο αριστερά και τη Θεσσαλονίκη στο βάθος](app/public/scene/thermaikos-still-wide.webp)
+
+*Η σκηνή της αρχικής: σχέδιο από δορυφορική εικόνα πάνω σε ανάγλυφο και βυθό, με μεγαλωμένα ύψη. Δείχνει πού ισχύει κάθε πρόταση, ποτέ τιμή.
+Contains modified Copernicus Sentinel data 2026. EMODnet Bathymetry DTM και ESA WorldCover 2021, CC BY 4.0.*
+
 ## Τι λέει
 
 | Θέμα | Από πού | Με τι συγκρίνεται |
@@ -47,6 +52,11 @@ tools/copernicus/.venv/bin/python tools/run_guards.py
 
 Τα δεδομένα εδώ είναι στιγμιότυπο της ημέρας του τελευταίου commit. Πρόταση που έληξε κρύβεται μόνη της, άρα ένα παλιό clone
 δείχνει λιγότερα και όχι λάθος. Για σημερινά στοιχεία: [`tools/README.md`](tools/README.md).
+
+## Η τρισδιάστατη αρχική
+
+Είναι WebGL2 γραμμένο εδώ, χωρίς βιβλιοθήκη ([`app/src/lib/scene/`](app/src/lib/scene)). Το ανάγλυφο, ο βυθός και η ακτή βγαίνουν από το EMODnet, το ESA
+WorldCover και το Sentinel-2 με το [`tools/scene/`](tools/scene). Χωρίς JavaScript ή WebGL2 μένει ακίνητη εικόνα, και οι πέντε προτάσεις διαβάζονται κανονικά.
 
 ## Πού είναι τι
 

@@ -6,7 +6,7 @@ import { frame, geo, pc, gc, text, thinEven, type Tick } from './frame.ts';
 import { MON, dec, fmtDate, fmtDay } from '../ui/time.ts';
 import type { SeaDay } from '../reference/seaSeason.ts';
 
-export const LINE = '#0C3D4C', COLD = '#3F74B5', WARM = '#C4622D', BAND = '#C9D9D6', USUAL = '#4C6A72';
+export const LINE = '#23365F', COLD = '#3F74B5', WARM = '#C4622D', BAND = '#CDD6E8', USUAL = '#4F5B78';
 const T = (v: number) => `${dec(v)}\u00a0°C`;
 
 /** Τα πολύγωνα ανάμεσα στη γραμμή και στην άκρη της ζώνης, με τα σημεία τομής υπολογισμένα. */
@@ -44,7 +44,7 @@ export function seasonChart(days: SeaDay[], near: string, ids: { title: string; 
     .map((p) => poly(side > 0 ? WARM : COLD, p.map(([a, b]) => `${gc(a)},${gc(y(b))}`).join(' '))).join('');
 
   const ticks = Array.from({ length: Math.floor(hi / 5) - Math.ceil(lo / 5) + 1 }, (_, i) => (Math.ceil(lo / 5) + i) * 5);
-  const grid = ticks.map((t) => `<line x1="0" x2="100%" y1="${pc(y(t))}" y2="${pc(y(t))}" stroke="#D5E2DF" stroke-width="1"/>`
+  const grid = ticks.map((t) => `<line x1="0" x2="100%" y1="${pc(y(t))}" y2="${pc(y(t))}" stroke="#D8E0EF" stroke-width="1"/>`
     + text('0', pc(y(t)), String(t), { anchor: 'end', dx: -8, dy: '.35em' })).join('');
   // Ο μήνας γράφεται στη μέση του, και μόνο αν χωρά ολόκληρος μέσα στο παράθυρο.
   const months: (Tick & { i: number })[] = days.flatMap((d, i) => (d.date.endsWith('-15') && i > 9 && i < n - 9 ? [{ i, at: i / (n - 1), label: MON[Number(d.date.slice(5, 7)) - 1] }] : []));
@@ -61,7 +61,7 @@ export function seasonChart(days: SeaDay[], near: string, ids: { title: string; 
   const tail = days.slice(-110), falling = days[Math.max(n - 61, 0)].value > last.value;
   const edge = falling ? Math.min(...tail.map((d) => Math.min(d.low, d.value))) : Math.max(...tail.map((d) => Math.max(d.high, d.value)));
   const halo = 'paint-order="stroke" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"';
-  const ends = text('100%', pc(y(edge)), `${fmtDay(last.date)}: ${T(last.value)}`, { anchor: 'end', dy: falling ? 24 : -28, fill: '#06222B', cls: 'ch-b', extra: halo })
+  const ends = text('100%', pc(y(edge)), `${fmtDay(last.date)}: ${T(last.value)}`, { anchor: 'end', dy: falling ? 24 : -28, fill: '#17203A', cls: 'ch-b', extra: halo })
     + text('100%', pc(y(edge)), `συνήθως ${T(last.usual)}`, { anchor: 'end', dy: falling ? 41 : -11, fill: USUAL, extra: halo });
 
   return frame({

@@ -114,7 +114,7 @@ export function forecastChart(m: CamsAir, describedBy: string): string {
   const xi = (i: number) => S.gx((i / (n - 1)) * W);
   const yv = (v: number) => S.gy(H - (v / top) * H);
   const grid = [0, top / 2, top].map((t) =>
-    `<line x1="0" x2="100%" y1="${S.Y(H - (t / top) * H)}" y2="${S.Y(H - (t / top) * H)}" stroke="#C6D9D5" stroke-width="0.8"/>`
+    `<line x1="0" x2="100%" y1="${S.Y(H - (t / top) * H)}" y2="${S.Y(H - (t / top) * H)}" stroke="#CBD5E4" stroke-width="0.8"/>`
     + text('0', S.Y(H - (t / top) * H), dec(t), { anchor: 'end', dx: -6, dy: '.35em' })).join('');
   const midnights = m.times.map((t, i) => ({ i, a: athens(t) })).filter(({ a }) => a.hour === 0);
   // Κοντά στη δεξιά άκρη η ετικέτα αγκυρώνεται στο ΤΕΛΟΣ της: τα μεσάνυχτα ώρας Ελλάδας πέφτουν τρεις ώρες πριν το τέλος
@@ -122,15 +122,15 @@ export function forecastChart(m: CamsAir, describedBy: string): string {
   const ticks: Tick[] = midnights.map(({ i, a }) => ({ at: i / (n - 1), label: `${a.day} ${MON[a.month - 1]}`, anchor: i / (n - 1) > 0.85 ? 'end' : 'start' }));
   const cls = thin(ticks, 48);
   const days = midnights.map(({ i }, k) =>
-    `<line x1="${S.X((i / (n - 1)) * W)}" x2="${S.X((i / (n - 1)) * W)}" y1="0" y2="100%" stroke="#C6D9D5" stroke-width="0.8" stroke-dasharray="2 3"/>`
+    `<line x1="${S.X((i / (n - 1)) * W)}" x2="${S.X((i / (n - 1)) * W)}" y1="0" y2="100%" stroke="#CBD5E4" stroke-width="0.8" stroke-dasharray="2 3"/>`
     + text(S.X((i / (n - 1)) * W), '100%', ticks[k].label,
       { anchor: ticks[k].anchor, dx: ticks[k].anchor === 'end' ? -3 : 3, dy: '1.3em', cls: cls[k] || undefined })).join('');
   const lines = geo(
     `<path d="${pathD(m.dust, xi, yv)}" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
-    + `<path d="${pathD(m.smoke, xi, yv)}" fill="none" stroke="#0C3D4C" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`);
+    + `<path d="${pathD(m.smoke, xi, yv)}" fill="none" stroke="#23365F" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`);
   const legend = text('0', '0', 'µg/m³', { anchor: 'end', dx: -6, dy: '-1.05em' })
     + text('100%', '0', 'σκόνη — συνεχής', { anchor: 'end', dy: '-.6em', fill: '#8A5A00' })
-    + text('100%', '0', 'καπνός — διακεκομμένη', { anchor: 'end', dy: '.9em', fill: '#0C3D4C' });
+    + text('100%', '0', 'καπνός — διακεκομμένη', { anchor: 'end', dy: '.9em', fill: '#23365F' });
   return frame({
     titleId: 'cams-t',
     title: 'Πρόγνωση CAMS για σκόνη και καπνό πυρκαγιάς στο κελί του σημείου αναφοράς, ωριαία για τέσσερις ημέρες, πειραματική κατά τον παραγωγό',

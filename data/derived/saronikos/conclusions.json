@@ -4,7 +4,7 @@
   "rules": "tools/conclusions/rules.py",
   "region": "saronikos",
   "tested_in": "data/derived/saronikos/conclusions_backtest.json",
-  "generated_at": "2026-12-23T08:26:32Z",
+  "generated_at": "2026-12-23T21:29:46Z",
   "note": "Σταθεροί κανόνες, όχι κείμενο από γλωσσικό μοντέλο. Μετά το valid_until η πρόταση δεν ισχύει."
  },
  "items": [
@@ -12,6 +12,7 @@
    "topic": "sea",
    "silent": false,
    "verdict": "unclear",
+   "lead": "Χωρίς καθαρή απόκλιση",
    "sentence": "Χωρίς καθαρή απόκλιση από τα συνηθισμένα για την εποχή.",
    "note": "",
    "evidence": "Επιφάνεια κοντά στον Φαληρικό Όρμο, 16–22/12, έναντι των ίδιων ημερών από το 2008. Χάρτης χωρίς κενά: 17,2 °C, συνήθως 17,8. Μόνο καθαρές λήψεις: 17,1 °C, συνήθως 17,4.",
@@ -42,20 +43,21 @@
   {
    "topic": "weather",
    "silent": false,
-   "sentence": "Με βροχή στην Ελευσίνα, ως και την Πέμπτη 24/12.",
+   "lead": "Με βροχή",
+   "sentence": "Με βροχή στην Ελευσίνα, ως και την Παρασκευή 25/12.",
    "verdict": "rain3",
    "note": "",
    "evidence": "Πρόγνωση ICON-EU. Για τον άνεμο δεν κρίνουμε: ο κανόνας του δεν πέρασε εδώ τη δοκιμή.",
    "base_time": "2026-12-23T03:00:00Z",
    "valid_until": "2026-12-24T21:00:00Z",
    "values": {
-    "window_end": "2026-12-24T22:00:00Z",
+    "window_end": "2026-12-25T22:00:00Z",
     "max_forecast_ms": 2.8,
     "at": "2026-12-24T20:00:00Z",
     "direction_deg": 327,
     "beaufort_upto": null,
-    "rain_mm": 20.5,
-    "hours": 38
+    "rain_mm": 20.9,
+    "hours": 49
    },
    "source": {
     "kind": "model",

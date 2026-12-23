@@ -173,12 +173,12 @@ test('dist/ «/»: κάθε κλάση του HTML έχει κανόνα που 
 
 test('app.css: τα δύο εδάφη και τα χρώματα κειμένου περνούν το 4,5:1 (WCAG 1.4.3)', () => {
   const t = tokens(css());
-  for (const need of ['foam', 'paper', 'sand', 'tx', 'mut', 'teal', 'deep', 'ink']) {
+  for (const need of ['foam', 'paper', 'sand', 'tx', 'mut', 'gulf', 'deep', 'ink']) {
     assert.ok(t[need], `λείπει το token --${need} από το :root`);
   }
   const grounds = ['foam', 'paper', 'sand'] as const;
   const bad: string[] = [];
-  for (const fg of ['tx', 'mut', 'teal', 'deep', 'ink']) {
+  for (const fg of ['tx', 'mut', 'gulf', 'deep', 'ink']) {
     for (const bg of grounds) {
       const r = contrast(t[fg], t[bg]);
       if (r < 4.5) bad.push(`--${fg} σε --${bg}: ${r.toFixed(2)}:1`);
@@ -187,11 +187,24 @@ test('app.css: τα δύο εδάφη και τα χρώματα κειμένο�
   assert.deepEqual(bad, [], `χρώματα κειμένου κάτω από 4,5:1:\n  ${bad.join('\n  ')}`);
 });
 
+test('app.css: κείμενο πάνω σε σκούρο, και το πορτοκαλί της θέσης, διαβάζονται (WCAG 1.4.3, 1.4.11)', () => {
+  // Κάθε κανόνας των σκούρων οικογενειών με χρώμα σε hex και ΧΩΡΙΣ δικό του φόντο κάθεται πάνω στο --ink.
+  const source = css(), t = tokens(source), bad: string[] = [];
+  let seen = 0;
+  for (const r of cssRules(source)) {
+    if (!/^(header\.site|\.phead|\.console|\.now-(?:id|when)|\.sc-(?:bar|cap|play|when|hours|tools)|\.hm-(?:cap|attr))/.test(r.sel) || /background/.test(r.body)) continue;
+    for (const m of r.body.matchAll(/(?:^|;)\s*color:\s*(#[0-9a-fA-F]{3,6})/g)) { seen++; if (contrast(m[1], t.ink) < 4.5) bad.push(`${r.sel}: ${contrast(m[1], t.ink).toFixed(2)}:1`); }
+  }
+  assert.ok(seen >= 8, `μόνο ${seen} χρώματα — ο έλεγχος τυφλώθηκε`);
+  assert.deepEqual(bad, []);
+  for (const bg of ['ink']) assert.ok(contrast(t.flesh, t[bg]) >= 4.5, `--flesh σε --${bg}`);
+});
+
 test('app.css: τα δύο χρώματα απόστασης ορίζονται και περνούν το 3:1 (WCAG 1.4.11)', () => {
   const t = tokens(css());
   // Η ράγα είναι μη-κειμενικό περιεχόμενο: το κατώφλι είναι 3:1. Ελέγχεται ΚΑΙ στο 4,5:1
   // επειδή τα ίδια hex μπορεί αύριο να γίνουν χρώμα κειμένου σε ετικέτα υπομνήματος.
-  for (const name of ['silt', 'orbit']) {
+  for (const name of ['silt', 'orbit', 'teal']) {
     assert.ok(t[name], `λείπει το token --${name} — η ράγα απόστασης δεν έχει χρώμα`);
     for (const bg of ['foam', 'paper', 'sand']) {
       const r = contrast(t[name], t[bg]);
@@ -381,7 +394,7 @@ test('app.css: η πρόζα του main κόβεται στο μέτρο ανά
 // κλειδώματα και όχι ως ευρήματα — ένας έλεγχος που δεν μπορούσε ποτέ να αποτύχει είναι χειρότερος
 // από κανέναν, και ένας που ΘΑ μπορούσε αλλά δεν αποτυγχάνει σήμερα πρέπει να το λέει.
 
-test('ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ JS: μόνο όσα routes γράφονται εδώ έχουν JS, με ταβάνι — καμία web font πουθενά', () => {
+test('ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ JS: μόνο όσα routes γράφονται εδώ έχουν JS, με ταβάνι — και μία γραμματοσειρά, δική μας', () => {
   // ⚠ ΑΥΤΟ ΤΟ TEST ΑΛΛΑΞΕ ΑΝΑΛΛΟΙΩΤΗ 2026-09-12, ΔΕΝ ΑΠΟΔΥΝΑΜΩΘΗΚΕ.
   // Ήταν boolean («κανένα <script> πουθενά»). Έγινε **προϋπολογισμός**, γιατί το `docs/30` §11.3
   // **πάντα** προέβλεπε islands σε charts/χάρτη/φόρμα με ταβάνια `/data` ≤60 KB gz και
@@ -399,8 +412,10 @@ test('ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ JS: μόνο όσα routes γράφονται
   // κι αυτές κάτι που λήγει ανάμεσα σε δύο builds.
   // owner 2026-09-14 (product correction): η αρχική παίρνει ταβάνι 2 KB για το `/js/fresh.js` — η φρεσκάδα κάθε
   // τιμής κρίνεται ΤΗ ΣΤΙΓΜΗ ΤΗΣ ΑΝΑΓΝΩΣΗΣ, όχι μόνο στο build. Χωρίς JS η κάρτα λέει «ΤΕΛΕΥΤΑΙΑ ΔΙΑΘΕΣΙΜΗ ΤΙΜΗ».
+  // D-67 (2026-12-23): η αρχική πάει από 2 σε 14 KB, για τη σκηνή (`lib/scene/`, χωρίς βιβλιοθήκη). Τα αρχεία
+  // που φέρνει μετά το load έχουν δικό τους ταβάνι στο `reference/scene.test.ts`.
   const ALLOWED: Record<string, number> = {
-    '/': 2 * 1024, '/map': 80 * 1024, '/data': 60 * 1024, '/sea': 2 * 1024, '/weather': 2 * 1024, '/status': 2 * 1024,
+    '/': 14 * 1024, '/map': 80 * 1024, '/data': 60 * 1024, '/sea': 2 * 1024, '/weather': 2 * 1024, '/status': 2 * 1024,
   };
   const bad: string[] = [];
   const jsDir = join(DIST, '_astro');
@@ -423,12 +438,15 @@ test('ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ JS: μόνο όσα routes γράφονται
   }
   assert.deepEqual(bad, [], bad.join('\n  '));
 
-  // Καμία web font, πουθενά — αυτό ΔΕΝ χαλάρωσε.
+  // ΜΙΑ γραμματοσειρά (D-67), μόνο για τίτλους, από εμάς, προφορτωμένη. Ως τότε ήταν μηδέν· τρίτος δεν επιτράπηκε ποτέ.
+  const FONT = '/fonts/commissioner-flair.woff2';
   for (const { page: route, file } of distPages()!) {
-    const html = readFileSync(file, 'utf8');
-    assert.ok(!/@font-face|fonts\.(googleapis|gstatic)|\.woff2?/i.test(html), `${route}: web font`);
+    const html = readFileSync(file, 'utf8'), fonts = [...html.matchAll(/[^"'(\s]+\.(?:woff2?|ttf|otf)\b/gi)].map((m) => m[0]);
+    assert.deepEqual([...new Set(fonts)], [FONT], `${route}: γραμματοσειρές`);
+    assert.ok(!/@font-face|fonts\.(googleapis|gstatic)/i.test(html), `${route}: γραμματοσειρά από αλλού`);
   }
-  assert.ok(!/@font-face|\.woff/i.test(css()), 'το app.css φορτώνει web font');
+  assert.deepEqual([...css().matchAll(/url\(([^)]*\.(?:woff2?|ttf|otf))\)/gi)].map((m) => m[1]), [FONT], 'το app.css φορτώνει κι άλλη γραμματοσειρά');
+  assert.ok(readFileSync(join(DIST, FONT)).length < 38 * 1024, 'η γραμματοσειρά μεγάλωσε');
 
   // Και το ΜΗΔΕΝ παραμένει μηδέν εκεί που πρέπει: κανένα JS εκτός των δηλωμένων routes.
   const withJs = distPages()!.filter(({ file }) => /<script[^>]*src=/i.test(readFileSync(file, 'utf8')))
@@ -556,8 +574,10 @@ test('ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ: κανένα token κειμένο
   // owner 2026-09-14 (design sprint): δύο νέες σκοτεινές οικογένειες, `.console*` (hero κονσόλα) και `.hm*`
   // (στατικός χάρτης). Μπαίνουν ΕΔΩ ώστε και τα δύο σκέλη του ελέγχου να τις βλέπουν — δεν χαλαρώνει τίποτα.
   // owner 2026-09-14 (live-data Phase 7): ο γεμάτος ρόμβος της φόρτισης EFAS (`.efk`, `.mk-efas`) — σχήμα χωρίς κείμενο.
-  const DARK = /^(header\.site|\.hero|\.tally|\.asof|\.notswim|\.zlist|\.zst|\.zdate|\.sync|\.kicker|\.pips?|\.skip|\.phead|\.cta:hover|\.refpin span|\.z\b|\.maplegend \.ref|\.console|\.hm|\.efk\.efk-ELEVATED|\.mk-efas\.efk-ELEVATED span|\.aq \.is-now)\b/;
-  const DARK_BG = /background(?:-color)?\s*:\s*(?:var\(\s*--(?:ink|bay|deep)\s*\)|#0[0-9a-fA-F]{5})/;
+  const DARK = /^(header\.site|\.hero|\.tally|\.asof|\.notswim|\.zlist|\.zst|\.zdate|\.sync|\.kicker|\.pips?|\.skip|\.phead|\.cta:hover|\.refpin span|\.z\b|\.maplegend \.ref|\.console|\.hm|\.now-id|\.sc-(?:bar|tools|back)|\.hs-l3|\.efk\.efk-ELEVATED|\.mk-efas\.efk-ELEVATED span|\.aq \.is-now)\b/;
+  // Σκούρο = ένα από τα τρία σκούρα tokens, ή hex όπου το λευκό διαβάζεται τουλάχιστον 7:1. Ως το D-67 έψαχνε «#0…», δηλαδή μόνο την παλιά παλέτα.
+  const DARK_BG = { test: (body: string) => /background(?:-color)?\s*:\s*var\(\s*--(?:ink|bay|deep)\s*\)/.test(body)
+    || [...body.matchAll(/background(?:-color)?\s*:\s*(#[0-9a-fA-F]{6})\b/g)].some((m) => contrast(m[1], '#FFFFFF') >= 7) };
   const LIGHT_TOKENS = /color\s*:\s*var\(\s*--(tx|mut|ink|deep|bay)\s*\)/;
   const bad: string[] = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {

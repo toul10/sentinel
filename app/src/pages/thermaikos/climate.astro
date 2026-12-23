@@ -79,7 +79,7 @@ const cell = `${num(lt.CELL.lat, 3)} N, ${num(lt.CELL.lon, 3)} E`;
 const period = `${T.yearFirst}–${T.yearLast}`;
 const INK = '#137F8E';
 const WARM = '#BE2F79';
-const GREY = '#8A9AA0';
+const GREY = '#8E98AA';
 
 // ---------------------------------------------------------------------------
 // Γραφήματα — inline SVG μέσα από το κοινό πλαίσιο `lib/charts/frame.ts`: θέσεις σε ποσοστά, κείμενο σε rem, χωρίς JS.
@@ -127,7 +127,7 @@ function yearChart(c: YearChart): string {
   const hl = (u: number) => `<line x1="0" x2="100%" y1="${S.Y(u)}" y2="${S.Y(u)}"`;
 
   const grid = ticks.map((t) =>
-    `${hl(y(t))} stroke="#C6D9D5" stroke-width="0.8"/>` +
+    `${hl(y(t))} stroke="#CBD5E4" stroke-width="0.8"/>` +
     text('0', S.Y(y(t)), num(t, decimals), { anchor: 'end', dx: -7, dy: '.35em' }),
   ).join('');
   const labelled: number[] = [];
@@ -157,7 +157,7 @@ function yearChart(c: YearChart): string {
     titleId: `${c.id}-t`, title: c.title, describedBy: `${c.id}-s`,
     gutter: { l: L, r: R, t: TOP, b: BOT }, height: ph,
     body: grid + xLabels.join('')
-      + `${hl(y(Math.max(lo, 0)))} stroke="#C6D9D5" stroke-width="1"/>`
+      + `${hl(y(Math.max(lo, 0)))} stroke="#CBD5E4" stroke-width="1"/>`
       + bars + segs + dots,
   });
 }
@@ -191,7 +191,7 @@ function curveChart(c: CurveChart): string {
   const hl = (u: number) => `<line x1="0" x2="100%" y1="${S.Y(u)}" y2="${S.Y(u)}"`;
 
   const grid = ticks.map((t) =>
-    `${hl(y(t))} stroke="#C6D9D5" stroke-width="0.8"/>` +
+    `${hl(y(t))} stroke="#CBD5E4" stroke-width="0.8"/>` +
     text('0', S.Y(y(t)), num(t, decimals), { anchor: 'end', dx: -7, dy: '.35em' }),
   ).join('');
   const xCls = thin(c.xTicks.map((t) => ({ at: (x(t.at) - L) / pw, label: t.label })), L + R);
@@ -209,7 +209,7 @@ function curveChart(c: CurveChart): string {
     titleId: `${c.id}-t`, title: c.title, describedBy: `${c.id}-s`,
     gutter: { l: L, r: R, t: TOP, b: BOT }, height: PH,
     body: grid + xt
-      + `${hl(TOP + PH)} stroke="#C6D9D5" stroke-width="1"/>`
+      + `${hl(TOP + PH)} stroke="#CBD5E4" stroke-width="1"/>`
       + geo(`<polygon points="${[...up, ...dn].join(' ')}" fill="${c.colour}" fill-opacity="0.16"/>`
         + `<path d="${line}" fill="none" stroke="${c.colour}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
       + rule,
@@ -228,7 +228,7 @@ function cellStrip(id: string, title: string): string {
   const S = scale(L, TOP, pw, PH);
   const tCls = thin(ticks.map((t) => ({ at: (x(t) - L) / pw, label: sig(t, decimals) })), L + R);
   const grid = ticks.map((t, i) =>
-    `<line x1="${S.X(x(t))}" x2="${S.X(x(t))}" y1="0" y2="100%" stroke="#EDF3F1" stroke-width="0.8"/>` +
+    `<line x1="${S.X(x(t))}" x2="${S.X(x(t))}" y1="0" y2="100%" stroke="#E9EEF6" stroke-width="0.8"/>` +
     text(S.X(x(t)), '100%', sig(t, decimals), { anchor: 'middle', dy: 18, cls: tCls[i] || undefined }),
   ).join('');
   const ci = `<rect x="${S.X(x(T.ciLoDec))}" y="${S.Y(yMid - 16)}" width="${S.W(x(T.ciHiDec) - x(T.ciLoDec))}" height="${S.H(32)}" fill="${INK}" fill-opacity="0.10"/>`;
@@ -1190,7 +1190,7 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
   table.mon{margin-top:6px;font-size:13px}
   table.mon th,table.mon td{padding:5px 8px}
   details{margin-top:8px;font-size:13px}
-  td.foot{color:var(--mut);font-size:12.5px;line-height:1.5;background:#F7FAF9}
+  td.foot{color:var(--mut);font-size:12.5px;line-height:1.5;background:#F5F7FB}
   td.files{font-size:12.5px;line-height:1.7}
   code{font-size:.92em}
 </style>

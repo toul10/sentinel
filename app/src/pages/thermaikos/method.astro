@@ -123,13 +123,13 @@ const mhwSvg = (() => {
     const cap = Math.max(...ticks, hi);
     const y = (v: number) => top + PH - (v / cap) * PH;
     const grid = ticks.map((t) =>
-      `${hl(y(t))} stroke="#C6D9D5" stroke-width="0.8"/>` +
+      `${hl(y(t))} stroke="#CBD5E4" stroke-width="0.8"/>` +
       text('0', S.Y(y(t)), num(t, decimals), { anchor: 'end', dx: -6, dy: '.35em' }),
     ).join('');
     return {
       y,
       head: grid,
-      axis: `${hl(y(0))} stroke="#C6D9D5" stroke-width="1"/>`,
+      axis: `${hl(y(0))} stroke="#CBD5E4" stroke-width="1"/>`,
     };
   };
 
@@ -157,7 +157,7 @@ const mhwSvg = (() => {
   // και κάθε έτος χρειάζεται δικό του tooltip όπως έχουν οι στήλες.
   const line = ys.map((r, i) => `${i ? 'L' : 'M'}${S.gx(x(i))},${S.gy(pB.y(r.detrended))}`).join(' ');
   const dots = ys.map((r, i) =>
-    `<circle cx="${S.X(x(i))}" cy="${S.Y(pB.y(r.detrended))}" r="2.2" fill="#0C3D4C">` +
+    `<circle cx="${S.X(x(i))}" cy="${S.Y(pB.y(r.detrended))}" r="2.2" fill="#23365F">` +
     `<title>${esc(tip(r))}</title></circle>`,
   ).join('');
   const lab = ys.filter((r) => r.year % 5 === 0 || r.year === ys[ys.length - 1].year)
@@ -172,7 +172,7 @@ const mhwSvg = (() => {
     gutter: { l: L, r: R, t: T, b: BOT }, height: H - T - BOT,
     before: [capA], after: [capB],
     body: pA.head + bars + pA.axis
-      + pB.head + geo(`<path d="${line}" fill="none" stroke="#0C3D4C" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
+      + pB.head + geo(`<path d="${line}" fill="none" stroke="#23365F" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
       + dots + pB.axis + labels,
   });
 })();
@@ -197,7 +197,7 @@ const baseSvg = (() => {
   const hl = (u: number) => `<line x1="0" x2="100%" y1="${S.Y(u)}" y2="${S.Y(u)}"`;
 
   const grid = ticks.map((t) =>
-    `${hl(y(t))} stroke="#C6D9D5" stroke-width="0.8"/>` +
+    `${hl(y(t))} stroke="#CBD5E4" stroke-width="0.8"/>` +
     text('0', S.Y(y(t)), num(t, decimals), { anchor: 'end', dx: -6, dy: '.35em' }),
   ).join('');
   const months = ['Ιαν', 'Φεβ', 'Μάρ', 'Απρ', 'Μάι', 'Ιούν', 'Ιούλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοέ', 'Δεκ'];
@@ -219,7 +219,7 @@ const baseSvg = (() => {
     titleId: 'base-t', title, describedBy: 'base-txt',
     gutter: { l: L, r: R, t: T, b: B }, height: ph,
     body: grid + xt
-      + `${hl(y(lo + pad))} stroke="#C6D9D5" stroke-width="1"/>`
+      + `${hl(y(lo + pad))} stroke="#CBD5E4" stroke-width="1"/>`
       + geo(`<polygon points="${[...up, ...dn].join(' ')}" fill="#137F8E" fill-opacity="0.16"/>`
         + `<path d="${line}" fill="none" stroke="#137F8E" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
       + rule,
@@ -244,7 +244,7 @@ const acfSvg = (() => {
   const ticks = [-0.25, 0, 0.25, 0.5, 0.75, 1];
 
   const grid = ticks.map((t) =>
-    `<line x1="0" x2="100%" y1="${S.Y(y(t))}" y2="${S.Y(y(t))}" stroke="${t === 0 ? '#8FA8A4' : '#EDF3F1'}" stroke-width="${t === 0 ? 1 : 0.8}"/>` +
+    `<line x1="0" x2="100%" y1="${S.Y(y(t))}" y2="${S.Y(y(t))}" stroke="${t === 0 ? '#97A3BC' : '#E9EEF6'}" stroke-width="${t === 0 ? 1 : 0.8}"/>` +
     text('0', S.Y(y(t)), num(t, 2).replace('-', '−'), { anchor: 'end', dx: -6, dy: '.35em' }),
   ).join('');
   const bars = m.acfChl.map((v, i) => {
@@ -2090,14 +2090,14 @@ const EXTRA_FILES = [
 <style>
   .card .t{font-size:13.5px;line-height:1.5;margin:0;color:var(--tx)}
   .card .v2{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin-bottom:8px}
-  .card.term{border-left:3px solid var(--teal)}
+  .card.term{border-left:3px solid var(--gulf)}
   code.cmd{display:inline-block;font-size:12px;background:var(--foam);padding:2px 6px;border-radius:3px;
     margin:2px 0;word-break:break-all}
   code{font-size:.92em}
   /* Τα badges πηγής (ΜΟΝΤΕΛΟ, ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ, ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ) δεν έχουν πια τοπικό κανόνα: ζουν
      στο `components/Badge.astro` και στην ενότητα BADGES του app.css (2026-09-13, ia_plan 02). */
   .note{margin:16px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line);
-    border-left:4px solid #8A9AA0;border-radius:5px;font-size:14px;line-height:1.55}
+    border-left:4px solid #8E98AA;border-radius:5px;font-size:14px;line-height:1.55}
   .note.sat-note{border-left-color:#2C5670}
   /* Το κουτί «οι δύο πίνακες δεν συγκρίνονται»: πρέπει να διαβαστεί ΠΡΙΝ τους πίνακες. */
   .note.warn{border-left-color:#BE2F79;background:#FDF6FA}
@@ -2110,17 +2110,17 @@ const EXTRA_FILES = [
   .sw{display:inline-block;width:12px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:3px}
   .sw.bar{background:#137F8E;opacity:.35;border:1px solid #137F8E}
   .sw.chl{background:#6F9E2A;opacity:.9}
-  .sw.ln{background:#0C3D4C;height:3px;border-radius:0}
+  .sw.ln{background:#23365F;height:3px;border-radius:0}
   .sw.ln.teal{background:#137F8E}
   .tw{overflow-x:auto}
   table th.num,table td.num{text-align:right;white-space:nowrap}
   table tr.grp td{background:var(--foam);font-size:13px}
   /* Το πραγματικό seam ξεχωρίζει με ΒΑΡΟΣ, όχι με χρώμα — χρώμα δίπλα σε τιμή διαβάζεται ως κρίση. */
-  table tr.real td{font-weight:600;background:#F7FAF9}
+  table tr.real td{font-weight:600;background:#F5F7FB}
   table.skill td.neg{color:var(--mut)}
   table.mon{margin-top:6px;font-size:13px}
   table.mon th,table.mon td{padding:5px 8px}
-  table.mon tr.wk td{font-weight:600;background:#F7FAF9}
+  table.mon tr.wk td{font-weight:600;background:#F5F7FB}
   details{margin-top:8px;font-size:13px}
   /* ΣΤΟΧΟΣ ΑΦΗΣ ≥44 px (`30` §11.2) — ΥΠΟΛΟΓΙΣΜΕΝΟ, ΟΧΙ ΕΚΤΙΜΗΜΕΝΟ.
      Μετά την προοδευτική αποκάλυψη το `<summary>` είναι Η αλληλεπίδραση αυτής της σελίδας, σε
@@ -2128,8 +2128,8 @@ const EXTRA_FILES = [
        `details` (13 px × line-height 1,4 = 18,2) + 13 + 13 = **44,2 px**
        `details.fold` (14 px × 1,4 = 19,6)      + 13 + 13 = **45,6 px**
      Το προηγούμενο `padding:12px 0` του `.fold` έδινε **43,6 px** — οριακά ΚΑΤΩ από το κατώφλι.
-     ΧΡΩΜΑ: var(--teal) #0F6C79 = 5,43:1 σε --foam, 6,10:1 σε --paper (WCAG 1.4.3 ✓).
-     Το focus ring είναι το καθολικό `:focus-visible` 2 px σε --ink = 14,70:1 (WCAG 1.4.11 ✓). */
+     ΧΡΩΜΑ: var(--gulf) #175A8C = 6,26:1 σε --foam, 7,30:1 σε --paper (WCAG 1.4.3 ✓).
+     Το focus ring είναι το καθολικό `:focus-visible` 2 px σε --ink = 13,82:1 (WCAG 1.4.11 ✓). */
   /* Μόνο τα γυμνά πτυσσόμενα: το `.fold` κρατά τη θέση του δείκτη από το app.css, αλλιώς το τρίγωνο κολλά στο περίγραμμα. */
   details:not(.fold) > summary{padding:13px 0;line-height:1.4}
   /* Πτυσσόμενο ευρετήριο αρχείων (`24` §2.80): κανονικό σώμα κειμένου, όχι 13 px — μέσα του
@@ -2148,7 +2148,7 @@ const EXTRA_FILES = [
 
      ΧΡΩΜΑ: --silt #8A5A22 («φερτά ποταμών», μόνο για δείκτες απόστασης). ΜΕΤΡΗΜΕΝΟΙ ΛΟΓΟΙ
      ΑΝΤΙΘΕΣΗΣ (WCAG 2.x relative luminance, υπολογισμένοι — όχι από μνήμη):
-       #8A5A22 έναντι --foam #EDF3F1 = **5,24:1**   (φόντο του body)
+       #8A5A22 έναντι --foam #E9EEF6 = **5,05:1**   (φόντο του body)
        #8A5A22 έναντι --paper #ffffff = **5,89:1**  (φόντο της κάρτας)
      Και τα δύο πάνω από το 3:1 του WCAG 1.4.11 για μη-κειμενικό περιεχόμενο — και πάνω από το
      4,5:1, ώστε να αντέχει ακόμη κι αν αύριο πάρει κείμενο.

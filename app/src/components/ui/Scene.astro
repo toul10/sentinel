@@ -1,0 +1,64 @@
+---
+/**
+ * Ο ΚΟΛΠΟΣ ΣΕ ΤΡΕΙΣ ΔΙΑΣΤΑΣΕΙΣ, ΠΑΝΩ ΑΠΟ ΤΙΣ ΠΡΟΤΑΣΕΙΣ ΤΗΣ ΑΡΧΙΚΗΣ (docs/50 D-67).
+ *
+ * ΧΩΡΙΣ JS Ή WEBGL2 μένει μια ακίνητη εικόνα του ίδιου σχεδίου (`tools/scene/poster.mjs`) με τη λεζάντα της, και κανένα κουμπί που δεν
+ * δουλεύει. Με JS το `lib/scene/page.js` ζωγραφίζει τον κόλπο στην ώρα του, και η λεζάντα δίνει τη θέση της στον χάρακα των ωρών.
+ * ΤΙ ΔΕΙΧΝΕΙ: πού ισχύει κάθε πρόταση. Ποτέ τιμή, και τίποτα που δεν λέει ήδη η πρόταση (`lib/reference/scene.ts`).
+ */
+import type { Scene } from '../../lib/reference/scene';
+import { fmtDate } from '../../lib/ui/time';
+
+interface Props {
+  scene: Scene;
+  alt: string;
+  places: { name: string; lat: number; lon: number; big: boolean }[];
+  /** Σημάδια που φαίνονται μόνο με το θέμα τους (ζώνες οστράκων), με το υπόμνημά τους. */
+  zones?: { name: string; lat: number; lon: number; mark: string }[];
+  caption?: string;
+  legend?: { mark: string; text: string }[];
+  note?: string;
+}
+const { scene, alt, places, zones = [], caption, legend = [], note } = Astro.props;
+---
+<figure class="sc" data-scene={JSON.stringify(scene.client)} data-state="still">
+  <div class="sc-view">
+    <picture>
+      <source media="(max-width:559px)" srcset={scene.still.tall} width="900" height="760" />
+      <img class="sc-still" src={scene.still.wide} width="1920" height="640" alt={alt} fetchpriority="high" />
+    </picture>
+    <div class="sc-marks" aria-hidden="true">
+      {places.map((p) => <span class:list={['sc-town', p.big && 'is-big']} data-at={`${p.lon},${p.lat}`}>{p.name}</span>)}
+      {zones.map((z) => <span class="hm-zone is-off" data-at={`${z.lon},${z.lat}`}><i class={`mk-ring ${z.mark}`}></i><em>{z.name}</em></span>)}
+    </div>
+    <p class="sc-pin is-none" aria-live="polite"></p>
+    {zones.length > 0 && (
+      <div class="sc-key" hidden>
+        <span>{caption}</span>
+        <span class="hm-key">{legend.map((k) => <span class="hm-zone"><i class={`mk-ring ${k.mark}`}></i>{k.text}</span>)}</span>
+        {note && <span>{note}</span>}
+      </div>
+    )}
+    <button class="sc-back" type="button" hidden>Όλος ο κόλπος</button>
+    <div class="sc-tools">
+      <button data-turn="45" type="button" aria-label="Στροφή αριστερά"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 5 0 1 0 5-4.4M9 3 5.5 6.8 9.6 9.6" /></svg></button>
+      <button data-turn="-45" type="button" aria-label="Στροφή δεξιά"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 5 0 1 1-5-4.4M15 3l3.5 3.8-4.1 2.8" /></svg></button>
+      <button class="sc-move" type="button" aria-label="Παύση κίνησης"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-off" d="M8 5v14M16 5v14" /><path class="ic-on" d="M7 4.5v15l12-7.5z" /></svg></button>
+    </div>
+  </div>
+  <figcaption class="sc-bar">
+    <span class="sc-cap">Σχέδιο από δορυφορική εικόνα της {fmtDate(scene.shotAt)} πάνω σε ανάγλυφο και βυθό.</span>
+    {scene.client.field && (
+      <div class="sc-hours" hidden>
+        <button class="sc-play" type="button" aria-label="Παίξε την πρόγνωση ώρα ώρα">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-off" d="M7 4.5v15l12-7.5z" /><path class="ic-on" d="M8 5v14M16 5v14" /></svg>
+          <b class="sc-when"></b><span>Πρόγνωση ICON-EU</span>
+        </button>
+        <div class="sc-rule"><div class="sc-days" aria-hidden="true"></div><input type="range" min="0" max="1" step="0.05" value="0" aria-label="Ώρα της πρόγνωσης" /></div>
+      </div>
+    )}
+  </figcaption>
+</figure>
+<script>
+  import '../../lib/scene/page.js';
+</script>

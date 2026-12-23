@@ -6,8 +6,8 @@ import { frame, geo, pc, gc, text, thin, type Tick } from './frame.ts';
 import { athens, dec } from '../ui/time.ts';
 import { BEAUFORT_MS, beaufort, type Hour } from '../reference/weather.ts';
 
-export const WIND = '#0C3D4C', RAIN = '#3F74B5';
-const GRID = '#D5E2DF', INK = '#06222B', REF = '#4C6A72';
+export const WIND = '#23365F', RAIN = '#3F74B5';
+const GRID = '#D8E0EF', INK = '#17203A', REF = '#4F5B78';
 const WEEK = ['Κυρ', 'Δευ', 'Τρί', 'Τετ', 'Πέμ', 'Παρ', 'Σάβ'];
 const dayName = (date: string) => { const d = new Date(`${date}T12:00:00Z`); return `${WEEK[d.getUTCDay()]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const GUTTER = { l: 30, r: 4 }, PLOT = 200;
@@ -16,7 +16,7 @@ const GUTTER = { l: 30, r: 4 }, PLOT = 200;
 function timeAxis(hours: Hour[]) {
   const n = hours.length, a = hours.map((h) => athens(h.at));
   const starts = a.flatMap((x, i) => (i === 0 || x.date !== a[i - 1].date ? [i] : []));
-  const midnights = starts.filter((i) => i > 0).map((i) => `<line x1="${pc((i / n) * 100)}" x2="${pc((i / n) * 100)}" y1="0" y2="100%" stroke="#B4C8C4" stroke-width="1"/>`).join('');
+  const midnights = starts.filter((i) => i > 0).map((i) => `<line x1="${pc((i / n) * 100)}" x2="${pc((i / n) * 100)}" y1="0" y2="100%" stroke="#BAC4DA" stroke-width="1"/>`).join('');
   const days = starts.flatMap((i, k) => ((starts[k + 1] ?? n) - i >= 8 ? [text(pc((i / n) * 100), '0', dayName(a[i].date), { anchor: 'start', dx: 5, dy: '-.6em', fill: INK, cls: 'ch-b' })] : [])).join('');
   const ticks: Tick[] = a.flatMap((x, i) => (x.hour % 6 === 0 && x.hour !== 0 ? [{ at: (i + 0.5) / n, label: `${String(x.hour).padStart(2, '0')}:00` }] : []));
   const cls = thin(ticks, GUTTER.l + GUTTER.r, { gap: 6 });

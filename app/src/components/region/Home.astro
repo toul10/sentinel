@@ -6,7 +6,7 @@
  * ΤΙ ΔΕΝ ΕΜΦΑΝΙΖΕΤΑΙ ΠΟΤΕ ΕΔΩ: τιμή χωρίς σύγκριση · πρόγνωση έξω από τα συμπεράσματα (D-62) · κρίση για κολύμβηση ή υγεία ·
  * συνθετικός δείκτης · πράσινο/κόκκινο «υγείας».
  *
- * `slot="map"`: ο χάρτης της περιοχής. Χωρίς αυτό, η ακτή με τα σημεία των στοιχείων. `events`: ό,τι άλλο άλλαξε εκεί. Περιοχή που δεν
+ * `slot="scene"`: η τρισδιάστατη σκηνή της περιοχής (D-67), και `slot="seen"` τι δείχνει. Χωρίς αυτήν, η ακτή με τα σημεία των στοιχείων. `events`: ό,τι άλλο άλλαξε εκεί. Περιοχή που δεν
  * φέρνει δικά της γεγονότα δεν γράφει ποτέ «τίποτα δεν άλλαξε»: δεν το έχει κοιτάξει. Η ενότητα βγαίνει μόνο αν έχει κάτι να δείξει.
  */
 import Base from '../../layouts/Base.astro';
@@ -28,14 +28,26 @@ const showFeed = !!events || feed.items.length > 0;
 const fetched = forecastMeta(r)?.fetched_at;
 ---
 <Base title="Τώρα" path="/" region={r} bare>
-  <section class="console now-top" aria-labelledby="now-h">
-    <div class="now-said">
-      <h1 id="now-h">{r.name} τώρα</h1>
-      {fetched && <p class="now-when">Τελευταία ανανέωση: {fmtLocal(fetched)}</p>}
+  {Astro.slots.has('scene') ? (
+    <section class="stage" aria-labelledby="now-h">
+      <div class="now-id">
+        <h1 id="now-h">{r.name} τώρα</h1>
+        {fetched && <p class="now-when">Τελευταία ανανέωση: {fmtLocal(fetched)}</p>}
+      </div>
+      {/* Πρώτα οι απαντήσεις, και για όποιον ακούει τη σελίδα. Στην οθόνη η σκηνή ανεβαίνει πάνω τους με CSS (`.stage`). */}
       <Conclusions now={at} region={r} />
-    </div>
-    {Astro.slots.has('map') ? <slot name="map" /> : <SourceMap region={r} />}
-  </section>
+      <slot name="scene" />
+    </section>
+  ) : (
+    <section class="console now-top" aria-labelledby="now-h">
+      <div class="now-said">
+        <h1 id="now-h">{r.name} τώρα</h1>
+        {fetched && <p class="now-when">Τελευταία ανανέωση: {fmtLocal(fetched)}</p>}
+        <Conclusions now={at} region={r} />
+      </div>
+      <SourceMap region={r} />
+    </section>
+  )}
 
   <section class="sec sec--paper">
     <div class="wrap now-more">
@@ -68,6 +80,7 @@ const fetched = forecastMeta(r)?.fetched_at;
         <h2>Πώς βγαίνουν οι προτάσεις</h2>
         <p>Με σταθερούς κανόνες πάνω σε δημόσια στοιχεία, όχι με AI. <a href={to(r.rules)}>Οι κανόνες και πόσο συχνά επιβεβαιώθηκαν</a></p>
       </div>
+      <slot name="seen" />
     </div>
   </section>
   <script is:inline src="/js/fresh.js" defer></script>

@@ -1,0 +1,6 @@
+# Δικό του venv (το rasterio φέρνει GDAL, ~145 MB). Τρέχει ΜΟΝΟ με το χέρι, ποτέ στο live-refresh.
+#   python3 -m venv tools/scene/.venv && tools/scene/.venv/bin/python3 -m pip install -r tools/scene/requirements.txt
+rasterio==1.5.2
+numpy>=2.4
+scipy>=1.18
+pillow>=12.2

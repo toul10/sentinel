@@ -1,41 +1,43 @@
 ---
 import Home from '../../components/region/Home.astro';
-import HeroMap from '../../components/ui/HeroMap.astro';
+import Scene from '../../components/ui/Scene.astro';
 import { HOME } from '../../lib/regions';
 import { to } from '../../lib/nav';
 import { official, zoneMark, MARK_EL, type ZoneMark } from '../../lib/reference/official';
-import { sentinel2Latest, sentinel2Img } from '../../lib/reference/sentinel2';
+import { scene, sceneCredit } from '../../lib/reference/scene';
 import { thermaikosEvents } from '../../lib/reference/thermaikosEvents';
-import { GULF, zones, inBox } from '../../lib/ui/geo';
-import { basemapOf } from '../../lib/ui/projection';
+import { zones } from '../../lib/ui/geo';
 import { fmtDate } from '../../lib/ui/time';
 
 /**
- * ΤΩΡΑ, ΣΤΟΝ ΘΕΡΜΑΪΚΟ. Η σελίδα είναι η κοινή (`components/region/Home.astro`)· εδώ μένουν μόνο όσα έχει αυτός ο κόλπος: η δορυφορική
- * εικόνα, οι ζώνες οστράκων πάνω της, και τα γεγονότα του μήνα.
+ * ΤΩΡΑ, ΣΤΟΝ ΘΕΡΜΑΪΚΟ. Η σελίδα είναι η κοινή (`components/region/Home.astro`)· εδώ μένουν μόνο όσα έχει αυτός ο κόλπος: η σκηνή, οι
+ * ζώνες οστράκων πάνω της, και τα γεγονότα του μήνα.
  *
- * ΣΗΜΑΔΙΑ: τα ίδια με του μεγάλου χάρτη (`zoneMark`, `.mk-ring.zs-*`), γιατί το πάτημα οδηγεί εκεί. Κεχριμπαρί μόνο για ενεργό
- * περιορισμό· λευκό για «δεν βρέθηκε» (που ΔΕΝ είναι ετυμηγορία για το νερό). Το υπόμνημα γράφει μόνο όσα φαίνονται.
+ * ΣΗΜΑΔΙΑ: τα ίδια με του μεγάλου χάρτη (`zoneMark`, `.mk-ring.zs-*`). Κεχριμπαρί μόνο για ενεργό περιορισμό· λευκό για «δεν βρέθηκε»
+ * (που ΔΕΝ είναι ετυμηγορία για το νερό). Το υπόμνημα γράφει μόνο όσα φαίνονται.
  */
-const o = official();
+const now = new Date(), o = official(), cfg = HOME.scene!;
 const state = Object.fromEntries(o.zones.map((z) => [z.zone, zoneMark(z, o.staleThreshold)]));
-const zs = zones.filter((z) => z.lat !== null && z.lon !== null && inBox(GULF, z.lon!, z.lat!))
-  .map((z) => ({ name: z.zone, lat: z.lat!, lon: z.lon!, state: state[z.zone] ?? 'UNKNOWN' as ZoneMark }));
-const noCoords = zones.filter((z) => z.lat === null || z.lon === null).map((z) => z.zone);
-const legend = (Object.keys(MARK_EL) as ZoneMark[]).filter((m) => zs.some((z) => z.state === m)).map((m) => ({ mark: `zs-${m}`, text: MARK_EL[m] }));
-
-/* Η εικόνα είναι στην προβολή του `geo.ts` πάνω στο κουτί GULF. Αν γράφτηκε για άλλο κουτί, οι κύκλοι θα έπεφταν λάθος: σπάει. */
-const s2 = sentinel2Latest();
-if (s2 && (['west', 'east', 'south', 'north'] as const).some((k) => Math.abs(s2.bbox[k] - GULF[k]) > 1e-9)) {
-  throw new Error('sentinel2_latest.json: το κουτί της εικόνας δεν είναι το GULF του geo.ts — ξανατρέξε το fetch_s2_latest.py');
-}
-const photo = s2 && {
-  ...sentinel2Img(s2), when: fmtDate(s2.acquired_at), attribution: s2.attribution,
-  alt: `Ο Θερμαϊκός από τον δορυφόρο Sentinel-2, λήψη ${fmtDate(s2.acquired_at)}`,
-};
+const inside = (lat: number, lon: number) => lon >= cfg.box.west && lon <= cfg.box.east && lat >= cfg.box.south && lat <= cfg.box.north;
+const zs = zones.filter((z) => z.lat !== null && z.lon !== null && inside(z.lat!, z.lon!)).map((z) => ({ name: z.zone, lat: z.lat!, lon: z.lon!, state: state[z.zone] ?? 'UNKNOWN' as ZoneMark }));
+/* Ζώνη χωρίς θέση στην πηγή. Αν ο περιορισμός είναι δικός της, γράφεται ΠΡΩΤΟΣ: αλλιώς η σκηνή θα έδειχνε μόνο ζώνες χωρίς περιορισμό κάτω από πρόταση που λέει ότι υπάρχει. */
+const off = zones.filter((z) => z.lat === null || z.lon === null).map((z) => z.zone), hot = off.filter((z) => state[z] === 'RESTRICTED'), rest = off.filter((z) => !hot.includes(z));
+const legend = [
+  ...(hot.length > 0 ? [{ mark: 'zs-RESTRICTED', text: `${MARK_EL.RESTRICTED}: ${hot.join(', ')}, χωρίς θέση στην πηγή` }] : []),
+  ...(Object.keys(MARK_EL) as ZoneMark[]).filter((m) => zs.some((z) => z.state === m)).map((m) => ({ mark: `zs-${m}`, text: MARK_EL[m] })),
+];
+const sc = scene(now, HOME, zs)!;
 ---
-<Home region={HOME} events={thermaikosEvents(new Date().toISOString())}>
-  <HeroMap slot="map" id="s2" base={basemapOf(HOME)!} box={GULF} towns={HOME.map.towns} label="Σχέδιο της ακτογραμμής του Θερμαϊκού" href={to('/map')} photo={photo}
-    points={zs.map((z) => ({ name: z.name, lat: z.lat, lon: z.lon, mark: `zs-${z.state}` }))} caption="Σημεία: ζώνες αλιείας οστράκων." legend={legend}
-    note={noCoords.length > 0 ? `Εκτός χάρτη, χωρίς θέση στην πηγή: ${noCoords.join(', ')}.` : undefined} />
+<Home region={HOME} events={thermaikosEvents(now.toISOString())}>
+  <Scene slot="scene" scene={sc} places={cfg.places} alt="Ο Θερμαϊκός σε τρισδιάστατο σχέδιο, όπως φαίνεται από τον νότο: στο βάθος η Θεσσαλονίκη, αριστερά ο Όλυμπος."
+    zones={zs.map((z) => ({ name: z.name, lat: z.lat, lon: z.lon, mark: `zs-${z.state}` }))} caption="Ζώνες αλιείας οστράκων" legend={legend}
+    note={rest.length > 0 ? `Εκτός χάρτη, χωρίς θέση στην πηγή: ${rest.join(', ')}.` : undefined} />
+  <div slot="seen" id="s2">
+    <h2>Τι βλέπετε στον κόλπο</h2>
+    <p>Εικόνα του δορυφόρου Sentinel-2 της {fmtDate(sc.shotAt)}, πάνω σε ανάγλυφο και βυθό. Η στεριά είναι σχεδιασμένη {cfg.land_x} φορές ψηλότερη και ο βυθός {cfg.sea_x} φορές βαθύτερος. Δεν κάνει για ναυσιπλοΐα.</p>
+    {sc.client.field && <p>Οι γραμμές είναι άνεμος και βροχή από την ίδια πρόγνωση με την πρόταση του καιρού.</p>}
+    <p>Ήλιος και φεγγάρι στη θέση της ώρας. Τα φώτα της νύχτας δείχνουν πού έχει κτίρια, και το νερό κινείται για σχέδιο: δεν δείχνει κύμα.</p>
+    <p><a href={to('/map')}>Όλα τα σημεία στον χάρτη</a></p>
+    <p class="now-credit">{sceneCredit(sc.shotAt)} <a href={to('/data#licences')}>Οι άδειες</a></p>
+  </div>
 </Home>

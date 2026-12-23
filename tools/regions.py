@@ -27,7 +27,7 @@ GREECE = {"west": 19.0, "east": 30.0, "south": 34.0, "north": 42.0}
 
 # Υποχρεωτικά και προαιρετικά κλειδιά. Κλειδί εκτός λίστας = σφάλμα: ένα «statoin» δεν περνά για «δεν έχει σταθμό».
 NEEDS = {
-    "": ({"slug", "published", "name", "gen", "acc", "point", "map"}, set(TOPICS)),
+    "": ({"slug", "published", "name", "gen", "acc", "point", "map"}, {*TOPICS, "scene"}),
     "point": ({"label", "lat", "lon"}, set()),
     "map": ({"box", "coast", "towns"}, set()),
     "sea": ({"near", "pixel", "box"}, {"in_situ"}),
@@ -39,6 +39,9 @@ NEEDS = {
     "air.street": ({"id", "of"}, set()),
     "wave": ({"at", "note", "box", "area"}, set()),
     "shellfish": ({"authority"}, set()),
+    # Η τρισδιάστατη σκηνή της αρχικής (D-67). Προαιρετική: περιοχή χωρίς αυτήν δείχνει τον στατικό χάρτη.
+    "scene": ({"box", "land_x", "sea_x", "station", "pins", "places"}, set()),
+    "scene.station": ({"lat", "lon"}, set()),
 }
 
 
@@ -81,7 +84,7 @@ def problems(cfg: dict, slug: str) -> list[str]:
     p = cfg["point"]
     if not inside(p["lat"], p["lon"], GREECE):
         out.append("το σημείο αναφοράς είναι έξω από την Ελλάδα (lat και lon ανάποδα;)")
-    boxes = {"map.box": cfg["map"]["box"], "map.coast": cfg["map"]["coast"], **{f"{t}.box": cfg[t]["box"] for t in TOPICS if "box" in cfg.get(t, {})}}
+    boxes = {"map.box": cfg["map"]["box"], "map.coast": cfg["map"]["coast"], **{f"{t}.box": cfg[t]["box"] for t in (*TOPICS, "scene") if "box" in cfg.get(t, {})}}
     for name, b in boxes.items():
         if set(b) != {"west", "east", "south", "north"} or not (b["west"] < b["east"] and b["south"] < b["north"]):
             out.append(f"{name}: θέλει west < east και south < north")
@@ -99,6 +102,17 @@ def problems(cfg: dict, slug: str) -> list[str]:
         out.append("το sea.pixel είναι έξω από το sea.box")
     if "air" in cfg and (s := cfg["air"].get("street")) and s["id"] not in cfg["air"]["stations"]:
         out.append(f"ο σταθμός δρόμου {s['id']} δεν είναι στα air.stations")
+    if "scene" in cfg:
+        s, b = cfg["scene"], cfg["scene"]["box"]
+        if not (1 <= s["land_x"] <= 5 and 1 <= s["sea_x"] <= 60):
+            out.append("scene: η υπερύψωση θέλει 1–5 στη στεριά και 1–60 στον βυθό")
+        away = [x.get("name", "station") for x in (s["station"], *s["places"]) if not inside(x["lat"], x["lon"], b)]
+        away += [t for t, q in (("sea.pixel", cfg.get("sea", {}).get("pixel")),) if q and not inside(q["lat"], q["lon"], b)]
+        away += ["wave.area"] if "wave" in cfg and not all(inside(y, x, b) for x, y in cfg["wave"]["area"]) else []
+        if away:
+            out.append(f"έξω από το scene.box: {', '.join(away)}")
+        if missing := [t for t in TOPICS[:4] if t in cfg and not s["pins"].get(t)]:
+            out.append(f"scene.pins: λείπει η ετικέτα για {', '.join(missing)}")
     if "wave" in cfg:
         a, b = cfg["wave"]["area"], cfg["wave"]["box"]
         if len(a) < 3 or not all(inside(y, x, b) for x, y in a):

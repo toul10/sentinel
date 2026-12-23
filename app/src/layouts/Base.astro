@@ -40,7 +40,8 @@ const children = (href: string) => region.pages.filter((p) => p.parent === href)
   <!-- ΤΟ ΣΗΜΑ ΩΣ FAVICON. Ένα αρχείο SVG 684 B (384 B gz) εξυπηρετεί ΚΑΙ την καρτέλα ΚΑΙ τον
        header: ένα request, cached, καμία raster εκδοχή. Το `img-src 'self'` του CSP το δέχεται. -->
   <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-  <!-- Κανένα web font (docs/30 §11.3): system font stack, μηδέν εξωτερικά requests. -->
+  {/* Μία γραμματοσειρά, δική μας και μόνο για τίτλους (D-67, docs/30 §11.3). Προφορτώνεται, για να μην αλλάξει μορφή ο τίτλος μπροστά στα μάτια. */}
+  <link rel="preload" href="/fonts/commissioner-flair.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
   {/* Skip-link (docs/30 §11 Πληκτρολόγιο): ορατό μόνο στο focus. */}
@@ -48,10 +49,7 @@ const children = (href: string) => region.pages.filter((p) => p.parent === href)
   {!region.published && <p class="draft">Δοκιμαστική περιοχή. Δεν έχει δημοσιευτεί.</p>}
   <header class="site">
     <div class="wrap">
-      {/* ΣΗΜΑ + ΟΝΟΜΑ. Το σήμα ΔΕΝ αλλάζει ιεραρχία: μπαίνει ΜΕΣΑ στο ίδιο <b> που ήταν πάντα
-          η μάρκα, με το ίδιο μέγεθος γραμματοσειράς. Καμία ετικέτα, κανένα tagline — το
-          «Cleaner Seas. Brighter Tomorrows.» είναι υπόσχεση αποτελέσματος και μένει έξω,
-          ίδια κατηγορία με ό,τι έβγαλε το Sprint 1 από την οθόνη. */}
+      {/* ΣΗΜΑ + ΟΝΟΜΑ. Μύδι: ο οργανισμός που χρησιμοποιείται ως φύλακας (sentinel) των παράκτιων νερών. Κανένα tagline. */}
       <b class="brand"><img src="/mark.svg" width="28" height="28" alt="" />{NAME}</b>
       <nav class="site-nav" aria-label="Κύρια πλοήγηση">
         <ul>

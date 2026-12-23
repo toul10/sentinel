@@ -1695,6 +1695,70 @@
    ]
   },
   {
+   "id": "emodnet-bathymetry-dtm",
+   "name": "EMODnet Bathymetry DTM — υψόμετρα και βάθη για το ανάγλυφο της αρχικής",
+   "operator": "EMODnet Bathymetry / Ευρωπαϊκή Επιτροπή (DG MARE)",
+   "channel": "WCS `emodnet__mean`, χωρίς credentials",
+   "status": "held",
+   "origin_type": "derived",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 1/960° (~115 m) — στην αρχική αναδειγματοληπτημένο σε ~126 m, με ύψη ×3 και βάθη ×30",
+   "distance_km_ref": null,
+   "temporal": {
+    "start": null,
+    "end": null,
+    "resolution": "στατικό — έκδοση DTM 2024, και στη στεριά ενδιάμεσο της DTM 2022",
+    "timestamp_semantics": null
+   },
+   "variables": [
+    "βάθος (m)",
+    "υψόμετρο (m)"
+   ],
+   "licence": "CC BY 4.0 — «This data product was created by EMODnet (https://emodnet.ec.europa.eu/en/), and is owned by the EU and licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.»",
+   "local": {
+    "path": "data/external/scene/emodnet_mean.tif"
+   },
+   "caveats": [
+    "DOI 10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1",
+    "δεν κάνει για ναυσιπλοΐα — όρος του παραγωγού, και το γράφει η αρχική",
+    "μόνο σχέδιο: κανένας αριθμός βάθους ή υψομέτρου δεν τυπώνεται στο site",
+    "λάκκος ~160 m έξω από το Λιτόχωρο, ίδιος στις εκδόσεις 2020, 2022 και 2024 — ούτε κρίνεται ούτε σβήνεται (tools/scene/build_scene.py)",
+    "με το χέρι, όχι στην ανανέωση — tools/scene/build_scene.py"
+   ]
+  },
+  {
+   "id": "esa-worldcover-2021",
+   "name": "ESA WorldCover 2021 v200 — πού είναι θάλασσα και πού κτίρια, για το σχέδιο της αρχικής",
+   "operator": "ESA / WorldCover consortium (VITO)",
+   "channel": "Cloud-Optimized GeoTIFF (AWS Open Data, HTTPS range), χωρίς credentials",
+   "status": "held",
+   "origin_type": "satellite",
+   "domain": "land",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 10 m — διαβάζεται στα 40 m",
+   "distance_km_ref": null,
+   "temporal": {
+    "start": "2021-01-01",
+    "end": "2021-12-31",
+    "resolution": "ένας χάρτης για όλο το έτος",
+    "timestamp_semantics": null
+   },
+   "variables": [
+    "κατηγορία 80 (μόνιμα νερά)",
+    "κατηγορία 50 (δομημένες περιοχές)"
+   ],
+   "licence": "CC BY 4.0 — «© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium»",
+   "local": {
+    "path": "data/external/scene/worldcover_22.2_39.95_23.35_40.8.npy"
+   },
+   "caveats": [
+    "DOI 10.5281/zenodo.7254221",
+    "τα φώτα της νύχτας είναι οι δομημένες περιοχές, όχι μέτρηση φωτεινότητας",
+    "με το χέρι, όχι στην ανανέωση — tools/scene/build_scene.py"
+   ]
+  },
+  {
    "id": "copernicus-hr-oc-latest",
    "name": "Copernicus Marine — χρώμα νερού 100 m (θολότητα, αιωρούμενα, χλωροφύλλη από Sentinel-2), τελευταία έγκυρη παρατήρηση στον χάρτη",
    "operator": "CMEMS · παραγωγός HR-OC: Brockmann Consult, RBINS, VITO",

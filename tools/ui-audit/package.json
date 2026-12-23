@@ -1,0 +1,9 @@
+{
+  "name": "thermaikos-ui-audit",
+  "private": true,
+  "type": "module",
+  "description": "Screenshots of every public route (desktop 1440x1000, mobile 390x844) with the system Chrome — no browser download",
+  "dependencies": {
+    "playwright-core": "^1.63.0"
+  }
+}

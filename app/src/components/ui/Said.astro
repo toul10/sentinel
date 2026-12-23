@@ -1,0 +1,7 @@
+---
+/** Μία πρόταση, αυτούσια: η αρχή της μεγάλη, η στίξη ανάμεσα αόρατη (εκεί αλλάζει γραμμή), η συνέχεια. Χωρίς `lead`, σκέτη. */
+import { parts, type Conclusion } from '../../lib/reference/conclusions';
+const { c } = Astro.props as { c: Conclusion };
+const [lead, joint, rest] = parts(c);
+---
+{lead ? <Fragment><b class="cn-k">{lead}</b><span class="cn-j">{joint}</span>{rest}</Fragment> : c.text}

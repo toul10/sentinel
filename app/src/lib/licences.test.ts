@@ -30,7 +30,9 @@ test('κάθε πηγή του site έχει γραμμή, με την άδει�
     assert.ok(row, `χωρίς γραμμή: ${s.title}`);
     for (const id of s.registry) assert.ok(row![1].includes(reg.get(id)!.replace(/\s+/g, ' ').trim()), `${s.title}: η άδεια δεν είναι του μητρώου — «${row![1]}»`);
   }
-  assert.equal(rows.length, SOURCES.length + 2, 'οι πηγές, το υπόβαθρο του χάρτη και τα ύδατα κολύμβησης');
+  assert.equal(rows.length, SOURCES.length + 5, 'οι πηγές, ανάγλυφο, ακτή και φώτα της σκηνής, γραμματοσειρά, υπόβαθρο του χάρτη, ύδατα κολύμβησης');
+  for (const id of ['emodnet-bathymetry-dtm', 'esa-worldcover-2021']) assert.ok(rows.some((r) => r[1] === reg.get(id)), `η σκηνή χωρίς άδεια: ${id}`);
+  assert.ok(rows.some((r) => /Γραμματοσειρά/.test(r[0]) && /SIL Open Font License/.test(r[1])), 'η γραμματοσειρά χωρίς άδεια');
 });
 
 test('οι όροι που δεσμεύουν όποιον αναδημοσιεύει λέγονται δίπλα στην πηγή τους', () => {

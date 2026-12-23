@@ -396,9 +396,9 @@ const efLayer = ef ? {
 
     // ΣΤΕΡΙΑ ΚΑΙ ΘΑΛΑΣΣΑ ΞΕΧΩΡΙΖΟΥΝ (owner 2026-09-13). Θάλασσα = το φόντο του #map (CSS)· στεριά = πολύγωνο
     // OpenStreetMap με δικό του γέμισμα, και η ακτή = το περίγραμμά του. Γραφικό που χρειάζεται για να
-    // διαβαστεί ο χάρτης (WCAG 1.4.11): περίγραμμα --mut #4C6A72, αδιαφανές (4,67:1 στη θάλασσα).
+    // διαβαστεί ο χάρτης (WCAG 1.4.11): περίγραμμα --mut #4F5B78, αδιαφανές (4,67:1 στη θάλασσα).
     L.geoJSON(base.land, { interactive: false,
-      style: { color: '#4C6A72', weight: 1.2, opacity: 1, fill: true, fillColor: '#EFEBDF', fillOpacity: 1 } }).addTo(map);
+      style: { color: '#4F5B78', weight: 1.2, opacity: 1, fill: true, fillColor: '#EFEBDF', fillOpacity: 1 } }).addTo(map);
 
     // Κλειστό λεξιλόγιο — η αιτία φτάνει ΗΔΗ περασμένη από `reasonLabel()` στο build, όπως στον
     // πίνακα δίπλα. Δεύτερο λεξικό εδώ θα ήταν δεύτερη διατύπωση για το ίδιο πράγμα σε 200 px.

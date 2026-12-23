@@ -84,17 +84,17 @@ export type Availability = (typeof AVAILABILITY)[number];
 export const AVAIL: Record<Availability, {
   label: string; glyph: string; fg: string; bg: string | null; border: 'solid' | 'dashed'; gloss: string;
 }> = {
-  CURRENT:        { label: 'ΠΡΟΣΦΑΤΟ',             glyph: '◆', fg: '#06222B', bg: null,      border: 'solid',
+  CURRENT:        { label: 'ΠΡΟΣΦΑΤΟ',             glyph: '◆', fg: '#17203A', bg: null,      border: 'solid',
                     gloss: 'υπάρχει τιμή εντός του ορίου της πηγής' },
   STALE:          { label: 'ΠΑΛΙΟ',                glyph: '◇', fg: '#6B4E05', bg: '#FFF4D6', border: 'solid',
                     gloss: 'υπάρχει τιμή, πιο παλιά από το όριο της πηγής — πάντα με ημερομηνία' },
-  UNAVAILABLE:    { label: 'ΜΗ ΔΙΑΘΕΣΙΜΟ',         glyph: '○', fg: '#31525B', bg: null,      border: 'solid',
+  UNAVAILABLE:    { label: 'ΜΗ ΔΙΑΘΕΣΙΜΟ',         glyph: '○', fg: '#3F4E6B', bg: null,      border: 'solid',
                     gloss: 'αναμενόταν τιμή και δεν ήρθε — πάντα με λόγο' },
-  // ◐ = πηγή παρούσα, θέα κρυμμένη. Χωρίς fill: μετριέται στο χειρότερο έδαφος (--foam 7,25:1).
+  // ◐ = πηγή παρούσα, θέα κρυμμένη. Χωρίς fill: μετριέται στο χειρότερο έδαφος (--foam 6,99:1).
   NO_CURRENT_OBSERVATION:
                   { label: 'ΚΑΜΙΑ ΤΡΕΧΟΥΣΑ ΠΑΡΑΤΗΡΗΣΗ — η πηγή λειτουργεί', glyph: '◐', fg: '#3A4F7A', bg: null, border: 'solid',
                     gloss: 'το αρχείο της ημέρας ήρθε, αλλά σύννεφα, βροχή ή μάσκα ποιότητας κρύβουν το σημείο — δεν είναι βλάβη πηγής ούτε μηδέν' },
-  NOT_MEASURED:   { label: 'ΔΕΝ ΜΕΤΡΙΕΤΑΙ',         glyph: '—', fg: '#4C6A72', bg: null,      border: 'dashed',
+  NOT_MEASURED:   { label: 'ΔΕΝ ΜΕΤΡΙΕΤΑΙ',         glyph: '—', fg: '#4F5B78', bg: null,      border: 'dashed',
                     gloss: 'καμία πηγή του έργου δεν το μετρά' },
 };
 
@@ -111,13 +111,13 @@ export type Readiness = (typeof READINESS)[number];
 export const READY: Record<Readiness, {
   short: string; fg: string; edge: string; edgeStyle: 'solid' | 'dashed'; gloss: string;
 }> = {
-  READY:       { short: 'READY',                    fg: '#06222B', edge: '#06222B', edgeStyle: 'solid',
+  READY:       { short: 'READY',                    fg: '#17203A', edge: '#17203A', edgeStyle: 'solid',
                  gloss: 'η μέθοδος είναι έτοιμη· η δημόσια χρήση εξαρτάται από τα δεδομένα' },
-  SHADOW:      { short: 'SHADOW',                   fg: '#4C6A72', edge: '#4C6A72', edgeStyle: 'dashed',
+  SHADOW:      { short: 'SHADOW',                   fg: '#4F5B78', edge: '#4F5B78', edgeStyle: 'dashed',
                  gloss: 'τρέχει σε σκιά για έλεγχο, δεν δημοσιεύεται' },
-  RESEARCH:    { short: 'READY FOR MODEL RESEARCH', fg: '#4C6A72', edge: '#4C6A72', edgeStyle: 'solid',
+  RESEARCH:    { short: 'READY FOR MODEL RESEARCH', fg: '#4F5B78', edge: '#4F5B78', edgeStyle: 'solid',
                  gloss: 'υπάρχουν δεδομένα για έρευνα μοντέλου — όχι για δημόσια ένδειξη' },
-  DESCRIPTIVE: { short: 'DESCRIPTIVE ONLY',         fg: '#4C6A72', edge: '#C6D9D5', edgeStyle: 'solid',
+  DESCRIPTIVE: { short: 'DESCRIPTIVE ONLY',         fg: '#4F5B78', edge: '#CBD5E4', edgeStyle: 'solid',
                  gloss: 'περιγράφει τι μετρήθηκε· δεν στηρίζει μοντέλο' },
   BLOCKED:     { short: 'BLOCKED',                  fg: '#8E1F58', edge: '#8E1F58', edgeStyle: 'solid',
                  gloss: 'λείπει προϋπόθεση — η ετικέτα λέει ποια' },

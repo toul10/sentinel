@@ -22,7 +22,9 @@ const MAX_CHARS = 200;
 const NB = '\u00a0';
 
 export type Conclusion = {
-  topic: Topic; label: string; speaks: boolean; text: string; note: string; why: string[]; verdict: string;
+  topic: Topic; label: string; speaks: boolean; text: string;
+  /** Η αρχή της πρότασης που λέει ήδη το συμπέρασμα («Κύμα έως 1 m»): την ορίζει ο κανόνας που γράφει την πρόταση. Κενό: δεν ξεχωρίζει κάτι. */
+  lead: string; note: string; why: string[]; verdict: string;
   source: { word: string; name: string; url: string; when: string | null };
   /** Η ημέρα ή το run πίσω από την πρόταση — υπάρχει και όταν το θέμα σωπαίνει. */
   base: string | null;
@@ -54,18 +56,26 @@ export function parseConclusions(raw: unknown, now: Date, topics: readonly Topic
     if (!(s?.kind in SOURCE_EL) || !(s.kind in KIND_EL) || !s.name || !/^https:\/\//.test(s.url)) fail(`${topic}: πηγή χωρίς είδος, όνομα ή σύνδεσμο`);
     const source = { word: KIND_EL[s.kind], name: s.name, url: s.url, when: base && `${WHEN[topic]} ${fmtDay(athens(base).date).replace(' ', NB)}` };
     const out = (speaks: boolean, text: string, why: string[]): Conclusion =>
-      ({ topic, label: TOPIC_EL[topic], speaks, text, note: speaks ? x.note : '', why, verdict: speaks ? x.verdict : 'silent', source, base, validUntil: until,
+      ({ topic, label: TOPIC_EL[topic], speaks, text, lead: speaks ? x.lead : '', note: speaks ? x.note : '', why, verdict: speaks ? x.verdict : 'silent', source, base, validUntil: until,
         since: speaks && /^\d{4}-\d\d-\d\d$/.test(x.values?.since ?? '') ? x.values.since : null });
     if (x.silent) {
       if (!x.reason) fail(`${topic}: σιωπή χωρίς αιτία`);
       return out(false, `Χωρίς πρόταση: ${x.reason}.`, []);
     }
     if (!x.sentence || x.sentence.length > MAX_CHARS || !x.evidence || !base) fail(`${topic}: πρόταση χωρίς τεκμήριο ή πολύ μεγάλη`);
+    // Η σελίδα δείχνει την αρχή μεγάλη και τη συνέχεια από κάτω: αν δεν είναι κομμάτι της ίδιας πρότασης, κάτι θα χανόταν ή θα γραφόταν δύο φορές.
+    if (typeof x.lead !== 'string' || !x.sentence.startsWith(x.lead)) fail(`${topic}: το lead «${x.lead}» δεν είναι η αρχή της πρότασης`);
     // Μόνο το επίσημο καθεστώς δεν λήγει: ισχύει ως την επόμενη πράξη. Κάθε άλλη πρόταση χωρίς ώρα λήξης σπάει το build.
     if (until === null && topic !== 'shellfish') fail(`${topic}: πρόταση χωρίς ώρα λήξης`);
     if (until !== null && Date.parse(until) <= now.getTime()) return out(false, EXPIRED, []);
     return out(true, x.sentence, [x.evidence, x.note, until ? `Ισχύει ως ${fmtLocal(until)}.` : 'Ισχύει ως την επόμενη απόφαση.'].filter(Boolean));
   });
+}
+
+/** Η πρόταση σε τρία κομμάτια που ξαναδίνουν ακριβώς την πρόταση: αρχή, στίξη ανάμεσα, συνέχεια. */
+export function parts(c: Pick<Conclusion, 'text' | 'lead'>): [lead: string, joint: string, rest: string] {
+  const tail = c.text.slice(c.lead.length), joint = c.lead ? /^[,:]?\s*/.exec(tail)![0] : '';
+  return [c.lead, joint, tail.slice(joint.length)];
 }
 
 export const conclusions = (now: Date, r: Region): Conclusion[] => parseConclusions(read(r), now, r.topics);

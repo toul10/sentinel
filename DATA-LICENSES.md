@@ -47,6 +47,8 @@
 - `app/src/components/ui/EvidenceDrawer.astro`
 - `app/src/components/ui/HeroMap.astro`
 - `app/src/components/ui/MiniMap.astro`
+- `app/src/components/ui/Said.astro`
+- `app/src/components/ui/Scene.astro`
 - `app/src/layouts/Base.astro`
 - `app/src/lib/a11y.test.ts`
 - `app/src/lib/badge.test.ts`
@@ -86,7 +88,10 @@
 - `app/src/lib/claims/numparse.mjs`
 - `app/src/lib/claims/readers.mjs`
 - `app/src/lib/claims/registry.mjs`
-- `app/src/lib/reference/* (46 αρχεία)`
+- `app/src/lib/reference/* (48 αρχεία)`
+- `app/src/lib/scene/gulf.js`
+- `app/src/lib/scene/load.js`
+- `app/src/lib/scene/page.js`
 - `app/src/lib/ui/changes.test.ts`
 - `app/src/lib/ui/changes.ts`
 - `app/src/lib/ui/episodes.ts`
@@ -219,8 +224,15 @@
 - `tools/noaa/icoads_discover.py`
 - `tools/noaa/update.py`
 - `tools/openmeteo/fetch_archive.py`
+- `tools/scene/build_scene.py`
+- `tools/scene/fetch_field.py`
+- `tools/scene/fetch_field_test.py`
+- `tools/scene/poster.mjs`
+- `tools/scene/requirements.txt`
 - `tools/sentinel2/fetch_s2_latest.py`
 - `tools/sentinel2/requirements.txt`
+- `tools/ui-audit/package-lock.json`
+- `tools/ui-audit/package.json`
 
 ## Κείμενα και κατάλογοι του έργου
 
@@ -307,6 +319,7 @@
 
 Η άδεια αφορά τα δεδομένα. Το δωρεάν API, από όπου τα παίρνουν τα εργαλεία, είναι **μόνο για μη εμπορική χρήση**.
 
+- `app/public/scene/thermaikos-field.json`
 - `data/derived/weather_forecast.json`
 - `data/derived/saronikos/weather_forecast.json`
 
@@ -331,6 +344,39 @@
 - `app/public/sat/s2frame-20261213-1400.webp`
 - `app/public/sat/s2frame-20261213-2800.webp`
 - `data/derived/sentinel2_latest.json`
+
+## Η σκηνή της αρχικής: ανάγλυφο, βυθός, ακτή, εικόνα
+
+**Άδεια:** CC BY 4.0 για τα δύο πρώτα, Legal notice on the use of Copernicus Sentinel Data για την εικόνα
+
+**Αναφορά:** This data product was created by EMODnet (https://emodnet.ec.europa.eu/en/), and is owned by the EU and licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license. DOI 10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1 · © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium · Contains modified Copernicus Sentinel data 2026
+
+Σχέδιο με μεγαλωμένα ύψη και βάθη: **δεν κάνει για ναυσιπλοΐα**. `relief` είναι το EMODnet, `mask` το WorldCover, `skin` η δορυφορική εικόνα, `still` και τα τρία μαζί. Τα φτιάχνουν τα `build_scene.py` και `poster.mjs` στο `tools/scene/`.
+
+- `app/public/scene/thermaikos-at-air.webp`
+- `app/public/scene/thermaikos-at-sea.webp`
+- `app/public/scene/thermaikos-at-wave.webp`
+- `app/public/scene/thermaikos-at-weather.webp`
+- `app/public/scene/thermaikos-mask-l.webp`
+- `app/public/scene/thermaikos-mask-s.webp`
+- `app/public/scene/thermaikos-relief-l.bin`
+- `app/public/scene/thermaikos-relief-s.bin`
+- `app/public/scene/thermaikos-skin-l.webp`
+- `app/public/scene/thermaikos-skin-s.webp`
+- `app/public/scene/thermaikos-still-tall.webp`
+- `app/public/scene/thermaikos-still-wide.webp`
+- `data/derived/scene.json`
+
+## Commissioner: η γραμματοσειρά των τίτλων
+
+**Άδεια:** SIL Open Font License 1.1
+
+**Αναφορά:** Copyright 2019 The Commissioner Project Authors (https://github.com/kosbarts/Commissioner)
+
+Κομμένη στα ελληνικά και λατινικά γράμματα που χρησιμοποιεί το site. Η άδεια είναι δίπλα της, στο `OFL.txt`.
+
+- `app/public/fonts/OFL.txt`
+- `app/public/fonts/commissioner-flair.woff2`
 
 ## OpenStreetMap: ακτογραμμή και οικισμοί
 

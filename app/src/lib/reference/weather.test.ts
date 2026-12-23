@@ -38,8 +38,8 @@ test('η γραμμή της πρότασης: «έως 4» στο τέλος τ
   const hours = Array.from({ length: 24 }, (_, i) => ({ at: new Date(Date.UTC(2026, 0, 1, i)).toISOString(), wind: 3, rain: 0 }));
   const y = (upto: number, claim: string, wind = 3) => {
     const svg = windChart(hours.map((h) => ({ ...h, wind })), { upto, claim }, { title: 't', desc: 'd' });
-    const ref = Number(/y1="([\d.]+)%" y2="[\d.]+%" stroke="#4C6A72"/.exec(svg)![1]);
-    const grid = [...svg.matchAll(/y1="([\d.]+)%" y2="[\d.]+%" stroke="#D5E2DF"/g)].map((m) => Number(m[1]));
+    const ref = Number(/y1="([\d.]+)%" y2="[\d.]+%" stroke="#4F5B78"/.exec(svg)![1]);
+    const grid = [...svg.matchAll(/y1="([\d.]+)%" y2="[\d.]+%" stroke="#D8E0EF"/g)].map((m) => Number(m[1]));
     return grid.indexOf(ref);       // 0 = μηδέν, k = η αρχή της βαθμίδας k
   };
   assert.equal(y(4, 'έως 4 μποφόρ'), 5);

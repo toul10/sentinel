@@ -91,7 +91,7 @@ const chart = (() => {
   const ticks = Array.from({ length: top / 20 + 1 }, (_, i) => i * 20);
 
   const grid = ticks.map((t) =>
-    `<line x1="0" x2="100%" y1="${S.Y(y(t))}" y2="${S.Y(y(t))}" stroke="#C6D9D5" stroke-width="0.8"/>` +
+    `<line x1="0" x2="100%" y1="${S.Y(y(t))}" y2="${S.Y(y(t))}" stroke="#CBD5E4" stroke-width="0.8"/>` +
     text('0', S.Y(y(t)), String(t), { anchor: 'end', dx: -6, dy: '.35em' }),
   ).join('');
 
@@ -145,7 +145,7 @@ const chart = (() => {
     titleId: 'pm-t', title, describedBy: 'pm-txt pm-tbl',
     gutter: { l: L, r: R, t: T, b: B }, height: ph,
     body: grid + bars
-      + `<line x1="0" x2="100%" y1="${S.Y(y(0))}" y2="${S.Y(y(0))}" stroke="#C6D9D5" stroke-width="1"/>`
+      + `<line x1="0" x2="100%" y1="${S.Y(y(0))}" y2="${S.Y(y(0))}" stroke="#CBD5E4" stroke-width="1"/>`
       + labels,
   });
 })();
@@ -657,7 +657,7 @@ const lastWord = partialScopes.length > 0 ? `, το ${partialYears.map((p) => p.
   .guard{margin:14px 0 0;padding:12px 16px 12px 8px;background:var(--paper);border:1px solid var(--line); border-left:4px solid var(--deep);border-radius:5px;font-size:14px;line-height:1.55}
   .guard ol{margin:8px 0 0;padding-left:22px}
   .guard li{margin:6px 0}
-  .neg{margin:12px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line); border-left:4px solid #8A9AA0;border-radius:5px;font-size:14px;line-height:1.55}
+  .neg{margin:12px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line); border-left:4px solid #8E98AA;border-radius:5px;font-size:14px;line-height:1.55}
   .neg p{margin:0 0 8px}
   .neg ol{margin:0 0 8px;padding-left:22px}
   .neg li{margin:6px 0}
@@ -673,7 +673,7 @@ const lastWord = partialScopes.length > 0 ? `, το ${partialYears.map((p) => p.
   table.mon{margin-top:6px;font-size:13px}
   table.mon th,table.mon td{padding:5px 8px}
   table tr.dim td{color:var(--mut)}
-  table tr.hit td{background:#F7FAF9;font-weight:600}
+  table tr.hit td{background:#F5F7FB;font-weight:600}
   td.meth{color:var(--mut);font-size:12.5px;white-space:nowrap}
   .nd{color:var(--mut);font-style:italic;font-size:12.5px}
 </style>

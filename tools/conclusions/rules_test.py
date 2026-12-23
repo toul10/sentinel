@@ -158,18 +158,18 @@ R.sea_verdict = real
 
 # ── T6 ──
 w = keep(forecast("weather", NOW - H(5), speed=[3.0] * 40 + [13.0] + [3.0] * 55, direction=350.0, rain=[0.0] * 30 + [6.0] + [0.0] * 65))
-check(w["sentence"] == "Βόρειος άνεμος 8 μποφόρ ή περισσότερο στο αεροδρόμιο, με βροχή, ως και την Παρασκευή 25/12.", f"T6 {w['sentence']}")
+check(w["sentence"] == "Βόρειος άνεμος 8 μποφόρ ή περισσότερο, με βροχή, στο αεροδρόμιο, ως και την Παρασκευή 25/12.", f"T6 {w['sentence']}")
 w = keep(forecast("weather", NOW - H(5)))
-check(w["sentence"] == "Άνεμος έως 4 μποφόρ στο αεροδρόμιο, χωρίς βροχή, ως και την Παρασκευή 25/12.", f"T6 {w['sentence']}")
+check(w["sentence"] == "Άνεμος έως 4 μποφόρ, χωρίς βροχή, στο αεροδρόμιο, ως και την Παρασκευή 25/12.", f"T6 {w['sentence']}")
 past = keep(forecast("weather", NOW - H(5), speed=[20.0] * 16 + [3.0] * 80))
 check(past["values"]["beaufort_upto"] == 4, "T6 ώρες που πέρασαν μπήκαν στο «έως»")
 a = keep(forecast("air", NOW - H(17), no2=61.0))
-check(a["sentence"].startswith("Στη χειρότερη ώρα «κακή» ποιότητα ή χειρότερη, κυρίως από διοξείδιο του αζώτου (NO₂), ως και"), f"T6 {a['sentence']}")
+check(a["sentence"].startswith("«Κακή» ποιότητα ή χειρότερη στη χειρότερη ώρα, κυρίως από διοξείδιο του αζώτου (NO₂), ως και"), f"T6 {a['sentence']}")
 a = keep(forecast("air", NOW - H(17), pm10=50.0, dust=30.0))
 check("σωματίδια (PM10), και το μοντέλο δείχνει σκόνη από την έρημο" in a["sentence"], f"T6 {a['sentence']}")
 check("σκόνη" not in keep(forecast("air", NOW - H(17), pm10=50.0, dust=19.0))["sentence"], "T6 σκόνη κάτω από το 40 % των PM10")
 check("ή χειρότερη" not in keep(forecast("air", NOW - H(17), no2=151.0))["sentence"], "T6 «εξαιρετικά κακή ή χειρότερη»: δεν υπάρχει χειρότερη")
-check("Κατά το μοντέλο «καλή»" in keep(forecast("air", NOW - H(17)))["sentence"], "T6 η καλή ζώνη δεν λέει ποιος την κρίνει")
+check(keep(forecast("air", NOW - H(17)))["lead"] == "«Καλή» ποιότητα κατά το μοντέλο", "T6 η καλή ζώνη δεν λέει ποιος την κρίνει, ούτε στα μεγάλα γράμματα")
 v = keep(forecast("wave", NOW - H(17), wave=[0.36] * 95 + [9.0]))
 check(v["sentence"] == "Κύμα έως 1 m στον έξω κόλπο, ως και την Παρασκευή 25/12.", f"T6 {v['sentence']}")
 check("ψηλό" in keep(forecast("wave", NOW - H(17), wave=1.3))["sentence"], "T6 ψηλό κύμα χωρίς σήμανση")
@@ -250,7 +250,7 @@ OURS = re.compile(r"Θερμαϊκ|Θεσσαλονίκ|Νέα Παραλία|α
 for r in away:
     text = " ".join(str(r.get(k) or "") for k in ("sentence", "note", "evidence", "reason"))
     check(not r["silent"] and not OURS.search(text), f"T8 {r['topic']}: {OURS.search(text)} στο «{text[:110]}»")
-check(away[1]["sentence"].startswith("Άνεμος έως 2 μποφόρ στο Ψ"), f"T8 η διόρθωση του Θερμαϊκού μπήκε σε άλλη περιοχή: {away[1]['sentence']}")
+check(away[1]["sentence"].startswith("Άνεμος έως 2 μποφόρ, χωρίς βροχή, στο Ψ"), f"T8 η διόρθωση του Θερμαϊκού μπήκε σε άλλη περιοχή: {away[1]['sentence']}")
 check("ψηλό" not in away[3]["sentence"], f"T8 «ψηλό» με το όριο του Θερμαϊκού: {away[3]['sentence']}")
 check(away[2]["note"] == "Μοντέλο για κελί 10 km.", f"T8 σταθμός δρόμου που δεν υπάρχει: {away[2]['note']}")
 check(forecast("weather", NOW - H(5), place=P8, cal=C8)["silent"], "T8 κελί του Θερμαϊκού με τη διόρθωση άλλης περιοχής")
@@ -267,6 +267,9 @@ for r in said:
     check("κολύμβ" not in text.replace("Δεν αφορά κολύμβηση.", ""), f"T6 {r['topic']}: μιλά για κολύμβηση")
     if not r["silent"]:
         check(r["evidence"] and r["base_time"] and len(r["sentence"]) <= 150 and "  " not in r["sentence"], f"T6 {r['topic']}: πρόταση {len(r['sentence'])} χαρακτήρων ή χωρίς τεκμήριο")
+        # Η ουσία (D-67) είναι ΑΡΧΗ της πρότασης, ποτέ δεύτερο κείμενο: ό,τι γράφεται μεγάλο δεν λέει κάτι που δεν λέει η πρόταση.
+        check(r["sentence"].startswith(r["lead"]) and len(r["lead"]) <= 60 and not r["lead"].endswith((",", ":", " ")), f"T6 {r['topic']}: ουσία «{r['lead']}»")
+        check(bool(r["lead"]) or r["verdict"] == "unknown", f"T6 {r['topic']}: πρόταση χωρίς ουσία")
         check(not re.search(r"\d\.\d", text), f"T6 {r['topic']}: τελεία αντί για κόμμα — {text[:90]}")
         check(not re.search(r"\d (°C|m|km|μποφόρ)\b", text), f"T6 {r['topic']}: η μονάδα μπορεί να κοπεί σε άλλη γραμμή — {text[:90]}")
 

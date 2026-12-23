@@ -26,6 +26,8 @@ type Config = {
   air?: { box: MapBox; city: string; stations: Record<string, string>; stations_of: string; street?: { id: string; of: string } };
   wave?: { at: string; note: string; box: MapBox; area: [number, number][] };
   shellfish?: { authority: string };
+  /** Η τρισδιάστατη σκηνή της αρχικής (D-67). Περιοχή χωρίς αυτήν δείχνει τον στατικό χάρτη. */
+  scene?: { box: MapBox; land_x: number; sea_x: number; station: LatLon; pins: Partial<Record<Topic, string>>; places: (LatLon & { name: string; big: boolean })[] };
 };
 export type Region = Config & {
   home: boolean; topics: Topic[]; pages: Page[];

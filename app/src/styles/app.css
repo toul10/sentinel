@@ -1,67 +1,36 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════
-   SENTINEL — ΤΟ ΣΥΣΤΗΜΑ
-   Ένα σύστημα, εννέα σελίδες (`docs/design/IDENTITY.md`). Κάθε σελίδα το εφαρμόζει· καμία δεν
-   το ξαναεφευρίσκει. Ό,τι χρειάζονται δύο σελίδες ζει ΕΔΩ, όχι σε scoped <style> της μίας.
+   SENTINEL — ΤΟ ΣΥΣΤΗΜΑ (`docs/design/IDENTITY.md`, D-67). Ό,τι χρειάζονται δύο σελίδες ζει ΕΔΩ.
 
-   Η ΙΔΕΑ ΕΙΝΑΙ Η ΑΠΟΣΤΑΣΗ. Κάθε αριθμός αυτού του site κάθεται σε γνωστή απόσταση από το νερό:
-   τα όργανα τρίτων λίγα χιλιόμετρα μακριά, ο δορυφόρος στα 409 m, το μοντέλο στα 19,5 km. Μέχρι
-   σήμερα η απόσταση γραφόταν ως πρόζα επιφύλαξης δίπλα σε κάθε τιμή. Εδώ γίνεται **ράγα στο
-   αριστερό άκρο** (§Η), με **πυκνότητα** που πέφτει όσο η πηγή απομακρύνεται. Μία ράγα λέει
-   ό,τι έλεγαν τρεις προτάσεις επιφύλαξης.
+   Η ΙΔΕΑ: ο κόλπος είναι το αντικείμενο, και κάθε πρόταση έχει θέση πάνω του. Η σκηνή της αρχικής είναι το ένα τολμηρό πράγμα·
+   όλα γύρω της μένουν ήσυχα. Χρώματα από το μύδι, τον οργανισμό που χρησιμοποιείται παντού ως φύλακας (sentinel) των παράκτιων νερών:
+   κέλυφος (--ink), σεντέφι (--foam), σάρκα (--flesh).
 
-   ΤΡΙΑ ΑΠΑΡΑΒΑΤΑ ΠΟΥ ΕΠΙΒΑΛΛΟΥΝ ΦΥΛΑΚΕΣ, ΟΧΙ ΚΑΛΗ ΘΕΛΗΣΗ:
-     • Μηδέν client JS, καμία web font — μηδέν εξωτερικά requests (`30` §11.3).
-     • Κάθε χρώμα φέρει **μετρημένο** λόγο αντίθεσης σε σχόλιο: ≥4,5:1 κείμενο (WCAG 1.4.3),
-       ≥3:1 focus ring και μη-κειμενικά (1.4.11). Φύλακας: `a11y.test.ts`, `design.test.ts`.
-     • Στα 320 px δεν σέρνεται ΠΟΤΕ το body (1.4.10). Ό,τι δεν χωράει κυλά μέσα στο δικό του
-       container (`.tw`, `.chart`) ή τυλίγεται (`flex-wrap`). Καμία δήλωση `white-space:nowrap`
-       σε στοιχείο που περιέχει πρόζα.
+   ΤΙ ΕΠΙΒΑΛΛΟΥΝ ΦΥΛΑΚΕΣ, ΟΧΙ ΚΑΛΗ ΘΕΛΗΣΗ:
+     • Μηδέν εξωτερικά requests. Μία γραμματοσειρά, δική μας, μόνο για τίτλους. JS μόνο όπου το γράφει ο προϋπολογισμός.
+     • ΟΙ ΑΝΤΙΘΕΣΕΙΣ ΔΕΝ ΓΡΑΦΟΝΤΑΙ ΣΕ ΣΧΟΛΙΑ: τις υπολογίζει το `design.test.ts` από τα ίδια τα hex, σε κάθε build.
+     • Στα 320 px δεν σέρνεται ΠΟΤΕ το body (1.4.10). Ό,τι δεν χωράει κυλά στο δικό του container ή τυλίγεται.
    ═══════════════════════════════════════════════════════════════════════════════════════════ */
 
 /* ── Α. TOKENS ──────────────────────────────────────────────────────────────────────────────
-   ΧΡΩΜΑ — από το νερό του μυχού, όχι από «ωκεανό». Ο μυχός είναι υφάλμυρος, θολός, με φερτά
-   των τριών ποταμών. Κανένα gradient, καμία σκιά: η ιεραρχία βγαίνει από επιφάνεια και βάρος.
-
-   --teal σκούρυνε 2026-09-11 (`24` §2.39): το #137F8E δίνει 4,20:1 πάνω στο --foam,
-   κάτω από το 4,5:1 του WCAG 1.4.3 — και το --foam ΕΙΝΑΙ το background του body, άρα
-   κάθε σύνδεσμος πρόζας απέτυχε. Το #0F6C79 δίνει 5,43:1 σε foam και 6,10:1 σε λευκό. */
+   --gulf = σύνδεσμοι και ενέργειες. --flesh = πού βρίσκεσαι και τι πάτησες, ποτέ κατάσταση ή προειδοποίηση.
+   --mark (κεχριμπαρί) ΜΟΝΟ για ενεργό περιορισμό ή στοιχείο που άργησε. */
 :root{
-  --ink:#06222B; --deep:#0C3D4C; --teal:#0F6C79; --teal-lt:#2FA6AF; --shoal:#8FC3BC;
-  --foam:#EDF3F1; --paper:#fff; --chloro:#6F9E2A; --anomaly:#BE2F79; --mark:#E5A82E;
-  --tx:#06222B; --mut:#4C6A72; --line:#C6D9D5;
+  --ink:#17203A; --deep:#23365F; --gulf:#175A8C; --flesh:#F2803B; --shoal:#A9BCE0;
+  --foam:#E9EEF6; --paper:#fff; --anomaly:#BE2F79; --mark:#E5A82E;
+  --tx:#17203A; --mut:#4F5B78; --line:#CBD5E4;
   /* Δευτερεύον έδαφος: η επιφάνεια που δηλώνει «δεν υπάρχει τιμή εδώ» χωρίς να γίνει γκρι κενό. */
-  --sand:#F7FAF9;
+  --sand:#F5F7FB;
 
-  /* ΔΥΟ ΧΡΩΜΑΤΑ ΑΠΟΣΤΑΣΗΣ, ΚΑΙ ΜΟΝΟ ΓΙ' ΑΥΤΟ (IDENTITY «Χρώμα»).
-     --silt = φερτά ποταμών· σημαίνει ΜΟΝΤΕΛΟ, δηλαδή τη μεγαλύτερη απόσταση (19,5 km).
-     ΜΕΤΡΗΜΕΝΟ: #8A5A22 δίνει **5,24:1** σε --foam, **5,89:1** σε --paper, **5,61:1** σε --sand
-     — πάνω από το 4,5:1 του 1.4.3 ακόμη κι αν κάποτε γίνει χρώμα κειμένου, και πολύ πάνω από
-     το 3:1 του 1.4.11 που είναι ό,τι χρειάζεται μια ράγα.
-     --orbit = ο δορυφόρος (409 m). Είναι ΤΟ ΙΔΙΟ hex με το chip `.tag.sat` των σελίδων, ώστε
-     ράγα και chip να μη λένε διαφορετικά πράγματα. ΜΕΤΡΗΜΕΝΟ: #2C5670 → **6,99:1** σε --foam,
-     **7,86:1** σε --paper, **7,48:1** σε --sand. */
-  --silt:#8A5A22; --orbit:#2C5670;
+  /* ΧΡΩΜΑΤΑ ΠΗΓΗΣ, ΚΑΙ ΜΟΝΟ ΓΙ' ΑΥΤΟ: ίδια σε ετικέτες, ράγες και γραφήματα (`badge.ts`). --teal μέτρηση τρίτου μέσα στο νερό ·
+     --orbit δορυφόρος · --silt μοντέλο. Δεν άλλαξαν με το D-67: όποιος έμαθε ότι το καφέ είναι μοντέλο, το βρίσκει ίδιο. */
+  --teal:#0F6C79; --orbit:#2C5670; --silt:#8A5A22;
 
-  /* ΔΥΟ TOKENS ΠΟΥ ΔΕΙΓΜΑΤΙΣΤΗΚΑΝ ΑΠΟ ΤΙΣ ΙΔΙΕΣ ΤΙΣ ΦΩΤΟΓΡΑΦΙΕΣ (2026-09-12).
-     Η παλέτα λεγόταν πάντα «από το νερό του μυχού». Τώρα υπάρχουν φωτογραφίες της άνθισης στη
-     Νέα Παραλία (`app/public/photo/`, δικές μας) και ο ισχυρισμός ΜΕΤΡΗΘΗΚΕ αντί να ειπωθεί:
-     δειγματοληψία περιοχών με PIL έδωσε βαθύ νερό **#185353 / #2E657C** (απόχρωση 180°–198°) και
-     άνθιση **#AB8558 / #B89269** (απόχρωση 31°–32,5°). Τα υπάρχοντα tokens κάθονταν ήδη πάνω τους:
-     --teal #0F6C79 είναι 186°, --silt #8A5A22 είναι 31,6°, --ink #06222B είναι 196°. Δηλαδή η
-     ταυτότητα ΔΕΝ αλλάζει — αποκτά τεκμήριο, και δύο τόνους που της έλειπαν.
-
-     --bay = δεύτερο σκοτεινό επίπεδο, ανάμεσα στο --ink του header και στο φως του main. Χωρίς
-     αυτό η ζώνη του hero και το header γίνονταν ΕΝΑ μαύρο ορθογώνιο ύψους μισής οθόνης.
-     ΜΕΤΡΗΜΕΝΟ: #0D3B49 έναντι --ink **1,37:1** — τονικό σκαλί που φαίνεται χωρίς να γίνει ρίγα.
-     Πάνω του: #E9F3F1 **10,67:1** · #CFE2E0 **8,98:1** · #8FB3B7 **5,35:1** · --mark **5,73:1**.
-     --silt-lt = η ώχρα της άνθισης όπως φωτίζεται στο μεσημέρι (δείγμα #C8AE9B). Χρησιμοποιείται
-     ΜΟΝΟ σε σκοτεινό έδαφος. ΜΕΤΡΗΜΕΝΟ: **7,85:1** σε --ink, **5,74:1** σε --bay — και τα δύο
-     πάνω από το 4,5:1 του 1.4.3, δηλαδή επιτρέπεται και ως κείμενο, όχι μόνο ως γραμμή. */
-  --bay:#0D3B49; --silt-lt:#C8AE9B;
+  /* --bay = δεύτερο σκοτεινό επίπεδο, μόνο για ό,τι κάθεται πάνω στο --ink. --silt-lt = ώχρα για σκοτεινό έδαφος. */
+  --bay:#24305A; --silt-lt:#C8AE9B;
 
   /* ΚΛΙΜΑΚΑ ΤΥΠΟΓΡΑΦΙΑΣ — λόγος ~1,22, οκτώ βαθμίδες, καμία ενδιάμεση τιμή στο χέρι.
-     Καμία web font: η προσωπικότητα βγαίνει από ΚΛΙΜΑΚΑ και ΔΟΜΗ, όχι από τη μορφή των
-     γραμμάτων — και το system stack είναι το μόνο με εγγυημένα ελληνικά glyphs. */
+     Τίτλοι και αρχή κάθε πρότασης: Commissioner με γεμάτο flair (`--disp`), σχεδιασμένο πρώτα στα ελληνικά. Σώμα: system stack. */
+  --disp:Flair,"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;
   --t-1:11.5px;  /* chips, micro-ετικέτες */
   --t-2:13px;    /* meta, caption, σημείωση κάρτας */
   --t-3:14.5px;  /* δευτερεύον σώμα: πίνακες, επιφυλάξεις */
@@ -84,10 +53,13 @@
      `66ch` → **76 χαρακτήρες**, `61ch` → **76**, `54ch` → **~68**. Ο λόγος είναι 1,27 και όχι 1. */
   --measure:54ch;
 
+  --edge:clamp(16px,2.8vw,40px); /* απόσταση από την άκρη της οθόνης, ίδια σε header, σκηνή και απαντήσεις */
   --r:6px;         /* μία ακτίνα, όχι μία ανά στοιχείο */
   --rail:4px;      /* πλάτος ράγας απόστασης — βλ. §Η */
 }
 
+/* Commissioner (SIL OFL, `public/fonts/OFL.txt`), κομμένο σε ελληνικά και λατινικά, βάρη 500–800. */
+@font-face{font-family:Flair;src:url(/fonts/commissioner-flair.woff2) format("woff2");font-weight:500 800;font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;background:var(--foam);color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
@@ -95,21 +67,14 @@ body{margin:0;background:var(--foam);color:var(--tx);
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
   /* Ένα URL ή ένα product id χωρίς break opportunity δεν επιτρέπεται να σύρει τη σελίδα (1.4.10). */
   overflow-wrap:break-word}
-a{color:var(--teal)}
+a{color:var(--gulf)}
 a:hover{color:var(--deep)}
 
-/* Ορατό focus ring 2 px (docs/30 §11) και skip-link που εμφανίζεται μόνο με πληκτρολόγιο.
-   ΧΡΩΜΑ ΑΛΛΑΞΕ 2026-09-11 (`24` §2.39). Ήταν `--mark #E5A82E`. Μετρημένοι λόγοι αντίθεσης:
-   έναντι --foam **1,87:1**, έναντι λευκού **2,11:1** — και τα δύο κάτω από το **3:1** που
-   απαιτεί το WCAG 1.4.11 για μη-κειμενικό περιεχόμενο. Δηλαδή το ring ΥΠΗΡΧΕ αλλά ήταν
-   πρακτικά αόρατο σε κάθε φωτεινή επιφάνεια — σε όλο το `main` και το footer.
-   Το --ink δίνει 14,70:1 σε foam και 16,52:1 σε λευκό. Στο σκούρο header μένει το --mark,
-   που εκεί δίνει 7,84:1. */
+/* Ορατό focus ring 2 px (docs/30 §11) και skip-link που εμφανίζεται μόνο με πληκτρολόγιο. Σκούρο στο φως, πορτοκαλί στο σκούρο. */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-header.site :focus-visible{outline-color:var(--mark)}
-/* Η ζώνη επικεφαλίδας (--bay) είναι το δεύτερο σκούρο έδαφος με εστιάσιμο στοιχείο (η διαδρομή του
-   /status, /open-data): --ink εκεί = 1,37:1, αόρατο. --mark σε --bay = 5,73:1 (WCAG 1.4.11). */
-.phead :focus-visible{outline-color:var(--mark)}
+header.site :focus-visible{outline-color:var(--flesh)}
+
+.phead :focus-visible{outline-color:var(--flesh)}
 .skip{position:absolute;left:-999px;top:8px;z-index:10;background:var(--ink);color:#fff;
   padding:var(--s-3) var(--s-4);border-radius:var(--r);font-size:var(--t-3);text-decoration:none;
   font-weight:600}
@@ -135,9 +100,10 @@ main p,main li,main blockquote,main dd{max-width:var(--measure)}
 .card p,.card li,td p,td li,th p,.chart p,.raillegend li,.raillegend p{max-width:none}
 
 /* ── Γ. HEADER ΚΑΙ ΠΛΟΗΓΗΣΗ ───────────────────────────────────────────────────────────────── */
-header.site{background:var(--ink);color:#E9F3F1;padding:var(--s-4) 0 var(--s-4)}
-header.site .wrap{display:flex;align-items:center;gap:var(--s-6);flex-wrap:wrap}
-header.site b{font-size:var(--t-5);letter-spacing:-.02em;line-height:1.2}
+header.site{background:var(--ink);color:#FFFFFF;padding:var(--s-2) 0}
+header.site .wrap{display:flex;align-items:center;gap:var(--s-2) var(--s-6);flex-wrap:wrap;max-width:none;padding-inline:var(--edge)}
+header.site b{font:700 24px/1.2 var(--disp);letter-spacing:-.01em}
+header.site .site-nav{margin-left:auto}
 /* ΤΟ ΣΗΜΑ ΕΥΘΥΓΡΑΜΜΙΖΕΤΑΙ ΜΕ ΤΟ ΟΝΟΜΑ, ΔΕΝ ΤΟ ΣΠΡΩΧΝΕΙ. Το .wrap του header είναι
    align-items:baseline (για να κάθεται το nav στη γραμμή βάσης του ονόματος)· ένα inline <img>
    θα κρεμόταν από τη δική του baseline και θα μεγάλωνε το ύψος. Inline-flex με δικό του
@@ -157,16 +123,9 @@ header.site .site-nav{display:flex;flex-wrap:wrap;column-gap:var(--s-6);row-gap:
    από 263 px σε ~48 — από το 32 % της πρώτης οθόνης σε λιγότερο από 6 %. */
 header.site .site-nav > ul{display:flex;flex-wrap:wrap;column-gap:var(--s-5);row-gap:0;
   margin:0;padding:0;list-style:none;align-items:center}
-header.site .site-nav > ul > li > a{color:#E9F3F1;font-weight:600;font-size:var(--t-3)}
+header.site .site-nav > ul > li > a{color:#EEF3FC;font-weight:500;font-size:var(--t-3)}
 
-/* Η ΕΤΙΚΕΤΑ ΟΜΑΔΑΣ ΕΧΑΣΕ ΤΑ ΚΕΦΑΛΑΙΑ (IDENTITY «Τι ΔΕΝ κάνουμε»: κεφαλαία «eyebrow»).
-   Το uppercase δεν ήταν διακόσμηση — ΚΟΥΒΑΛΟΥΣΕ ΔΟΥΛΕΙΑ: ήταν ο μόνος τρόπος να ξεχωρίσει η
-   ετικέτα από τους συνδέσμους, που είχαν ΤΟ ΙΔΙΟ χρώμα #8FB3B7. Αν έφευγε μόνο του, ετικέτα
-   και σύνδεσμοι γίνονταν ένα πράγμα. Άρα η διάκριση ξαναχτίζεται με δύο άλλα μέσα, και τα δύο
-   προς τα ΠΑΝΩ (ο κανόνας του §2.39 #1: ένταση στο κύριο, ποτέ αφαίρεση από το δευτερεύον):
-     • η ετικέτα μένει #8FB3B7 — **7,31:1** πάνω σε --ink, πάνω από το 4,5:1 του 1.4.3·
-     • οι σύνδεσμοι **φωτίζουν** σε #CFE2E0 — **12,28:1**, από 7,31:1 που ήταν.
-   Δηλαδή κάθε σύνδεσμος του nav ανέβηκε σε αντίθεση· τίποτα δεν κατέβηκε. */
+
 
 header.site .site-nav ul{display:flex;flex-wrap:wrap;column-gap:var(--s-4);row-gap:var(--s-1);
   margin:0;padding:0;list-style:none}
@@ -174,13 +133,13 @@ header.site .site-nav ul{display:flex;flex-wrap:wrap;column-gap:var(--s-4);row-g
    Στα 375 px μετρήθηκαν **144 στόχοι κάτω από 44 px** σε 9 routes· ολόκληρη η κύρια πλοήγηση
    ήταν **19,0 px ύψος** — το **43 %** αυτού που απαιτεί το ίδιο μας το `30` §11.2 (≥44×44).
    Το `min-height` μόνο δεν αρκεί σε inline element: χρειάζεται `inline-flex` για να πάρει ύψος. */
-header.site nav a{color:#CFE2E0;text-decoration:none;border-bottom:1px solid transparent;
-  display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
-header.site nav a:hover{border-bottom-color:#CFE2E0;color:#CFE2E0}
+header.site nav a{color:#D5DFF2;text-decoration:none;border-bottom:1px solid transparent;
+  display:inline-flex;align-items:center;min-height:44px;padding:0 2px;border-bottom-width:3px}
+header.site nav a:hover{border-bottom-color:#D5DFF2;color:#D5DFF2}
 
-/* Η τρέχουσα σελίδα: --mark, **7,84:1** πάνω σε --ink, ΚΑΙ υπογράμμιση — ποτέ μόνο χρώμα (1.4.1).
+/* Η τρέχουσα σελίδα: λευκό ΚΑΙ γραμμή από κάτω, ποτέ μόνο χρώμα (1.4.1).
    Πιάνει ΚΑΙ το `aria-current="true"` του γονέα μιας σελίδας-παιδιού (Base.astro `PARENT`). */
-header.site nav a[aria-current]{color:var(--mark);font-weight:600;border-bottom-color:var(--mark)}
+header.site nav a[aria-current]{color:#FFFFFF;border-bottom-color:var(--flesh)}
 /* ΚΙΝΗΤΟ: ΜΙΑ ΣΕΙΡΑ NAV ΠΟΥ ΚΥΛΑ ΜΕΣΑ ΤΗΣ — ΟΧΙ ΔΥΟ ΣΕΙΡΕΣ, ΟΧΙ HAMBURGER (2026-09-13, ia_plan 01 §4 Α).
    ΜΕΤΡΗΜΕΝΟ ΠΡΟΒΛΗΜΑ (audit UX mobile #7): header **179 px** στα 390×844, επειδή το «Μέθοδος»
    έπεφτε μόνο του σε δεύτερη σειρά — το h1 ξεκινούσε κάτω από το 1/3 της οθόνης.
@@ -198,7 +157,7 @@ header.site nav a[aria-current]{color:var(--mark);font-weight:600;border-bottom-
   header.site{padding:var(--s-2) 0}
   header.site .wrap{flex-direction:column;align-items:stretch;gap:var(--s-1)}
   header.site .site-nav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
-    scrollbar-width:none;max-width:100%}
+    scrollbar-width:none;max-width:100%;margin-left:0}
   header.site .site-nav::-webkit-scrollbar{display:none}
   header.site .site-nav > ul{flex-wrap:nowrap;column-gap:var(--s-1);justify-content:space-between;width:100%}
   header.site .site-nav > ul > li > a{font-size:clamp(12.5px,3.75vw,14.5px)}
@@ -208,30 +167,27 @@ header.site nav a[aria-current]{color:var(--mark);font-weight:600;border-bottom-
 /* Πάνω από την κεφαλίδα κάθε περιοχής που δεν έχει δημοσιευτεί (`Base.astro`). Δεν βγαίνει ποτέ στο δημόσιο site. */
 .draft{margin:0;padding:var(--s-1) var(--s-5);max-width:none;border-bottom:2px dashed var(--mut);background:var(--paper);color:var(--ink);
   font-size:var(--t-2);text-align:center}
-/* ΔΙΑΔΡΟΜΗ (breadcrumbs) — μόνο στις έξι σελίδες-παιδιά, ΜΕΣΑ στη ζώνη `.phead`, πάνω από το h1.
-   Η ζώνη είναι σκούρα (--bay #0D3B49): κανένα token κειμένου-σε-λευκό (`design.test.ts`
-   «ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ»). Ο σύνδεσμος κρατά το --mark του `.phead a` (ίδιο με κάθε σύνδεσμο της
-   ζώνης)· η τρέχουσα σελίδα #CFE2E0 **8,98:1**· το «›» #8FB3B7 **5,35:1**, διακοσμητικό.
-   Στόχος αφής 44 px στον σύνδεσμο, όπως στο nav. */
+/* ΔΙΑΔΡΟΜΗ (breadcrumbs) — μόνο στις σελίδες-παιδιά, ΜΕΣΑ στη ζώνη `.phead`, πάνω από το h1. Σκούρο έδαφος: κανένα token
+   κειμένου-σε-λευκό (`design.test.ts`). Στόχος αφής 44 px στον σύνδεσμο, όπως στο nav. */
 .phead .crumbs{font-size:var(--t-2);margin:calc(-1 * var(--s-4)) 0 var(--s-1)}
 .phead .crumbs ol{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s-2);
   margin:0;padding:0;list-style:none}
 .phead .crumbs li{max-width:none;display:inline-flex;align-items:center;column-gap:var(--s-2)}
 .phead .crumbs a{display:inline-flex;align-items:center;min-height:44px}
-.phead .crumbs [aria-current="page"]{color:#CFE2E0}
-.phead .crumbs .sep{color:#8FB3B7}
+.phead .crumbs [aria-current="page"]{color:#D5DFF2}
+.phead .crumbs .sep{color:#A3B4D6}
 
 /* ── Ε. ΤΥΠΟΓΡΑΦΙΑ ────────────────────────────────────────────────────────────────────────
    Δύο ρόλοι από μία οικογένεια: display σε 700 με tracking −0,02em, σώμα σε 1,55.
    Το `clamp` κρατά τον τίτλο μεγάλο σε desktop χωρίς να τον κάνει τοίχο στα 320 px. */
-h1{font-size:clamp(27px,4.4vw + 13px,var(--t-8));line-height:1.12;letter-spacing:-.025em;
+h1{font-family:var(--disp);font-size:clamp(27px,4.4vw + 13px,var(--t-8));line-height:1.12;letter-spacing:-.02em;
   font-weight:700;margin:var(--s-6) 0 var(--s-2);max-width:22ch}
 /* Το h2 είναι ΤΟΜΗ, όχι έντονη γραμμή: παίρνει αέρα από πάνω και λεπτή γραμμή που τον δηλώνει.
    Γι' αυτό δεν χρειάζεται μέγεθος τίτλου βιβλίου — η θέση κάνει τη δουλειά. */
-h2{font-size:var(--t-6);line-height:1.25;letter-spacing:-.02em;font-weight:700;color:var(--deep);
+h2{font-family:var(--disp);font-size:var(--t-6);line-height:1.25;letter-spacing:-.012em;font-weight:700;color:var(--deep);
   margin:var(--s-7) 0 var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line);
   max-width:34ch}
-h3{font-size:var(--t-5);line-height:1.3;letter-spacing:-.01em;font-weight:700;color:var(--deep);
+h3{font-family:var(--disp);font-size:var(--t-5);line-height:1.3;letter-spacing:-.005em;font-weight:700;color:var(--deep);
   margin:var(--s-5) 0 var(--s-2)}
 h4{font-size:var(--t-4);line-height:1.35;font-weight:700;color:var(--deep);margin:var(--s-4) 0 var(--s-2)}
 /* Οι έλεγχοι της «Μεθόδου»: υποενότητες, με τη λεπτή γραμμή της τομής. */
@@ -240,10 +196,7 @@ h3.chk{margin-top:var(--s-6);padding-top:var(--s-3);border-top:1px solid var(--l
 h1 + h2{border-top:0;padding-top:0;margin-top:var(--s-5)}
 p{margin:0 0 var(--s-3)}
 .sub{color:var(--mut);font-size:var(--t-3);line-height:1.55;margin:0 0 var(--s-3)}
-/* ΠΡΟΟΔΕΥΤΙΚΗ ΑΠΟΚΑΛΥΨΗ (2026-09-11, `24` §2.80).
-   `.lede` = η απάντηση πριν το τεκμήριο: τι λέει τελικά αυτή η σελίδα, σε πρόζα, πριν τους
-   πίνακες. Μεγαλύτερο σώμα από το `.sub` επειδή ΔΕΝ είναι υποσημείωση — είναι το κύριο
-   κείμενο για όποιον δεν θα σκάψει. Χρώμα --tx (14,70:1), όχι --mut. */
+/* `.lede` = η απάντηση πριν το τεκμήριο: τι λέει τελικά αυτή η σελίδα, σε πρόζα, πριν τους πίνακες (`24` §2.80). */
 /* ΤΟ ΜΕΤΡΟ ΤΗΣ ΣΥΝΟΨΗΣ ΕΙΝΑΙ ΔΙΚΟ ΤΗΣ, ΚΑΙ ΤΟ ΓΙΑΤΙ ΕΙΝΑΙ ΜΕΤΡΗΜΕΝΟ: το `ch` κλιμακώνεται με το
    font-size του ΙΔΙΟΥ του στοιχείου, άρα το `--measure` σε σώμα 19,5 px δίνει **806 px ≈ 92
    χαρακτήρες** — πολύ πάνω από το όριο, ακριβώς στην πρόταση που θέλουμε να διαβαστεί πρώτη.
@@ -339,9 +292,7 @@ p{margin:0 0 var(--s-3)}
          μόνο σε απόχρωση — ένας χρήστης με αχρωματοψία τις ξεχωρίζει·
      (β) η ράγα είναι **πλεονασμός**: η ίδια πληροφορία υπάρχει ήδη ως ΚΕΙΜΕΝΟ μέσα στην ίδια
          κάρτα (badge πηγής + η απόσταση γραμμένη). Η ράγα
-         δεν είναι ποτέ ο μόνος φορέας.
-   ΜΕΤΡΗΜΕΝΗ ΑΝΤΙΘΕΣΗ (1.4.11 ζητά ≥3:1 για μη-κειμενικά): --teal 5,43:1 σε foam / 6,10:1 σε
-   paper · --orbit 6,99:1 / 7,86:1 · --silt 5,24:1 / 5,89:1. Και οι τρεις με μεγάλο περιθώριο. */
+         δεν είναι ποτέ ο μόνος φορέας. */
 .rail{padding-left:15px;background-repeat:no-repeat;background-size:4px 100%;
   background-image:repeating-linear-gradient(to bottom,
     var(--rail-color,var(--line)) 0 var(--rail-on,100%),
@@ -426,14 +377,9 @@ span.rail{display:inline-block;padding-left:12px;background-repeat:no-repeat;
   letter-spacing:0}
 .card .n{font-size:var(--t-2);color:var(--mut);margin-top:auto;line-height:1.5;
   padding-top:var(--s-3);border-top:1px solid var(--line)}
-/* `.last` = η τελευταία γνωστή τιμή όταν δεν υπάρχει τρέχουσα (§3.6).
-   Το `opacity` σε χρώμα κειμένου είναι ο κλασικός τρόπος να χαθεί αντίθεση χωρίς να φανεί:
-   το hex στο CSS δείχνει σωστό (--mut = 5,81:1) αλλά το φαινόμενο χρώμα γίνεται #798F95 =
-   **3,40:1**, κάτω από το 4,5:1. Ο κανόνας μένει με ΡΗΤΟ hex αντί για opacity, ώστε να μην
-   είναι παγίδα. `24` §2.39. ΜΕΤΡΗΜΕΝΟ: #5E7A81 → **4,59:1** σε --paper, **4,37:1** σε --sand·
-   το δεύτερο είναι κάτω από το 4,5:1, γι' αυτό μέσα σε `.pending` το χρώμα γίνεται --mut
-   (**5,54:1** σε --sand). Ένα χρώμα που περνά σε μία επιφάνεια δεν περνά σε κάθε επιφάνεια. */
-.card .last{font-size:var(--t-2);color:#5E7A81;margin-top:var(--s-2)}
+/* `.last` = η τελευταία γνωστή τιμή όταν δεν υπάρχει τρέχουσα (§3.6). Ρητό hex και όχι `opacity`: το φαινόμενο χρώμα ενός
+   ημιδιάφανου κειμένου πέφτει κάτω από το 4,5:1 χωρίς να το δείχνει το CSS. Μέσα σε `.pending` γίνεται --mut. */
+.card .last{font-size:var(--t-2);color:#687691;margin-top:var(--s-2)}
 
 /* «ΠΩΣ ΤΟ ΞΕΡΟΥΜΕ» — τεκμηρίωση επίπεδη στο έδαφος. Τρεις εντάσεις, ίδια γραμματική:
      .check   ουδέτερη  — «έλεγξέ το μόνος σου»: αρχείο, στήλη, εντολή
@@ -447,9 +393,7 @@ span.rail{display:inline-block;padding-left:12px;background-repeat:no-repeat;
   border:1px solid var(--line);border-top:3px solid var(--deep);border-radius:var(--r);
   font-size:var(--t-3);line-height:1.6}
 .note > :last-child{margin-bottom:0}
-/* ΜΕΤΡΗΜΕΝΟ: --anomaly #BE2F79 → 4,83:1 σε foam, 5,42:1 σε paper· εδώ είναι ΜΟΝΟ περίγραμμα
-   (1.4.11 ζητά 3:1) και το κείμενο μέσα μένει --tx. Το ροζ έδαφος #FDF6FA δεν αλλάζει το
-   κείμενο: --tx πάνω του δίνει 15,5:1. */
+/* --anomaly είναι ΜΟΝΟ περίγραμμα· το κείμενο μέσα μένει --tx. */
 .note.warn{border-top-color:var(--anomaly);background:#FDF6FA}
 
 /* ── Ι. ΠΙΝΑΚΕΣ ΠΟΥ ΑΝΑΠΝΕΟΥΝ ─────────────────────────────────────────────────────────────
@@ -480,9 +424,7 @@ span.rail{display:inline-block;padding-left:12px;background-repeat:no-repeat;
    στα 11,5 px — κάτω από το ίδιο κατώφλι των 12 px που κρατά το `.bdg`. */
 code{overflow-wrap:anywhere;font-size:max(12px,.92em)}
 table{border-collapse:collapse;width:100%;font-size:var(--t-3);background:var(--paper)}
-/* Η κεφαλίδα είναι ΔΟΜΗ, όχι υποσημείωση: --deep δίνει **11,75:1** σε --paper (ήταν --mut,
-   5,81:1) και η γραμμή από κάτω γίνεται 2 px --deep. Έτσι ο πίνακας έχει κορυφή που κρατά
-   το μάτι όταν κυλά οριζόντια. */
+/* Η κεφαλίδα είναι ΔΟΜΗ, όχι υποσημείωση: --deep και γραμμή 2 px, ώστε ο πίνακας να έχει κορυφή που κρατά το μάτι όταν κυλά οριζόντια. */
 th{text-align:left;font-size:var(--t-2);color:var(--deep);font-weight:700;
   padding:var(--s-3) var(--s-4);border-bottom:2px solid var(--deep);vertical-align:bottom}
 td{padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--line);vertical-align:top;
@@ -519,7 +461,7 @@ caption{caption-side:top;text-align:left;font-size:var(--t-2);color:var(--mut);
    μόνο στοιχείο του site που θέλει κλικ για να αποκαλύψει περιεχόμενο μοιάζει με απλό έντονο
    κείμενο. Ο στόχος αφής των 44 px (`30` §11.2) εξηγείται στο `.fold > summary`. */
 details{margin:var(--s-3) 0}
-summary{cursor:pointer;color:var(--teal);font-weight:600}
+summary{cursor:pointer;color:var(--gulf);font-weight:600}
 summary:hover{color:var(--deep)}
 /* Το `.fold` ΔΕΝ παίρνει χρωματιστό αριστερό άκρο — αυτό ανήκει στη ράγα. Ξεχωρίζει με
    **γέμισμα**: η γραμμή του summary κάθεται σε --sand, το σώμα σε --paper. Άλλο κανάλι. */
@@ -540,7 +482,7 @@ summary:hover{color:var(--deep)}
    `details.fold > summary` (0,1,2): ένα ισχυρότερο global θα νικούσε τοπικούς κανόνες που
    ξέρουν καλύτερα, σε έξι σελίδες ταυτόχρονα. */
 .fold > summary{padding:13px var(--s-4) 13px 22px;line-height:1.45;min-height:44px;
-  font-weight:700;color:var(--teal);background:var(--sand)}
+  font-weight:700;color:var(--gulf);background:var(--sand)}
 .fold > summary:hover{background:var(--foam)}
 .fold[open] > summary{border-bottom:1px solid var(--line);margin-bottom:var(--s-3)}
 /* Ό,τι ακολουθεί το summary παίρνει το ίδιο περιθώριο με αυτό — αλλιώς ένας πίνακας μέσα στο
@@ -553,12 +495,10 @@ summary:hover{color:var(--deep)}
 
 /* ── ΙΒ. CHIPS ΚΑΙ PILLS — Η ΣΗΜΑΝΣΗ ΠΟΥ ΤΑΞΙΔΕΥΕΙ ─────────────────────────────────────────
    Η μονάδα που ταξιδεύει είναι η κάρτα, όχι η σελίδα (`24` §5.2): ένα screenshot κάρτας χωρίς τη
-   σήμανση της πηγής της είναι παραπλανητικό.
-   ΜΕΤΡΗΜΕΝΑ, όλα πάνω από το 4,5:1: model-chip 4,72:1 · tag.sat 6,35:1. */
+   σήμανση της πηγής της είναι παραπλανητικό. */
 
 /* Η γραμμή προέλευσης που συνοδεύει το chip: ποιο προϊόν, ποιο σημείο, ΠΟΣΟ ΜΑΚΡΙΑ. Είναι
-   κείμενο και όχι chip ακριβώς επειδή είναι μακρύ — ένα pill 70 χαρακτήρων δεν είναι pill.
-   ΜΕΤΡΗΜΕΝΟ: --mut #4C6A72 → 5,81:1 σε --paper, 5,54:1 σε --sand. */
+   κείμενο και όχι chip ακριβώς επειδή είναι μακρύ — ένα pill 70 χαρακτήρων δεν είναι pill. */
 .prov{display:inline-block;color:var(--mut);font-size:var(--t-2);line-height:1.5;
   margin-bottom:var(--s-1)}
 
@@ -566,7 +506,7 @@ summary:hover{color:var(--deep)}
 .tag{display:inline-block;font-size:var(--t-1);font-weight:700;letter-spacing:.03em;
   padding:1px 7px;border-radius:99px;vertical-align:2px}
 
-.tag.sat{background:#DCE9F2;color:#2C5670}
+.tag.sat{background:#DEE7FA;color:#2C5670}
 /* ── ΙΓ. ΓΡΑΦΗΜΑΤΑ ────────────────────────────────────────────────────────────────────────
    ΙΣΤΟΡΙΚΟ — ΑΝΤΙΚΑΤΑΣΤΑΘΗΚΕ 2026-09-13 (βλ. «ΤΑ ΓΡΑΦΗΜΑΤΑ ΧΩΡΑΝΕ ΣΤΟ ΠΛΑΤΟΣ ΤΟΥΣ» πιο κάτω).
    Μένει γιατί εξηγεί το πρόβλημα που λύθηκε· η λύση «scroll» που περιγράφει ΔΕΝ ισχύει πια.
@@ -635,8 +575,8 @@ summary:hover{color:var(--deep)}
   background-image:
     linear-gradient(to right,var(--paper) 30%,rgba(255,255,255,0)),
     linear-gradient(to left,var(--paper) 30%,rgba(255,255,255,0)),
-    radial-gradient(farthest-side at 0 50%,rgba(6,34,43,.24),rgba(6,34,43,0)),
-    radial-gradient(farthest-side at 100% 50%,rgba(6,34,43,.24),rgba(6,34,43,0));
+    radial-gradient(farthest-side at 0 50%,rgba(23,32,58,.24),rgba(23,32,58,0)),
+    radial-gradient(farthest-side at 100% 50%,rgba(23,32,58,.24),rgba(23,32,58,0));
   background-position:left center,right center,left center,right center;
   background-repeat:no-repeat;
   background-size:40px 100%,40px 100%,14px 100%,14px 100%;
@@ -651,18 +591,14 @@ summary:hover{color:var(--deep)}
 footer.site{margin-top:var(--s-8);padding:var(--s-5) 0 var(--s-7);
   border-top:1px solid var(--line);color:var(--mut);font-size:var(--t-2);line-height:1.6}
 footer.site p{max-width:var(--measure);margin:0}
-/* ΥΠΟΣΕΛΙΔΟ-ΧΑΡΤΗΣ (2026-09-13, ia_plan 01 §3.2). ΜΕΤΡΗΜΕΝΟ: το υποσέλιδο είχε **0 συνδέσμους**
-   (audit UX mobile #6)· έξι σελίδες ζούσαν μόνο ως «πρώτο περιεχόμενο» του γονέα τους. Τώρα κάθε
-   σελίδα φτάνει και τις 11, σε τρεις ομάδες = τα τρία επίπεδα του σχεδίου IA.
-   Οι σύνδεσμοι ΤΥΛΙΓΟΝΤΑΙ σε σειρές (όχι ένας ανά γραμμή): 11 × 44 px θα ήταν μισή οθόνη κινητού.
-   --teal σε --foam **5,43:1** · τίτλος ομάδας --tx **14,70:1** · τρέχουσα σελίδα --tx + βάρος 700,
-   χωρίς υπογράμμιση — διαφορά σε βάρος ΚΑΙ διακόσμηση, όχι μόνο χρώμα (1.4.1). */
+/* ΥΠΟΣΕΛΙΔΟ-ΧΑΡΤΗΣ (ia_plan 01 §3.2): κάθε σελίδα φτάνει όλες τις άλλες. Οι σύνδεσμοι τυλίγονται σε σειρές, και η τρέχουσα
+   ξεχωρίζει με βάρος ΚΑΙ χωρίς υπογράμμιση, όχι μόνο με χρώμα (1.4.1). */
 footer.site .sitemap{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));
   gap:var(--s-3) var(--s-6);margin:0 0 var(--s-5)}
 footer.site .smg{min-width:0}
 footer.site .smh{font-weight:700;color:var(--tx);margin:0}
 footer.site .sitemap ul{display:flex;flex-wrap:wrap;column-gap:var(--s-4);margin:0;padding:0;list-style:none}
-footer.site .sitemap a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal)}
+footer.site .sitemap a{display:inline-flex;align-items:center;min-height:44px;color:var(--gulf)}
 footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text-decoration:none}
 
 /* ═══ BADGES ═══════════════════════════════════════════════════════════════════════════════════
@@ -686,15 +622,15 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
   --src-model-fg:#5C3C16;       --src-model-bg:#F0E6DA;
   --src-meteorology-fg:#42611A; --src-meteorology-bg:#E8EFDC;
   --src-derived-fg:#3B5158;     --src-derived-bg:#E6ECEB;
-  --av-current-fg:#06222B;
+  --av-current-fg:#17203A;
   --av-stale-fg:#6B4E05;        --av-stale-bg:#FFF4D6;
-  --av-unavailable-fg:#31525B;
+  --av-unavailable-fg:#3F4E6B;
   --av-no_current_observation-fg:#3A4F7A;
-  --av-not_measured-fg:#4C6A72;
-  --rd-ready-fg:#06222B;        --rd-ready-edge:#06222B;
-  --rd-shadow-fg:#4C6A72;       --rd-shadow-edge:#4C6A72;
-  --rd-research-fg:#4C6A72;     --rd-research-edge:#4C6A72;
-  --rd-descriptive-fg:#4C6A72;  --rd-descriptive-edge:#C6D9D5;
+  --av-not_measured-fg:#4F5B78;
+  --rd-ready-fg:#17203A;        --rd-ready-edge:#17203A;
+  --rd-shadow-fg:#4F5B78;       --rd-shadow-edge:#4F5B78;
+  --rd-research-fg:#4F5B78;     --rd-research-edge:#4F5B78;
+  --rd-descriptive-fg:#4F5B78;  --rd-descriptive-edge:#CBD5E4;
   --rd-blocked-fg:#8E1F58;      --rd-blocked-edge:#8E1F58;
   --rd-rejected-fg:#8E1F58;     --rd-rejected-edge:#8E1F58;
 }
@@ -765,14 +701,8 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
    που απαγορεύει το WCAG 1.4.10 στα 320 px. */
 .band{padding:var(--s-7) 0 var(--s-6)}
 
-/* ── Το HERO: ο λόγος αριστερά, το τεκμήριο δεξιά. ─────────────────────────────────────────
-   ΓΙΑΤΙ --bay ΚΑΙ ΟΧΙ --ink: το header είναι ήδη --ink. Δύο γειτονικά --ink (με μόνο το κίτρινο
-   banner ανάμεσα) γίνονται ΕΝΑ μαύρο ορθογώνιο μισής οθόνης. Το --bay είναι τονικό σκαλί
-   **1,37:1** από το --ink: φαίνεται ως δεύτερο επίπεδο, δεν διαβάζεται ως ρίγα.
-   ΜΕΤΡΗΜΕΝΑ ΠΑΝΩ ΣΕ --bay: τίτλος #E9F3F1 **10,67:1** · σύνοψη #CFE2E0 **8,98:1** ·
-   meta #8FB3B7 **5,35:1** · ώχρα --silt-lt **5,74:1** · --mark **5,73:1**. Όλα πάνω από το
-   4,5:1 του WCAG 1.4.3 — και το --mark πάνω από το 3:1 του 1.4.11 ως σύνδεσμος. */
-.hero{background:var(--bay);color:#E9F3F1;padding:var(--s-7) 0 var(--s-6)}
+/* ── Το HERO: ο λόγος αριστερά, το τεκμήριο δεξιά. ───────────────────────────────────────── */
+.hero{background:var(--bay);color:#EEF3FC;padding:var(--s-7) 0 var(--s-6)}
 /* Το hero είναι ΣΥΝΘΕΣΗ, όχι πρόζα — παίρνει πλατύτερο δοχείο από τις σελίδες κειμένου. */
 .hero .wrap{max-width:1240px;display:grid;gap:var(--s-6) var(--s-7);align-items:center;
   grid-template-columns:minmax(0,27rem) minmax(0,1fr)}
@@ -782,32 +712,29 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
    και ο λόγος να την ακολουθεί. Στις άλλες οκτώ σελίδες το 37 px μένει: εκεί ο τίτλος δεν
    ανταγωνίζεται τίποτα. Το `clamp` κρατά το κάτω άκρο στα 32 px, δηλαδή ΠΑΝΩ από το προηγούμενο
    κάτω άκρο των 27 px — στα 320 px ο τίτλος δεν χειροτερεύει από αυτή την αλλαγή. */
-.hero h1{color:#E9F3F1;margin-top:0;font-size:clamp(32px,3.2vw + 17px,54px);
+.hero h1{color:#EEF3FC;margin-top:0;font-size:clamp(32px,3.2vw + 17px,54px);
   letter-spacing:-.03em;max-width:14ch}
 /* Η σύνοψη κρατά την κλάση `lede` ΑΚΡΙΒΩΣ (το `ia.test.ts` την ψάχνει ως `class="lede"`): εδώ
    αλλάζει μόνο χρώμα, ώστε να μη χρειαστεί δεύτερο όνομα που θα έσπαγε τον φύλακα. */
-.hero .lede{color:#CFE2E0}
+.hero .lede{color:#D5DFF2}
 .hero .lede b{color:#fff}
-.hero .sub{color:#8FB3B7}
-.hero .sub b,.hero .sub strong{color:#CFE2E0}
+.hero .sub{color:#A3B4D6}
+.hero .sub b,.hero .sub strong{color:#D5DFF2}
 .hero a{color:var(--mark)}
 .hero a:hover{color:#fff}
 /* Η γραμμή φρεσκάδας κάθεται πάνω σε λεπτή γραμμή: τα pills έχουν ανοιχτό έδαφος και σε
    σκοτεινή ζώνη θα αιωρούνταν χωρίς αυτήν. */
 .hero .fresh{gap:var(--s-3);margin-top:var(--s-5);padding-top:var(--s-4);
-  border-top:1px solid rgba(207,226,224,.3)}
+  border-top:1px solid rgba(213,223,242,.3)}
 
-/* ── Η ΖΩΝΗ ΕΠΙΚΕΦΑΛΙΔΑΣ ΤΩΝ ΑΛΛΩΝ ΟΚΤΩ ΣΕΛΙΔΩΝ ───────────────────────────────────────────
-   Ίδιο έδαφος με το hero, μικρότερο ύψος: οι σελίδες τεκμηρίωσης δεν έχουν εικόνα να στηρίξουν
-   μεγάλη ζώνη, αλλά έχουν ΤΟΝ ΙΔΙΟ λόγο να μην ξεκινούν με τίτλο που αιωρεί πάνω από υπόλευκο.
-   ΜΕΤΡΗΜΕΝΑ, ίδια με το hero γιατί ίδιο έδαφος: #E9F3F1 **10,67:1** · #CFE2E0 **8,98:1** ·
-   #8FB3B7 **5,35:1** · --mark ως σύνδεσμος **5,73:1**. */
-.phead{background:var(--bay);color:#E9F3F1;padding:var(--s-6) 0 var(--s-5)}
-.phead h1{color:#E9F3F1;margin:0;max-width:26ch}
-.phead .lede{color:#CFE2E0;margin:var(--s-4) 0 0}
+/* ── Η ΖΩΝΗ ΕΠΙΚΕΦΑΛΙΔΑΣ ΤΩΝ ΥΠΟΛΟΙΠΩΝ ΣΕΛΙΔΩΝ ─────────────────────────────────────────────
+   Ίδιο έδαφος με το header, χωρίς τομή ανάμεσα: μενού και τίτλος είναι ένα πράγμα. */
+.phead{background:var(--ink);color:#EEF3FC;padding:var(--s-6) 0 var(--s-5)}
+.phead h1{color:#EEF3FC;margin:0;max-width:26ch}
+.phead .lede{color:#D5DFF2;margin:var(--s-4) 0 0}
 .phead .lede b{color:#fff}
-.phead .sub{color:#8FB3B7;margin:var(--s-3) 0 0}
-.phead a{color:var(--mark)}
+.phead .sub{color:#A3B4D6;margin:var(--s-3) 0 0}
+.phead a{color:#A9CDF2}
 .phead a:hover{color:#fff}
 /* Ο πρώτος τίτλος ενότητας μετά τη ζώνη δεν χρειάζεται τη δική του γραμμή: η ζώνη ΕΙΝΑΙ η τομή.
    (Ο παλιός κανόνας `h1 + h2` δεν πιάνει πια — το `h1` ζει σε άλλο δοχείο.) */
@@ -858,7 +785,7 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
    ακύρωση ο νέος ήρωας σπάει σε δύο στήλες και ο αριθμός ξεκολλά από την ετικέτα του.
    Ο παλιός κανόνας δεν σβήνεται εδώ: τον κρατά ζωντανό ο έλεγχος «κάθε κλάση έχει κανόνα». */
 .hero .wrap{display:block;max-width:1080px}
-.hero{background:var(--ink);color:#EAF2F0;padding:var(--s-7) 0 var(--s-6)}
+.hero{background:var(--ink);color:#EBF0FC;padding:var(--s-7) 0 var(--s-6)}
 .hero .kicker{margin:0 0 var(--s-2);font-size:var(--t-2);letter-spacing:.02em;
   color:var(--shoal);font-weight:600}
 .hero h1{margin:0 0 var(--s-5);font-size:clamp(26px,4.4vw,40px);line-height:1.1;color:#fff}
@@ -866,7 +793,7 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
 /* Επτά κουκκίδες = επτά ζώνες. Το σχήμα φέρει την πληροφορία ΜΑΖΙ με το χρώμα (WCAG 1.4.1):
    γεμάτη = ενεργό μέτρο, περίγραμμα = χωρίς, σταυρός = άγνωστη. */
 
-.hero .why{margin:0;max-width:72ch;color:#CFE2E0}
+.hero .why{margin:0;max-width:72ch;color:#D5DFF2}
 .hero .why summary{color:var(--shoal);cursor:pointer;padding:var(--s-2) 0;
   min-height:44px;display:flex;align-items:center}
 .hero .why p{margin:0 0 var(--s-3);line-height:1.65}
@@ -881,7 +808,7 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
 .unit .state{margin:0 0 var(--s-2);font-size:var(--t-5);line-height:1.2;color:var(--ink)}
 .unit .state b{font-size:clamp(30px,5vw,42px);font-weight:700;letter-spacing:-.01em}
 .unit .sub{margin:0 0 var(--s-3);color:var(--mut);line-height:1.65;max-width:48ch}
-.unit > a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal);font-weight:600}
+.unit > a{display:inline-flex;align-items:center;min-height:44px;color:var(--gulf);font-weight:600}
 
 /* ΚΟΥΜΠΙΑ — ΕΝΑ ΣΧΗΜΑ (2026-09-13). Κύριο `.cta` (γεμάτο) · δευτερεύον `.amore` / `.exbtn` (περίγραμμα).
    Ίδιο ύψος 44 px, ίδια γωνία, ίδιο focus ring· hover = γέμισμα, όχι μόνο αλλαγή απόχρωσης. */
@@ -899,12 +826,12 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
 .zt td:nth-child(3){min-width:14rem}
 /* Ο χάρτης πιάνει ΟΛΟ το πλάτος του παραθύρου: είναι το κυρίαρχο στοιχείο του
    προϊόντος, και μια λωρίδα 1080 px θα τον έκανε άλλη μια κάρτα. */
-#map{height:clamp(420px,62vh,660px);width:100%;background:#DCE9E7;
+#map{height:clamp(420px,62vh,660px);width:100%;background:#DFE6F6;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 
 /* Η προέλευση μέσα στο popup — ίδιο λεξιλόγιο με τη σελίδα, μικρό και σταθερό. */
 .leaflet-popup-content .pv{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;
-  letter-spacing:.04em;color:#31525b;background:#e1eae8;border-radius:3px;padding:2px 6px}
+  letter-spacing:.04em;color:#3F4E6B;background:#E2E8F4;border-radius:3px;padding:2px 6px}
 .leaflet-popup-content{font:inherit;font-size:13px;line-height:1.5}
 .leaflet-container{font:inherit}
 .leaflet-container .leaflet-control-attribution{font-size:var(--t-1)}
@@ -926,14 +853,14 @@ footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text
 .bars{margin:0;padding:0;list-style:none;display:grid;gap:3px}
 .bars li{display:grid;grid-template-columns:3.4em 1fr 2em;align-items:center;gap:8px}
 .bars .lab{font-size:var(--t-2);color:var(--mut)}
-.bars .bar{height:14px;background:var(--teal);width:var(--v);min-width:2px;border-radius:1px}
+.bars .bar{height:14px;background:var(--gulf);width:var(--v);min-width:2px;border-radius:1px}
 .bars .n{font-size:var(--t-2);color:var(--tx);text-align:right;font-variant-numeric:tabular-nums}
 
 /* ΟΧΙ αριστερό χρωματιστό άκρο εδώ: ανήκει ΑΠΟΚΛΕΙΣΤΙΚΑ στη ράγα προέλευσης
    (μία έννοια ανά οπτικό κανάλι). Η προειδοποίηση ξεχωρίζει με έδαφος και βάρος. */
 .sub.warn{background:var(--sand);padding:var(--s-3);border-radius:3px;font-weight:600}
 td.st.restricted{color:#7a5a00;font-weight:600}
-td.st.no-measure{color:var(--teal)}
+td.st.no-measure{color:var(--gulf)}
 td.st.unknown{color:var(--mut)}
 /* Ο σύνδεσμος ΑΔΑ του πίνακα καθεστώτος (/map) είναι ΜΟΝΟΣ στο κελί του: στόχος αφής 44 px. */
 #status td a{display:inline-flex;align-items:center;min-height:44px}
@@ -960,7 +887,7 @@ td.st.unknown{color:var(--mut)}
 .ctrls select{font:inherit;font-size:var(--t-3);color:var(--tx);background:var(--paper);
   border:1px solid var(--line);border-radius:3px;padding:0 var(--s-3);min-height:44px;
   max-width:min(22rem,80vw)}
-.ctrls select:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.ctrls select:focus-visible{outline:2px solid var(--gulf);outline-offset:1px}
 .ctrls label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
 .ctrls input[type=checkbox]{width:18px;height:18px}
 .plot{width:100%;min-height:260px}
@@ -1009,7 +936,7 @@ table.avail .u{color:var(--mut)}
 .z.restricted{padding-left:var(--s-3);box-shadow:inset 3px 0 0 var(--mark)}
 
 .sync{margin:0 0 var(--s-4);font-size:var(--t-2);color:var(--shoal)}
-.sync b{color:#CFE2E0}
+.sync b{color:#D5DFF2}
 @media(max-width:640px){
   .z{grid-template-columns:1fr auto;gap:2px var(--s-3)}
 
@@ -1031,7 +958,7 @@ table.avail .u{color:var(--mut)}
   position:relative;list-style:none}
 .evlist summary::-webkit-details-marker{display:none}
 .evlist summary::before{content:"▸";content:"▸" / "";position:absolute;left:4px;top:var(--s-3);
-  color:var(--teal);line-height:inherit}
+  color:var(--gulf);line-height:inherit}
 .evlist details[open] > summary::before{content:"▾";content:"▾" / ""}
 .evlist summary:hover{background:var(--sand)}
 .ed{font-variant-numeric:tabular-nums;color:var(--mut);font-size:var(--t-2)}
@@ -1110,10 +1037,10 @@ table.avail td .na{color:var(--mut)}
 
 /* Φίλτρα και κουμπιά: ίδιο λεξιλόγιο με τα χειριστήρια του /data. */
 .exf{margin:var(--s-3) 0}
-.exbtn{font:inherit;font-size:var(--t-3);font-weight:600;color:var(--teal);background:var(--paper);
-  border:1.5px solid var(--teal);border-radius:6px;min-height:44px;padding:.55em var(--s-4);cursor:pointer;
+.exbtn{font:inherit;font-size:var(--t-3);font-weight:600;color:var(--gulf);background:var(--paper);
+  border:1.5px solid var(--gulf);border-radius:6px;min-height:44px;padding:.55em var(--s-4);cursor:pointer;
   line-height:1.25}
-.exbtn:hover{background:var(--teal);color:#fff}
+.exbtn:hover{background:var(--gulf);color:#fff}
 .exbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .exn{margin:0 0 var(--s-2);font-size:var(--t-2);color:var(--tx)}
 .exm{display:block;margin:var(--s-3) 0 var(--s-4)}
@@ -1162,19 +1089,14 @@ table.avail tr.more td{padding:var(--s-2) 10px}
 .maplegend .zone{border-width:3px;border-style:solid}
 
 .maplegend .zone.restricted{border-color:#E5A82E;background:rgba(229,168,46,.25)}
-.maplegend .zone.unknown{border-color:#8A8F8E;background:rgba(138,143,142,.25)}
+.maplegend .zone.unknown{border-color:#8A8E97;background:rgba(138,143,142,.25)}
 
-.maplegend .st{width:8px;height:8px;flex:0 0 8px;background:#fff;border:1.2px solid #0C3D4C}
+.maplegend .st{width:8px;height:8px;flex:0 0 8px;background:#fff;border:1.2px solid #23365F}
 
 /* ═══ MAP ═══ ΠΟΙΟΤΗΤΑ ΧΑΡΤΗ (2026-09-13, ia_plan 05 (v) · audit UX κινητού #8–10). Μόνο προσθήκες:
    οι κανόνες εδώ ΜΕΤΑ τους παραπάνω (`#map`, `.maplegend`) και κερδίζουν στη σειρά.
    • ΔΙΑΤΑΞΗ: κινητό = υπόμνημα → χάρτης → διακόπτες· από 940 px υπόμνημα και διακόπτες ΔΙΠΛΑ.
-   • ΧΡΩΜΑΤΑ ΚΑΘΕΣΤΩΤΟΣ (WCAG 1.4.11 σε έδαφος χάρτη #DCE9E7): ΕΝΕΡΓΟ ΜΕΤΡΟ δακτύλιος
-     --av-stale-fg #6B4E05 **6,20:1** (ήταν #E5A82E 1,69:1) με γέμισμα --mark· ΔΕΝ ΠΡΟΣΔΙΟΡΙΖΕΤΑΙ
-     διακεκομμένος --mut #4C6A72 **4,67:1** (ήταν #8A8F8E 2,63:1)· ΧΩΡΙΣ ΜΕΤΡΟ --teal **4,90:1**,
-     κούφιος. Και τα τρία περνούν και το 4,5:1 κειμένου σε --paper/--foam/--sand. Το καθεστώς
-     διαβάζεται και από το ΣΧΗΜΑ (κούφιο / γεμάτο / διακεκομμένο), όχι μόνο από το χρώμα (1.4.1).
-   • ΑΚΤΟΓΡΑΜΜΗ (`map.astro`, στυλ Leaflet): --mut #4C6A72 αδιαφανής **4,67:1** (ήταν #6E8A90 × 0,9 = 2,59:1).
+   • ΚΑΘΕΣΤΩΣ ΖΩΝΗΣ: διαβάζεται και από το ΣΧΗΜΑ (γεμάτο κεχριμπάρι / διακεκομμένο / κούφιο), όχι μόνο από το χρώμα (1.4.1).
    • ΣΤΟΧΟΙ ΑΦΗΣ 44 px: δείκτες, zoom, κλείσιμο popup, διακόπτες, κουμπί μετακίνησης.
    ΚΑΜΙΑ ΚΙΝΗΣΗ: κανένα transition/animation — οι μετατοπίσεις των δεικτών γίνονται από JS στο zoomend. */
 .mapstage [hidden]{display:none!important}
@@ -1215,12 +1137,12 @@ table.avail tr.more td{padding:var(--s-2) 10px}
 
 /* Τα μέρη του δείκτη — ΙΔΙΕΣ κλάσεις στο υπόμνημα και στον χάρτη. */
 .mk-ring{display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%;
-  border:3px solid var(--teal);background:var(--paper)}
-.mk-ring.zs-NO_MEASURE{border-color:var(--teal);background:var(--paper)}
+  border:3px solid var(--gulf);background:var(--paper)}
+.mk-ring.zs-NO_MEASURE{border-color:var(--gulf);background:var(--paper)}
 .mk-ring.zs-RESTRICTED{border-color:var(--av-stale-fg);background:var(--mark)}
 .mk-ring.zs-UNKNOWN{border-style:dashed;border-color:var(--mut);background:var(--paper)}
 /* Γκρι δίσκος, όχι κεχριμπαρί: το κεχριμπαρί σημαίνει περιορισμό και στους δύο χάρτες. */
-.mk-ring.zs-OLD{border-color:var(--paper);background:#7F9299;box-shadow:0 0 0 1px var(--mut)}
+.mk-ring.zs-OLD{border-color:var(--paper);background:#8590A5;box-shadow:0 0 0 1px var(--mut)}
 .mk-ep{display:block;box-sizing:border-box;min-width:14px;height:14px;padding:0;border-radius:99px;
   background:var(--anomaly);border:1.5px solid var(--paper);color:#fff;font-size:12px;font-weight:700;
   line-height:11px;text-align:center;font-variant-numeric:tabular-nums}
@@ -1229,14 +1151,14 @@ table.avail tr.more td{padding:var(--s-2) 10px}
   background:var(--paper);border:2px solid var(--deep)}
 
 /* ═══ MAP BASEMAP ═══ ονόματα οικισμών πάνω στη στεριά OpenStreetMap (owner 2026-09-13).
-   Κείμενο --tx (#06222B) πάνω στο γέμισμα στεριάς #EFEBDF, με φωτοστέφανο ίδιου χρώματος ώστε να
-   διαβάζεται και όπου περνά πάνω από ακτή ή θάλασσα. Κωμοπόλεις μόνο από zoom 11 (`#map.z-towns`). */
+   Κείμενο --tx πάνω στο γέμισμα στεριάς, με φωτοστέφανο ίδιου χρώματος ώστε να διαβάζεται και όπου περνά πάνω από ακτή ή
+   θάλασσα. Κωμοπόλεις μόνο από zoom 11 (`#map.z-towns`). */
 #map .plc{background:none;border:0}
 #map .plc span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:max-content;
-  font-size:13px;line-height:1.1;color:#06222B;
+  font-size:13px;line-height:1.1;color:#17203A;
   text-shadow:0 0 2px #EFEBDF,0 0 3px #EFEBDF,0 0 5px #EFEBDF}
 #map .plc-1 span{font-size:14px;font-weight:700}
-#map .plc-2 span{display:none;color:#31525B;font-size:12px}
+#map .plc-2 span{display:none;color:#3F4E6B;font-size:12px}
 #map.z-towns .plc-2 span{display:block}
 #map .plc span.plc-hide,#map.z-towns .plc-2 span.plc-hide{visibility:hidden}
 
@@ -1270,7 +1192,7 @@ table.avail tr.more td{padding:var(--s-2) 10px}
 .maplayers legend{padding:0;margin:0 0 var(--s-1);font-size:var(--t-2);font-weight:700;color:var(--tx)}
 .maplayers label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-3);
   color:var(--tx);cursor:pointer}
-.maplayers input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--teal)}
+.maplayers input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--gulf)}
 .mapnote{font-size:var(--t-2);margin:0 0 var(--s-3)}
 .mapread{margin:0 0 var(--s-3)}
 .mapread summary{padding:var(--s-3) 0;font-size:var(--t-3);font-weight:600;color:var(--tx);cursor:pointer}
@@ -1279,7 +1201,7 @@ table.avail tr.more td{padding:var(--s-2) 10px}
 .mapgate{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:1001;min-height:44px;
   padding:0 var(--s-4);font:inherit;font-size:var(--t-3);font-weight:600;color:var(--tx);
   background:var(--paper);border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
-.mapgate[aria-pressed="true"]{color:#fff;background:var(--teal);border-color:var(--teal)}
+.mapgate[aria-pressed="true"]{color:#fff;background:var(--gulf);border-color:var(--gulf)}
 .maptouch{position:absolute;left:var(--s-3);right:var(--s-3);bottom:calc(44px + var(--s-4));z-index:1001;
   width:fit-content;max-width:none;margin:0 auto;padding:var(--s-2) var(--s-3);font-size:var(--t-2);
   line-height:1.4;color:var(--tx);background:var(--paper);border:1px solid var(--line);
@@ -1287,7 +1209,7 @@ table.avail tr.more td{padding:var(--s-2) 10px}
 .mapnojs{position:absolute;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;
   margin:0;max-width:none;padding:var(--s-5);text-align:center;font-size:var(--t-3);color:var(--tx)}
 .mapskip{position:absolute;left:var(--s-2);top:var(--s-2);z-index:1002;display:flex;align-items:center;
-  min-height:44px;padding:0 var(--s-3);color:var(--teal);background:var(--paper);
+  min-height:44px;padding:0 var(--s-3);color:var(--gulf);background:var(--paper);
   border:1px solid var(--line);border-radius:var(--r)}
 .mapskip:not(:focus){width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
 
@@ -1298,7 +1220,7 @@ table.avail tr.more td{padding:var(--s-2) 10px}
 /* ── ΤΙ ΤΕΚΜΗΡΙΑ ΕΧΟΥΜΕ ── */
 
 .en{margin:0;font-size:clamp(28px,4.5vw,38px);font-weight:700;line-height:1;
-  letter-spacing:-.02em;color:var(--teal)}
+  letter-spacing:-.02em;color:var(--gulf)}
 .el{margin:4px 0 var(--s-2);font-size:var(--t-3);font-weight:600;color:var(--tx);max-width:none}
 .em{margin:0 0 var(--s-2);font-size:var(--t-2);color:var(--mut);line-height:1.5;max-width:none}
 
@@ -1344,15 +1266,9 @@ table.avail tr.more td{padding:var(--s-2) 10px}
 .nm p{margin:0 0 var(--s-1);font-size:var(--t-3);line-height:1.55}
 
 /* ═══ UI KIT ═══════════════════════════════════════════════════════════════════════════════════
-   DESIGN SPRINT 2026-09-14 — «κονσόλα παρατήρησης», με τον χάρτη ως μέτρο (`docs/ui-audit/DIAGNOSIS.md`).
-   Components: `src/components/ui/*.astro`. Μία ιεραρχία σε κάθε σελίδα: ΑΠΑΝΤΗΣΗ → ΟΠΤΙΚΟ ΤΕΚΜΗΡΙΟ →
-   ΛΕΠΤΟΜΕΡΕΙΑ → ΜΕΘΟΔΟΣ ΚΑΤ' ΑΠΑΙΤΗΣΗ.
-   ΧΡΩΜΑ = ΝΟΗΜΑ: τιρκουάζ = παρατήρηση/ενέργεια · κεχριμπαρί = προσοχή (παλιό, μερικό) · κόκκινο ΜΟΝΟ για
-   πραγματικό περιορισμό ή αποτυχία · ώχρα (--silt) = μοντέλο · --orbit = δορυφόρος. Κανένα gradient,
-   καμία σκιά, καμία λάμψη, καμία κίνηση χωρίς νόημα.
-   ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ: ΜΟΝΟ `.console*` και `.hm*`, γραμμένες στη λίστα DARK του `design.test.ts`, με
-   χρώματα κειμένου σε hex. Μετρημένα σε --ink #06222B: #E9F3F1 14,59:1 · #CFE2E0 12,28:1 · #9EDBDF 11,1:1 ·
-   #8FB3B7 7,31:1. Σε #0A3140 (θάλασσα χάρτη): #E9F3F1 12,9:1 · #B9D2D4 9,4:1 · #C8AE9B 7,0:1. */
+   Μία ιεραρχία σε κάθε σελίδα: ΑΠΑΝΤΗΣΗ → ΟΠΤΙΚΟ ΤΕΚΜΗΡΙΟ → ΛΕΠΤΟΜΕΡΕΙΑ → ΜΕΘΟΔΟΣ ΚΑΤ' ΑΠΑΙΤΗΣΗ.
+   ΧΡΩΜΑ = ΝΟΗΜΑ: μπλε (--gulf) = σύνδεσμος ή ενέργεια · κεχριμπαρί = προσοχή (παλιό, μερικό, ενεργός περιορισμός) · --silt = μοντέλο ·
+   --orbit = δορυφόρος · --teal = μέτρηση. Σκοτεινές επιφάνειες μόνο όσες γράφει η λίστα DARK του `design.test.ts`. */
 
 /* ── Ρυθμός ενοτήτων ── */
 .sec{padding-block:var(--s-7)}
@@ -1371,7 +1287,7 @@ table.avail tr.more td{padding:var(--s-2) 10px}
    Σε τρεις στήλες των ~180 px τα badges πηγής έσπαγαν λέξη-λέξη (screenshot 2026-09-14). */
 
 .hs{margin:0}
-.hs-l0{background-color:#E3ECEA}
+.hs-l0{background-color:#E4EBF6}
 
 /* Το παλιό `.ctx` είναι λευκή ζώνη πλάτους· μέσα στην κονσόλα γίνεται διαφανές δοχείο (αλλιώς λευκό κείμενο σε λευκό). */
 
@@ -1379,11 +1295,11 @@ table.avail tr.more td{padding:var(--s-2) 10px}
    `article.ic`, ΟΧΙ `.ic` (2026-11-02): το `.ic` είναι ΚΑΙ η κλάση κάθε εικονιδίου (`icons.ts`). Ο σκέτος επιλογέας
    έδινε σε κάθε `<svg class="ic">` χαρτί, περίγραμμα και padding — τα εικονίδια των τίτλων φαίνονταν άσπρα κουτιά. */
 article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;background:var(--paper);
-  border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:var(--r);padding:var(--s-4) var(--s-5)}
+  border:1px solid var(--line);border-top:3px solid var(--gulf);border-radius:var(--r);padding:var(--s-4) var(--s-5)}
 
 .dg-d{margin-top:var(--s-3);border-top:1px solid var(--line)}
 .dg-d summary,.limits summary,.drawer summary{cursor:pointer;min-height:44px;padding:11px 0;line-height:1.45;
-  color:var(--teal);font-weight:600;font-size:var(--t-3)}
+  color:var(--gulf);font-weight:600;font-size:var(--t-3)}
 
 /* ── Όρια τεκμηρίου / συρτάρι τεκμηρίων ── */
 .limits,.drawer{margin:var(--s-4) 0 0;border-top:1px solid var(--line)}
@@ -1398,10 +1314,10 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .hs-head{max-width:none}
 .hs-head span{font-size:var(--t-1);text-align:center;color:var(--mut)}
 .hs-row{min-height:30px;border-radius:4px;color:var(--tx);text-decoration:none}
-.hs-row:hover .hs-y{color:var(--teal);text-decoration:underline}
+.hs-row:hover .hs-y{color:var(--gulf);text-decoration:underline}
 .hs-y{font-size:var(--t-2);font-weight:600}
 .hs-n{font-size:var(--t-2);text-align:right;color:var(--mut)}
-.hs-c{display:block;height:22px;border-radius:3px;background-color:#E3ECEA}
+.hs-c{display:block;height:22px;border-radius:3px;background-color:#E4EBF6}
 .hs-l1{background-color:#D7A35F}
 .hs-l2{background-color:#A86B28}
 .hs-l3{background-color:#6E4516}
@@ -1416,9 +1332,9 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .dl{margin:0}
 
 /* ── Μικρογραφία χάρτη + κάρτες εισόδου ── */
-.mm{display:block;width:100%;height:100%;background-color:#DCEAE8}
-.mm-sea{fill:#DCEAE8}
-.mm-land{fill:#F4F1E8;stroke:#9DB5B3;stroke-width:1}
+.mm{display:block;width:100%;height:100%;background-color:#DFE8F7}
+.mm-sea{fill:#DFE8F7}
+.mm-land{fill:#F4F1E8;stroke:#A4B1C8;stroke-width:1}
 .mm-dot{stroke:#FFFFFF;stroke-width:2}
 .mm-dot--obs{fill:var(--teal)}
 .mm-dot--official{fill:#7A1C4C}
@@ -1437,8 +1353,8 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 
 .entries{--kg:14rem;margin-bottom:var(--s-4)}
 .mini{display:block;width:100%;height:100%}
-.mini-base{stroke:#9DB5B3;stroke-width:1;vector-effect:non-scaling-stroke}
-.mini-tick{stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke}
+.mini-base{stroke:#A4B1C8;stroke-width:1;vector-effect:non-scaling-stroke}
+.mini-tick{stroke:var(--gulf);stroke-width:2;vector-effect:non-scaling-stroke}
 
 /* ── /data: βιβλιοθήκη ── */
 .lib-stats{list-style:none;margin:0 0 var(--s-5);padding:0;display:grid;gap:var(--s-3) var(--s-5);
@@ -1455,14 +1371,14 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .src-glance li{max-width:none}
 .src-glance a{display:flex;align-items:center;gap:var(--s-3);min-height:44px;height:100%;padding:var(--s-3) var(--s-4);
   background:var(--paper);border:1px solid var(--line);border-radius:var(--r);color:var(--tx);text-decoration:none}
-.src-glance a:hover{border-color:var(--teal);background:var(--foam)}
-.src-glance .ic{width:28px;height:28px;flex:none;color:var(--teal)}
+.src-glance a:hover{border-color:var(--gulf);background:var(--foam)}
+.src-glance .ic{width:28px;height:28px;flex:none;color:var(--gulf)}
 .src-glance b{font-size:var(--t-6);line-height:1;color:var(--ink)}
 .src-glance span{font-size:var(--t-3);line-height:1.3}
 .src-cad{font-size:var(--t-3);color:var(--mut);margin:0 0 var(--s-5)}
 
 .src-grp > h2{display:flex;align-items:center;gap:10px}
-.src-grp > h2 .ic{width:1em;height:1em;flex:none;color:var(--teal)}
+.src-grp > h2 .ic{width:1em;height:1em;flex:none;color:var(--gulf)}
 /* auto-fill, όχι το auto-fit του kit-grid: μία κάρτα μόνη της (Επίσημες αποφάσεις) κρατά το πλάτος στήλης. */
 .src-grid{--kg:20rem;margin-bottom:var(--s-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--kg)),1fr))}
 
@@ -1480,9 +1396,9 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 
 .src-go{margin:auto 0 0;padding-top:var(--s-3);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}
 .src-gl{font-size:var(--t-2);color:var(--mut);margin-right:2px}
-.src-link{display:inline-flex;align-items:center;gap:.35em;min-height:44px;padding:0 var(--s-3);border:1px solid var(--teal);
-  border-radius:var(--r);color:var(--teal);font-weight:600;text-decoration:none;background:var(--paper)}
-.src-link:hover{background:var(--teal);color:#fff}
+.src-link{display:inline-flex;align-items:center;gap:.35em;min-height:44px;padding:0 var(--s-3);border:1px solid var(--gulf);
+  border-radius:var(--r);color:var(--gulf);font-weight:600;text-decoration:none;background:var(--paper)}
+.src-link:hover{background:var(--gulf);color:#fff}
 .src-off{list-style:none;margin:0 0 var(--s-4);padding:0;display:grid;gap:var(--s-2)}
 .src-off li{max-width:none;display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr) auto;gap:var(--s-1) var(--s-4);
   align-items:center;padding:var(--s-2) var(--s-4);background:var(--paper);border:1px solid var(--line);border-radius:var(--r)}
@@ -1503,9 +1419,9 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .hist-map .mm{height:100%}
 .hist-tl{display:block;width:100%;height:5.5rem}
 .wsw{display:grid;gap:var(--s-2) var(--s-5);margin:0 0 var(--s-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
-.wsw div{padding:var(--s-2) var(--s-3);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:var(--r)}
+.wsw div{padding:var(--s-2) var(--s-3);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gulf);border-radius:var(--r)}
 .wsw div + div{border-top-color:#E3C77A}
-.wsw dt{font-size:var(--t-1);font-weight:700;letter-spacing:.08em;color:var(--teal)}
+.wsw dt{font-size:var(--t-1);font-weight:700;letter-spacing:.08em;color:var(--gulf)}
 .wsw div + div dt{color:#6B4E05}
 .wsw dd{margin:2px 0 0;font-size:var(--t-3);color:var(--tx);max-width:none}
 
@@ -1521,7 +1437,7 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .rdy-c .drawer-b p{font-size:var(--t-2);max-width:none}
 
 /* ── /map: υπόμνημα σε ομάδες ισχύον / ιστορικό / αναφορά ── */
-.mapkey-t{display:block;font-size:var(--t-1);font-weight:700;letter-spacing:.06em;color:var(--teal)}
+.mapkey-t{display:block;font-size:var(--t-1);font-weight:700;letter-spacing:.06em;color:var(--gulf)}
 .mapkey-h .bdg{margin:2px 6px 2px 0}
 .mapkey-g{margin-top:var(--s-3)}
 
@@ -1539,7 +1455,7 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .evlist summary{grid-template-columns:6.4rem minmax(0,.9fr) minmax(0,1fr) auto auto;align-items:baseline}
 .erm{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:var(--t-2);color:var(--mut);font-variant-numeric:tabular-nums}
 .erm .ec{color:var(--ink)}
-.evw{font-size:var(--t-2);font-weight:600;color:var(--teal)}
+.evw{font-size:var(--t-2);font-weight:600;color:var(--gulf)}
 .evlist summary > span{justify-self:start;text-align:left}
 @media(max-width:720px){
   .evlist summary{grid-template-columns:minmax(0,1fr) auto}
@@ -1568,10 +1484,10 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
    Η εικόνα είναι στην προβολή του geo.ts (κουτί GULF), άρα η κουκκίδα του σημείου μπαίνει σε ποσοστά όπως στο HeroMap. */
 
 .s2-key{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:2px;
-  background:linear-gradient(135deg,#0F3A46 0 50%,#9A7B4F 50% 100%)}
+  background:linear-gradient(135deg,#243556 0 50%,#9A7B4F 50% 100%)}
 .maptools #s2-note{flex:0 0 100%;max-width:80ch;margin:0 0 var(--s-2)}
 /* Το όριο της εικόνας στον χάρτη είναι ΚΑΔΡΟ, όχι αλλαγή της θάλασσας: λεπτό διπλό περίγραμμα (λευκό + σκούρο). */
-#map .leaflet-image-layer.s2ov{outline:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 2.5px rgba(12,61,76,.55)}
+#map .leaflet-image-layer.s2ov{outline:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 2.5px rgba(35,54,95,.55)}
 /* Ως ΒΑΣΗ (D-57) η εικόνα γεμίζει όλο το κάδρο και ο χάρτης δεν βγαίνει έξω από αυτήν: κανένα περίγραμμα. */
 #map .leaflet-image-layer.s2ov.s2frame{outline:none;box-shadow:none}
 
@@ -1614,14 +1530,156 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .efbar{display:block;width:100%;max-width:260px;height:auto;font-size:10px;color:var(--deep)}
 .efbar text{fill:var(--tx)}
 
-/* ═══ ΦΑΣΗ 3 (D-63) ═══ Σκούρο = τι λέμε τώρα. Φωτεινό = πάνω σε τι στηρίζεται. Ίδιο σε αρχική και σελίδες θέματος. */
-.console{background:var(--ink);color:#E9F3F1}
-.console h1{margin:0;color:#FFFFFF;font-size:clamp(26px,2vw + 14px,34px);line-height:1.15;max-width:none}
-.console a{color:#9EDBDF}
-.console :focus-visible{outline-color:var(--mark)}
-.now-when{margin:var(--s-1) 0 0;font-size:var(--t-2);color:#8FB3B7;max-width:none}
+/* ═══ ΤΩΡΑ (D-63, D-67) ═══ Η σκηνή δείχνει ΠΟΥ, οι προτάσεις λένε ΤΙ, και το φωτεινό από κάτω πάνω σε τι στηρίζονται. */
+.console{background:var(--ink);color:#EEF3FC}
+.console h1{margin:0;color:#FFFFFF;font-size:clamp(28px,2.1vw + 15px,42px);line-height:1.1;max-width:none}
+.console a{color:#A9CDF2}
+.console :focus-visible{outline-color:var(--flesh)}
+.now-when{margin:var(--s-1) 0 0;font-size:var(--t-2);line-height:1.4;color:#A3B4D6;max-width:none}
 
-/* Η αρχική: οι προτάσεις στη στήλη του κειμένου, ο κόλπος ως την άκρη της οθόνης. */
+/* Αρχική με σκηνή: σε στενή οθόνη ο κόλπος μένει κολλημένος πάνω όσο κυλούν οι προτάσεις, ώστε το «Δείξε πού» να φαίνεται όπου κι αν πατηθεί. */
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);background:var(--foam)}
+.now-id{grid-row:1}
+.sc{grid-row:2}
+.stage .cn{grid-row:3}
+.now-id{background:var(--ink);color:#FFFFFF;padding:0 var(--edge) var(--s-3)}
+.now-id h1{margin:0;font-size:clamp(25px,2vw + 17px,46px);line-height:1.1;max-width:none}
+.sc{position:relative;z-index:2;margin:0;--night-bar:#080D1E;--day-bar:#C3CCDE}
+.sc-view{position:relative;isolation:isolate;overflow:hidden;height:clamp(236px,37svh,400px);background:#7FA9C9}
+.sc-still,.sc-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.sc-canvas{opacity:0;transition:opacity .45s;cursor:grab;touch-action:pan-y}
+.sc-canvas:active{cursor:grabbing}
+.sc-marks,.sc-tools,.sc-back,.sc-key{opacity:0;visibility:hidden;transition:opacity .4s}
+.sc-marks{position:absolute;inset:0;pointer-events:none}
+.sc[data-state="dawn"] .sc-canvas,.sc[data-state="on"] .sc-canvas{opacity:1}
+.sc[data-state="on"] :is(.sc-marks,.sc-tools,.sc-back,.sc-key){opacity:1;visibility:visible}
+.sc-town,.sc-pin,.sc-marks .hm-zone{position:absolute;left:0;top:0;width:max-content;transition:opacity .25s}
+.sc-town{color:#FFFFFF;font-size:13px;line-height:1.2;font-weight:600;text-shadow:0 0 3px #0B1126,0 0 9px #0B1126}
+.sc-town.is-big{font:700 18px/1.1 var(--disp)}
+.sc-marks .hm-zone > *{position:absolute;left:0;top:0}
+.sc-marks .mk-ring{margin:-9px 0 0 -9px}
+.sc-marks .is-off,.sc-pin.is-off,.sc-pin.is-none{opacity:0}
+.sc-pin{margin:0;padding:8px 13px;border-radius:14px 14px 14px 3px;background:#FFFFFF;color:var(--ink);font-size:14px;line-height:1.25;font-weight:600;pointer-events:none}
+.sc-tools{position:absolute;right:var(--edge);bottom:var(--s-4);display:flex;border-radius:22px;background:var(--ink)}
+.sc-tools button,.sc-back{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:22px;
+  background:var(--ink);color:#FFFFFF;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.sc-tools button:hover,.sc-back:hover{background:#FFFFFF;color:#17203A}
+.sc-tools svg,.sc-play svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sc-move .ic-on,.sc-play .ic-on{display:none}
+.sc-move.is-on .ic-on,.sc-play.is-on .ic-on{display:block}
+.sc-move.is-on .ic-off,.sc-play.is-on .ic-off{display:none}
+.sc-back{position:absolute;left:var(--edge);bottom:var(--s-4);padding:0 18px}
+.sc-back[hidden],.sc-key[hidden],.sc-cap[hidden],.sc-hours[hidden],.cn-go[hidden]{display:none}
+.sc-view :focus-visible{outline:3px solid var(--flesh);outline-offset:2px}
+.sc-key{position:absolute;right:var(--edge);top:var(--s-4);max-width:300px;padding:var(--s-3) var(--s-4);border-radius:14px 3px 14px 14px;background:#FFFFFF;color:var(--ink);
+  font-size:var(--t-2);line-height:1.45}
+.sc-key > span{display:block}
+.sc-key .hm-key{display:flex;margin:var(--s-1) 0}
+
+/* Η μπάρα κάτω από τη σκηνή: λεζάντα χωρίς JS, χάρακας των ωρών με JS. Ίδιο ύψος και στις δύο μορφές, για να μην πηδά η σελίδα. */
+.sc-bar{display:grid;min-height:52px;background:var(--ink);color:#FFFFFF}
+.sc-cap{align-self:center;padding:var(--s-1) var(--edge);font-size:var(--t-2);line-height:1.35;color:#D5DFF2}
+.sc-hours{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.sc-play{display:grid;grid-template-columns:18px auto;align-items:center;gap:0 var(--s-3);margin:0;padding:0 var(--s-5) 0 var(--edge);border:0;background:none;color:#FFFFFF;
+  font:600 15px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.sc-play svg{grid-row:span 2;color:var(--flesh);stroke-width:2.6}
+.sc-when{min-width:9.6em;align-self:end;font-weight:600}
+.sc-play span{align-self:start;font-size:12px;font-weight:400;color:#A3B4D6}
+.sc-hours :focus-visible{outline:3px solid var(--flesh);outline-offset:-4px}
+.sc-rule{position:relative;overflow:hidden}
+.sc-days{position:absolute;inset:0}
+.sc-days span{position:absolute;top:0;bottom:10px;display:flex;align-items:center;width:max-content;padding-left:9px;border-left:1px solid #6C7CA3;font-size:13.5px;font-weight:600}
+.sc-days span.is-off{visibility:hidden}
+.sc-rule input{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;cursor:ew-resize}
+.sc-rule input::-webkit-slider-runnable-track{height:52px;background:none}
+.sc-rule input::-webkit-slider-thumb{appearance:none;width:14px;height:52px;border:solid var(--ink);border-width:0 3px;border-radius:0;background:var(--flesh)}
+.sc-rule input::-moz-range-track{height:52px;background:none}
+.sc-rule input::-moz-range-thumb{width:8px;height:52px;border:solid var(--ink);border-width:0 3px;border-radius:0;background:var(--flesh)}
+
+/* Προτάσεις: η αρχή τους με μεγάλα (`lead`, το ορίζει ο κανόνας που τη γράφει), η συνέχεια από κάτω, και στο τέλος η πηγή. Κανένα χρώμα «καλό/κακό». */
+.cn{list-style:none;margin:var(--s-4) 0 0;padding:0}
+.cn li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:0 var(--s-3);margin:0;padding:var(--s-3) 0;border-top:1px solid #3D4F74;max-width:none}
+.cn li > :not(.cn-t,.cn-go){grid-column:1 / -1}
+.cn-t{align-self:center;font-size:var(--t-3);font-weight:500;color:#A3B4D6}
+.cn .cn-s{margin:0;font-size:17px;line-height:1.42;color:#D5DFF2;max-width:none}
+.cn-k{display:inline-block;width:100%;margin:0 0 3px;font:700 clamp(20px,1.1vw + 15px,30px)/1.12 var(--disp);letter-spacing:-.012em;color:#FFFFFF}
+/* Το κόμμα ή η άνω-κάτω τελεία ανάμεσα στα δύο: ακούγεται και αντιγράφεται, δεν φαίνεται, γιατί εκεί αλλάζει γραμμή. */
+.cn-j{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cn a.cn-s{text-decoration-line:underline;text-decoration-thickness:1px;text-decoration-color:#7F91B5;text-underline-offset:4px}
+.cn a.cn-s:hover{text-decoration-color:currentColor}
+.cn-w{margin:var(--s-1) 0 0;font-size:var(--t-3);line-height:1.5;color:#D5DFF2;max-width:62ch}
+.cn-src{margin-top:var(--s-1);font-size:var(--t-2);line-height:1.5;color:#A3B4D6}
+.console .cn-src a{color:#D5DFF2}
+.cn .is-old .cn-w,.cn .is-old .cn-go{display:none}
+.cn--full li{padding:var(--s-4) 0 var(--s-5)}
+.cn--full .cn-s{font-size:var(--t-5);line-height:1.4}
+.cn--full .cn-k{font-size:clamp(26px,1.6vw + 17px,38px)}
+/* Πού ισχύει, δίπλα στο τι: καρέ της ίδιας σκηνής. Σε στενή οθόνη ούτε κατεβαίνει (`loading=lazy` μέσα σε `display:none`). */
+.cn .cn-at,.cn-cap{display:none}
+.cn-at img{display:block;width:100%;height:auto}
+.cn-pin{position:absolute;padding:6px 11px;border-radius:12px 12px 12px 3px;background:#FFFFFF;color:var(--ink);font-size:13px;line-height:1.25;font-weight:600;width:max-content;transform:translateY(-100%)}
+@media(min-width:860px){
+  .cn--full li:has(.cn-at){grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto auto auto 1fr;column-gap:var(--s-6)}
+  .cn--full li:has(.cn-at) > :not(.cn-at){grid-column:1}
+  .cn:has(li:not(.is-old) .cn-at) + .cn-cap{display:block;margin:var(--s-4) 0 0;max-width:none;font-size:var(--t-2);line-height:1.5;color:#A3B4D6}
+  .cn-cap a{color:#D5DFF2}
+  .cn li:not(.is-old) .cn-at{display:block;position:relative;grid-column:2;grid-row:1 / span 4;align-self:start;overflow:hidden;border-radius:3px 18px 18px 18px}
+}
+
+/* Κάτω από τη σκηνή, σε φως. */
+.stage .cn{margin:0;padding:0 var(--edge);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:var(--s-5)}
+.stage .cn li{padding:var(--s-1) 0 var(--s-4);border-top:1px solid var(--line)}
+.stage .cn li:first-child{border-top-color:transparent}
+.stage .cn li::before{content:"";position:absolute;inset:-1px 0 auto;height:5px;background:var(--flesh);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.stage .cn li.is-shown::before{transform:none}
+.stage .cn-t{min-height:44px;display:flex;align-items:center;color:var(--mut)}
+.stage .cn-k{color:var(--ink)}
+.stage .cn-s{font-size:15px;line-height:1.42;color:var(--tx);text-decoration-color:#8E9CBB}
+.stage a.cn-s:hover,.stage a.cn-s:hover .cn-k{color:var(--gulf)}
+.stage .cn-w,.stage .cn-src{font-size:var(--t-2);color:var(--mut)}
+.stage .cn-src a{color:var(--mut)}
+.stage .cn .is-silent .cn-s,.stage .cn .is-old .cn-s{color:var(--mut)}
+.cn-go{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 -10px 0 0;padding:0 10px;border:0;border-radius:22px;background:none;color:var(--gulf);
+  font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer}
+.cn-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.cn-go:hover{background:#FFFFFF}
+.cn-go[aria-pressed="true"]{color:var(--ink)}
+.cn-go[aria-pressed="true"] svg{fill:var(--flesh)}
+
+@media(min-height:640px) and (max-width:999px){.sc:has(.sc-canvas){position:sticky;top:0}html:has(.sc-canvas){scroll-padding-top:calc(37svh + 60px)}}
+@media(max-width:559px){
+  .sc-bar{min-height:46px}
+  .sc-play{padding-right:var(--s-3);font-size:14px}
+  .sc-when{min-width:8.6em}
+  .sc-days span{font-size:12.5px;padding-left:6px}
+  .sc-town{font-size:12px}
+  .sc-town.is-big{font-size:15px}
+  .sc-tools{bottom:var(--s-2);right:var(--s-2)}
+  .sc-back{bottom:var(--s-2);left:var(--s-2)}
+  .sc-key{right:0;left:0;top:0;max-width:none;border-radius:0;padding:6px var(--edge);font-size:12.5px;line-height:1.4}
+  .sc-key .hm-key{margin:0;gap:0 var(--s-4)}
+}
+@media(min-width:1000px){
+  .stage{grid-template-rows:minmax(340px,1fr) auto;min-height:calc(100svh - 60px)}
+  .sc{grid-row:1}
+  .stage .cn{grid-row:2}
+  .now-id{position:absolute;z-index:3;left:0;top:0;padding:4px 30px 16px var(--edge);border-radius:0 0 18px 0}
+  .sc{display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .sc-view{height:auto}
+  .sc-play{min-width:264px}
+  .stage .cn{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:0}
+  .stage .cn li{padding:var(--s-2) 20px var(--s-4);border-top:0}
+  .stage .cn li:first-child{padding-left:0}
+  .stage .cn li:last-child{padding-right:0}
+  .stage .cn li + li{border-left:1px solid var(--line)}
+  .stage .cn li:first-child::before{left:calc(-1 * var(--edge))}
+  .stage .cn li:last-child::before{right:calc(-1 * var(--edge))}
+  .stage .cn li::before{inset-block-start:0}
+  .stage .cn-k{font-size:clamp(20px,1.72vw,29px)}
+}
+@media(prefers-reduced-motion:reduce){.sc *,.stage .cn li::before{transition:none}}
+
+/* Αρχική χωρίς σκηνή (περιοχή που δεν την έχει ακόμη): οι προτάσεις αριστερά, η ακτή ως την άκρη της οθόνης. */
 .now-top{display:grid;grid-template-columns:minmax(0,1fr)}
 .now-said{padding:var(--s-4) var(--s-5) var(--s-5)}
 @media(min-width:980px){
@@ -1629,63 +1687,43 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
   .now-said{grid-column:2;padding:var(--s-6) var(--s-6) var(--s-5) 0}
   .now-top .hm{grid-column:3 / -1}
 }
-.now-more{display:grid;gap:var(--s-5) var(--s-7);grid-template-columns:minmax(0,1fr)}
+.now-more{display:grid;gap:var(--s-6) var(--s-7);grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.now-more{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
-.now-more h2{margin:0 0 var(--s-3);padding:0;border:0;font-size:var(--t-5)}
+@media(min-width:1180px){.now-more:has(> :nth-child(3)){grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,4fr)}}
+.now-more h2{margin:0 0 var(--s-3);padding:0;border:0;font-size:22px}
 .now-more p + h2{margin-top:var(--s-5)}
 .now-more p{margin:0}
+.now-more p + p{margin-top:var(--s-2)}
+.now-credit{font-size:var(--t-2);line-height:1.5;color:var(--mut)}
 
-/* Προτάσεις: πρώτα τι δείχνουν τα στοιχεία, από κάτω η πηγή. Η πρώτη, η θάλασσα, μεγαλύτερη. Κανένα χρώμα «καλό/κακό». */
-.cn{list-style:none;margin:var(--s-4) 0 0;padding:0}
-.cn li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0;padding:var(--s-3) 0;border-top:1px solid #24484F;max-width:none}
-.cn-t{font-size:var(--t-2);font-weight:600;color:#8FB3B7}
-.console .cn-s{margin:0;font-size:17px;line-height:1.35;font-weight:600;color:#FFFFFF;max-width:none}
-/* Το μεγάλο μέγεθος το παίρνει το πρώτο θέμα που ΕΧΕΙ πρόταση: με σύννεφα η θάλασσα σωπαίνει για εβδομάδες. */
-.cn .cn-lead .cn-s{font-size:clamp(21px,1.1vw + 14px,27px);line-height:1.22;letter-spacing:-.01em}
-.cn a.cn-s{text-decoration-line:underline;text-decoration-thickness:1px;text-decoration-color:#4F7D85;text-underline-offset:4px}
-.cn a.cn-s:hover{text-decoration-color:#FFFFFF}
-.cn-w{margin:0;font-size:var(--t-3);line-height:1.5;color:#CFE2E0;max-width:62ch}
-.cn-src{font-size:var(--t-2);line-height:1.5;color:#8FB3B7}
-.cn-src a{color:#CFE2E0}
-.cn .is-silent .cn-s,.cn .is-old .cn-s{font-weight:400;color:#CFE2E0}
-.cn .is-old .cn-w{display:none}
-.cn--full li{padding:var(--s-4) 0}
-.cn--full .cn-s{font-size:clamp(19px,.9vw + 13px,24px);line-height:1.28}
-.cn--full .cn-w{margin-top:var(--s-1)}
-@media(min-width:760px){
-  .cn--full li{grid-template-columns:104px minmax(0,1fr);column-gap:var(--s-4)}
-  .cn--full .cn-t{padding-top:5px}
-  .cn--full li > :not(.cn-t){grid-column:2}
-}
-
-/* Ο κόλπος: εικόνα του δορυφόρου, οι ζώνες επάνω, και όλη μαζί σύνδεσμος για τον χάρτη. */
+/* Στατικός χάρτης: εικόνα ή σχέδιο ακτής, τα σημεία επάνω, και όπου υπάρχει χάρτης όλο μαζί σύνδεσμος. */
 .hm{margin:0;min-width:0}
-.hm-canvas{position:relative;display:block;width:100%;overflow:hidden;background:#0A3140}
+.hm-canvas{position:relative;display:block;width:100%;overflow:hidden;background:#1A2648}
 .hm-canvas img,.hm-svg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.hm-sea{fill:#0A3140}
-.hm-land{fill:#2A5561;stroke:#6F97A0;stroke-width:1;vector-effect:non-scaling-stroke}
+.hm-sea{fill:#1A2648}
+.hm-land{fill:#3D4F74;stroke:#7F91B5;stroke-width:1;vector-effect:non-scaling-stroke}
 .hm-marks{position:absolute;inset:0}
 .hm-town,.hm-canvas .hm-zone{position:absolute}
-.hm-town,.hm-canvas em{padding:1px 6px;border-radius:3px;background:var(--ink);color:#FFFFFF;font-size:12px;line-height:1.4;width:max-content}
+.hm-town,.hm-canvas em,.sc-marks em{padding:1px 6px;border-radius:3px;background:var(--ink);color:#FFFFFF;font-size:12px;line-height:1.4;width:max-content}
 .hm-town{transform:translate(-50%,-50%);font-weight:700}
 .hm-zone{display:flex;align-items:center;gap:4px;font-style:normal}
 .hm-canvas .hm-zone{transform:translate(-8px,-50%)}
 .hm-canvas .hm-zone.hm-flip{flex-direction:row-reverse;transform:translate(calc(-100% + 8px),-50%)}
-.hm-canvas em{font-style:normal}
+.hm-canvas em,.sc-marks em{font-style:normal}
 /* Τα ίδια σημάδια με τον μεγάλο χάρτη (`.mk-ring.zs-*`), μικρότερα. */
 .hm-zone .mk-ring{flex:none;width:18px;height:18px}
 /* Από πού είναι τα στοιχεία μιας πρότασης (`SourceMap.astro`): συμπαγής κουκκίδα, για να μη μοιάζει με ζώνη ή κατάσταση. */
 .hm-canvas .mk-ring.is-src{width:12px;height:12px;margin:0 2px;border:2px solid var(--ink);background:#FFFFFF;box-shadow:0 0 0 1px #FFFFFF}
-.hm-go{position:absolute;right:var(--s-3);bottom:var(--s-3);padding:10px 16px;border-radius:var(--r);background:var(--ink);color:#FFFFFF;
+.hm-go{position:absolute;right:var(--s-3);bottom:var(--s-3);padding:10px 16px;border-radius:22px;background:var(--ink);color:#FFFFFF;
   font-size:var(--t-3);font-weight:700;line-height:1.5}
-.hm-canvas:hover .hm-go{background:#FFFFFF;color:#06222B}
-.hm-canvas:focus-visible{outline:3px solid var(--mark);outline-offset:-3px}
-.hm-cap{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);padding:var(--s-3) var(--s-5) var(--s-4);font-size:var(--t-2);line-height:1.5;color:#CFE2E0;max-width:none}
+.hm-canvas:hover .hm-go{background:#FFFFFF;color:#17203A}
+.hm-canvas:focus-visible{outline:3px solid var(--flesh);outline-offset:-3px}
+.hm-cap{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);padding:var(--s-3) var(--s-5) var(--s-4);font-size:var(--t-2);line-height:1.5;color:#D5DFF2;max-width:none}
 .hm-key{display:inline-flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4)}
 .hm-key .mk-ring{width:14px;height:14px;border-width:2.5px}
-.hm-attr{color:#8FB3B7}
+.hm-attr{color:#A3B4D6}
 @media(max-width:560px){
-  .hm-town,.hm-canvas em{font-size:11px;padding:0 4px}
+  .hm-town,.hm-canvas em,.sc-marks em{font-size:11px;padding:0 4px}
   .hm-town.is-wide{display:none}
   .now-said,.hm-cap{padding-inline:var(--s-4)}
 }
@@ -1707,9 +1745,9 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .ckey{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);margin:0 0 var(--s-3);padding:0;font-size:var(--t-2);color:var(--tx)}
 .ckey li{display:inline-flex;align-items:center;gap:7px;max-width:none}
 .ckey i{display:block;flex:none;width:18px;height:12px;border-radius:2px}
-.ckey .ck-line{height:0;border-top:3px solid #0C3D4C}
-.ckey .ck-band{background:#C9D9D6}
-.ckey .ck-dash{height:0;border-top:2px dashed #4C6A72;border-radius:0}
+.ckey .ck-line{height:0;border-top:3px solid #23365F}
+.ckey .ck-band{background:#CDD6E8}
+.ckey .ck-dash{height:0;border-top:2px dashed #4F5B78;border-radius:0}
 .ckey .ck-cold{background:#3F74B5}
 .ckey .ck-warm{background:#C4622D}
 .ch-svg .ch-b{font-weight:700}
@@ -1725,7 +1763,7 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 /* Σύνδεσμοι προς τις υποσελίδες */
 .go{list-style:none;margin:0;padding:0;display:grid;gap:0 var(--s-6);grid-template-columns:minmax(0,1fr)}
 @media(min-width:760px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.go li{display:grid;gap:2px;padding:var(--s-3) 0;border-top:1px solid var(--line);max-width:none}
+.go li{display:grid;gap:2px;align-content:start;padding:var(--s-3) 0;border-top:1px solid var(--line);max-width:none}
 .go a{font-size:var(--t-5);font-weight:700;color:var(--deep)}
 .go span{color:var(--mut)}
 .go + .onpage{margin:var(--s-5) 0 0}
@@ -1736,12 +1774,12 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .until h3{margin:var(--s-4) 0 var(--s-1);font-size:var(--t-4)}
 /* Η κλίμακα του European AQI: έξι ζώνες με τη σειρά τους, χωρίς χρώμα «καλό/κακό» — σημειώνεται μόνο πού πέφτει η πρόγνωση. */
 .aq{list-style:none;margin:var(--s-3) 0 var(--s-2);padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
-.aq li{display:flex;align-items:center;justify-content:center;min-height:52px;padding:var(--s-1) var(--s-2);background:#DCE7E4;color:var(--tx);
+.aq li{display:flex;align-items:center;justify-content:center;min-height:52px;padding:var(--s-1) var(--s-2);background:#DDE5F2;color:var(--tx);
   font-size:var(--t-3);line-height:1.25;text-align:center;max-width:none}
 .aq li:first-child{border-radius:var(--r) 0 0 var(--r)}
 .aq li:last-child{border-radius:0 var(--r) var(--r) 0}
 .aq .is-now,.aq-key .is-now{background:var(--deep);color:#FFFFFF;font-weight:700}
-.aq .is-worse,.aq-key .is-worse{background:repeating-linear-gradient(135deg,#B9CFCB 0 5px,#DCE7E4 5px 10px)}
+.aq .is-worse,.aq-key .is-worse{background:repeating-linear-gradient(135deg,#BFCBE1 0 5px,#DDE5F2 5px 10px)}
 .aq-key{font-size:var(--t-2);color:var(--mut)}
 .aq-key i{display:inline-block;width:18px;height:12px;border-radius:2px;margin:0 6px 0 0;vertical-align:-1px}
 .aq-key .is-worse{margin-left:var(--s-4)}
@@ -1756,7 +1794,7 @@ article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;backgro
 .src-sum{font-size:var(--t-5);line-height:1.45;margin:0 0 var(--s-5)}
 .srcg{margin:0 0 var(--s-6)}
 .srcg h3{display:flex;align-items:center;gap:10px;margin:0 0 var(--s-1)}
-.srcg h3 .ic{width:1.2em;height:1.2em;flex:none;color:var(--teal)}
+.srcg h3 .ic{width:1.2em;height:1.2em;flex:none;color:var(--gulf)}
 .srcg-l{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-3);margin:0 0 var(--s-3);color:var(--mut);font-size:var(--t-3);max-width:none}
 .srcs{list-style:none;margin:0;padding:0}
 .srcs > li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2) var(--s-5);padding:var(--s-4) 0;border-top:1px solid var(--line);max-width:none}

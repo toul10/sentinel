@@ -19,7 +19,7 @@ const change = (topic: string, patch: Record<string, unknown>) => {
   return d;
 };
 /** Ένα θέμα που μιλά σίγουρα, όποια μέρα κι αν τρέξει το test. */
-const speaking = { silent: false, sentence: 'Κύμα έως 1 m.', evidence: 'Πρόγνωση.', note: '', base_time: '2026-12-22T00:00:00Z', valid_until: '2026-12-24T12:00:00Z' };
+const speaking = { silent: false, sentence: 'Κύμα έως 1 m.', lead: 'Κύμα έως 1 m', evidence: 'Πρόγνωση.', note: '', base_time: '2026-12-22T00:00:00Z', valid_until: '2026-12-24T12:00:00Z' };
 
 test('συμπεράσματα: πέντε θέματα, η πρόταση περνά αυτολεξεί, η σιωπή λέει γιατί', () => {
   const c = parseConclusions(raw(), at);
@@ -45,7 +45,8 @@ test('συμπεράσματα: το επίσημο καθεστώς δεν λή
 test('συμπεράσματα: λειψό αρχείο σπάει το build, δεν δείχνει μισή πρόταση', () => {
   const bad: [Record<string, unknown>, RegExp][] = [
     [{ ...speaking, evidence: '' }, /χωρίς τεκμήριο/],
-    [{ ...speaking, sentence: 'α'.repeat(201) }, /πολύ μεγάλη/],
+    [{ ...speaking, sentence: 'α'.repeat(201), lead: 'α' }, /πολύ μεγάλη/],
+    [{ ...speaking, lead: 'Κύμα έως 2 m' }, /δεν είναι η αρχή/],
     [{ ...speaking, base_time: '2026-12-22' }, /base_time/],
     [{ silent: true, reason: '' }, /χωρίς αιτία/],
     [{ ...speaking, source: { kind: 'model', name: 'x', url: 'http://x' } }, /σύνδεσμο/],
@@ -73,12 +74,13 @@ const want = Object.fromEntries(conclusions(at, HOME).map((c) => [c.topic, c]));
 
 test('dist/: η αρχική δείχνει τα πέντε κάτω από τον τίτλο, πριν από τον χάρτη, και η πρόταση οδηγεί στο τεκμήριό της', () => {
   const { html, at0, rows } = rowsOf('/');
-  const [h1, map] = [html.indexOf('<h1'), html.indexOf('class="hm"')];
-  assert.ok(h1 > 0 && h1 < at0 && at0 < map, 'τα συμπεράσματα δεν είναι ανάμεσα στον τίτλο και στον χάρτη');
+  const [h1, picture] = [html.indexOf('<h1'), html.search(/class="(?:sc|hm)"/)];
+  assert.ok(h1 > 0 && h1 < at0 && at0 < picture, 'τα συμπεράσματα δεν είναι ανάμεσα στον τίτλο και στη σκηνή');
   assert.deepEqual(rows.map((r) => r.topic), [...TOPICS]);
   for (const r of rows) assert.match(r.html, new RegExp(`<a class="cn-s" href="${to(TOPIC_PAGE[r.topic]).replace(/[/#]/g, '\\$&')}"`), `${r.topic}: η πρόταση δεν οδηγεί στο τεκμήριό της`);
-  // Το μόνο κείμενο κάτω από πρόταση εδώ είναι η οριοθέτηση των οστράκων.
-  assert.deepEqual(rows.filter((r) => r.why !== null).map((r) => [r.topic, r.why]), want.shellfish.speaks ? [['shellfish', text(want.shellfish.note)]] : []);
+  // Κάτω από πρόταση γράφεται μόνο ό,τι αλλάζει το νόημά της αν λείψει (D-67): πού αλλού μπορεί να φυσά περισσότερο, και τι ΔΕΝ αφορούν τα όστρακα.
+  const noted = rows.filter((r) => ['weather', 'shellfish'].includes(r.topic) && want[r.topic].speaks && want[r.topic].note && r.said !== EXPIRED);
+  assert.deepEqual(rows.filter((r) => r.why !== null).map((r) => [r.topic, r.why]), noted.map((r) => [r.topic, text(want[r.topic].note)]));
 });
 
 test('dist/: κάθε πρόταση και κάθε «γιατί» είναι αυτολεξεί του αρχείου, με πηγή και ώρα λήξης — αρχική και σελίδες θέματος', () => {
@@ -102,16 +104,19 @@ test('dist/: κάθε πρόταση και κάθε «γιατί» είναι �
   assert.ok(whys > 0 || TOPICS.every((t) => !want[t].speaks), 'καμία σελίδα δεν γράφει το «γιατί» μιας πρότασης — ο έλεγχος τυφλώθηκε');
 });
 
-test('fresh.js: στην ανάγνωση, πρόταση που έληξε αντικαθίσταται και σημαίνεται', () => {
-  const run = (until: string, now: string) => {
-    const s = { textContent: 'πρόταση' }, cls: string[] = [];
-    const el = { getAttribute: (k: string) => (k === 'data-valid-until' ? until : k === 'data-expired' ? EXPIRED : null), querySelector: () => s, classList: { add: (c: string) => cls.push(c) } };
-    const doc = { querySelectorAll: (q: string) => (q === '[data-valid-until]' ? [el] : []) };
-    new Function('document', 'Date', readFileSync(file('../../../public/js/fresh.js'), 'utf8'))(doc, { now: () => Date.parse(now), parse: Date.parse });
-    return [s.textContent, cls.join()];
-  };
-  assert.deepEqual(run('2026-12-24T12:00:00Z', '2026-12-24T11:59:00Z'), ['πρόταση', '']);
-  assert.deepEqual(run('2026-12-24T12:00:00Z', '2026-12-24T12:00:00Z'), [EXPIRED, 'is-old']);
+test('fresh.js: πρόταση που έληξε αντικαθίσταται στην ανάγνωση, και σε σελίδα που μένει ανοιχτή', () => {
+  const until = '2026-12-24T12:00:00Z', s = { textContent: 'πρόταση' }, cls = new Set<string>(), again: (() => void)[] = [];
+  let now = '2026-12-24T11:59:00Z';
+  const el = { getAttribute: (k: string) => (k === 'data-valid-until' ? until : k === 'data-expired' ? EXPIRED : null), querySelector: () => s, classList: cls };
+  const doc = { querySelectorAll: (q: string) => (q === '[data-valid-until]' ? [el] : []), addEventListener: (e: string, f: () => void) => { if (e === 'visibilitychange') again.push(f); } };
+  const load = () => new Function('document', 'Date', 'setInterval', readFileSync(file('../../../public/js/fresh.js'), 'utf8'))(doc, { now: () => Date.parse(now), parse: Date.parse }, (f: () => void, ms: number) => { assert.ok(ms <= 60_000); again.push(f); });
+  load();
+  assert.deepEqual([s.textContent, cls.size], ['πρόταση', 0]);
+  assert.equal(again.length, 2, 'ξανακοιτά και με την ώρα και όταν γυρίσει ο αναγνώστης');
+  now = until;
+  for (const look of again) { s.textContent = 'πρόταση'; cls.clear(); look(); assert.deepEqual([s.textContent, [...cls]], [EXPIRED, ['is-old']]); }
+  s.textContent = 'πρόταση'; cls.clear(); load();
+  assert.deepEqual([s.textContent, [...cls]], [EXPIRED, ['is-old']], 'σελίδα από cache, ανοιγμένη μετά τη λήξη');
 });
 
 test('ποσοστό δοκιμής: ακέραιο, εκτός αν η στρογγύλευση θα έκρυβε ότι δεν πέρασε το όριο', () => {

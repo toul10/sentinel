@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { distPages } from '../../scripts/check_numbers.mjs';
 import { MARK_EL, official, zoneMark } from './reference/official.ts';
 import { forecastMeta } from './reference/weather.ts';
-import { HOME } from './regions.ts';
+import { derivedJson, HOME } from './regions.ts';
 import { MAX_CHANGES } from './ui/changes.ts';
 import { fmtLocal } from './ui/time.ts';
 
@@ -52,13 +52,13 @@ test('dist/: τα νέα του μήνα έχουν ημερομηνία, σύν
   }
 });
 
-test('dist/: οι δύο χάρτες δείχνουν κάθε ζώνη με το ίδιο σημάδι, και το υπόμνημα του καθενός το εξηγεί', () => {
+test('dist/: η σκηνή και ο χάρτης δείχνουν κάθε ζώνη με το ίδιο σημάδι, και το υπόμνημα του καθενός το εξηγεί', () => {
   // Ως τις 2026-12-23 το κεχριμπαρί σήμαινε «χωρίς πρόσφατη απόφαση» εδώ και «ενεργός περιορισμός» στον μεγάλο χάρτη, όπου οδηγεί το πάτημα.
   const o = official(), map = readFileSync(pages!.find((x) => x.page === '/map')!.file, 'utf8');
   const status = JSON.parse(/data-status="([^"]*)"/.exec(map)![1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
   const here = new Map([...main.matchAll(/<i class="mk-ring zs-([A-Z_]+)"><\/i><em>([^<]+)<\/em>/g)].map((m) => [m[2], m[1]]));
   assert.ok(here.size >= 6, `${here.size} ζώνες στον χάρτη της αρχικής — ο έλεγχος τυφλώθηκε`);
-  const key = /class="hm-key">([\s\S]*?)<\/figcaption>/.exec(main)![1], legend = /<ul class="maplegend">([\s\S]*?)<\/ul>/.exec(map)![1];
+  const key = /class="hm-key">([\s\S]*?)<\/div>/.exec(main)![1], legend = /<ul class="maplegend">([\s\S]*?)<\/ul>/.exec(map)![1];
   for (const z of o.zones) {
     const mark = zoneMark(z, o.staleThreshold);
     assert.equal(status.zones[z.zone].mark, mark, `/map: ${z.zone}`);
@@ -76,10 +76,27 @@ test('dist/: «Τελευταία ανανέωση» είναι η ώρα των
   assert.ok(text(readFileSync(pages!.find((x) => x.page === '/status')!.file, 'utf8')).includes(`Τελευταία ανανέωση: ${when}`), 'η Κατάσταση πηγών γράφει άλλη ώρα');
 });
 
-test('dist/: το μεγάλο μέγεθος το έχει ένα θέμα, το πρώτο που έχει πρόταση', () => {
-  const items = [...main.matchAll(/<li class="([^"]*)"[^>]*data-topic="(\w+)"|<li(?: id="\w+")? data-topic="(\w+)"/g)].map((m) => ({ cls: (m[1] ?? '').split(' '), topic: m[2] ?? m[3] }));
+test('dist/: πέντε θέματα, και η καθεμιά πρόταση ολόκληρη: η μεγάλη αρχή και η συνέχειά της είναι ακριβώς ό,τι έγραψε ο κανόνας', () => {
+  const plain = (h: string) => h.replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\u00a0/g, ' ');
+  const items = [...main.matchAll(/<li(?:\s[^>]*)? data-topic="(\w+)"([\s\S]*?)<\/li>/g)], raw = derivedJson(HOME, 'conclusions.json').items;
   assert.equal(items.length, 5, 'πέντε θέματα');
-  const lead = items.filter((i) => i.cls.includes('cn-lead'));
-  assert.equal(lead.length, 1);
-  assert.equal(lead[0].topic, (items.find((i) => !i.cls.includes('is-silent')) ?? items[0]).topic);
+  for (const [, topic, body] of items) {
+    const said = plain(/<a class="cn-s"[^>]*>([\s\S]*?)<\/a>/.exec(body)![1]), lead = /<b class="cn-k">([^<]*)<\/b>/.exec(body)?.[1], x = raw.find((i: { topic: string }) => i.topic === topic);
+    if (/data-valid-until|shellfish/.test(body + topic) && !x.silent && !said.startsWith('Η προηγούμενη')) {
+      assert.equal(said, x.sentence.replace(/\u00a0/g, ' '), topic);
+      assert.equal(plain(lead ?? ''), x.lead.replace(/\u00a0/g, ' '), `${topic}: η μεγάλη αρχή`);
+      assert.match(body, /class="cn-go"[^>]* hidden/, `${topic}: το «Δείξε πού» το ανάβει η σκηνή, όχι το HTML`);
+    } else assert.equal(lead, undefined, `${topic}: μεγάλα γράμματα σε θέμα χωρίς πρόταση`);
+    assert.match(body, /class="cn-src">[^<]+<!-- -->|class="cn-src">/, `${topic}: χωρίς πηγή`);
+  }
+});
+
+test('dist/: χωρίς JS η σκηνή είναι μια εικόνα με λεζάντα, και λέει τι είναι στοιχείο και τι σχέδιο', () => {
+  const sc = /<figure class="sc"[\s\S]*?<\/figure>/.exec(main)![0];
+  assert.match(sc, /data-state="still"/);
+  assert.match(sc, /<img class="sc-still"[^>]* alt="[^"]{40,}"/, 'η εικόνα δεν περιγράφεται');
+  assert.match(sc, /<figcaption[^>]*>\s*<span class="sc-cap">[^<]{30,}/, 'χωρίς λεζάντα');
+  assert.match(sc, /<div class="sc-hours" hidden|<\/span>\s*<\/figcaption>/, 'χάρακας ωρών χωρίς JS');
+  const note = text(main.slice(main.indexOf('Τι βλέπετε στον κόλπο')));
+  for (const w of ['Sentinel-2', 'EMODnet', 'φορές', 'ναυσιπλοΐα', 'φώτα', 'δεν δείχνει κύμα']) assert.ok(note.includes(w), `η εξήγηση της σκηνής δεν γράφει «${w}»`);
 });

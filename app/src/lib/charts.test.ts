@@ -517,7 +517,7 @@ test('/history: το mark εκτός κλίμακας έχει ΑΛΛΟ ΣΧΗΜ
   const tri = [...html.matchAll(/<svg x="[\d.]+%" y="(\d+)%" overflow="visible"><path d="M-?[\d.]+,-?[\d.]+ L-?[\d.]+,-?[\d.]+ L-?[\d.]+,-?[\d.]+ Z"[^>]*>/g)];
   assert.ok(tri.length > 0, 'κανένα τρίγωνο εκτός κλίμακας στο dist/');
   for (const t of tri) {
-    assert.match(t[0], /stroke="#8A9AA0"/, 'το mark πρέπει να μένει στη γκρι οικογένεια του qc');
+    assert.match(t[0], /stroke="#8E98AA"/, 'το mark πρέπει να μένει στη γκρι οικογένεια του qc');
     assert.ok(t[1] === '0' || t[1] === '100', `τρίγωνο στο ${t[1]} % του ύψους — όχι στο περίγραμμα`);
   }
 });

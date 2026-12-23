@@ -43,6 +43,11 @@ const NOTE: Record<string, string> = {
 };
 const unknown = Object.keys(NOTE).filter((k) => !SOURCES.some((s) => s.key === k));
 if (unknown.length) throw new Error(`Licences: σημείωση για πηγή που δεν υπάρχει — ${unknown.join(', ')}`);
+/** Τρίτων, στην οθόνη, αλλά χωρίς κανέναν αριθμό: από αυτά είναι φτιαγμένη η σκηνή της αρχικής (docs/50 D-67) και το υπόβαθρο του χάρτη. */
+const drawn = [
+  { title: 'Ανάγλυφο και βυθός της αρχικής', who: 'EMODnet Bathymetry', id: 'emodnet-bathymetry-dtm', note: 'Μόνο σχέδιο, με μεγαλωμένα ύψη και βάθη. Δεν κάνει για ναυσιπλοΐα.' },
+  { title: 'Ακτή και φώτα της αρχικής', who: 'ESA WorldCover', id: 'esa-worldcover-2021', note: 'Τα φώτα είναι οι δομημένες περιοχές, όχι μέτρηση φωτεινότητας.' },
+].map((d) => ({ ...d, licence: REGISTER.get(d.id)! }));
 const terms = SOURCES.map((s) => {
   const licence = [...new Set(s.registry.map((id) => REGISTER.get(id)))].join(' ');
   if (!licence) throw new Error(`Licences: η πηγή «${s.key}» δεν έχει άδεια στο μητρώο`);
@@ -127,6 +132,9 @@ if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${rea
     <thead><tr><th style="width:34%">Πηγή</th><th style="width:36%">Άδεια</th><th>Σημείωση</th></tr></thead>
     <tbody>
       {terms.map((r) => <tr><td><b>{r.title}</b><br /><span class="na">{r.who}</span></td><td>{r.licence}</td><td>{r.note}</td></tr>)}
+      {drawn.map((r) => <tr><td><b>{r.title}</b><br /><span class="na">{r.who}</span></td><td>{r.licence}</td><td>{r.note}</td></tr>)}
+      <tr><td><b>Γραμματοσειρά των τίτλων</b><br /><span class="na">Commissioner, The Commissioner Project Authors</span></td><td>SIL Open Font License 1.1</td>
+        <td>Κομμένη στα γράμματα που χρειαζόμαστε. <a href="/fonts/OFL.txt">Η άδειά της</a></td></tr>
       <tr><td><b>Υπόβαθρο του χάρτη</b><br /><span class="na">{BASEMAP.label}</span></td><td>{BASEMAP.licence}</td><td></td></tr>
       {/* docs/24 §5.4 / A6: παραπομπή, ποτέ τιμή. */}
       <tr><td><b>Ύδατα κολύμβησης</b><br /><span class="na">bathingwaterprofiles.gr, ΥΠΕΝ</span></td><td>Χωρίς δηλωμένη άδεια</td>

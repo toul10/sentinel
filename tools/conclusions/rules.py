@@ -6,7 +6,7 @@
 δημοσιεύεται. Καμία πρόταση δεν γράφεται από γλωσσικό μοντέλο.
 
 ΤΙ ΕΠΙΣΤΡΕΦΕΙ ΚΑΘΕ ΚΑΝΟΝΑΣ
-  λεξικό με `sentence` (η πρόταση), `note` (τι ΔΕΝ λέει), `evidence` (με τι κρίθηκε), `base_time`, `valid_until`, `values`,
+  λεξικό με `sentence` (η πρόταση), `lead` (η ουσία της, με την οποία η πρόταση ΑΡΧΙΖΕΙ: το site τη γράφει μεγάλη), `note` (τι ΔΕΝ λέει), `evidence` (με τι κρίθηκε), `base_time`, `valid_until`, `values`,
   ή `silent=True` με `reason`. Σιωπή δεν είναι σφάλμα: είναι η σωστή απάντηση όταν λείπουν φρέσκα στοιχεία.
 
 ΔΥΟ ΑΡΧΕΣ (D-60)
@@ -256,17 +256,17 @@ def sea(now: dt.datetime, l4: dict[dt.date, float], l3: dict[dt.date, float], pl
     a, b = r["l4"], r["l3"]
     gaps = sorted({num(abs(x["value"] - x["usual"])) for x in (a, b)}, key=lambda s: float(s.replace(",", ".")))
     gap = " έως ".join(gaps)
-    sentence = {
-        "cold": f"Ασυνήθιστα κρύα για την εποχή: {gap}{NB}°C κάτω από τα συνηθισμένα.",
-        "warm": f"Ασυνήθιστα ζεστή για την εποχή: {gap}{NB}°C πάνω από τα συνηθισμένα.",
-        "usual": "Κοντά στα συνηθισμένα για την εποχή.",
-        "unclear": "Χωρίς καθαρή απόκλιση από τα συνηθισμένα για την εποχή.",
+    lead, rest = {
+        "cold": ("Ασυνήθιστα κρύα", f"για την εποχή: {gap}{NB}°C κάτω από τα συνηθισμένα."),
+        "warm": ("Ασυνήθιστα ζεστή", f"για την εποχή: {gap}{NB}°C πάνω από τα συνηθισμένα."),
+        "usual": ("Κοντά στα συνηθισμένα", "για την εποχή."),
+        "unclear": ("Χωρίς καθαρή απόκλιση", "από τα συνηθισμένα για την εποχή."),
     }[r["verdict"]]
     first = last - dt.timedelta(days=SEA_WINDOW_D - 1)
     span = f"{first.day}–{last.day}/{last.month}" if first.month == last.month else f"{first.day}/{first.month}–{last.day}/{last.month}"
     fresh = min(last, r["last_clear"])
     return {
-        "topic": "sea", "silent": False, "verdict": r["verdict"], "sentence": sentence,
+        "topic": "sea", "silent": False, "verdict": r["verdict"], "lead": lead, "sentence": f"{lead} {rest}",
         "note": "",
         "evidence": f"Επιφάνεια {place['near']}, {span}, έναντι των ίδιων ημερών από το 2008. Χάρτης χωρίς κενά: "
                     f"{deg(a['value'])}{NB}°C, συνήθως {deg(a['usual'])}. Μόνο καθαρές λήψεις: {deg(b['value'])}{NB}°C, συνήθως {deg(b['usual'])}.",
@@ -323,13 +323,15 @@ def weather(now: dt.datetime, run: dt.datetime, times: list[dt.datetime], speed:
     who = f"{compass(direction[top])} άνεμος" if b >= WIND_DIR_FROM else "άνεμος"
     upto = f"{WIND_OPEN_ENDED}{NB}μποφόρ ή περισσότερο" if b >= WIND_OPEN_ENDED else f"έως {b}{NB}μποφόρ"
     says = {p: unproven(p, cal) is None for p in PARTS}
-    first, *rest = [text for part, text in (("wind", f"{who} {upto}"), ("rain", RAIN_EL[r])) if says[part]]
-    s = ", ".join([f"{first} {place['at']}", *rest, until_phrase(end)]) + "."
+    parts = [text for part, text in (("wind", f"{who} {upto}"), ("rain", RAIN_EL[r])) if says[part]]
+    lead = ", ".join(parts)
+    lead = lead[0].upper() + lead[1:]
+    s = f"{lead}{',' if len(parts) > 1 else ''} {place['at']}, {until_phrase(end)}."
     why = ["Πρόγνωση ICON-EU.",
            f"Ο άνεμος διορθώνεται με τις μετρήσεις {place['of']}." if says["wind"] else "Για τον άνεμο δεν κρίνουμε: ο κανόνας του δεν πέρασε εδώ τη δοκιμή.",
            "" if says["rain"] else "Για τη βροχή δεν κρίνουμε: ο κανόνας της δεν πέρασε εδώ τη δοκιμή."]
     return {
-        "topic": "weather", "silent": False, "sentence": s[0].upper() + s[1:],
+        "topic": "weather", "silent": False, "lead": lead, "sentence": s,
         "verdict": "-".join([f"{min(b, WIND_OPEN_ENDED)}bft"] * says["wind"] + [f"rain{r}"] * says["rain"]),
         "note": "Στην ανοιχτή θάλασσα ο άνεμος μπορεί να είναι ισχυρότερος." if says["wind"] else "",
         "evidence": " ".join(filter(None, why)),
@@ -412,15 +414,13 @@ def air(now: dt.datetime, base: dt.datetime, times: list[dt.datetime], series: d
         return silent("air", "η πρόγνωση δεν καλύπτει τις επόμενες ημέρες", base)
     band, main = air_worst(series, ok)
     dusty = dust_proven(cal) and dust_day(series["dust"], series["pm10"], times, ok)
-    if band >= 5:
-        s = f"Στη χειρότερη ώρα «{EAQI_EL[band]}» ποιότητα, κυρίως από {POLLUTANT_EL[main]}"
-    elif band >= 2:
-        s = f"Στη χειρότερη ώρα «{EAQI_EL[band]}» ποιότητα ή χειρότερη, κυρίως από {POLLUTANT_EL[main]}"
-    else:
-        s = f"Κατά το μοντέλο «{EAQI_EL[band]}» ποιότητα ακόμη και στη χειρότερη ώρα"
+    word = f"«{EAQI_EL[band][0].upper()}{EAQI_EL[band][1:]}» ποιότητα"
+    # Οι δύο πρώτες βαθμίδες βγαίνουν από μοντέλο που δείχνει συνήθως καθαρότερο αέρα από τους σταθμούς: το «κατά το μοντέλο» μένει στην ουσία.
+    lead = word if band >= 5 else f"{word} ή χειρότερη" if band >= 2 else f"{word} κατά το μοντέλο"
+    s = f"{lead} στη χειρότερη ώρα, κυρίως από {POLLUTANT_EL[main]}" if band >= 2 else f"{lead}, ακόμη και στη χειρότερη ώρα"
     s += ", και το μοντέλο δείχνει σκόνη από την έρημο" if dusty else ""
     return {
-        "topic": "air", "silent": False, "verdict": f"band{band}" + ("-dust" if dusty else ""), "sentence": f"{s}, {until_phrase(end)}.",
+        "topic": "air", "silent": False, "verdict": f"band{band}" + ("-dust" if dusty else ""), "lead": lead, "sentence": f"{s}, {until_phrase(end)}.",
         "note": f"Μοντέλο για κελί 10{NB}km." + street_note(place, cal, main),
         "evidence": "Πρόγνωση CAMS, με τις βαθμίδες του European Air Quality Index.",
         "base_time": iso(base), "valid_until": iso(until),
@@ -448,11 +448,12 @@ def wave(now: dt.datetime, base: dt.datetime, times: list[dt.datetime], highest:
     top = max(highest[i] for i in ok)
     up = wave_upper(top)
     high = top >= cal["windows"]["p90_m"]     # το ξεπερνά ένα διήμερο στα δέκα στο αρχείο του ίδιου μοντέλου
-    s = f"Κύμα έως {num(up)}{NB}m {place['at']}, {until_phrase(end)}."
+    lead = f"Κύμα έως {num(up)}{NB}m"
+    s = f"{lead} {place['at']}, {until_phrase(end)}."
     if high:
         s += f" Είναι ψηλό για {place['acc']}."
     return {
-        "topic": "wave", "silent": False, "verdict": f"upto{up}" + ("-high" if high else ""), "sentence": s,
+        "topic": "wave", "silent": False, "verdict": f"upto{up}" + ("-high" if high else ""), "lead": lead, "sentence": s,
         "note": place["note"],
         "evidence": "Πρόγνωση ΕΛΚΕΘΕ μέσω Copernicus, το ψηλότερο σημείο της περιοχής.",
         "base_time": iso(base), "valid_until": iso(until),
@@ -470,16 +471,18 @@ def shellfish(zones: dict[str, dict], as_of: str, synced_at: str, place: dict) -
     # Κάθε τιμή εκτός λεξιλογίου είναι «δεν ξέρω», ποτέ «κανένας περιορισμός».
     unknown = sorted(z for z, v in zones.items() if v["status"] not in ("RESTRICTED", "NO_MEASURE"))
     if on:
-        s = f"Ενεργός περιορισμός διάθεσης: {', '.join(on)}."
+        lead = "Ενεργός περιορισμός διάθεσης"
+        s = f"{lead}: {', '.join(on)}."
     elif len(unknown) < len(zones):
-        s = "Δεν εντοπίστηκε ενεργός περιορισμός στις πιο πρόσφατες διαθέσιμες επίσημες αποφάσεις."
+        lead = "Δεν εντοπίστηκε ενεργός περιορισμός"
+        s = f"{lead} στις πιο πρόσφατες διαθέσιμες επίσημες αποφάσεις."
     else:
-        s = "Οι διαθέσιμες επίσημες αποφάσεις δεν δείχνουν το καθεστώς καμίας ζώνης."
+        lead, s = "", "Οι διαθέσιμες επίσημες αποφάσεις δεν δείχνουν το καθεστώς καμίας ζώνης."
     if unknown and len(unknown) < len(zones):
         s += f" Το καθεστώς δεν προσδιορίζεται για {len(unknown)} ζώνες." if len(unknown) > 3 else f" Το καθεστώς δεν προσδιορίζεται για: {', '.join(unknown)}."
     d = dt.date.fromisoformat(as_of)
     return {
-        "topic": "shellfish", "silent": False, "verdict": "restricted" if on else "none" if len(unknown) < len(zones) else "unknown", "sentence": s,
+        "topic": "shellfish", "silent": False, "verdict": "restricted" if on else "none" if len(unknown) < len(zones) else "unknown", "lead": lead, "sentence": s,
         "note": "Αφορά διάθεση οστράκων. Δεν αφορά κολύμβηση.",
         "evidence": f"Αποφάσεις της {place['authority']} στη Διαύγεια, η πιο πρόσφατη στις {d.day}/{d.month}/{d.year}.",
         "base_time": iso(parse(synced_at)), "valid_until": None,
