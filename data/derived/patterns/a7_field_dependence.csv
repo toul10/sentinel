@@ -1,0 +1,4 @@
+var,quantity,n_cells,n_years,r_mean,r_median,r_min,r_max,n_eff_bretherton,var_explained_pc1,r_mean_detrended,r_min_detrended,n_eff_bretherton_detrended,var_explained_pc1_detrended
+thetao,ετήσιος μέσος,37,39,0.9960,0.9968,0.9798,0.9999,1.0079,0.9961,0.9836,0.9220,1.0325,0.9841
+so,ετήσιος μέσος,37,39,0.9917,0.9921,0.9786,0.9998,1.0163,0.9920,0.9910,0.9768,1.0177,0.9913
+thetao,ημέρες MHW/έτος,37,39,0.9827,0.9854,0.9402,0.9984,1.0344,0.9832,0.9665,0.8853,1.0680,0.9675

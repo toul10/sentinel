@@ -1,0 +1,31 @@
+{
+  "_": "Ο ΕΝΑΣ πίνακας διευθύνσεων (Φάση 3, D-63). Ταυτότητα μιας σελίδας = η διαδρομή της ΜΕΣΑ στην περιοχή («/map»)· η δημόσια διεύθυνση βγαίνει από το region.slug (`routes.mjs`, `to()`). Τον διαβάζουν: μενού, υποσέλιδο, astro.config.mjs, tests, shoot.mjs και τα εργαλεία Python. Οι redirects γράφονται ΚΑΙ στο tools/deploy/site/nginx.conf· το routes.test.ts απαιτεί να συμφωνούν.",
+  "region": {
+    "slug": "thermaikos",
+    "name": "Θερμαϊκός"
+  },
+  "pages": [
+    { "path": "/", "label": "Τώρα", "nav": true },
+    { "path": "/map", "label": "Χάρτης", "nav": true },
+    { "path": "/sea", "label": "Θάλασσα & νερά", "short": "Θάλασσα", "nav": true },
+    { "path": "/weather", "label": "Καιρός & αέρας", "short": "Καιρός", "nav": true },
+    { "path": "/data", "label": "Δεδομένα & μέθοδος", "short": "Δεδομένα", "nav": true },
+    { "path": "/climate", "label": "Κλίμα", "parent": "/sea" },
+    { "path": "/history", "label": "Λιμάνι (ΟΛΘ)", "parent": "/sea" },
+    { "path": "/method", "label": "Μέθοδος", "parent": "/data" },
+    { "path": "/status", "label": "Κατάσταση πηγών", "parent": "/data" }
+  ],
+  "redirects": [
+    { "from": "/", "to": "/", "status": 302 },
+    { "from": "/map", "to": "/map", "status": 301 },
+    { "from": "/explore", "to": "/data", "status": 301 },
+    { "from": "/data", "to": "/data", "status": 301 },
+    { "from": "/method", "to": "/method", "status": 301 },
+    { "from": "/history", "to": "/history", "status": 301 },
+    { "from": "/point", "to": "/sea", "status": 301 },
+    { "from": "/climate", "to": "/climate", "status": 301 },
+    { "from": "/air", "to": "/weather", "status": 301 },
+    { "from": "/open-data", "to": "/data", "status": 301 },
+    { "from": "/status", "to": "/status", "status": 301 }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+ "_meta": {
+  "dataset": "efas-historical",
+  "dataset_title": "River discharge and related historical data from the European Flood Awareness System",
+  "system_version": "version_5_0",
+  "variable": "river_discharge_in_the_last_6_hours",
+  "short_name": "dis06",
+  "units": "m3 s-1",
+  "doi": "10.24381/cds.e3458969",
+  "doi_url": "https://doi.org/10.24381/cds.e3458969",
+  "licence": "CEMS-FLOODS datasets licence",
+  "licence_url": "https://object-store.os-api.cci2.ecmwf.int:443/cci2-prod-catalogue/licences/cems-floods/cems-floods_428a6e1019ec50b3dad9c37a90d630fab139059933a939dd5df620bfcb420cc3.pdf",
+  "attribution": "Contains modified Copernicus Emergency Management Service information 2026",
+  "disclaimer": "CEMS-FLOODS: information purposes only — not a flood warning; only national/regional institutions issue warnings",
+  "label": "LATEST AVAILABLE EFAS FORCING",
+  "classification": "DYNAMIC HYDROLOGICAL FORCING / ANOMALY FEATURE — not calibrated discharge, not nutrient load, not river response",
+  "timestamp_semantics": "dis06 στο T = μέσος (T−6h, T] · ημέρα = μέσος των 4 παραθύρων με λήξη 06/12/18 της ημέρας και 00 της επόμενης (UTC) · μόνο πλήρεις ημέρες",
+  "latency": {
+   "documented": "«available from 1992-01-01 up until near-real time, with a delay of 6 days» (EWDS, περιγραφή efas-historical)",
+   "measured": "τελευταίο 6ωρο 2026-11-29T06:00:00Z σε λήψη 2026-12-23T10:56Z"
+  },
+  "fetched_at": "2026-12-23T10:56:17Z",
+  "generated_at": "2026-12-23T10:56:18Z",
+  "cells": {
+   "mouth": {
+    "river": "Αξιός",
+    "slug": "axios",
+    "lat": 40.525,
+    "lon": 22.708333333333336,
+    "up_area_km2": 24397.76171875,
+    "published_km2": [
+     23700,
+     25000
+    ],
+    "dist_km": 0.5741885360937851,
+    "role": "published"
+   },
+   "trunk": {
+    "lat": 41.141666666666666,
+    "lon": 22.525,
+    "up_area_km2": 22466.857421875,
+    "dist_km": 1.0179717947934004,
+    "role": "validation locus — έλεγχος μεταφοράς, όχι δημοσίευση",
+    "station": {
+     "id": "MK63090",
+     "lat": 41.15,
+     "lon": 22.53
+    }
+   }
+  },
+  "baseline": {
+   "source": "data/derived/river_response_v2/efas_daily.csv",
+   "sha256": "47ffdaf4fe0cc75f412da9eb92b676b27ddd88a54e2406029e8f11968ff63f13",
+   "verified_against": "data/derived/river_response_v2/series_manifest.json",
+   "first_day": "1992-01-02",
+   "last_day": "2025-12-31",
+   "n_days": 12418,
+   "quantile": 0.9,
+   "comparator": ">=",
+   "mouth_days": 1242,
+   "months": [
+    82,
+    93,
+    149,
+    142,
+    111,
+    100,
+    31,
+    49,
+    65,
+    151,
+    116,
+    153
+   ],
+   "month_share": [
+    0.066,
+    0.0749,
+    0.12,
+    0.1143,
+    0.0894,
+    0.0805,
+    0.025,
+    0.0395,
+    0.0523,
+    0.1216,
+    0.0934,
+    0.1232
+   ],
+   "transfer": {
+    "both": 1159,
+    "mouth_only": 83,
+    "trunk_only": 83,
+    "trunk_given_mouth": 0.9332,
+    "same_state": 0.9866
+   }
+  },
+  "window": {
+   "files": [
+    {
+     "path": "data/external/efas/recent/efas_v5_recentwindow_2026.nc",
+     "sha256": "4e8d17b1ed7282e0f19ffa01245ec21d2e06c760901967660d15241ba3fd769e",
+     "bytes": 1591848
+    }
+   ],
+   "first_complete_day": "2026-10-15",
+   "last_complete_day": "2026-11-28",
+   "last_valid_time": "2026-11-29T06:00:00Z",
+   "days": [
+    {
+     "date": "2026-10-15",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-16",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-17",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-18",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-19",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-20",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-21",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-22",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-23",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-24",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-25",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-26",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-27",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-28",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-29",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-30",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-10-31",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-01",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-02",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-03",
+     "mouth_elevated": true,
+     "trunk_elevated": true
+    },
+    {
+     "date": "2026-11-04",
+     "mouth_elevated": true,
+     "trunk_elevated": true
+    },
+    {
+     "date": "2026-11-05",
+     "mouth_elevated": true,
+     "trunk_elevated": true
+    },
+    {
+     "date": "2026-11-06",
+     "mouth_elevated": true,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-07",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-08",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-09",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-10",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-11",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-12",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-13",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-14",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-15",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-16",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-17",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-18",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-19",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-20",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-21",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-22",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-23",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-24",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-25",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-26",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-27",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    },
+    {
+     "date": "2026-11-28",
+     "mouth_elevated": false,
+     "trunk_elevated": false
+    }
+   ],
+   "mouth_runs": [
+    {
+     "start": "2026-11-03",
+     "end": "2026-11-06",
+     "days": 4
+    }
+   ]
+  },
+  "crosscheck": {
+   "overlap_days": 8,
+   "first": "2026-09-01",
+   "last": "2026-09-08",
+   "max_abs_diff_m3s": 4.960937474152161e-07,
+   "tolerance_m3s": 1e-05
+  },
+  "latest": {
+   "day": "2026-11-28",
+   "state": "NOT_ELEVATED",
+   "trunk_state": "NOT_ELEVATED",
+   "cells_agree": true
+  },
+  "not_measuring": "μοντέλο, όχι μέτρηση· καμία παροχή· τίποτα για το νερό του κόλπου"
+ }
+}

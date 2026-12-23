@@ -1,0 +1,13 @@
+cells,sample,series,n,mean,amplitude_annual,peak_day_of_year,amplitude_semiannual,peak_lag_vs_model_days
+all_37_cells,l3s_days,l3s_adjusted,117343,19.4170,7.3636,223.6845,0.8397,-2.4669
+all_37_cells,l3s_days,l3s_skin,117343,19.2587,7.4568,223.2811,0.7892,-2.8703
+all_37_cells,l3s_days,l4_analysed,117343,19.4596,7.3374,223.8456,0.8482,-2.3058
+all_37_cells,l3s_days,model_1.018m,117343,19.6215,7.6810,226.1514,0.7456,0.0000
+all_37_cells,l4_days,l4_analysed,244332,19.3552,7.3463,224.0132,0.8562,-2.1952
+all_37_cells,l4_days,model_1.018m,244332,19.4606,7.7394,226.2084,0.7074,0.0000
+inner_nearest_r04c07,l3s_days,l3s_adjusted,3244,19.3431,7.5890,222.4709,0.7134,-3.8523
+inner_nearest_r04c07,l3s_days,l3s_skin,3244,19.1156,7.8134,221.3556,0.5962,-4.9677
+inner_nearest_r04c07,l3s_days,l4_analysed,3244,19.3593,7.5876,222.5544,0.7223,-3.7688
+inner_nearest_r04c07,l3s_days,model_1.018m,3244,19.5470,7.7797,226.3232,0.7462,0.0000
+inner_nearest_r04c07,l4_days,l4_analysed,6787,19.2673,7.5457,222.7096,0.7812,-3.7968
+inner_nearest_r04c07,l4_days,model_1.018m,6787,19.4062,7.8024,226.5064,0.7176,0.0000

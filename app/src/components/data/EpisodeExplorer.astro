@@ -1,0 +1,313 @@
+---
+/**
+ * ΕΠΕΙΣΟΔΙΑ ΤΟΞΙΚΟΥ ΦΥΤΟΠΛΑΓΚΤΟΥ — ήταν η σελίδα «Εξερεύνηση» ως τις 2026-12-23 (D-63).
+ *
+ *   • Η προειδοποίηση «ημερομηνία = απόφαση» γράφεται ΜΙΑ φορά, πάνω από τη λίστα, όχι σε κάθε καρτέλα.
+ *   • Τα επεισόδια ομαδοποιούνται ανά ΕΤΟΣ ΑΠΟΦΑΣΗΣ, νεότερα πρώτα. Κάθε καρτέλα υπάρχει στο HTML, και χωρίς JS
+ *     ανοίγει (το ελέγχει το semantics.test).
+ *   • Φίλτρα (έτος, ζώνη, γένος, απόσταση, πληρότητα) ως progressive enhancement: το `/js/explore-filter.js` εμφανίζει
+ *     τη φόρμα, κρατά την κατάσταση στο query και σελιδοποιεί ΜΟΝΟ όταν υπάρχει φίλτρο.
+ *   • Το `/js/deeplink.js` ανοίγει το έτος ΚΑΙ την καρτέλα ενός `#TOX-NN`, ακόμη κι αν ένα φίλτρο την είχε κρύψει.
+ *   • Το έτος × μήνα το δείχνει η σελίδα «Θάλασσα & νερά»· εδώ μένουν οργανισμός, έτος και ζώνη.
+ *
+ * ⚠ ΤΟΞΙΚΑ, ΟΧΙ ΤΟΞΙΚΑ + ΣΑΡΚΑ. Τα επεισόδια **βιοτοξίνης σάρκας** είναι ΧΩΡΙΣΤΟ στρώμα: δύο φαινόμενα χωρισμένα από
+ * την κινητική αποτοξίνωσης. Η ένωσή τους απαγορεύεται από το `analysis/hab/02`.
+ *
+ * ⚠ Η ΗΜΕΡΟΜΗΝΙΑ ΕΙΝΑΙ ΤΗΣ ΑΠΟΦΑΣΗΣ. Δεν παρουσιάζεται πουθενά ως «πότε συνέβη η άνθιση».
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Badge from '../Badge.astro';
+import { toxic, biotoxin } from '../../lib/reference/hab';
+import { datasets } from '../../lib/reference/catalog';
+import { valueText } from '../../lib/badge';
+import { to } from '../../lib/nav';
+
+const tox = toxic();
+const bio = biotoxin();
+/* ΠΛΗΘΗ ΑΠΟ ΤΑ ΔΕΔΟΜΕΝΑ, ΟΧΙ ΓΡΑΜΜΕΝΑ (2026-09-13). Το «79 αποφάσεις» έμεινε γραμμένο ενώ το inventory
+   είχε ήδη 97 — και μετά το classification pass της Διαύγειας 99 (`docs/24` §2.96). */
+const nToxDecisions = tox.reduce((a, e) => a + e.nDecisions, 0);
+/* ΤΟ ΕΥΡΟΣ ΤΗΣ ΣΑΡΩΣΗΣ ΔΕΝ ΕΙΝΑΙ ΣΤΟ INVENTORY: είναι έξοδος του `consolidate_events.py --sweep`
+   (gap 3…30 ημέρες, διακολπικά). Σταθερά εδώ, με πηγή `analysis/hab/02_event_definition.md` και
+   `docs/24` §2.96. ΑΛΛΑΖΕΙ ΜΑΖΙ ΜΕ ΤΟ INVENTORY — αλλιώς ξαναγίνεται το «33–57» της 2026-09-12. */
+const SWEEP = { min: 42, max: 66 };
+
+/* «ΚΑΝΕΝΑ ΕΠΕΙΣΟΔΙΟ ΔΕΝ ΕΧΕΙ ΗΜΕΡΟΜΗΝΙΑ ΔΕΙΓΜΑΤΟΛΗΨΙΑΣ» — ΜΕΤΡΗΜΕΝΟ, ΟΧΙ ΓΡΑΜΜΕΝΟ. Το παλιό κείμενο
+   έγραφε πλήθος εγγράφων («359», μετά «419») που δεν ξανάτρεχε όταν μεγάλωνε το σώμα. Εδώ διαβάζεται η
+   στήλη `sampling_date` του inventory· αν ποτέ γεμίσει έστω μία, η πρόταση αλλάζει μόνη της.
+   `process.cwd()` = `app/` (npm scripts, CI `working-directory: app`), όπως στα semantics tests. */
+const INVENTORY = join(process.cwd(), '..', 'analysis', 'hab', '03_event_inventory.csv');
+const nWithSampling = (() => {
+  const lines = readFileSync(INVENTORY, 'utf8').split(/\r?\n/).filter((l) => l.trim() !== '');
+  const split = (l: string) => {
+    const out: string[] = []; let cur = '', q = false;
+    for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; }
+    out.push(cur); return out;
+  };
+  const head = split(lines[0]);
+  const iId = head.indexOf('event_id'), iS = head.indexOf('sampling_date');
+  if (iId < 0 || iS < 0) throw new Error('episodes: λείπει η στήλη event_id ή sampling_date από το inventory');
+  const ids = new Set(tox.map((e) => e.id));
+  return lines.slice(1).map(split).filter((f) => ids.has(f[iId]) && f[iS].trim() !== '').length;
+})();
+
+const years = [...new Set(tox.map((e) => e.decisionStart.slice(0, 4)))].sort();
+const byYear = years.map((y) => ({ y, n: tox.filter((e) => e.decisionStart.startsWith(y)).length }));
+const maxY = Math.max(...byYear.map((x) => x.n));
+const genera = [...new Set(tox.flatMap((e) => e.genera))].sort();
+const noGenus = tox.filter((e) => e.genera.length === 0).length;
+const byGenus = [
+  ...genera.map((g) => ({ g, n: tox.filter((e) => e.genera.includes(g)).length })),
+  ...(noGenus > 0 ? [{ g: 'μη αναγραφόμενο', n: noGenus }] : []),
+].sort((a, b) => b.n - a.n);
+const maxG = Math.max(...byGenus.map((x) => x.n));
+/* ΖΩΝΕΣ ΑΠΟΣΤΑΣΗΣ: μόνο όσες υπάρχουν στα δεδομένα γίνονται επιλογή φίλτρου. Το «0–3 km» είναι
+   ΔΟΜΙΚΟ ΜΗΔΕΝ και γράφεται ΠΡΩΤΟ ως κείμενο (claim audit #35), όχι ως επιλογή που δίνει πάντα 0. */
+const BAND_ORDER = ['0-3km', '3-10km', '10-25km', '25-50km', 'unknown'];
+const BAND_EL: Record<string, string> = {
+  '0-3km': '0–3 km', '3-10km': '3–10 km', '10-25km': '10–25 km',
+  '25-50km': '25–50 km', unknown: 'άγνωστη απόσταση',
+};
+const bandCount = (b: string) => tox.filter((e) => e.band === b).length;
+const bands = BAND_ORDER.filter((b) => bandCount(b) > 0);
+const near0 = bandCount('0-3km');
+const near0Text = near0 === 0
+  ? valueText({ value: 0, complete: true, scope: 'όλα τα επεισόδια τοξικού φυτοπλαγκτού του inventory' }).text
+  : null;
+const sorted = [...tox].sort((a, b) => b.decisionStart.localeCompare(a.decisionStart));
+/* ΟΜΑΔΕΣ ΑΝΑ ΕΤΟΣ, ΝΕΟΤΕΡΟ ΠΡΩΤΟ. «Τρέχον έτος» = το νεότερο έτος ΤΩΝ ΔΕΔΟΜΕΝΩΝ, όχι το ρολόι του
+   build: μια σελίδα χτισμένη τον Ιανουάριο δεν πρέπει να ανοίγει ένα άδειο έτος. */
+const groups = [...years].reverse().map((y) => ({ y, list: sorted.filter((e) => e.decisionStart.startsWith(y)) }));
+
+/* ⚠ ΔΥΟ ΣΗΜΑΝΤΙΚΑ ΨΗΦΙΑ, ΟΧΙ ΕΞΙ. Οι περισσότερες τιμές του inventory είναι ακέραιος × 1000/23, δηλαδή
+   το μέγεθος είναι κβαντισμένο στα ≈43,5 κυτ./L: στο «783» τα δύο τελευταία ψηφία ΔΕΝ κουβαλούν
+   πληροφορία. Το «~» το λέει, χωρίς να αλλάξει τίποτα στο αρχείο: η ακριβής τιμή μένει στο parquet. */
+/* Παράθυρο γύρω από την ημερομηνία απόφασης, σε μήνες. Ασύμμετρο επίτηδες: η δειγματοληψία
+   ΠΡΟΗΓΕΙΤΑΙ της απόφασης κατά άγνωστο διάστημα, άρα το «πριν» μετράει περισσότερο. */
+const win = (iso: string, months: number) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d.toISOString().slice(0, 10);
+};
+
+/* Εκτός κβάντου (οι τιμές Pseudo-nitzschia) γράφεται η ΑΚΡΙΒΗΣ τιμή του εγγράφου: η στρογγύλευση
+   σε δύο σημαντικά ψηφία πετούσε χιλιάδες κύτταρα και τύπωνε αριθμό που δεν υπάρχει σε κανένα έγγραφο. */
+const cells = (n: number) => {
+  if (!quantized(n)) return n.toLocaleString('el');
+  const d = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.abs(n))) - 1));
+  return `~${(Math.round(n / d) * d).toLocaleString('el')}`;
+};
+
+/* Η ΣΗΜΕΙΩΣΗ ΚΒΑΝΤΙΣΗΣ ΓΡΑΦΕΤΑΙ ΜΟΝΟ ΟΠΟΥ ΙΣΧΥΕΙ (2026-09-13, έλεγχος δημόσιων ισχυρισμών γραμμή 5). */
+const quantized = (n: number) => Math.abs(n - (Math.round((n * 23) / 1000) * 1000) / 23) < 1;
+const nCells = tox.filter((e) => e.maxCells !== null).length;
+const nQuant = tox.filter((e) => e.maxCells !== null && quantized(e.maxCells)).length;
+
+/* ΧΩΡΙΚΗ ΟΨΗ. ΠΡΟΣΟΧΗ: ένα επεισόδιο μπορεί να αφορά ΠΟΛΛΕΣ ζώνες — το άθροισμα της στήλης
+   ΔΕΝ ισούται με τα {tox.length}. Γράφεται δίπλα, δεν αφήνεται στον αναγνώστη να το μαντέψει. */
+/* localeCompare('el') ΚΑΙ ΟΧΙ .sort(): το σκέτο sort ταξινομεί κατά code point και βάζει την
+   «Αγία Τριάδα» πριν το «Αγγελοχώρι». Ελληνικό αλφάβητο σημαίνει ελληνική συρραφή. */
+const zoneNames = [...new Set(tox.flatMap((e) => e.zones))].sort((a, b) => a.localeCompare(b, 'el'));
+/* ΑΛΦΑΒΗΤΙΚΗ ΣΕΙΡΑ, ΟΧΙ ΦΘΙΝΟΥΣΑ. Η φθίνουσα κατάταξη ΕΙΝΑΙ ισχυρισμός: διαβάζεται «η Χαλάστρα
+   είναι η χειρότερη ζώνη». Δεν είναι — είναι η ζώνη με τη μεγαλύτερη οστρακοκαλλιέργεια, άρα την
+   πυκνότερη δειγματοληψία. Ίδια σειρά και στο φίλτρο ζώνης. */
+const byZone = zoneNames.map((z) => ({ z, n: tox.filter((e) => e.zones.includes(z)).length }));
+const maxZ = Math.max(...byZone.map((x) => x.n));
+const zoneSum = byZone.reduce((a, b) => a + b.n, 0);
+const fmt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+const mon = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+/* Ο ΣΥΝΔΕΣΜΟΣ ΔΕΔΟΜΕΝΩΝ ΚΑΘΕ ΚΑΡΤΕΛΑΣ ΛΕΕΙ ΤΙ ΑΝΟΙΓΕΙ (claim audit #38, #74). Ανοίγει τη ΜΗΝΙΑΙΑ σειρά
+   ΜΟΝΤΕΛΟΥ ενός κελιού μακριά από τον μυχό — όχι «περιβαλλοντικά δεδομένα». Η σειρά διαβάζεται από τον
+   κατάλογο· αν λείπει, σπάει το build αντί να στέλνει τους συνδέσμους κάθε καρτέλας στο πουθενά. Όπου το παράθυρο πέφτει
+   εκτός της σειράς, η καρτέλα το λέει δίπλα (ο σύνδεσμος μένει: τον απαιτεί το DEEP LINKS §δ). */
+const SST_LABEL = 'Θερμοκρασία επιφάνειας (μοντέλο)';
+const SST = datasets().find((d) => d.label === SST_LABEL);
+if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη σειρά «${SST_LABEL}» — ο σύνδεσμος κάθε καρτέλας θα έδειχνε στο πουθενά`);
+---
+<p>
+  <b data-claim="toxic-episodes">{tox.length} επεισόδια</b> σε {zoneNames.length} ζώνες, {years[0]}–{years[years.length - 1]}, από{' '}
+  <b data-claim="toxic-decisions">{nToxDecisions} αποφάσεις</b> της ΔΑΟΚ. Αποφάσεις συμβατού γένους που απέχουν έως 14 ημέρες μετρούν
+  ως ένα επεισόδιο· με άλλον κανόνα θα ήταν από <span data-claim="merge-sweep-range">{SWEEP.min} έως {SWEEP.max}</span>.{' '}
+  <Badge kind="source" value="derived" from="official" detail="ΔΑΟΚ μέσω Διαύγειας" />
+</p>
+<p>
+  <b>Η ημερομηνία είναι της απόφασης, όχι της δειγματοληψίας.</b>{' '}
+  {nWithSampling === 0
+    ? <>Κανένα έγγραφο δεν γράφει πότε πάρθηκε το δείγμα, άρα δεν μπορεί να ειπωθεί πότε ακριβώς συνέβη η άνθιση.</>
+    : <>Ημερομηνία δειγματοληψίας υπάρχει μόνο σε {nWithSampling} από τα {tox.length}· στα υπόλοιπα δεν μπορεί να ειπωθεί πότε ακριβώς
+        συνέβη η άνθιση.</>}
+</p>
+
+<h3 id="views">Τρεις όψεις των ίδιων {tox.length} επεισοδίων</h3>
+<div class="views">
+  <figure>
+    <figcaption>Ποιο γένος αναφέρει η απόφαση</figcaption>
+    <ul class="bars gbars">
+      {byGenus.map(({ g, n }) => (
+        <li><span class="lab"><i>{g}</i></span>
+          <span class="bar" style={`--v:${maxG ? (n / maxG) * 100 : 0}%`}></span>
+          <span class="n">{n}</span></li>
+      ))}
+    </ul>
+  </figure>
+  <figure>
+    <figcaption>Σε ποιο έτος</figcaption>
+    <ul class="bars">
+      {byYear.map(({ y, n }) => (
+        <li><span class="lab">{y}</span>
+          <span class="bar" style={`--v:${maxY ? (n / maxY) * 100 : 0}%`}></span>
+          <span class="n">{n}</span></li>
+      ))}
+    </ul>
+  </figure>
+  <figure>
+    <figcaption>Σε ποια ζώνη, αλφαβητικά</figcaption>
+    <ul class="bars zbars">
+      {byZone.map(({ z, n }) => (
+        <li><span class="lab">{z}</span>
+          <span class="bar" style={`--v:${maxZ ? (n / maxZ) * 100 : 0}%`}></span>
+          <span class="n">{n}</span></li>
+      ))}
+    </ul>
+  </figure>
+</div>
+<p class="small">
+  Η σειρά των ζωνών <b>δεν είναι κατάταξη</b>. Όπου υπάρχει μεγαλύτερη οστρακοκαλλιέργεια ελέγχεται πυκνότερα, και πόσο πυκνά δεν
+  δημοσιεύεται, άρα <b>δεν συγκρίνονται ζώνες μεταξύ τους</b>. Ένα επεισόδιο αφορά συχνά πολλές ζώνες, γι' αυτό το άθροισμα είναι {zoneSum}.
+</p>
+
+<h3 id="all">Όλα τα επεισόδια, νεότερα πρώτα</h3>
+{/* ΦΙΛΤΡΑ: `hidden` στο HTML, τα εμφανίζει το explore-filter.js. Μια φόρμα χωρίς JS σε στατική σελίδα θα ξαναφόρτωνε με
+    query που κανείς δεν εφαρμόζει — δηλαδή θα έλεγε ψέματα. */}
+<form id="exf" class="ctrls exf" hidden aria-label="Φίλτρα επεισοδίων">
+  <label>Έτος απόφασης
+    <select name="year"><option value="">όλα</option>
+      {[...years].reverse().map((y) => <option value={y}>{y}</option>)}
+    </select>
+  </label>
+  <label>Ζώνη
+    <select name="zone"><option value="">όλες</option>
+      {zoneNames.map((z) => <option value={z}>{z}</option>)}
+    </select>
+  </label>
+  <label>Γένος
+    <select name="genus"><option value="">όλα</option>
+      {genera.map((g) => <option value={g}>{g}</option>)}
+      {noGenus > 0 && <option value="-">μη αναγραφόμενο</option>}
+    </select>
+  </label>
+  <label>Απόσταση από τη Νέα Παραλία
+    <select name="band"><option value="">όλες</option>
+      {bands.map((b) => <option value={b}>{BAND_EL[b]}</option>)}
+    </select>
+  </label>
+  <label>Πληρότητα
+    <select name="cells"><option value="">όλα</option>
+      <option value="ναι">με αριθμό κυττάρων</option>
+      <option value="όχι">χωρίς αριθμό κυττάρων</option>
+    </select>
+  </label>
+  <button type="reset" class="exbtn">Επαναφορά φίλτρων</button>
+</form>
+<p id="exn" class="exn" aria-live="polite"></p>
+<p id="ex0" class="sub warn" hidden>
+  Κανένα επεισόδιο με αυτά τα φίλτρα — αυτό δεν σημαίνει ότι δεν υπήρξε άνθιση.
+</p>
+
+{/* ΚΑΘΕ ΕΠΕΙΣΟΔΙΟ ΑΝΟΙΓΕΙ, ΚΑΘΕ ΕΤΟΣ ΑΝΟΙΓΕΙ. Server-rendered `<details>`: δουλεύει χωρίς JS και τον βλέπει ο φύλακας.
+    Το `id` μένει ΠΡΩΤΟ attribute της καρτέλας (`<details id="TOX-…"`): έτσι το διαβάζουν ο χάρτης και το DEEP LINKS
+    test. Τα `data-*` του `<li>` τρέφουν τα φίλτρα. */}
+{groups.map(({ y, list }) => (
+  <details class="fold yr" id={`y${y}`}>
+    <summary>{y} — {list.length} {list.length === 1 ? 'επεισόδιο' : 'επεισόδια'}</summary>
+    <ol class="evlist">
+      {list.map((e, i) => {
+        const from = win(e.decisionStart, -6), until = win(e.decisionStart, 3);
+        const outside = until < SST.start || from > SST.end;
+        return (
+        <li data-y={y} data-z={e.zones.join('|')} data-g={e.genera.join('|')} data-b={e.band} data-c={e.maxCells !== null ? 'ναι' : 'όχι'}>
+          <details id={e.id}>
+            {/* ΣΥΜΠΑΓΗΣ ΓΡΑΜΜΗ (owner 2026-09-14): ημερομηνία, οργανισμός, ζώνες, κύτταρα, διάρκεια, απόσταση,
+                πλήθος εγγράφων — και «Τεκμήρια». Η πλήρης προέλευση ανοίγει μόνο με κλικ. */}
+            <summary>
+              <span class="ed">{fmt(e.decisionStart)}</span>
+              <span class="eg">{e.genera.length ? e.genera.join(' + ') : 'είδος μη αναλυμένο (βλ. έγγραφο)'}</span>
+              <span class="ez">{e.zones.join(', ')}</span>
+              <span class="erm">
+                {e.maxCells !== null && <span class="ec">{cells(e.maxCells)} κυτ./L</span>}
+                <span class="edur">{e.closureDays !== null ? `${e.closureDays} ημ. μέτρων` : 'άρση: δεν εντοπίστηκε'}</span>
+                <span class="ekm">{e.minKmToNode !== null ? `${e.minKmToNode.toFixed(1).replace('.', ',')} km` : 'απόσταση: άγνωστη'}</span>
+                <span class="edoc">{e.sources.length} ΑΔΑ</span>
+              </span>
+              <span class="evw">Τεκμήρια</span>
+            </summary>
+            <dl class="evd">
+              <dt>Ζώνες</dt><dd>{e.zones.join(', ')} ({e.nDecisions} {e.nDecisions === 1 ? 'απόφαση' : 'αποφάσεις'})</dd>
+              <dt>Ημερομηνία απόφασης</dt><dd>{fmt(e.decisionStart)}{e.spanDays > 1 && <> — {fmt(e.decisionLast)} ({e.spanDays} ημέρες)</>}</dd>
+              <dt>Οργανισμός</dt><dd>{e.genera.length ? e.genera.join(' + ') : <span class="na">μη αναλυμένο — βλ. έγγραφο</span>}</dd>
+              <dt>Μέγιστο κύτταρα/L</dt><dd>{e.maxCells !== null
+                ? <>{cells(e.maxCells)} <span class="na">— το έγγραφο γράφει {e.maxCells.toLocaleString('el')} κυτ./L{quantized(e.maxCells) ? ', κβαντισμένη τιμή' : ', εκτός κβάντου: ισχύει όπως γράφεται'}</span></>
+                : <span class="na">δεν αναγράφεται</span>}</dd>
+              <dt>Πρώτη άρση (σε μία από τις ζώνες)</dt><dd>{e.liftingDate ? fmt(e.liftingDate) : <span class="na">δεν εντοπίστηκε</span>}</dd>
+              <dt>Ημέρες από την πρώτη απόφαση ως την πρώτη άρση</dt><dd>{e.closureDays !== null ? `${e.closureDays} ημέρες` : <span class="na">— (δεν εντοπίστηκε άρση)</span>}</dd>
+              <dt>Απόσταση από τη Νέα Παραλία</dt><dd>{e.minKmToNode !== null ? `${e.minKmToNode.toFixed(1).replace('.', ',')} km` : <span class="na">άγνωστη — ζώνη εκτός μητρώου</span>}</dd>
+              <dt>Πηγαία έγγραφα</dt><dd>{e.sources.map((a, i) => (
+                <span>{i > 0 ? ', ' : ''}<a href={`https://diavgeia.gov.gr/doc/${a}`} rel="noopener">{a}</a></span>
+              ))}</dd>
+              <dt>Πληρότητα ανάλυσης (parser)</dt><dd>{e.confidence === 'high' ? 'είδος και κύτταρα καταγεγραμμένα'
+                : e.confidence === 'medium' ? 'είδος ή κύτταρα, όχι και τα δύο' : 'ούτε είδος ούτε κύτταρα'}</dd>
+            </dl>
+            {/* ⚠ ΤΟ ΠΑΡΑΘΥΡΟ ΕΙΝΑΙ ΤΟΥ ΕΠΕΙΣΟΔΙΟΥ, ΟΧΙ «ο τελευταίος χρόνος»: έξι μήνες πριν έως τρεις
+                μετά την απόφαση. Παλιότερα και οι 43 καρτέλες έστελναν ΤΟΝ ΙΔΙΟ σύνδεσμο `?range=1y`. */}
+            <p class="evctx">
+              <a href={to(`/data?var=${encodeURIComponent(SST.label)}&from=${from}&to=${until}`)}>
+                {SST.label} γύρω από την απόφαση</a>
+              <Badge kind="source" value={SST.source} detail={`${SST.location}, ${SST.resolution}`} />
+              {outside && <span class="na">— η σειρά καλύπτει {mon(SST.start)} – {mon(SST.end)}: αυτό το παράθυρο δεν έχει τιμές</span>}
+              <a href={to('/map')}>Δείτε τη ζώνη στον χάρτη</a>
+            </p>
+          </details>
+        </li>
+        );
+      })}
+    </ol>
+  </details>
+))}
+<button type="button" id="exm" class="exbtn exm" hidden>Περισσότερα επεισόδια</button>
+
+<details class="fold">
+  <summary>Πώς διαβάζεται μια καρτέλα επεισοδίου</summary>
+  <ul class="exread">
+    <li>
+      <b>Μέγιστο κύτταρα/L.</b> Σε <b data-claim="episodes-with-cells">{nQuant} από τις {nCells}</b> τιμές ο αριθμός είναι ακέραιος
+      × 1000/23: η μέτρηση είναι κβαντισμένη στα ≈43,5 κυτ./L, άρα τα τελευταία ψηφία δεν φέρουν
+      πληροφορία και η τιμή γράφεται στρογγυλεμένη με «~». Οι υπόλοιπες γράφονται ακριβώς όπως στο
+      έγγραφο. Η ακριβής τιμή του εγγράφου γράφεται πάντα δίπλα.
+    </li>
+    <li>
+      <b>Πρώτη άρση.</b> Η πρώτη απόφαση άρσης μετά την τελευταία απόφαση του επεισοδίου, σε
+      <b>οποιαδήποτε</b> από τις ζώνες του. Οι ημέρες μετρούν από την πρώτη απόφαση ως αυτήν — δεν
+      είναι η διάρκεια του μέτρου σε καμία συγκεκριμένη ζώνη.
+    </li>
+    <li>
+      <b>Απόσταση από τη Νέα Παραλία.</b> Από εκεί ως την πιο κοντινή ζώνη του επεισοδίου, από το μητρώο ζωνών:
+      {near0Text !== null && <>{' '}{BAND_EL['0-3km']} {near0Text} (δομικό μηδέν, καμία ζώνη δεν είναι τόσο κοντά),</>}
+      {bands.map((b, i) => <>{i > 0 && ','}{' '}{BAND_EL[b]} {bandCount(b)}</>)}.
+    </li>
+    <li>
+      <b>Πληρότητα ανάλυσης (parser).</b> Τι διάβασε ο parser στα έγγραφα του επεισοδίου — είδος
+      και κύτταρα, ή μόνο το ένα. Δεν είναι βαθμός βεβαιότητας για την άνθιση.
+    </li>
+  </ul>
+</details>
+
+<details class="fold">
+  <summary>Βιοτοξίνη στη σάρκα των οστράκων: χωριστό στρώμα</summary>
+  <p>
+    Στο αρχείο υπάρχουν και <b>{bio.length} επεισόδια</b> βιοτοξίνης. Είναι <b>άλλο φαινόμενο</b> από τα κύτταρα στο νερό:
+    χωρίζονται από την κινητική αποτοξίνωσης, που διαρκεί ημέρες έως εβδομάδες. Γι' αυτό δεν
+    αθροίζονται με τα {tox.length} παραπάνω και δεν παρουσιάζονται ποτέ ως «{tox.length + bio.length} γεγονότα HAB».
+  </p>
+</details>

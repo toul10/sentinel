@@ -1,0 +1,11 @@
+---
+import Weather from '../../components/region/Weather.astro';
+import PmStation from '../../components/PmStation.astro';
+import { HOME } from '../../lib/regions';
+
+/** ΚΑΙΡΟΣ & ΑΕΡΑΣ, ΣΤΟΝ ΘΕΡΜΑΪΚΟ. Η κοινή σελίδα, και από κάτω η μοναδική μέτρηση αέρα που έχουμε: ο σταθμός του ΟΛΘ. */
+---
+<Weather region={HOME}>
+  <Fragment slot="water">Καμία σύνδεση με το νερό του κόλπου — <a href="#sea">τη δοκιμάσαμε και δεν βγήκε</a>.</Fragment>
+  <PmStation />
+</Weather>

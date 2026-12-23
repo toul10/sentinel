@@ -1,0 +1,27 @@
+---
+/**
+ * ΤΑ ΣΥΜΠΕΡΑΣΜΑΤΑ (docs/50 D-62, D-63).
+ *
+ * Αρχική: όλα τα θέματα της περιοχής, μία πρόταση το καθένα, και η πρόταση οδηγεί στη σελίδα όπου είναι το τεκμήριό της.
+ * Σελίδα θέματος (`full`): τα δικά της, με το «γιατί» από κάτω. Κανένα χρώμα «καλό/κακό»: η πρόταση συγκρίνει με το ιστορικό ή με
+ * δημόσια κλίμακα, δεν βαθμολογεί. Η λήξη ξανακρίνεται στην ανάγνωση από το `/js/fresh.js`.
+ */
+import { conclusions, EXPIRED, TOPIC_PAGE, type Topic } from '../../lib/reference/conclusions';
+import type { Region } from '../../lib/regions';
+
+const { now, region, topics, full = false } = Astro.props as { now: Date; region: Region; topics?: Topic[]; full?: boolean };
+const { to } = region;
+const items = conclusions(now, region).filter((c) => !topics || topics.includes(c.topic));
+const lead = full ? null : (items.find((c) => c.speaks) ?? items[0])?.topic;
+---
+<ul class:list={['cn', full && 'cn--full']} aria-label="Τι δείχνουν τα στοιχεία">
+  {items.map((c) => (
+    <li class:list={[!c.speaks && 'is-silent', c.topic === lead && 'cn-lead']} id={full && c.topic === 'wave' ? 'wave' : null} data-topic={c.topic} data-valid-until={c.speaks ? c.validUntil : null} data-expired={c.speaks && c.validUntil ? EXPIRED : null}>
+      <span class="cn-t">{c.label}</span>
+      {full ? <p class="cn-s">{c.text}</p> : <a class="cn-s" href={to(TOPIC_PAGE[c.topic])}>{c.text}</a>}
+      {full && c.speaks && <p class="cn-w">{c.why.join(' ')}</p>}
+      {!full && c.topic === 'shellfish' && c.note && <span class="cn-w">{c.note}</span>}
+      <span class="cn-src">{c.source.word}: <a href={c.source.url} rel="noopener">{c.source.name}</a>{c.source.when && <>, {c.source.when}</>}</span>
+    </li>
+  ))}
+</ul>

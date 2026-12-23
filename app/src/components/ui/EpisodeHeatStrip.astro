@@ -1,0 +1,42 @@
+---
+/**
+ * Ο ΚΟΛΠΟΣ ΣΤΟΝ ΧΡΟΝΟ — heat strip έτος × μήνας των επεισοδίων τοξικού φυτοπλαγκτού (design sprint
+ * 2026-09-14). ΜΗΔΕΝ JS: κάθε γραμμή έτους είναι σύνδεσμος (στόχος αφής ολόκληρη η γραμμή) προς τα επεισόδια του
+ * έτους στη σελίδα των δεδομένων. Ως τις 2026-12-23 άνοιγε εδώ δεύτερο αντίγραφο του ίδιου πίνακα (D-63).
+ * Στο desktop κάθε κελί έχει `title` για hover.
+ *
+ * ⚠ Ο ΜΗΝΑΣ ΕΙΝΑΙ Ο ΜΗΝΑΣ ΤΗΣ ΠΡΩΤΗΣ ΑΠΟΦΑΣΗΣ — όχι της δειγματοληψίας ούτε της άνθισης. Γράφεται
+ * ορατά πάνω από το strip, όχι σε υποσημείωση.
+ * Ένταση κελιού: 0 / 1 / 2 / ≥3 επεισόδια — κλίμακα πλήθους, όχι «κινδύνου».
+ */
+import { heat } from '../../lib/ui/episodes';
+import { to } from '../../lib/nav';
+import { MON } from '../../lib/ui/time';
+
+const h = heat();
+const lvl = (n: number) => (n === 0 ? 0 : n >= 3 ? 3 : n);
+const plural = (n: number) => (n === 1 ? 'επεισόδιο' : 'επεισόδια');
+---
+<div class="hs">
+  <div class="hs-grid" role="list">
+    <p class="hs-head" aria-hidden="true"><span></span>{MON.map((m) => <span>{m.slice(0, 1)}</span>)}<span></span></p>
+    {h.rows.map((r) => (
+      <a class="hs-row" role="listitem" href={to(`/data#y${r.year}`)}
+         aria-label={`${r.year}: ${r.total} ${plural(r.total)}`}>
+        <span class="hs-y">{r.year}</span>
+        {r.cells.map((c) => (
+          <span class:list={['hs-c', `hs-l${lvl(c.episodes.length)}`]}
+                title={c.episodes.length ? `${MON[c.month - 1]} ${c.year}: ${c.episodes.length} ${plural(c.episodes.length)}` : undefined}></span>
+        ))}
+        <span class="hs-n">{r.total}</span>
+      </a>
+    ))}
+  </div>
+  <p class="hs-key" aria-hidden="true">
+    <span class="hs-k"><span class="hs-c hs-l0"></span>κανένα</span>
+    <span class="hs-k"><span class="hs-c hs-l1"></span>ένα</span>
+    <span class="hs-k"><span class="hs-c hs-l2"></span>δύο</span>
+    <span class="hs-k"><span class="hs-c hs-l3"></span>τρία ή περισσότερα, τον ίδιο μήνα</span>
+  </p>
+  <p class="hs-hint">Πατήστε ένα έτος για τα επεισόδιά του.</p>
+</div>

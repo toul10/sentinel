@@ -1,0 +1,8 @@
+---
+/** Κάθε περιοχή του `config/regions` εκτός από τον Θερμαϊκό, που έχει τη δική του σελίδα (`pages/thermaikos/index.astro`) με τα ίδια από κάτω. */
+import Home from '../../components/region/Home.astro';
+import { BUILT, region } from '../../lib/regions';
+
+export const getStaticPaths = () => BUILT.filter((r) => !r.home && r.pages.some((p) => p.path === '/')).map((r) => ({ params: { region: r.slug } }));
+---
+<Home region={region(Astro.params.region!)} />

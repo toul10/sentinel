@@ -1,0 +1,11 @@
+year,days_expected,pm10_days,pm25_days,capture_pm10_pct,capture_pm10_pct_excluding_valid_no,service_days,valid_no_days,suspect_days,suspect_days_excluded,suspect_days_counted,eras,method_homogeneous,complete_year
+2014,365,246,245,67.4,64.7,0,32,72,62,10,gravimetric,True,False
+2016,366,331,331,90.4,89.1,0,31,5,0,5,gravimetric,True,True
+2017,365,364,339,99.7,99.7,0,1,0,0,0,gravimetric,True,True
+2018,365,365,365,100.0,100.0,0,0,0,0,0,gravimetric,True,True
+2019,365,184,183,50.4,50.4,0,0,0,0,0,gravimetric,True,False
+2020,366,347,345,94.8,94.8,19,19,0,0,0,mixed2020 + grimm180,False,True
+2021,365,365,365,100.0,100.0,0,0,0,0,0,grimm180,True,True
+2022,365,358,358,98.1,98.1,7,7,0,0,0,grimm180,True,True
+2023,365,357,356,97.8,97.8,8,0,0,0,0,grimm180 + grimmEDM280,False,True
+2024,182,164,164,90.1,90.1,18,0,0,0,0,grimmEDM280,True,False

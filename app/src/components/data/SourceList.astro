@@ -1,0 +1,117 @@
+---
+/**
+ * ΟΙ ΠΗΓΕΣ, ΜΙΑ ΓΡΑΜΜΗ Η ΚΑΘΕΜΙΑ (2026-11-02): να καταλαβαίνει ο καθένας τι δεδομένα έχουμε και από πού
+ * τα πήραμε. Ως τις 2026-12-23 ήταν κάρτες, τέσσερις οθόνες ύψος. Το περιεχόμενο κάθε πηγής είναι το ίδιο:
+ * τι μας δίνει, ποιος την παράγει, πόσο πρόσφατη είναι, η άδειά της και ο σύνδεσμος ΑΚΡΙΒΩΣ εκεί απ' όπου την πήραμε
+ * (`lib/reference/provenance.ts`). Οι χρονοσειρές μιας πηγής ανοίγουν επί τόπου (owner 2026-09-14).
+ *
+ * ΤΟ BADGE ΜΠΑΙΝΕΙ ΣΤΗΝ ΟΜΑΔΑ, όχι σε κάθε γραμμή: μια ομάδα είναι μία κατηγορία πηγής, και αν ποτέ δεν είναι σπάει
+ * το build.
+ *
+ * Η ΑΔΕΙΑ ΚΑΙ Η ΠΕΡΙΟΔΟΣ ΕΡΧΟΝΤΑΙ ΑΠΟ ΤΟ ΜΗΤΡΩΟ (`data/catalog/sources.json`), όχι από δική μας διατύπωση: η άδεια ως
+ * το πρώτο « — » (ό,τι ακολουθεί είναι σημείωση του μητρώου), η περίοδος σε έτη. Για ό,τι ανανεώνεται, η ημερομηνία
+ * βγαίνει από το ίδιο αρχείο που διαβάζει η σελίδα της πηγής — όχι από το μητρώο, που γράφτηκε τη μέρα της πρώτης
+ * λήψης.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Badge from '../Badge.astro';
+import { ICON } from '../../lib/icons';
+import { LABEL, to } from '../../lib/nav';
+import { families, seriesDate, thirdParty } from '../../lib/reference/families';
+import { SOURCES, GROUPS, NOT_SHOWN, BASEMAP, CADENCE_EL, type SourceCard } from '../../lib/reference/provenance';
+import { PRODUCTS } from '../../lib/reference/sat';
+import { latestOf } from '../../lib/reference/latest';
+import { fmtDate } from '../../lib/ui/time';
+
+type Reg = { id: string; licence: string; temporal?: { start?: string | null; end?: string | null } | null };
+const REGISTER = new Map((JSON.parse(readFileSync(join(process.cwd(), '..', 'data', 'catalog', 'sources.json'), 'utf8'))
+  .sources as Reg[]).map((r) => [r.id, r]));
+const regOf = (id: string) => {
+  const r = REGISTER.get(id);
+  if (!r) throw new Error(`data: η πηγή «${id}» λείπει από το data/catalog/sources.json`);
+  return r;
+};
+const licenceOf = (s: SourceCard) => regOf(s.registry[0]).licence.split(' — ')[0];
+const yearsOf = (s: SourceCard) => {
+  const t = s.registry.map((id) => regOf(id).temporal ?? {});
+  const ys = (k: 'start' | 'end') => t.map((x) => Number(String(x[k] ?? '').slice(0, 4))).filter((y) => y > 1800);
+  const a = Math.min(...ys('start')), b = Math.max(...ys('end'));
+  if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error(`data: χωρίς περίοδο στο μητρώο — ${s.key}`);
+  return a === b ? `${a}` : `${a}–${b}`;
+};
+
+/* Η ημερομηνία κάθε πηγής που ανανεώνεται: η ίδια με το /status (`latest.ts`). Χωρίς αρχείο, «δεν υπάρχει ακόμη», ποτέ κενή γραμμή. */
+const latest = latestOf(new Date());
+const whenOf = (s: SourceCard) => {
+  if (s.cadence === 'archive') return { k: CADENCE_EL.archive, v: yearsOf(s) };
+  const l = latest[s.key];
+  if (!l) throw new Error(`data: η πηγή «${s.key}» ανανεώνεται αλλά δεν λέει πότε (latest.ts)`);
+  return { k: l.k, v: l.iso ? fmtDate(l.iso.slice(0, 10)) : 'δεν υπάρχει ακόμη' };
+};
+const placeOf = (w: SourceCard['where'][number]) => ({
+  href: w.anchor && w.href === '/data' ? `#${w.anchor}` : to(w.anchor ? `${w.href}#${w.anchor}` : w.href),
+  label: w.label ?? LABEL[w.href],
+});
+
+const groups = GROUPS.map((g) => ({ ...g, list: SOURCES.filter((s) => s.kind === g.kind) }));
+for (const g of groups) {
+  if (new Set(g.list.map((s) => Boolean(s.thirdParty))).size > 1) throw new Error(`data: η ομάδα «${g.title}» ανακατεύει πηγές τρίτου με άλλες — ένα badge δεν φτάνει`);
+}
+/* Το «τρίτου» της πηγής λέει ό,τι και η γραμμή-κεφαλίδα της ίδιας οικογένειας στον πίνακα — αλλιώς σπάει. */
+for (const s of SOURCES) for (const n of s.families ?? []) {
+  if (Boolean(s.thirdParty) !== thirdParty(families.of(n).head)) throw new Error(`data: «${s.key}» και πίνακας διαφωνούν για το «τρίτος»`);
+}
+const nLive = SOURCES.filter((s) => s.cadence !== 'archive').length;
+---
+<p class="src-sum">{SOURCES.length} πηγές. Οι {nLive} ανανεώνονται μόνες τους, οι υπόλοιπες είναι αρχεία που κατεβάσαμε μία φορά.</p>
+{groups.map((g) => (
+  <section class="srcg" aria-labelledby={`k-${g.kind}`}>
+    <h3 id={`k-${g.kind}`}><Fragment set:html={ICON[g.icon]} />{g.title}</h3>
+    <p class="srcg-l"><Badge kind="source" value={g.kind} thirdParty={g.list[0].thirdParty} />{g.lede}</p>
+    <ul class="srcs">
+      {g.list.map((s) => {
+        const when = whenOf(s);
+        return (
+          <li id={`src-${s.key}`}>
+            <p class="src-n"><b>{s.title}</b><span>{s.who}</span></p>
+            <div class="src-t">
+              <p>{s.what}{s.cadenceNote && <> {s.cadenceNote}</>}</p>
+              {(s.families ?? []).map((n) => (
+                <details class="dg-d">
+                  <summary>Οι χρονοσειρές αυτής της πηγής</summary>
+                  <ul class="dg-list">
+                    {families.of(n).rows.map((d) => <li><b>{d.label}</b>{' '}<span class="dg-loc">{d.location}</span>{' '}<span class="dg-per">{seriesDate(d, 'start')} – {seriesDate(d, 'end')}</span></li>)}
+                  </ul>
+                </details>
+              ))}
+            </div>
+            <div class="src-m">
+              <p>{when.k}: <b>{when.v}</b></p>
+              <p>Άδεια: {licenceOf(s)}</p>
+              <p>Στο site: {s.where.map((w, i) => { const p = placeOf(w); return <>{i > 0 && ', '}<a href={p.href}>{p.label}</a></>; })}</p>
+              <p class="src-go">{s.links.map((l) => <a class="src-link" href={l.href} rel="noopener">{l.label}<span class="sr-only"> (εξωτερικός σύνδεσμος)</span><span aria-hidden="true"> ↗</span></a>)}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+))}
+
+<details class="fold" id="archive-only">
+  <summary>Στο αρχείο μας, χωρίς τιμές στο site</summary>
+  <p>Τα κρατάμε για ελέγχους, ή δεν είναι αξιόπιστα για τον μέσα κόλπο.</p>
+  <ul class="src-off">
+    {NOT_SHOWN.map((n) => (
+      <li>
+        <b>{n.title}</b>
+        <span>{n.why}</span>
+        <a class="src-link" href={n.link.href} rel="noopener">{n.link.label}<span class="sr-only"> (εξωτερικός σύνδεσμος)</span><span aria-hidden="true"> ↗</span></a>
+      </li>
+    ))}
+  </ul>
+</details>
+<p class="small">
+  Για όσα έρχονται από το Copernicus Marine: {PRODUCTS.attribution}, με το DOI που ανοίγει ο σύνδεσμος κάθε πηγής. Υπόβαθρο του χάρτη: <a href={BASEMAP.href} rel="noopener">{BASEMAP.label}</a>, άδεια {BASEMAP.licence}.
+</p>

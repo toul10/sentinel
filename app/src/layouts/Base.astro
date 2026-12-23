@@ -1,0 +1,141 @@
+---
+import '../styles/app.css';
+import { INDEXABLE, REPO } from '../lib/config';
+import { LABEL, PARENT, label, navLabel, BATHING } from '../lib/nav';
+import { HOME, type Region } from '../lib/regions';
+/**
+ * @param bare Η σελίδα διαχειρίζεται ΜΟΝΗ ΤΗΣ τα δοχεία της.
+ *   false (προεπιλογή) — το περιεχόμενο μπαίνει σε ένα `.wrap`, όπως ζούσαν πάντα οι σελίδες.
+ *   true               — το `main` δίνεται γυμνό: η σελίδα γράφει τις δικές της ζώνες πλάτους,
+ *                        η καθεμιά με το δικό της `.wrap` μέσα. Το χρειάζεται η σελίδα εισόδου,
+ *                        που **εναλλάσσει** ζώνες (σκοτεινό hero → λευκή γεωγραφία → έδαφος) και
+ *                        δεν μπορεί να τις σειροθετήσει αν οι μισές ζουν σε δεύτερη υποδοχή.
+ * Προεπιλογή `false` ΕΠΙΤΗΔΕΣ: μια νέα σελίδα που ξεχνά το prop παίρνει το δοχείο, ποτέ το γυμνό
+ * `main` — το χειρότερο που μπορεί να πάθει είναι να μοιάζει με τις άλλες οκτώ.
+ * @param region Ποιας περιοχής είναι η σελίδα (Φάση 4). Προεπιλογή ο Θερμαϊκός, για τις εννέα δικές του σελίδες· οι κοινές
+ *   (`components/region/`) τη δίνουν πάντα, και το `test:regions` σπάει αν βγει σύνδεσμος προς άλλη περιοχή.
+ */
+const { title, path = '/', bare = false, region = HOME } = Astro.props as { title: string; path?: string; bare?: boolean; region?: Region };
+const { to } = region;
+const NAV = region.pages.filter((p) => p.nav).map((p) => p.path);
+// ΤΟ ΜΕΝΟΥ ΕΙΝΑΙ ΠΕΝΤΕ, ΕΠΙΠΕΔΟ, ΧΩΡΙΣ ΟΜΑΔΕΣ ΚΑΙ ΧΩΡΙΣ ΚΛΕΙΣΤΟ «ΠΕΡΙΣΣΟΤΕΡΑ» (`24` §2.39, §2.80). Ο πίνακας ζει στο
+// `routes.json`: από εκεί βγαίνουν μενού, διαδρομή και υποσέλιδο, άρα μια σελίδα δεν μπορεί να λείψει ή να πάρει δεύτερο όνομα.
+// ΓΟΝΕΑΣ ΚΑΘΕ ΥΠΟΣΕΛΙΔΑΣ: το στοιχείο του μενού παίρνει `aria-current="true"` (ARIA 1.2: «μέρος του συνόλου»), η ίδια η
+// σελίδα `"page"`. Παράγεται από το `path` — καμία σελίδα δεν χρειάζεται δικό της prop.
+const here = path.replace(/\/+$/, '') || '/';
+const section = PARENT[here] ?? here;
+const crumb = PARENT[here] ? { parent: PARENT[here], label: LABEL[here] ?? title } : null;
+// ΥΠΟΣΕΛΙΔΟ-ΧΑΡΤΗΣ: κάθε σελίδα του μενού με τις υποσελίδες της από κάτω. Κανένα όνομα γραμμένο εδώ. Η αρμόδια αρχή για
+// την κολύμβηση είναι ΕΞΩΤΕΡΙΚΟΣ σύνδεσμος, όχι σελίδα μας: δεν περνά από το LABEL και δεν παίρνει ποτέ `aria-current`.
+const children = (href: string) => region.pages.filter((p) => p.parent === href).map((p) => p.path);
+---
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} — Thermaikos Sentinel</title>
+  {/* Ο διακόπτης του owner (`lib/config.ts` INDEXABLE, D-60). Η κεφαλίδα του nginx αλλάζει μαζί του. */}
+  {!INDEXABLE && <meta name="robots" content="noindex" />}
+  <!-- ΤΟ ΣΗΜΑ ΩΣ FAVICON. Ένα αρχείο SVG 684 B (384 B gz) εξυπηρετεί ΚΑΙ την καρτέλα ΚΑΙ τον
+       header: ένα request, cached, καμία raster εκδοχή. Το `img-src 'self'` του CSP το δέχεται. -->
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+  <!-- Κανένα web font (docs/30 §11.3): system font stack, μηδέν εξωτερικά requests. -->
+</head>
+<body>
+  {/* Skip-link (docs/30 §11 Πληκτρολόγιο): ορατό μόνο στο focus. */}
+  <a class="skip" href="#main">Μετάβαση στο περιεχόμενο</a>
+  {!region.published && <p class="draft">Δοκιμαστική περιοχή. Δεν έχει δημοσιευτεί.</p>}
+  <header class="site">
+    <div class="wrap">
+      {/* ΣΗΜΑ + ΟΝΟΜΑ. Το σήμα ΔΕΝ αλλάζει ιεραρχία: μπαίνει ΜΕΣΑ στο ίδιο <b> που ήταν πάντα
+          η μάρκα, με το ίδιο μέγεθος γραμματοσειράς. Καμία ετικέτα, κανένα tagline — το
+          «Cleaner Seas. Brighter Tomorrows.» είναι υπόσχεση αποτελέσματος και μένει έξω,
+          ίδια κατηγορία με ό,τι έβγαλε το Sprint 1 από την οθόνη. */}
+      <b class="brand"><img src="/mark.svg" width="28" height="28" alt="" />Thermaikos Sentinel</b>
+      <nav class="site-nav" aria-label="Κύρια πλοήγηση">
+        <ul>
+          {NAV.map((href) => {
+            const [short, rest] = navLabel(href);
+            return <li><a href={to(href)} aria-current={here === href ? 'page' : section === href ? 'true' : undefined}><span>{short}{rest && <span class="nav-x">{rest}</span>}</span></a></li>;
+          })}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  {/* ΤΟ `main` ΞΕΝΤΥΘΗΚΕ, ΚΑΙ Ο ΛΟΓΟΣ ΕΙΝΑΙ ΤΟ ΠΛΑΤΟΣ (2026-09-12).
+      Μέχρι σήμερα το `main` ΗΤΑΝ το `.wrap`: κάθε σελίδα ζούσε σε στήλη 1080 px στο κέντρο, και
+      μέσα της η πρόζα κοβόταν στα 54ch. Μετρημένο στα 1519 px: το περιεχόμενο έπιανε ~500 px και
+      τα υπόλοιπα **800 px ήταν κενά**. Καμία σύνθεση — στοίβα.
+      Για να μπορεί μια ζώνη να πιάσει όλο το πλάτος χρειάζεται να βγει από το `.wrap`. Ο κλασικός
+      τρόπος (`margin-inline:calc(50% - 50vw)`) ΔΕΝ χρησιμοποιείται: το `100vw` **περιλαμβάνει τη
+      μπάρα κύλισης**, δηλαδή παράγει ακριβώς την οριζόντια κύλιση του `body` που απαγορεύει το
+      WCAG 1.4.10 — το ίδιο λάθος που διόρθωσαν τα §2.39/§2.52. Αντ' αυτού το `main` ξεντύνεται και
+      το `.wrap` μετακομίζει ΜΕΣΑ του: μια ζώνη-παιδί του `main` πιάνει το πλάτος του παραθύρου
+      χωρίς κανέναν υπολογισμό, και βάζει το δικό της `.wrap` μέσα της.
+      Οι σελίδες που δεν ζητούν `bare` παίρνουν το ίδιο `.wrap`, απλώς ένα επίπεδο πιο μέσα.
+      Ο επιλογέας του μέτρου είναι `main p,main li,…` (όχι `main > p`) — φτάνει σε κάθε βάθος
+      φωλιάσματος, άρα το επιπλέον `<div>` δεν του αλλάζει τίποτα (`design.test.ts` §7). */}
+  <main id="main" tabindex="-1" class={bare ? 'bare' : undefined}>
+    {bare ? <slot /> : (
+      <>
+        {/* Η ΖΩΝΗ ΕΠΙΚΕΦΑΛΙΔΑΣ — ΤΟ ΣΥΣΤΗΜΑ ΤΗΣ ΣΕΛΙΔΑΣ ΕΙΣΟΔΟΥ, ΣΤΙΣ ΥΠΟΛΟΙΠΕΣ (2026-09-12).
+            Η αρχική απέκτησε σκοτεινή ζώνη πλάτους· οι υπόλοιπες ξεκινούσαν με έναν τίτλο
+            που αιωρούνταν πάνω από υπόλευκο, δηλαδή με ΤΟ ΙΔΙΟ πρόβλημα που απορρίφθηκε. Εδώ
+            παίρνουν την ίδια ζώνη: ίδιο έδαφος --bay, ίδια τυπογραφία, ίδιο κενό.
+            ΓΙΑ ΝΑ ΜΗ ΣΠΑΣΕΙ ΤΟ `ia.test.ts`: η ζώνη αποδίδεται ΠΡΙΝ το `.wrap`, άρα το
+            `class="lede"` μένει πριν από το πρώτο `<h2>` στο HTML, όπως το απαιτεί ο φύλακας. */}
+        {/* ΔΙΑΔΡΟΜΗ (2026-09-13, ia_plan 01 §3.3): μόνο στις σελίδες-παιδιά, ΠΑΝΩ από το h1, μέσα
+            στη ζώνη. Παράγεται από το `path` — οι σελίδες δεν αλλάζουν. Δύο στοιχεία, ποτέ τρία:
+            το site έχει δύο επίπεδα, και ένα «Αρχική ›» μπροστά θα ήταν το ίδιο link με το σήμα. */}
+        {(Astro.slots.has('head') || crumb) && (
+          <section class="phead"><div class="wrap">
+            {crumb && (
+              <nav class="crumbs" aria-label="Διαδρομή">
+                <ol>
+                  <li><a href={to(crumb.parent)}>{LABEL[crumb.parent]}</a><span class="sep" aria-hidden="true">›</span></li>
+                  <li><span aria-current="page">{crumb.label}</span></li>
+                </ol>
+              </nav>
+            )}
+            <slot name="head" />
+          </div></section>
+        )}
+        <div class="wrap"><slot /></div>
+      </>
+    )}
+  </main>
+
+  <footer class="site">
+    {/* Το κείμενο του υποσελίδου μπαίνει σε <p> και όχι σε γυμνό text node ΓΙΑ ΛΟΓΟ ΣΧΕΔΙΑΣΗΣ:
+        το μέτρο ανάγνωσης (`--measure`, ~68 χαρακτήρες) εφαρμόζεται σε στοιχείο, όχι σε text
+        node. Χωρίς αυτό η τελευταία πρόταση της σελίδας έτρεχε σε όλο το πλάτος των 1080 px —
+        δηλαδή ακριβώς το λάθος που διορθώνει το μέτρο, στη θέση όπου κανείς δεν το κοιτούσε. */}
+    <div class="wrap">
+      {/* ΧΑΡΤΗΣ ΣΕΛΙΔΩΝ. Ο τίτλος κάθε ομάδας είναι ο ίδιος ο σύνδεσμος της σελίδας, σε <p> και ΟΧΙ σε <h2>: ένα <h2> στο
+          υποσέλιδο θα ζητούσε θέση στο ευρετήριο κάθε μεγάλης σελίδας (`ia.test.ts`). Κανένα « · »: λίστα, όχι διαχωριστικά. */}
+      <nav class="sitemap" aria-label="Όλες οι σελίδες">
+        {NAV.map((href) => (
+          <div class="smg">
+            <p class="smh"><a href={to(href)} aria-current={here === href ? 'page' : undefined}>{label(href)}</a></p>
+            {(children(href).length > 0 || href === '/') && (
+              <ul>
+                {children(href).map((h) => <li><a href={to(h)} aria-current={here === h ? 'page' : undefined}>{label(h)}</a></li>)}
+                {href === '/' && <li><a href={BATHING.href} rel="noopener">Μπορώ να κολυμπήσω; {BATHING.site} ({BATHING.body})</a></li>}
+              </ul>
+            )}
+          </div>
+        ))}
+      </nav>
+      {/* ΤΡΕΙΣ ΠΡΟΤΑΣΕΙΣ, ΣΕ ΚΑΘΕ ΣΕΛΙΔΑ (`docs/24` §5.3, D-60): το site δεν έχει δικά του όργανα, κανένας αριθμός του
+          δεν είναι υγειονομική κρίση, και ο κώδικας είναι ανοιχτός (D-65). ⚠ Το υποσέλιδο μετρά στον προϋπολογισμό λέξεων κάθε σελίδας
+          (`rail.test.ts`, 1.800 πριν από κλικ). */}
+      <p>
+        Όλες οι τιμές είναι τρίτων, με την πηγή δίπλα τους. Κανένας αριθμός δεν είναι υγειονομικός δείκτης{region.shellfish && <>·
+        το καθεστώς οστράκων είναι απόφαση της ΔΑΟΚ</>}. Ο κώδικας είναι <a href={REPO} rel="noopener">ανοιχτός στο GitHub</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

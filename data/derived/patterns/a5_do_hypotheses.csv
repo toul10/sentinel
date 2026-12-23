@@ -1,0 +1,4 @@
+scope,n_campaigns,n_rows,temp_min,temp_max,H1_sat_median,H1_sat_min,H1_sat_max,H1_campaigns_over_120,H2_sat_median,H2_sat_min,H2_sat_max,H2_campaigns_over_120,discriminator_slope_pct_per_C,discriminator_p,discriminator_r2,expected_slope_under_H2_pct_per_C,scatter_sd_pct,cs_ratio_fresh_over_s38_min,cs_ratio_fresh_over_s38_max,note
+cold Οκτ–Μαρ,9.0,36,9.7,22.3,126.1,64.0,139.8,6.0,102.0,50.6,116.5,0.0,,,,,,,,
+warm Απρ–Σεπ,10.0,40,11.2,27.6,130.7,77.1,151.5,6.0,101.5,62.3,115.8,0.0,,,,,,,,
+ΔΙΑΧΩΡΙΣΤΗΣ err_fresh ~ T,,76,9.7,27.6,,,,,,,,,0.1918,0.3406,0.0123,-0.216,7.48,1.2366,1.2759,η ολική καμπυλότητα του λόγου στο εύρος T είναι μικρότερη από το scatter — τα δεδομένα του αρχείου ΔΕΝ ξεχωρίζουν H1 από H2

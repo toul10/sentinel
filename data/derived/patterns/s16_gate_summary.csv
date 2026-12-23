@@ -1,0 +1,11 @@
+key,value
+n_toxic_events_total,57.0
+n_with_sst,54.0
+n_gate_zero_dayof,26.0
+pct_gate_zero_dayof,48.1
+n_gate_zero_7d_mean,27.0
+pct_gate_zero_7d_mean,50.0
+sst_min_c,11.58
+sst_median_c,18.33
+sst_max_c,28.12
+n_eff_distinct_dates,46.0

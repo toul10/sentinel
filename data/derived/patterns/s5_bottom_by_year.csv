@@ -1,0 +1,9 @@
+year,bottom_o2_min,bottom_o2_mean,cell_days,cell_days_hypoxic,cell_days_low,strat_max,complete_year,product
+2019,6.668,7.8961,13505,0,0,1.8908,True,reanalysis
+2020,6.6897,7.8395,13542,0,0,2.0404,True,reanalysis
+2021,6.5723,7.8369,13505,0,0,1.4302,True,reanalysis
+2022,6.668,7.9882,13505,0,0,1.8817,True,reanalysis
+2023,6.5901,7.8331,13505,0,0,1.6204,True,reanalysis
+2024,6.6031,7.7365,13542,0,0,1.8517,True,reanalysis
+2025,6.6635,7.7345,13505,0,0,2.2258,True,mixed_re_interim
+2026,6.8786,7.9357,7844,0,0,2.2009,False,interim

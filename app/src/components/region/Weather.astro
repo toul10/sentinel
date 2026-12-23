@@ -1,0 +1,172 @@
+---
+/**
+ * ΚΑΙΡΟΣ & ΑΕΡΑΣ, ΓΙΑ ΚΑΘΕ ΠΕΡΙΟΧΗ (Φάση 3, D-63 · Φάση 4, D-64). Σκούρο: τι λέμε τώρα, με το γιατί. Φωτεινό: οι ώρες πίσω από την πρόταση,
+ * η κλίμακα του αέρα και η πρόγνωση σκόνης. Σταθμός μέτρησης, όπου υπάρχει, μπαίνει από κάτω από τη σελίδα της περιοχής (`slot`), και
+ * ό,τι έχει δοκιμαστεί για το νερό της στο `slot="water"`.
+ *
+ * ΑΕΡΑΣ (D-62): το PM10, το PM2.5, το NO₂, το O₃ και το SO₂ του CAMS μπαίνουν ΜΟΝΟ στη ζώνη του European AQI. Καμία συγκέντρωση, καμία
+ * σειρά τους δίπλα σε σταθμό. Σκόνη και καπνός δείχνονται ως πειραματικά (docs/24 §2.111).
+ * ΑΝΕΜΟΣ: από το αρχείο του αεροδρομίου μόνο ποσοστά ελέγχου, ποτέ τιμές καιρού (D-56).
+ */
+import Base from '../../layouts/Base.astro';
+import Badge from '../Badge.astro';
+import Conclusions from '../ui/Conclusions.astro';
+import { backtest, behind, share, unproven } from '../../lib/reference/conclusions';
+import { EAQI_EL, beaufort, weatherHours, type Hour } from '../../lib/reference/weather';
+import { camsAirLatest, camsAirAvailabilityOf, forecastChart } from '../../lib/reference/camsAir';
+import { windChart, rainChart } from '../../lib/charts/hours';
+import { athens, dec, fmtDate, fmtLocal, fmtStamp } from '../../lib/ui/time';
+import { stationsEl, type Region, type Topic } from '../../lib/regions';
+
+const { region: r } = Astro.props as { region: Region };
+const { to } = r;
+const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
+const topics = (['weather', 'air'] as Topic[]).filter((x) => r.topics.includes(x));
+const now = new Date();
+const w = weatherHours(now, r);
+const ids = { desc: 'wx-d wx-tbl' };
+/* Εξάωρα σε ώρα Ελλάδας, για όποιον δεν διαβάζει το γράφημα. */
+const blocks = w ? [...w.hours.reduce((m, h) => {
+  const a = athens(h.at), k = `${a.date}|${Math.floor(a.hour / 6)}`;
+  return m.set(k, [...(m.get(k) ?? []), h]);
+}, new Map<string, Hour[]>())].map(([k, hs]) => {
+  const [date, q] = k.split('|'), from = Number(q) * 6;
+  return { when: `${fmtDate(date)}, ${String(from).padStart(2, '0')}–${from + 6}`, bft: beaufort(Math.max(...hs.map((h) => h.wind))), rain: hs.reduce((s, h) => s + h.rain, 0) };
+}) : [];
+
+const test = backtest(r), need = test?._meta.need_held_pct;
+const airNo = r.air ? unproven(r, 'air') : null;
+/* Άνεμος και βροχή δοκιμάζονται χωριστά: σχεδιάζεται ό,τι πέρασε εδώ. */
+const [windNo, rainNo] = (['wind', 'rain'] as const).map((p) => (r.weather ? unproven(r, p) : null));
+const what = windNo && !rainNo ? 'Βροχή' : rainNo && !windNo ? 'Άνεμος' : 'Άνεμος και βροχή';
+const air = r.air && !airNo ? behind('air', now, r) : null;
+const band = air ? (air.values.band as number) : null;
+const orWorse = !!air && /ή χειρότερη/.test(air.said.text);
+const st = (Object.values(test?.air?.stations ?? {}) as { n: number; same_or_worse: number; same_or_worse_pct: number }[]).sort((a, b) => a.same_or_worse / a.n - b.same_or_worse / b.n);
+const [lo, hi] = [st[0], st.at(-1)].map((s) => s && share(s.same_or_worse_pct, s.same_or_worse, s.n, need));
+
+const cams = camsAirLatest(r);
+const camsAvail = camsAirAvailabilityOf(cams, now);
+const camsChart = cams ? forecastChart(cams, 'cams-d') : null;
+/* Δυνατότερος «συνήθως» = η πρόγνωση ξεπεράστηκε στα περισσότερα διήμερα της δοκιμής. */
+const stronger = test?.weather && test.weather.wind.raw_forecast_held_pct < 50;
+const dust = test?.air?.dust;
+---
+<Base title="Καιρός & αέρας" path="/weather" region={r} bare>
+  <section class="console topic" aria-labelledby="wx-h">
+    <div class="wrap">
+      <h1 id="wx-h">Καιρός & αέρας</h1>
+      <Conclusions now={now} region={r} topics={topics} full />
+    </div>
+  </section>
+
+  {/* ═══ ΑΝΕΜΟΣ ΚΑΙ ΒΡΟΧΗ ═══ */}
+  {r.weather && (
+  <section class="sec sec--paper" aria-labelledby="wind">
+    <div class="wrap">
+      <h2 id="wind">{what}, ώρα με την ώρα</h2>
+      {windNo && rainNo ? <p>Δεν δείχνουμε πρόγνωση εδώ: {windNo}. <a href={to(r.rules)}>Η δοκιμή</a></p> : <>
+      <p id="wx-d">{windNo ? 'Οι στήλες είναι' : 'Η γραμμή είναι'} η πρόγνωση όπως βγαίνει από το μοντέλο. {!windNo && stronger && <>{upper(r.weather!.at)} ο άνεμος βγαίνει συνήθως δυνατότερος, γι' αυτό η πρόταση γράφει ως
+        πού μπορεί να φτάσει.</>} <Badge kind="source" value="model" detail="ICON-EU, μέσω Open-Meteo" /></p>
+      {w ? (
+        <div class="until daily" data-valid-until={w.validUntil}>
+          <p class="until-old">Αυτή η πρόγνωση έληξε. Περιμένουμε νεότερη.</p>
+          <div class="until-now">
+            {w.wind && <><h3>Άνεμος, σε μποφόρ</h3>
+            <Fragment set:html={windChart(w.hours, w.wind, { title: 'wind-t', ...ids })} /></>}
+            {w.rain && <><h3>Βροχή, σε mm την ώρα</h3>
+            {w.rain.total > 0 ? <Fragment set:html={rainChart(w.hours, w.rain.total, { title: 'rain-t', ...ids }, !w.wind)} /> : <p>Καμία βροχή σε αυτή την πρόγνωση.</p>}</>}
+            <details class="fold" id="wx-tbl">
+              <summary>Ανά εξάωρο (κείμενο)</summary>
+              <div class="in">
+                <div class="tw" tabindex="0" role="region" aria-labelledby="cap-wx"><table>
+                  <caption id="cap-wx" class="sr-only">{w.wind && w.rain ? 'Ο δυνατότερος άνεμος και η βροχή' : w.wind ? 'Ο δυνατότερος άνεμος' : 'Η βροχή'} κάθε εξαώρου στην πρόγνωση, σε ώρα Ελλάδας — ΜΟΝΤΕΛΟ, ICON-EU μέσω Open-Meteo</caption>
+                  <thead><tr><th>Ώρα Ελλάδας</th>{w.wind && <th class="num">άνεμος ως, μποφόρ</th>}{w.rain && <th class="num">βροχή, mm</th>}</tr></thead>
+                  <tbody>{blocks.map((b) => <tr><td>{b.when}</td>{w.wind && <td class="num">{b.bft}</td>}{w.rain && <td class="num">{dec(b.rain)}</td>}</tr>)}</tbody>
+                </table></div>
+              </div>
+            </details>
+          </div>
+          <p class="small">Πρόγνωση της {fmtLocal(w.run)}. Δεδομένα από το <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>, μοντέλο ICON-EU της
+            γερμανικής μετεωρολογικής υπηρεσίας (DWD). <a href={to(r.rules)}>Πόσο συχνά επιβεβαιώθηκε</a></p>
+        </div>
+      ) : <p>Δεν έχουμε πρόγνωση που να ισχύει τώρα, γι' αυτό δεν δείχνουμε καμία.</p>}
+      </>}
+    </div>
+  </section>
+  )}
+
+  {/* ═══ Η ΚΛΙΜΑΚΑ ΤΟΥ ΑΕΡΑ ═══ Όπου η πρόταση δεν πέρασε τη δοκιμή, γράφεται γιατί, και καμία βαθμίδα. */}
+  {airNo && (
+  <section class="sec" aria-labelledby="air">
+    <div class="wrap">
+      <h2 id="air">Γιατί δεν κρίνουμε τον αέρα εδώ</h2>
+      <p>{st.length === 0 ? <>Η πρόταση για τον αέρα δεν έχει δοκιμαστεί ακόμη σε αυτή την περιοχή.</> : <>Συγκρίναμε παλιές προγνώσεις με {stationsEl(r)}. Για να γράψουμε «ή χειρότερη»,
+        πρέπει ο αέρας να βγει ίδιος ή χειρότερος στο {need}&nbsp;% των διημέρων σε κάθε σταθμό. Στον πιο αδύναμο βγήκε στο {lo}&nbsp;%.</>} <a href={to(r.rules)}>Η δοκιμή</a></p>
+    </div>
+  </section>
+  )}
+  {r.air && !airNo && (
+  <section class="sec" aria-labelledby="air">
+    <div class="wrap">
+      <h2 id="air">Πού πέφτει ο αέρας στην ευρωπαϊκή κλίμακα</h2>
+      <p>Το European Air Quality Index έχει έξι βαθμίδες. {band !== null && <>Σημειώνεται η χειρότερη ώρα της πρόγνωσης.</>}
+        {' '}<Badge kind="source" value="model" detail="CAMS, Copernicus" /></p>
+      <ol class="aq" aria-label="Οι έξι βαθμίδες, από την καλύτερη στη χειρότερη">
+        {EAQI_EL.map((z, i) => <li class={i === band ? 'is-now' : orWorse && band !== null && i > band ? 'is-worse' : undefined} aria-current={i === band ? 'true' : undefined}>{z}</li>)}
+      </ol>
+      {orWorse && <p class="aq-key"><i class="is-now"></i>το μοντέλο <i class="is-worse"></i>εκεί έπεσαν συχνά οι σταθμοί {r.air!.stations_of}</p>}
+      <p>{upper(`στους ${stationsEl(r)}`)} ο αέρας βγήκε ίδιος ή χειρότερος στο {lo}–{hi}&nbsp;% των διημέρων, γι' αυτό η πρόταση λέει «ή χειρότερη».
+        Δεν είναι ενημέρωση για την υγεία· αυτή την εκδίδουν οι αρμόδιες αρχές. <a href={to(r.rules)}>Η δοκιμή</a></p>
+    </div>
+  </section>
+  )}
+
+  {/* ═══ ΣΚΟΝΗ ΚΑΙ ΚΑΠΝΟΣ, CAMS (docs/24 §2.111) ═══ ΠΕΙΡΑΜΑΤΙΚΗ κατά τον παραγωγό ΣΤΟ ΙΔΙΟ ΜΠΛΟΚ με το γράφημα. */}
+  {r.air && (
+  <section class="sec sec--paper" aria-labelledby="forecast">
+    <div class="wrap">
+      <h2 id="forecast">Σκόνη και καπνός, τις επόμενες τέσσερις ημέρες</h2>
+  {cams && camsChart ? (
+    <div class="chart" tabindex="0">
+      <h3>Πρόγνωση CAMS <Badge kind="source" value="model" detail="CAMS, Copernicus" /> <Badge kind="availability" {...camsAvail} /></h3>
+      <div class="r" id="cams-d">πειραματική κατά τον παραγωγό · μοντέλο, όχι μέτρηση · βάση {fmtStamp(cams.base_time)}</div>
+      <Fragment set:html={camsChart} />
+    </div>
+  ) : (
+    <p class="sub">Πρόγνωση CAMS: <Badge kind="availability" {...camsAvail} /></p>
+  )}
+  {cams && (
+    <details class="fold">
+      <summary>Τι είναι αυτή η πρόγνωση, γιατί λέγεται πειραματική, και τι δεν δείχνει</summary>
+      <div class="in">
+        <p class="sm">
+          <b>Τι είναι.</b> Ωριαία πρόγνωση του CAMS European air quality forecasts — ο διάμεσος έντεκα ευρωπαϊκών μοντέλων
+          («ENSEMBLE») — στο κελί του πλέγματος που περιέχει το σημείο αναφοράς, στο πρώτο στρώμα του μοντέλου πάνω από το
+          έδαφος. Σκόνη με συνεχή γραμμή, καπνός πυρκαγιάς με διακεκομμένη, σε µg/m³· οι ημέρες σε ώρα Ελλάδας.
+        </p>
+        <p class="sm">
+          <b>Γιατί πειραματική.</b> Η τεκμηρίωση του CAMS γράφει και τη σκόνη και τον καπνό «experimental and without
+          evaluation»· η περιγραφή του dataset βάζει τη σκόνη στα επικυρωμένα. Κρατάμε τη συντηρητική ανάγνωση. Σκόνη χωριστά
+          δεν μετρά κανένας σταθμός {r.air.stations_of}{dust && dust.over_45_pct > dust.other_days_over_45_pct ? <>· <a href={to(r.rules)}>τα σωματίδια όμως ήταν υψηλότερα</a> τις ημέρες που την έδειχνε το μοντέλο</> : ''}.
+        </p>
+        <p class="sm">
+          <b>Τι δεν δείχνει.</b> Το PM10 του ίδιου μοντέλου{Astro.slots.has('default') ? <>: θα είχε την ίδια μονάδα με τη μέτρηση του σταθμού πιο κάτω, και ένα
+          κελί μοντέλου δεν είναι ο σταθμός</> : <>, γιατί ένα κελί μοντέλου δεν είναι σταθμός</>}. {!airNo && <>Μπαίνει μόνο στη βαθμίδα ποιότητας αέρα που γράφει η <a href={to('/')}>αρχική</a>.</>} <slot name="water" />
+          Δεν είναι ενημέρωση για την υγεία· αυτή την εκδίδουν οι αρμόδιες αρχές.
+        </p>
+        <p class="sm">
+          Πηγή: CAMS European air quality forecasts, Copernicus Atmosphere Monitoring Service — METEO FRANCE και λοιποί (2022),
+          άδεια CC BY 4.0· τροποποιημένο: σειρά στο κελί του σημείου αναφοράς. <a href={cams.doi_url} rel="noopener">DOI</a> ·{' '}
+          <a href={to(r.home ? '/status#cams' : '/data#sources')}>Κατάσταση της πηγής</a>.
+        </p>
+      </div>
+    </details>
+  )}
+    </div>
+  </section>
+  )}
+
+  <slot />
+  <script is:inline src="/js/fresh.js" defer></script>
+</Base>

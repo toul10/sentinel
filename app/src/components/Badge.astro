@@ -1,0 +1,23 @@
+---
+/**
+ * ΕΝΑ BADGE, ΕΝΑ ΛΕΞΙΛΟΓΙΟ (ia_plan 02). Server-rendered, μηδέν JS.
+ *
+ *   <Badge kind="source" value="model" detail="Copernicus reanalysis" />
+ *   <Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." />
+ *   <Badge kind="source" value="satellite" product="L3S" detail="Copernicus SST" />
+ *   <Badge kind="availability" value="STALE" asOf="2026-08-31" />
+ *   <Badge kind="availability" value="UNAVAILABLE" reason="η κλήση στο build απέτυχε" />
+ *   <Badge kind="readiness" topic="river_response" />
+ *
+ * Το markup το γράφει το `badgeHtml()` — ΤΟ ΙΔΙΟ string που θα χτίσει ένα client script (uPlot
+ * legend, Leaflet popup). Δύο υλοποιήσεις του ίδιου badge θα απέκλιναν· αυτό ακριβώς ήταν το
+ * πρόβλημα των πέντε `.tag`/`.mdl`/`.src`/`.cls`/`.sat` που αντικαθιστά.
+ * Το `validate()` τρέχει στο build: ένα STALE χωρίς ημερομηνία ή ένα readiness με καταργημένη
+ * ετικέτα ΣΠΑΕΙ το build, δεν τυπώνεται.
+ */
+import { badgeHtml, type BadgeProps } from '../lib/badge';
+
+const p = Astro.props as BadgeProps;
+const html = badgeHtml(p);
+---
+<Fragment set:html={html} />

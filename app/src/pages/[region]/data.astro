@@ -1,0 +1,48 @@
+---
+/**
+ * ΔΕΔΟΜΕΝΑ & ΜΕΘΟΔΟΣ ΜΙΑΣ ΠΕΡΙΟΧΗΣ (Φάση 4, D-64): από πού είναι κάθε θέμα, πόσο πρόσφατο, με ποια άδεια, και τι έδειξε εδώ η δοκιμή του
+ * κανόνα του. Μία σελίδα, γιατί μια νέα περιοχή δεν έχει ακόμη τίποτα άλλο να δείξει. Ο Θερμαϊκός έχει τις δικές του.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Base from '../../layouts/Base.astro';
+import ConclusionRules from '../../components/ui/ConclusionRules.astro';
+import { conclusions, sourceId, unproven } from '../../lib/reference/conclusions';
+import { basemapOf } from '../../lib/ui/projection';
+import { BUILT, ROOT, region } from '../../lib/regions';
+
+export const getStaticPaths = () => BUILT.filter((r) => !r.home).map((r) => ({ params: { region: r.slug } }));
+
+const r = region(Astro.params.region!);
+const said = conclusions(new Date(), r);
+/* Η άδεια έρχεται από το μητρώο πηγών, ως το πρώτο « — », όπως στη σελίδα δεδομένων του Θερμαϊκού. */
+const register = new Map((JSON.parse(readFileSync(join(ROOT, 'data', 'catalog', 'sources.json'), 'utf8')).sources as { id: string; licence: string }[]).map((s) => [s.id, s.licence]));
+const licence = (topic: (typeof said)[number]['topic']) => {
+  const l = register.get(sourceId(r, topic));
+  if (!l) throw new Error(`data: η πηγή του «${topic}» λείπει από το data/catalog/sources.json`);
+  return l.split(' — ')[0];
+};
+const place = { sea: r.sea?.near, weather: r.weather?.at, air: r.air && 'στο κελί του σημείου αναφοράς', wave: r.wave?.at, shellfish: 'ανά ζώνη' };
+const coast = basemapOf(r);
+---
+<Base title="Δεδομένα & μέθοδος" path="/data" region={r}>
+  <Fragment slot="head">
+    <h1>Δεδομένα & μέθοδος</h1>
+    <p class="lede">Κάθε πρόταση για {r.acc} βγαίνει από μία δημόσια πηγή, με σταθερό κανόνα. Μιλά μόνο ό,τι πέρασε τη δοκιμή του σε παλιές ημέρες της ίδιας περιοχής.</p>
+  </Fragment>
+
+  <h2 id="sources">Οι πηγές</h2>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-src"><table>
+    <caption id="cap-src" class="sr-only">Η πηγή κάθε θέματος, το σημείο, τα τελευταία στοιχεία και η άδεια</caption>
+    <thead><tr><th>Θέμα</th><th>Πηγή</th><th>Πού</th><th>Τελευταία στοιχεία</th><th>Άδεια</th></tr></thead>
+    <tbody>
+      {said.map((c) => (
+        <tr><td>{c.label}</td><td>{c.source.word}: <a href={c.source.url} rel="noopener">{c.source.name}</a></td><td>{place[c.topic]}</td><td>{c.source.when ?? (unproven(r, c.topic) ? 'δεν βγαίνει πρόταση' : 'δεν έχουν έρθει ακόμη')}</td><td>{licence(c.topic)}</td></tr>
+      ))}
+    </tbody>
+  </table></div>
+  {coast && <p class="small">Ακτογραμμή: {coast.meta.attribution}.</p>}
+
+  <h2 id="rules">Οι κανόνες, και τι έδειξε η δοκιμή τους εδώ</h2>
+  <ConclusionRules region={r} />
+</Base>

@@ -1,0 +1,90 @@
+---
+/**
+ * Πώς κρίνεται κάθε θέμα ΜΙΑΣ ΠΕΡΙΟΧΗΣ, και τι έδειξε εκεί η δοκιμή του στο ιστορικό (docs/50 D-62, D-64). Στον Θερμαϊκό ζει στο
+ * `/method#conclusions`, σε κάθε άλλη περιοχή στο `/data#rules`.
+ *
+ * ΚΑΘΕ ΑΡΙΘΜΟΣ έρχεται από το `conclusions_backtest.json` της (`tools/conclusions/backtest.py`), και του Θερμαϊκού έχει γραμμή στο docs/24
+ * §2.114. Δίπλα σε κάθε ποσοστό επιτυχίας γράφεται τι θα πετύχαινε μια πρόταση που λέει πάντα το ίδιο: χωρίς αυτό δεν σημαίνει τίποτα.
+ * Θέμα που δεν πέρασε γράφεται κι αυτό, με τους αριθμούς του: η αποτυχία είναι ο λόγος που η πρόταση σωπαίνει.
+ */
+import { backtest, share, unproven } from '../../lib/reference/conclusions';
+import { stationsEl, type Region, type Topic } from '../../lib/regions';
+import { MON } from '../../lib/ui/time';
+
+const { region } = Astro.props as { region: Region };
+const b = backtest(region) ?? {};
+const wind = b.weather?.wind, rain = b.weather?.rain, w = b.wave?.forecasts_24h, dust = b.air?.dust;
+const strong = wind?.six_or_more;
+const r = (k: number) => rain.same.by_class[String(k)].rained_pct as number;
+const need = b._meta?.need_held_pct;
+const st = (Object.values(b.air?.stations ?? {}) as { n: number; same_or_worse: number; same_or_worse_pct: number }[]).sort((x, y) => x.same_or_worse / x.n - y.same_or_worse / y.n);
+const [lo, hi] = [st[0], st.at(-1)].map((s) => s && share(s.same_or_worse_pct, s.same_or_worse, s.n, need));
+const my = (iso: string) => `${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+const span = (a: string, z: string) => `${my(a)} – ${my(z)}`;
+const pc = (n: number | string) => `${n}\u00a0%`;
+const no = (t: Topic | 'wind' | 'rain') => (region.topics.includes(t === 'wind' || t === 'rain' ? 'weather' : t) ? unproven(region, t) : null);
+const file = region.home ? 'data/derived/conclusions_backtest.json' : `data/derived/${region.slug}/conclusions_backtest.json`;
+---
+<ul class="cr">
+  {region.sea && (
+  <li>
+    <h3>Θάλασσα</h3>
+    <p>Οι 7 τελευταίες ημέρες έναντι των ίδιων ημερών από το 2008. «Ασυνήθιστα» γράφεται μόνο αν δύο δορυφορικά προϊόντα βγαίνουν μαζί
+      από το εύρος των 8 στα 10 ετών. Μετά από 5 ημέρες σύννεφα σωπαίνει.</p>
+    {b.sea && <p><b>Δοκιμή, {span(b.sea.from, b.sea.to)}:</b> μίλησε στο {pc(b.sea.spoke_pct)} των ημερών, τον Ιανουάριο στο {pc(b.sea.spoke_by_month_pct['1'])}.</p>}
+    {no('sea') && <p><b>Σωπαίνει:</b> {no('sea')}.</p>}
+  </li>
+  )}
+  {region.weather && (
+  <li>
+    <h3>Άνεμος</h3>
+    <p>Το «έως» είναι η πρόγνωση, διορθωμένη με το όργανο {region.weather.of}.</p>
+    {wind && <p><b>Δοκιμή, {span(wind.test_from, wind.test_to)}:</b> κράτησε στο {pc(share(wind.held_pct, wind.held, wind.test, need))} από {wind.test} διήμερα, χωρίς τη διόρθωση στο {pc(wind.raw_forecast_held_pct)}.
+      Ένα μόνιμο «έως {wind.always_same.upto_bft}» θα κρατούσε στο {pc(wind.always_same.held_pct)}{wind.always_same.upto_bft < 6 && strong.happened > 0 ? <>, αλλά θα έχανε και τα {strong.happened} διήμερα με 6 μποφόρ και πάνω.
+      Ο κανόνας έπιασε τα {strong.both}.</> : '.'}</p>}
+    {no('wind') && <p><b>Σωπαίνει:</b> {wind ? <>για να γραφτεί, το «έως» πρέπει να κρατήσει τουλάχιστον στο {pc(need)} και να είναι χρησιμότερο από το μόνιμο</> : no('wind')}.</p>}
+  </li>
+  )}
+  {region.weather && (
+  <li>
+    <h3>Βροχή</h3>
+    <p>Τέσσερις διατυπώσεις, ανάλογα με τη βροχή που δίνει η πρόγνωση.</p>
+    {rain && <p><b>Δοκιμή σε {rain.same.n} διήμερα:</b> έβρεξε στο {pc(r(0))} όταν θα έγραφε «χωρίς βροχή», στο {pc(r(1))} με «ίσως λίγη», στο {pc(r(2))} με
+      «πιθανή» και στο {pc(r(3))} με «με βροχή».</p>}
+    {no('rain') && <p><b>Σωπαίνει:</b> {no('rain')}.</p>}
+  </li>
+  )}
+  {region.air && (
+  <li>
+    <h3>Αέρας</h3>
+    <p>Η χειρότερη ώρα της πρόγνωσης, στις βαθμίδες του European Air Quality Index.</p>
+    {st.length > 0 && <p><b>Δοκιμή, {span(b.air.from, b.air.to)}:</b> σε {stationsEl(region)} ο αέρας βγήκε ίδιος ή χειρότερος στο {lo}–{pc(hi)} των διημέρων. {no('air')
+      ? <>Για να γραφτεί «ή χειρότερη» πρέπει να βγει στο {pc(need)} σε κάθε σταθμό, άρα εδώ σωπαίνει.</>
+      : <>Γι' αυτό
+      γράφουμε «ή χειρότερη».</>}</p>}
+    {no('air') && !st.length && <p><b>Σωπαίνει:</b> {no('air')}.</p>}
+    {dust && !no('air') && <p>Σκόνη γράφεται από 10&nbsp;µg/m³ και 40&nbsp;% των PM10. Σε {dust.days} τέτοιες ημέρες οι σταθμοί ξεπέρασαν τα 45&nbsp;µg/m³ στο
+      {' '}{pc(dust.over_45_pct)}, στις υπόλοιπες στο {pc(dust.other_days_over_45_pct)}.</p>}
+  </li>
+  )}
+  {region.wave && (
+  <li>
+    <h3>Κύμα</h3>
+    <p>Το ψηλότερο σημείο της πρόγνωσης συν 0,15&nbsp;m, προς τα πάνω στο μισό μέτρο.</p>
+    {w && <p><b>Δοκιμή, {span(w.from, w.to)}:</b> κράτησε στο {pc(w.held_pct)} από {w.n} προγνώσεις 24 ωρών, με σύγκριση το ίδιο μοντέλο. Μετρήσεις κύματος από
+      {' '}{region.acc} δεν έχουμε.</p>}
+    {no('wave') && <p><b>Σωπαίνει:</b> {no('wave')}.</p>}
+  </li>
+  )}
+  {region.shellfish && (
+  <li>
+    <h3>Όστρακα</h3>
+    <p>Καμία δική μας κρίση: μεταφέρεται η τελευταία επίσημη απόφαση για κάθε ζώνη.</p>
+  </li>
+  )}
+</ul>
+<p class="check">
+  Τα διήμερα επικαλύπτονται, άρα δεν είναι ανεξάρτητα μεταξύ τους. <b>Μετρήσεις σύγκρισης:</b> {region.weather && <>{region.weather.station.name} (αρχείο GHCNh της NOAA)</>}{region.weather && region.air && <> και
+  </>}{region.air && <>σταθμοί αέρα (Ευρωπαϊκός Οργανισμός Περιβάλλοντος)</>}. <b>Κανόνες και δοκιμή:</b> <code>tools/conclusions/</code>,
+  {' '}<code>{file}</code>.
+</p>

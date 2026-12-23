@@ -1,0 +1,12 @@
+station,channel,n_levels,value_range,backtrack_ratio,turning_depth_m,mirrors
+SP1,temp_c,21,8.6678,0.129,18.052,False
+SP1,cond_s_m,21,0.7639,0.07,0.736,False
+SP1,do_mg_l,21,5.36,0.091,15.995,False
+SP1,salinity_psu,21,4.2367,0.789,12.975,True
+SP4,temp_c,15,5.1497,0.691,10.966,True
+SP4,cond_s_m,15,0.4204,0.028,14.012,False
+SP4,do_mg_l,15,7.67,0.086,7.976,False
+SP4,salinity_psu,15,4.8574,0.661,0.586,True
+SP5,temp_c,19,8.4025,0.573,15.003,True
+SP5,cond_s_m,19,0.7111,0.02,0.593,False
+SP5,salinity_psu,19,6.7259,0.686,0.593,True

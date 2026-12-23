@@ -1,0 +1,2165 @@
+---
+/**
+ * /method — η σελίδα που κάνει το έργο ΕΛΕΓΞΙΜΟ (docs/24 §7.4, BACKLOG C3).
+ *
+ * ΓΙΑΤΙ ΥΠΑΡΧΕΙ: το έργο δεν μετρά τίποτα το ίδιο — όλα έρχονται από τρίτους. Άρα η μόνη του
+ * περιουσία είναι η αξιοπιστία του. Αυτή η σελίδα γράφεται ώστε ένας ωκεανογράφος να
+ * μπορεί να ελέγξει τη δουλειά μας — κάθε ενότητα λέει ΤΟ CSV και ΤΗΝ ΕΝΤΟΛΗ — και ένας πολίτης
+ * να καταλάβει γιατί υπάρχει: επειδή ένας αριθμός που δεν αντέχει μία ερώτηση ειδικού κοστίζει
+ * περισσότερο από όσο κερδίζει.
+ *
+ * ΚΑΝΟΝΕΣ ΠΟΥ ΤΗΡΟΥΝΤΑΙ ΕΔΩ:
+ *  - Κάθε αριθμός έχει γραμμή στο docs/24 §2 (§2.2, §2.4, §2.5, §2.13, §2.14, §2.19, §2.20) και
+ *    ΔΙΑΒΑΖΕΤΑΙ από το CSV στο build — κανένας δεν γράφεται με το χέρι.
+ *  - Οι πέντε όροι του §2.4 συνοδεύουν ΚΑΘΕ εμφάνιση των ημερών MHW, στην ίδια οθόνη.
+ *  - Η λέξη «καύσωνας» δεν εμφανίζεται (N7). Η μετρική λέγεται «ημέρες MHW (Hobday)».
+ *  - Κανένα score, καμία ζώνη κρίσης, κανένα verdict (docs/21 §4.5).
+ *  - Zero client JS: τα διαγράμματα είναι inline SVG με <title>, και κάθε ένα συνοδεύεται από
+ *    πρόταση κειμένου + <details> πίνακα που λένε το ίδιο πράγμα.
+ *
+ * ΤΡΙΤΗ ΚΑΤΗΓΟΡΙΑ ΠΗΓΗΣ (§5.6, ενότητες 10 και 11) — οι κανόνες που δεν παραλείπονται:
+ *  - skin ~10 µm ≠ 1 m. Η πρόταση του §5.6 μπαίνει ΜΙΑ φορά ανά σελίδα: εδώ στην ενότητα 10,
+ *    από το `sat.SKIN_SENTENCE` — ποτέ ξαναγραμμένη με άλλα λόγια. Η ενότητα 11 ΔΕΝ την επαναλαμβάνει.
+ *  - Η μετατόπιση φάσης των ~4 ημερών είναι Η ΕΞΗΓΗΣΗ του εποχικού bias, ΟΧΙ σφάλμα του μοντέλου.
+ *  - ΠΟΤΕ «ανεξάρτητη επικύρωση»: το MEDSEA δεν είναι free-running (η επιφάνειά του περιορίζεται από
+ *    δορυφορικό L4 SST) — «μερικώς εξαρτημένο παρατηρησιακό προϊόν». Και ΠΟΤΕ «το μοντέλο ζεσταίνεται
+ *    15 % γρηγορότερα»: η διαφορά περιγράφεται εξίσου καλά ως μετατόπιση στάθμης και μηδενίζεται
+ *    μετά το 2008.
+ *  - §2.20 = ΣΕΛΙΔΑ ΜΕΘΟΔΟΥ ΜΟΝΟ: καμία τιμή πρόβλεψης σε κάρτα, καμία σε ρήμα παρόντος, καμία
+ *    ως πρόγνωση. Οι δύο πίνακες της ενότητας 11 ΔΕΝ συγκρίνονται μεταξύ τους — το κουτί το λέει.
+ */
+import Base from '../../layouts/Base.astro';
+import { label, to } from '../../lib/nav';
+import { num, niceTicks } from '../../lib/format';
+import { frame, text, geo, scale, thin } from '../../lib/charts/frame';
+import * as m from '../../lib/reference/method';
+// Μόνο για την καμπύλη της βάσης 1991–2020 (§2.4) — το `a7_climatology_1991_2020.csv` το διαβάζει
+// ήδη ο longterm reader και δεν αντιγράφεται δεύτερη φορά.
+import * as lt from '../../lib/reference/longterm';
+import { referencePeriodEl } from '../../lib/reference/climatology';
+// Η ΤΡΙΤΗ κατηγορία πηγής (§5.6). Ένα module για τις τρεις σελίδες που την αγγίζουν· ο τύπος
+// `SatValue` δεν επιτρέπει σε τιμή L4 να ταξιδέψει σημασμένη ως «παρατήρηση».
+import * as sat from '../../lib/reference/sat';
+import * as ekby from '../../lib/reference/ekby';
+// Τι χλωροφύλλη υπάρχει και πού — ΜΙΑ πρόταση για όλο το site (semantics.test.ts §7).
+import * as chl from '../../lib/reference/chl';
+// ΕΝΑ badge, ΕΝΑ λεξιλόγιο (ia_plan 02, 2026-09-13) — αντικαθιστά τα τοπικά `.tag`.
+import Badge from '../../components/Badge.astro';
+import BadgeLegend from '../../components/BadgeLegend.astro';
+import ConclusionRules from '../../components/ui/ConclusionRules.astro';
+import { HOME } from '../../lib/regions';
+import { READINESS_TOPICS, type ReadinessTopic } from '../../lib/badge';
+// Επεισόδια τοξικού φυτοπλαγκτού — ο ίδιος reader με το /data (`24` §2.84, §2.96).
+import * as hab from '../../lib/reference/hab';
+import { readPattern, reqNum, str } from '../../lib/reference/patternsCsv';
+// «Τι έχουμε μάθει» — περιφερειακό πλαίσιο (docs/24 §2.107, §2.108 · 2026-09-14): ένα JSON του research.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const int = (n: number) => new Intl.NumberFormat('el-GR').format(Math.round(n));
+// §2.23 — όργανο εναντίον μοντέλου στη δομή του οξυγόνου.
+const kStrat = ekby.stratification();
+const kModel = ekby.modelStratification();
+const kO2 = ekby.bottomOxygen();
+const kCov = ekby.coverage();
+const kNear = ekby.nearest();
+const kPer = ekby.period();
+// Πρόσημο πάντα ορατό: το εύρημα του §2.23 ΕΙΝΑΙ το πρόσημο, οπότε ένα «0,50» χωρίς + ή −
+// θα έκρυβε ακριβώς αυτό που δείχνει ο πίνακας.
+const sig = (v: number, k = 2) => (v < 0 ? '−' : '+') + num(Math.abs(v), k);
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** p που στρογγυλοποιείται σε 0 δεν τυπώνεται «0,0000» — γράφεται ως κατώφλι. */
+const pv = (p: number) => (p < 0.0001 ? '< 0,0001' : `= ${num(p, 4)}`);
+/** Πρόσημο μπροστά: μια τάση «0,49» και μια «−0,49» δεν πρέπει να μοιάζουν. */
+/** Το ίδιο «−» παντού: το toFixed δίνει ASCII '-', που δίπλα στο «−» των τάσεων μοιάζει λάθος. */
+const nm = (v: number, d = 2) => num(v, d).replace('-', '−');
+const sgn = (v: number, d = 2) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${num(Math.abs(v), d)}`;
+/**
+ * Το `toFixed` στρογγυλοποιεί το **δυαδικό** double: το 0,4895 του CSV βγαίνει «0,489», ενώ το
+ * συμβόλαιο του §2.20 γράφει «0,490». Εδώ η στρογγυλοποίηση γίνεται στη **δεκαδική** τιμή, ώστε
+ * οθόνη και docs/24 να μη διαφωνούν σε αριθμό που ο αναγνώστης θα συγκρίνει.
+ * ΟΡΙΟ: περιμένει **απλή δεκαδική** τιμή. Αν το `String(v)` βγει σε εκθετική μορφή (π.χ. 1e-7,
+ * όπως ένα πολύ μικρό p), το `${v}e${d}` γίνεται `1e-7e3` → NaN. Για τέτοιες τιμές: `num`.
+ */
+const dec = (v: number, d: number) => num(Math.round(Number(`${v}e${d}`)) / 10 ** d, d);
+
+const varEl: Record<string, string> = {
+  thetao: 'θερμοκρασία', so: 'αλατότητα', o2: 'οξυγόνο', ph: 'pH', chl: 'χλωροφύλλη',
+};
+
+// ---------- Διάγραμμα 1: ημέρες MHW ανά έτος, raw vs detrended ----------
+
+const mhwSvg = (() => {
+  // ΓΙΑΤΙ ΔΥΟ ΠΛΑΙΣΙΑ ΚΑΙ ΟΧΙ ΕΝΑΣ ΚΟΙΝΟΣ ΑΞΟΝΑΣ (2026-09-11, `24` §2.53).
+  //
+  // Οι δύο σειρές απαντούν ΔΙΑΦΟΡΕΤΙΚΑ ΕΡΩΤΗΜΑΤΑ και δεν είναι συγκρίσιμα μεγέθη:
+  //   • στήλες — πόσες ημέρες ξεπέρασαν το κατώφλι της ΣΤΑΘΕΡΗΣ βάσης 1991–2020. Είναι, όπως το
+  //     λέει και η ίδια η σελίδα παρακάτω, **μετρητής θέρμανσης**: μεγαλώνει επειδή ζεστάθηκε όλη
+  //     η θάλασσα.
+  //   • γραμμή — πόσο ασυνήθιστη ήταν η χρονιά ΓΙΑ ΤΗΝ ΕΠΟΧΗ ΤΗΣ, μετά από γραμμικό detrend.
+  //
+  // Σε κοινό άξονα το μέγιστο των στηλών (218) όριζε την κλίμακα και η τίμια σειρά δεν ξεπερνούσε
+  // το **43,6 %** του ύψους — μετρημένο στο `dist/`. Χειρότερα: **13 έτη** έχουν στήλη ΜΗΔΕΝ, που
+  // διαβάζεται «δεν έγινε τίποτα», ενώ τα **10 από αυτά** έχουν μη-μηδενική detrended.
+  //
+  // ΚΑΝΕΝΑ ΠΛΗΘΟΣ ΘΕΣΕΩΝ ΚΑΤΑΤΑΞΗΣ (owner 2026-09-13 production closure, `24` §2.4). Η λεζάντα έγραφε
+  // «διαφέρει έως N θέσεις (έτος: 0 πάνω, M εδώ)». Ο αριθμός εξαρτάται από τον χειρισμό ισοβαθμιών
+  // (13 έτη έχουν στήλη 0) και δεν έχει ΕΝΑΝ κανονικό, αναπαραγώγιμο ορισμό — αφαιρέθηκε από την
+  // οθόνη. Η λεζάντα λέει μόνο ότι η κατάταξη διαφέρει, χωρίς ψηφίο. Μην τον ξαναβάλεις χειρόγραφο.
+  const W = 1040, L = 44, R = 14, T = 14, BOT = 34, GAP = 34, PH = 140;
+  const pw = W - L - R;
+  const H = T + PH + GAP + PH + BOT;
+  const S = scale(L, T, pw, H - T - BOT);
+  const hl = (u: number) => `<line x1="0" x2="100%" y1="${S.Y(u)}" y2="${S.Y(u)}"`;
+  const ys = m.mhwYears;
+  const x = (i: number) => L + (i + 0.5) * (pw / ys.length);
+  const bw = Math.max(3, (pw / ys.length) * 0.62);
+
+  /** Ένα πλαίσιο με ΔΙΚΟ ΤΟΥ άξονα y — καμία σειρά δεν ορίζει την κλίμακα μιας άλλης. */
+  const panel = (top: number, values: number[]) => {
+    const hi = Math.max(...values);
+    const { ticks, decimals } = niceTicks(0, hi, 4);
+    const cap = Math.max(...ticks, hi);
+    const y = (v: number) => top + PH - (v / cap) * PH;
+    const grid = ticks.map((t) =>
+      `${hl(y(t))} stroke="#C6D9D5" stroke-width="0.8"/>` +
+      text('0', S.Y(y(t)), num(t, decimals), { anchor: 'end', dx: -6, dy: '.35em' }),
+    ).join('');
+    return {
+      y,
+      head: grid,
+      axis: `${hl(y(0))} stroke="#C6D9D5" stroke-width="1"/>`,
+    };
+  };
+
+  const topA = T;
+  const topB = T + PH + GAP;
+  const pA = panel(topA, ys.map((r) => r.wmo));
+  const pB = panel(topB, ys.map((r) => r.detrended));
+  // ΟΙ ΛΕΖΑΝΤΕΣ ΤΩΝ ΠΛΑΙΣΙΩΝ ΒΓΗΚΑΝ ΑΠΟ ΤΟ SVG (2026-09-13). Ήταν `<text>` 170 χαρακτήρων μίας
+  // γραμμής στην κορυφή κάθε πλαισίου — στα 11,5 px δεν χωρούν ούτε στο desktop, και ένα SVG δεν
+  // αναδιπλώνει. Τώρα: η λεζάντα του ΠΑΝΩ πλαισίου στέκεται πάνω από το γράφημα, του ΚΑΤΩ κάτω
+  // από αυτό — κάθε μία δίπλα στο πλαίσιό της, και το «από πάνω» της δεύτερης διαβάζεται ακόμη κυριολεκτικά.
+  const capA = 'ΣΤΑΘΕΡΗ ΒΑΣΗ 1991–2020 — μετρητής ΘΕΡΜΑΝΣΗΣ: μεγαλώνει επειδή ζεστάθηκε όλη η θάλασσα. ' +
+    'Το «0» σημαίνει «κάτω από κατώφλι ορισμένο από ΜΕΤΑΓΕΝΕΣΤΕΡΗ, θερμότερη περίοδο» — όχι «τίποτα».';
+  const capB = 'ΜΕΤΑ ΑΠΟ ΓΡΑΜΜΙΚΟ DETREND — πόσο ασυνήθιστη ήταν η χρονιά ΓΙΑ ΤΗΝ ΕΠΟΧΗ ΤΗΣ. ' +
+    'Δικός του άξονας: η κατάταξη των ετών εδώ δεν ακολουθεί την κατάταξη από πάνω — έτος με «0» εκεί μπορεί να έχει ημέρες εδώ.';
+
+  const tip = (r: typeof ys[number]) =>
+    `${r.year}${r.interim ? ' †' : ''} · βάση 1991–2020: ${r.wmo} ημέρες · μετά από detrend: ${r.detrended} · εναλλακτική βάση 1987–2016: ${r.alt}`;
+  const bars = ys.map((r, i) =>
+    `<rect x="${S.X(x(i) - bw / 2)}" y="${S.Y(pA.y(r.wmo))}" width="${S.W(bw)}" height="${S.H(Math.max(0.8, pA.y(0) - pA.y(r.wmo)))}" ` +
+    `fill="#137F8E" fill-opacity="0.30" stroke="#137F8E" stroke-opacity="0.55" stroke-width="0.6">` +
+    `<title>${esc(tip(r))}</title></rect>`,
+  ).join('');
+  // Η detrended σειρά παίρνει ΚΑΙ κουκκίδες: με δικό της άξονα οι τιμές είναι πια ευδιάκριτες,
+  // και κάθε έτος χρειάζεται δικό του tooltip όπως έχουν οι στήλες.
+  const line = ys.map((r, i) => `${i ? 'L' : 'M'}${S.gx(x(i))},${S.gy(pB.y(r.detrended))}`).join(' ');
+  const dots = ys.map((r, i) =>
+    `<circle cx="${S.X(x(i))}" cy="${S.Y(pB.y(r.detrended))}" r="2.2" fill="#0C3D4C">` +
+    `<title>${esc(tip(r))}</title></circle>`,
+  ).join('');
+  const lab = ys.filter((r) => r.year % 5 === 0 || r.year === ys[ys.length - 1].year)
+    .map((r) => ({ i: ys.indexOf(r), label: `${r.year}${r.interim ? '†' : ''}` }));
+  const lCls = thin(lab.map((l) => ({ at: (x(l.i) - L) / pw, label: l.label })), L + R);
+  const labels = lab.map((l, k) =>
+    text(S.X(x(l.i)), '100%', l.label, { anchor: 'middle', dy: BOT - 10, cls: lCls[k] || undefined }),
+  ).join('');
+  const title = `ΜΟΝΤΕΛΟ — ημέρες MHW (Hobday) ανά έτος στο κελί ${m.CELL.id}, σε ΔΥΟ ΞΕΧΩΡΙΣΤΑ πλαίσια με δικό του άξονα το καθένα: πάνω η σταθερή βάση 1991–2020, κάτω μετά από γραμμικό detrend. Οι δύο σειρές απαντούν διαφορετικά ερωτήματα και δεν συγκρίνονται σε κοινή κλίμακα. 1987–${m.LAST_YEAR}, μοντέλο.`;
+  return frame({
+    titleId: 'mhw-t', title, describedBy: 'mhw-txt mhw-tbl',
+    gutter: { l: L, r: R, t: T, b: BOT }, height: H - T - BOT,
+    before: [capA], after: [capB],
+    body: pA.head + bars + pA.axis
+      + pB.head + geo(`<path d="${line}" fill="none" stroke="#0C3D4C" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
+      + dots + pB.axis + labels,
+  });
+})();
+
+// ---------- Διάγραμμα 2: η ίδια η βάση 1991–2020, ως καμπύλη 366 ημερών ----------
+// Ήταν στο /climate· μεταφέρθηκε εδώ όταν ο μετρητής MHW έφυγε από τη δημόσια σελίδα (§2.4
+// «τεχνική σελίδα ΜΟΝΟ», §7.4). Δείχνει ότι το κατώφλι του δείκτη ΚΙΝΕΙΤΑΙ με την εποχή — αυτό
+// είναι όλη η διαφορά από το απόλυτο κατώφλι των 26 °C του §2.3, που δεν κινείται.
+
+const baseSvg = (() => {
+  const W = 1040, H = 260, L = 44, R = 14, T = 14, B = 34;
+  const pw = W - L - R, ph = H - T - B;
+  const c = lt.mhwBaselineCurve;
+  const all = [...c.map((d) => d.p10), ...c.map((d) => d.p90), lt.THRESHOLD_C];
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo) * 0.08;
+  lo -= pad; hi += pad;
+  const { ticks, decimals } = niceTicks(lo, hi, 5);
+  const x = (doy: number) => L + ((doy - 1) / 365) * pw;
+  const y = (v: number) => T + ph - ((v - lo) / (hi - lo)) * ph;
+  const S = scale(L, T, pw, ph);
+  const hl = (u: number) => `<line x1="0" x2="100%" y1="${S.Y(u)}" y2="${S.Y(u)}"`;
+
+  const grid = ticks.map((t) =>
+    `${hl(y(t))} stroke="#C6D9D5" stroke-width="0.8"/>` +
+    text('0', S.Y(y(t)), num(t, decimals), { anchor: 'end', dx: -6, dy: '.35em' }),
+  ).join('');
+  const months = ['Ιαν', 'Φεβ', 'Μάρ', 'Απρ', 'Μάι', 'Ιούν', 'Ιούλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοέ', 'Δεκ'];
+  const mCls = thin(months.map((mo, i) => ({ at: (x(i * 30.4 + 15) - L) / pw, label: mo })), L + R);
+  const xt = months.map((mo, i) =>
+    text(S.X(x(i * 30.4 + 15)), '100%', mo, { anchor: 'middle', dy: B - 10, cls: mCls[i] || undefined }),
+  ).join('');
+  const up = c.map((d) => `${S.gx(x(d.doy))},${S.gy(y(d.p90))}`);
+  const dn = c.map((d) => `${S.gx(x(d.doy))},${S.gy(y(d.p10))}`).reverse();
+  const line = c.map((d, i) => `${i ? 'L' : 'M'}${S.gx(x(d.doy))},${S.gy(y(d.mean))}`).join(' ');
+  const rule =
+    `${hl(y(lt.THRESHOLD_C))} stroke="#BE2F79" stroke-width="1.4" stroke-dasharray="5 4"/>` +
+    // `ch-flip`: η φράση (~200 px) δεν χωρά στο δεξί άκρο ενός `.ch` στενότερου από ~220 px (viewport
+    // 320 px μέσα σε fold) — το «26» έβγαινε αριστερά του γραφήματος και κοβόταν. Εκεί γυρίζει στην αριστερή
+    // άκρη του `.ch`, στην ίδια κρύα πλευρά της χρονιάς (Ιανουάριος), μακριά από την καλοκαιρινή κορυφή.
+    text('100%', S.Y(y(lt.THRESHOLD_C)), `${lt.THRESHOLD_C} °C — το απόλυτο κατώφλι του §2.3`, { anchor: 'end', dx: -4, dy: -5, fill: '#BE2F79', cls: 'ch-flip' });
+  const title = `ΜΟΝΤΕΛΟ — η βάση 1991–2020 του δείκτη MHW στο κελί ${m.CELL.id}: μέση θερμοκρασία ανά ημέρα του έτους (γραμμή) και η ζώνη p10–p90 (σκίαση), με το σταθερό κατώφλι των ${lt.THRESHOLD_C} °C για σύγκριση.`;
+  return frame({
+    titleId: 'base-t', title, describedBy: 'base-txt',
+    gutter: { l: L, r: R, t: T, b: B }, height: ph,
+    body: grid + xt
+      + `${hl(y(lo + pad))} stroke="#C6D9D5" stroke-width="1"/>`
+      + geo(`<polygon points="${[...up, ...dn].join(' ')}" fill="#137F8E" fill-opacity="0.16"/>`
+        + `<path d="${line}" fill="none" stroke="#137F8E" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
+      + rule,
+  });
+})();
+
+const baseMin = Math.min(...lt.mhwBaselineCurve.map((d) => d.mean));
+const baseMax = Math.max(...lt.mhwBaselineCurve.map((d) => d.mean));
+const baseP90Max = Math.max(...lt.mhwBaselineCurve.map((d) => d.p90));
+
+// ---------- Διάγραμμα 3: ACF χλωροφύλλης vs θερμοκρασίας ----------
+
+const acfSvg = (() => {
+  const W = 1040, H = 260, L = 44, R = 14, T = 14, B = 34;
+  const pw = W - L - R, ph = H - T - B;
+  const n = m.acfChl.length;
+  const lo = Math.min(-0.3, ...m.acfChl), hi = 1;
+  const x = (i: number) => L + (i + 0.5) * (pw / n);
+  const y = (v: number) => T + ph - ((v - lo) / (hi - lo)) * ph;
+  const S = scale(L, T, pw, ph);
+  const bw = Math.max(4, (pw / n) * 0.5);
+  const ticks = [-0.25, 0, 0.25, 0.5, 0.75, 1];
+
+  const grid = ticks.map((t) =>
+    `<line x1="0" x2="100%" y1="${S.Y(y(t))}" y2="${S.Y(y(t))}" stroke="${t === 0 ? '#8FA8A4' : '#EDF3F1'}" stroke-width="${t === 0 ? 1 : 0.8}"/>` +
+    text('0', S.Y(y(t)), num(t, 2).replace('-', '−'), { anchor: 'end', dx: -6, dy: '.35em' }),
+  ).join('');
+  const bars = m.acfChl.map((v, i) => {
+    const week = (i + 1) % 7 === 0;
+    return `<rect x="${S.X(x(i) - bw / 2)}" y="${S.Y(Math.min(y(v), y(0)))}" width="${S.W(bw)}" height="${S.H(Math.abs(y(v) - y(0)))}" ` +
+      `fill="#6F9E2A" fill-opacity="${week ? 0.95 : 0.45}">` +
+      `<title>χλωροφύλλη, lag ${i + 1} ημέρες: ACF ${num(v, 3).replace('-', '−')}${week ? ' — πολλαπλάσιο του 7' : ''}</title></rect>`;
+  }).join('');
+  const line = m.acfThetao.map((v, i) => `${i ? 'L' : 'M'}${S.gx(x(i))},${S.gy(y(v))}`).join(' ');
+  const lags = m.acfChl.map((_, i) => i + 1).filter((l) => l % 7 === 0 || l === 1);
+  const lCls = thin(lags.map((l) => ({ at: (x(l - 1) - L) / pw, label: String(l) })), L + R);
+  const labels = lags.map((l, k) =>
+    text(S.X(x(l - 1)), '100%', String(l), { anchor: 'middle', dy: B - 10, cls: lCls[k] || undefined }),
+  ).join('');
+  const title = `ΜΟΝΤΕΛΟ — autocorrelation των ημερήσιων residuals στο κελί ${m.CELL.id}: στήλες = χλωροφύλλη (κορυφές στα lag 7, 14, 21, 28), γραμμή = θερμοκρασία (ομαλή φθορά).`;
+  // Ο τίτλος του άξονα κατεβαίνει ΜΙΑ σειρά κάτω από τις ετικέτες: στα 11,5 px το «lag (ημέρες)»
+  // πατά το «28» ακόμη και στο desktop (ήταν στην ίδια σειρά με 10,5 μονάδες × 0,96).
+  return frame({
+    titleId: 'acf-t', title, describedBy: 'acf-txt acf-tbl',
+    gutter: { l: L, r: R, t: T, b: B + 14 }, height: ph,
+    body: grid + bars
+      + geo(`<path d="${line}" fill="none" stroke="#137F8E" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
+      + labels
+      + text('100%', '100%', 'lag (ημέρες)', { anchor: 'end', dy: B - 10 + 14 }),
+  });
+})();
+
+const y2024 = m.mhwYear(2024);
+const y1994 = m.mhwYear(1994);
+const thetaoSeams = m.seams.filter((s) => s.varName === 'thetao');
+const soSeams = m.seams.filter((s) => s.varName === 'so');
+const thetaoFloor = m.seamFloorRange('thetao');
+const soSeam2013 = soSeams.find((s) => s.year === 2013)!;
+const fdAnnual = m.fieldDep.find((f) => f.varName === 'thetao' && f.quantity.includes('ετήσιος'))!;
+const fdMhw = m.fieldDep.find((f) => f.quantity.includes('MHW'))!;
+const coldAll = m.coldSeason[0];
+const episodes2024 = m.episodes2024;
+const persVarOrder = ['thetao', 'o2', 'ph', 'so', 'chl'].filter((v) => m.persistenceVars.includes(v));
+const chl3 = m.skillOf('chl', 3);
+const chl5 = m.skillOf('chl', 5);
+const chl7 = m.skillOf('chl', 7);
+
+// ---------- Ενότητα 10: ο έλεγχος απέναντι σε δορυφορικό SST (§2.19, §2.5 #4) ----------
+
+const MONTHS_EL = ['Ιαν', 'Φεβ', 'Μάρ', 'Απρ', 'Μάι', 'Ιούν', 'Ιούλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοέ', 'Δεκ'];
+/** Ο δορυφόρος **προηγείται**: το `peak_lag_vs_model_days` είναι αρνητικό, εδώ γίνεται μέγεθος. */
+const phaseLeadDays = Math.abs(sat.seasonalPhase.lagDays);
+/** Το εύρος του δορυφόρου (+0,41 … +0,45), υπολογισμένο από τις τέσσερις σειρές REP — όχι γραμμένο. */
+const satRange = sat.satTrendRange;
+const seam2002 = sat.diffStepOrTrend.find((d) => d.seam === 2002)!;
+const seam2007 = sat.diffStepOrTrend.find((d) => d.seam === 2007)!;
+/** Εύρος, υπολογισμένο από τα τέσσερα ζεύγη — ώστε το «0,82–0,87» να μη γράφεται με το χέρι. */
+const range = (xs: number[]) => ({ lo: Math.min(...xs), hi: Math.max(...xs) });
+const modelSatR = range([
+  sat.independence.cell.modelVsL3s, sat.independence.cell.modelVsL4,
+  sat.independence.median37.modelVsL3s, sat.independence.median37.modelVsL4,
+]);
+const satSatR = range([sat.independence.cell.l3sVsL4, sat.independence.median37.l3sVsL4]);
+
+// ---------- Ενότητα 11: πρόβλεψη (§2.20) ----------
+
+const f2h = (h: number) => sat.forecastTable.ridge.find((r) => r.horizonD === h)!;
+const floorH = (h: number) => sat.forecastTable.nowcastFloor.find((r) => r.horizonD === h)!;
+const ridge1 = f2h(1);
+const ridge3 = f2h(3);
+const floor1 = floorH(1);
+/** Πόσο από το λάθος του +1 είναι όντως πρόβλεψη: το υπόλοιπο είναι το δάπεδο της ίδιας ημέρας. */
+const forecastSharePct = (1 - floor1.mae / ridge1.mae) * 100;
+const b1 = (model: 'damped' | 'persistence' | 'climatology', h: number) =>
+  sat.baselineTable[model].find((r) => r.horizonD === h)!;
+/** §2.20 αβεβαιότητα #5: ονομαστική κάλυψη 0,90, πραγματική 0,85–0,88 — μπαίνει ΔΙΠΛΑ στο CRPS. */
+const coverage90Range = range(sat.baselineTable.damped.map((r) => r.coverage90!));
+const EVENT_EL: Record<string, string> = {
+  mhw_onsets_head: 'έναρξη MHW (Hobday)',
+  exceed_26C_head: 'υπέρβαση 26 °C',
+  exceed_28C_head: 'υπέρβαση 28 °C',
+  exceed_30C_head: 'υπέρβαση 30 °C',
+  cold_intrusions_head: 'ψυχρή εισβολή',
+};
+/** Οι τρεις καταστάσεις του gate. Οι δύο πρώτες υπάρχουν στα CSV· η τρίτη είναι πόρτα ανθρώπου. */
+const GATE_EL: Record<string, string> = {
+  shadow_not_significant: 'shadow — δεν ξεχωρίζει από τον θόρυβο',
+  shadow_immaterial: 'shadow — υπαρκτό αλλά ασήμαντο',
+};
+const gateEl = (s: string) => GATE_EL[s] ?? s;
+/**
+ * Τα δορυφορικά CSV που διαβάζει **ΑΥΤΗ** η σελίδα — γραμμένα ένα προς ένα, όχι φιλτραρισμένα κατά
+ * ενότητα. Ο πίνακας της ενότητας 12 δηλώνει «κάθε αριθμός παραπάνω ήρθε από ένα από αυτά»: ένα
+ * αρχείο παραπάνω κάνει τη δήλωση ψευδή όσο και ένα λιγότερο. Τα υπόλοιπα `s3_*` / `s4_mychos_*`
+ * δεν τυπώνονται πουθενά. Αν μετονομαστεί αρχείο, το build σπάει εδώ και όχι σιωπηλά στην οθόνη.
+ */
+const SAT_FILES_USED = [
+  's1_sat_points.csv', 's1_sat_coverage.csv', 's4_mychos_pixels.csv',
+  's2_sat_vs_model.csv', 's2_seasonal_phase.csv',
+  's2_sat_trend.csv', 's2_diff_step_or_trend.csv', 's2_independence.csv',
+  'f1_baselines.csv', 'f2_forecast_skill.csv', 'f2_ablation.csv', 'f3_predictability.csv',
+];
+const satFiles = SAT_FILES_USED.map((name) => {
+  const row = sat.sourceFiles.find((f) => f.file === name);
+  if (!row) throw new Error(`/method: το ${name} δεν υπάρχει στο sat.sourceFiles — μετονομάστηκε;`);
+  return row;
+});
+
+// ---------- «Κατάσταση ετοιμότητας» και «Τι έχουμε μάθει» (ia_plan 03, 04 · 2026-09-13) ----------
+//
+// ΚΑΝΕΝΑΣ ΝΕΟΣ ΑΡΙΘΜΟΣ ΧΩΡΙΣ ΓΡΑΜΜΗ. Οι δύο ενότητες τυπώνουν ψηφία ΜΟΝΟ από αρχεία που έχουν ήδη
+// γραμμή στο `docs/24` §2: επεισόδια (§2.84, §2.96) και οξυγόνο πυθμένα (§2.22, §2.23). Όλα τα
+// υπόλοιπα ευρήματα (Πίν. 2, BGC, αφθονία, EFAS) γράφονται ΧΩΡΙΣ ψηφία μέχρι να γραφτούν οι γραμμές.
+// Οι ετικέτες ετοιμότητας ΔΕΝ γράφονται εδώ: έρχονται από το `READINESS_TOPICS` (αποφάσεις owner).
+
+const tox = hab.toxic();
+const toxWithCells = tox.filter((e) => e.maxCells !== null).length;
+const toxYears = {
+  first: tox.map((e) => e.decisionStart).sort()[0].slice(0, 4),
+  last: tox.map((e) => e.decisionStart).sort().slice(-1)[0].slice(0, 4),
+};
+
+/** Το προφίλ της υποξίας (§2.23): βάθος, μήνας, έτος — από το ίδιο CSV, όχι γραμμένα με το χέρι. */
+const MONTH_ACC_EL = ['Ιανουάριο', 'Φεβρουάριο', 'Μάρτιο', 'Απρίλιο', 'Μάιο', 'Ιούνιο',
+  'Ιούλιο', 'Αύγουστο', 'Σεπτέμβριο', 'Οκτώβριο', 'Νοέμβριο', 'Δεκέμβριο'];
+const hypox = (() => {
+  const rows = readPattern('s9_bottom_oxygen.csv');
+  const r = rows.reduce((a, b) => (reqNum(b, 'do_mg_l_bot') < reqNum(a, 'do_mg_l_bot') ? b : a));
+  // Το ελάχιστο του CSV ΟΦΕΙΛΕΙ να είναι το ίδιο με το s9_summary.csv που τυπώνει η ενότητα 12.
+  if (Math.abs(reqNum(r, 'do_mg_l_bot') - kO2.minMgL) > 1e-9) {
+    throw new Error('/method: το ελάχιστο του s9_bottom_oxygen.csv διαφέρει από το s9_summary.csv');
+  }
+  // «η επιφάνεια πλουσιότερη» ισχύει μόνο αν η διαφορά του ΙΔΙΟΥ προφίλ είναι θετική.
+  if (!(reqNum(r, 'strat_mgl') > 0)) throw new Error('/method: στο προφίλ της υποξίας η επιφάνεια δεν είναι πλουσιότερη');
+  return { depthM: reqNum(r, 'depth_m_bot'), month: Number(str(r, 'month')), year: str(r, 'date').slice(0, 4) };
+})();
+
+/**
+ * ΠΕΡΙΦΕΡΕΙΑΚΟ ΠΛΑΙΣΙΟ — μυχός έναντι σημαδούρας Άθως του ΕΛΚΕΘΕ (docs/24 §2.107 θερμοκρασία, §2.108 οξυγόνο ·
+ * 2026-09-14). ΕΝΑ artefact: `data/derived/research/regional_context.json` από το `tools/analysis/regional_context.py`.
+ * Κανένας αριθμός με το χέρι· κλειδί που λείπει ΣΠΑΕΙ το build.
+ * ΕΚΤΟΣ ΜΗΤΡΩΟΥ ΙΣΧΥΡΙΣΜΩΝ (§2.107): καλύπτονται από τη γενική σάρωση με ΑΚΡΙΒΗ literals, άρα η στρογγυλοποίηση
+ * εδώ (`dec`, `int`, ακέραιο %) είναι ίδια με τον πίνακα του §2.107/§2.108 — αλλάζει μόνο μαζί του.
+ * Διαδρομή από `process.cwd()` = `app/`, όπως στο `explore.astro`.
+ */
+const REGIONAL = 'data/derived/research/regional_context.json';
+const O2_CMP_MG_L = 4; // κατώφλι σύγκρισης του §2.108 — ΟΧΙ όριο υποξίας (αυτό είναι 2,0, §2.22)
+const rg = (() => {
+  let j: Record<string, any>;
+  try {
+    j = JSON.parse(readFileSync(join(process.cwd(), '..', REGIONAL), 'utf8'));
+  } catch {
+    throw new Error(`/method: λείπει το ${REGIONAL} — τρέξε tools/analysis/regional_context.py (docs/24 §2.107)`);
+  }
+  const n = (v: unknown, k: string): number => {
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`/method: ${REGIONAL} χωρίς αριθμό «${k}»`);
+    return v;
+  };
+  const s = (v: unknown, k: string): string => {
+    if (typeof v !== 'string' || !/^\d{4}-\d{2}/.test(v)) throw new Error(`/method: ${REGIONAL} χωρίς ημερομηνία «${k}»`);
+    return v;
+  };
+  const h = j.heat_regional ?? {};
+  const ox = j.oxygen_offshore ?? {};
+  const e = ox.ekby_bottom ?? {};
+  const byDepth: Record<string, any>[] = ox.athos_dox1?.by_depth ?? [];
+  const all = ox.athos_dox1?.overall ?? {};
+  if (byDepth.length === 0) throw new Error(`/method: ${REGIONAL} χωρίς athos_dox1.by_depth`);
+  // Ο ΙΔΙΟΣ ορισμός πυθμένα με το s9 (§2.22): αν το JSON βγήκε από άλλο curated CSV, δεν τυπώνεται.
+  if (n(e.n_profiles, 'ekby_bottom.n_profiles') !== kCov.profiles || n(e.min_mg_l, 'ekby_bottom.min_mg_l') !== kO2.minMgL
+      || n(e.n_profiles_below_2_mg_l, 'ekby_bottom.n_profiles_below_2_mg_l') !== kO2.hypoxic) {
+    throw new Error(`/method: ${REGIONAL} διαφωνεί με το s9_summary.csv — ξανατρέξε το regional_context.py`);
+  }
+  // Η πρόταση λέει «η σημαδούρα καμία» — ψευδής με την πρώτη εγγραφή κάτω από το κατώφλι.
+  if (n(all.n_below_4_mg_l, 'athos_dox1.overall.n_below_4_mg_l') !== 0) {
+    throw new Error(`/method: η σημαδούρα Άθως έχει εγγραφές κάτω από ${O2_CMP_MG_L} mg/L — η πρόταση του #learned-oxygen δεν ισχύει`);
+  }
+  const depths = byDepth.map((d, i) => n(d.depth_m, `by_depth[${i}].depth_m`));
+  const shallow = byDepth[depths.indexOf(Math.min(...depths))];
+  const last = s(all.last, 'athos_dox1.overall.last');
+  return {
+    distKm: n(j.athos?.distance_km_from_reference, 'athos.distance_km_from_reference'),
+    // Α — θερμοκρασία (§2.107)
+    commonDays: n(h.common?.n_days, 'common.n_days'),
+    y1: s(h.common?.first, 'common.first').slice(0, 4),
+    y2: s(h.common?.last, 'common.last').slice(0, 4),
+    r: n(h.daily_anomaly_r, 'daily_anomaly_r'),
+    rMonthly: n(h.monthly?.anomaly_r, 'monthly.anomaly_r'),
+    months: n(h.monthly?.n_months, 'monthly.n_months'),
+    hotPct: 100 - n(h.extremes?.percentile, 'extremes.percentile'),
+    pos: Math.round(100 * n(h.extremes?.share_athos_anomaly_positive_given_gulf_above_p90, 'share_athos_anomaly_positive…')),
+    own: Math.round(100 * n(h.extremes?.share_athos_above_own_p90_given_gulf_above_p90, 'share_athos_above_own_p90…')),
+    ampGulf: n(h.gulf_fit?.amplitude_h1_c, 'gulf_fit.amplitude_h1_c'),
+    ampAthos: n(h.athos_fit?.amplitude_h1_c, 'athos_fit.amplitude_h1_c'),
+    cold: { m: n(h.median_diff_coldest_month?.month, 'coldest.month'), c: n(h.median_diff_coldest_month?.median_c, 'coldest.median_c') },
+    warm: { m: n(h.median_diff_warmest_month?.month, 'warmest.month'), c: n(h.median_diff_warmest_month?.median_c, 'warmest.median_c') },
+    // Β — οξυγόνο (§2.108)
+    o2Depths: depths,
+    o2Y1: s(all.first, 'athos_dox1.overall.first').slice(0, 4),
+    o2Y2: last.slice(0, 4),
+    o2LastMonth: Number(last.slice(5, 7)),
+    o2Min: n(all.min_mg_l, 'athos_dox1.overall.min_mg_l'),
+    o2MinDepth: n(all.min_depth_m, 'athos_dox1.overall.min_depth_m'),
+    o2ShallowDepth: n(shallow.depth_m, 'by_depth.depth_m'),
+    o2ShallowMin: n(shallow.min_mg_l, 'by_depth.min_mg_l'),
+    ekbyBelowCmp: n(e.n_profiles_below_4_mg_l, 'ekby_bottom.n_profiles_below_4_mg_l'),
+    ekbyMaxDepth: n(e.max_depth_m, 'ekby_bottom.max_depth_m'),
+  };
+})();
+const depthList = (d: number[]) => `${d.slice(0, -1).map(int).join(', ')} και ${int(d[d.length - 1])}`;
+
+/**
+ * ΜΙΑ ΓΡΑΜΜΗ ΑΝΑ ΘΕΜΑ ΤΟΥ ΜΗΤΡΩΟΥ. Το κείμενο «τι το κρατά εκεί» είναι μία πρόταση χωρίς ψηφία·
+ * το τεκμήριο δείχνει άγκυρα ΑΥΤΟΥ του site (τα research docs του repo δεν είναι δημόσια) ή το
+ * περιγράφει με λέξεις. Η ΔΙΑΘΕΣΙΜΟΤΗΤΑ δεν μπαίνει εδώ — είναι άλλη ερώτηση (ia_plan 02 §i).
+ */
+const READINESS_ROWS: { topic: ReadinessTopic; why: string; ev: { href?: string; text: string } }[] = [
+  { topic: 'sst_shadow',
+    why: 'Εκτίμηση για κάθε ημέρα που έκλεισε, από παγωμένο μοντέλο· καμία τιμή και καμία ακρίβεια δεν δημοσιεύεται πριν περάσει τις φραγές της δοκιμής.',
+    ev: { href: '#learned-sst', text: 'εύρημα: η εκτίμηση σε shadow' } },
+  { topic: 'anomaly',
+    why: 'Έτοιμη ως μέθοδος· δεν τρέχει ακόμη δημόσια. Κάθε σύγκριση γίνεται μόνο με το ιστορικό του ίδιου προϊόντος στο ίδιο σημείο.',
+    ev: { href: '#baselines', text: 'ενότητα 1: οι δύο baselines' } },
+  { topic: 'phytoplankton',
+    why: 'Ένα απλό baseline εποχής και μνήμης κέρδισε την κλιματολογία — σε έναν ετήσιο κύκλο, σε έναν σταθμό· ολική αφθονία, όχι τοξικό φυτοπλαγκτόν.',
+    ev: { href: '#learned-phyto', text: 'εύρημα: αφθονία φυτοπλαγκτού' } },
+  { topic: 'nutrients',
+    why: 'Εκστρατεία 2017–2018: ένας ετήσιος κύκλος με ακριβείς ημερομηνίες· ΕΚΒΥ 2016–2019: ακρίβεια μήνα, με σημασμένο το 2016 — δεν αρκούν για κλειδωμένο στόχο, και τα απλά baselines δεν κέρδισαν την κλιματολογία.',
+    ev: { text: 'έλεγχος baselines στην εκστρατεία 2017–2018· οι αριθμοί του δεν δημοσιεύονται ακόμη' } },
+  { topic: 'chlorophyll',
+    why: 'Μετρημένη μόνο ιστορικά και όχι στο σημείο· ο δορυφόρος είναι πλαίσιο της ίδιας ημέρας, όχι αισθητήρας· το μοντέλο δεν έχει τοπική ικανότητα.',
+    ev: { href: '#learned-chl', text: 'εύρημα: δορυφορική χλωροφύλλη' } },
+  { topic: 'table2_insitu',
+    why: 'Δημοσιευμένη εκστρατεία τρίτου με ακριβή ημερομηνία: ένας ετήσιος κύκλος, τέσσερις σταθμοί του αστικού όρμου, κανένα ανεξάρτητο έτος — μέτρο σύγκρισης, όχι βάση μοντέλου.',
+    ev: { text: 'Genitsaris et al. 2019, Diversity, Πίν. 2 (CC BY 4.0)' } },
+  { topic: 'bgc_local',
+    why: 'Ο όρμος είναι στεριά στο πλέγμα του, και στις ίδιες ημέρες το μοντέλο δεν ακολουθεί τη μέτρηση — μένει πλαίσιο ανοιχτής θάλασσας.',
+    ev: { href: '#learned-bgc', text: 'εύρημα: βιογεωχημικό μοντέλο' } },
+  { topic: 'turbidity',
+    why: 'Περιγράφεται μόνο από δορυφορικό πεδίο· για μοντέλο χρειάζεται συνεχής μέτρηση μέσα στο νερό, που καμία πηγή μας δεν δίνει.',
+    ev: { text: 'καμία συνεχής σειρά θολότητας στο σημείο' } },
+  { topic: 'oxygen',
+    why: 'Φαινόμενο πυθμένα· καμία πηγή μας δεν μετρά συνεχώς σε βάθος μέσα στον κόλπο.',
+    ev: { href: '#learned-oxygen', text: 'εύρημα: υποξία πυθμένα' } },
+  { topic: 'hab',
+    why: 'Οι αποφάσεις έχουν ημερομηνία έκδοσης, όχι δειγματοληψίας — χωρίς αυτήν κανένα μοντέλο δεν εκπαιδεύεται ούτε ελέγχεται.',
+    ev: { href: '#learned-hab', text: 'εύρημα: επεισόδια τοξικού φυτοπλαγκτού' } },
+  { topic: 'ph',
+    why: 'Η απόλυτη τιμή δεν ερμηνεύεται δημόσια· οι ιστορικές τιμές pH του ΕΚΒΥ δεν δημοσιεύονται, γιατί μεγάλο μέρος τους αποτυγχάνει τον έλεγχο εύρους.',
+    ev: { text: 'έλεγχος ποιότητας της πηγής ΕΚΒΥ' } },
+  { topic: 'mixing',
+    why: 'Το μοντέλο αντιστρέφει τη διαφορά οξυγόνου επιφάνειας–πυθμένα από τον Ιούλιο ως τον Νοέμβριο, εκεί που υπάρχουν όργανα· δεν ξανανοίγει χωρίς νέα μέτρηση σε βάθος.',
+    ev: { href: '#oxygen', text: 'ενότητα 12: όργανο εναντίον μοντέλου' } },
+  { topic: 'river_response',
+    why: 'Ο predictor (EFAS) επικυρώθηκε· το πείραμα σταμάτησε πριν διαβαστεί ο στόχος, επειδή απέτυχε το πρωτόκολλο εποχικής προσαρμογής. Το δεύτερο πρωτόκολλο κρίθηκε επίσης ανεπαρκές (V2 STILL INADEQUATE), σε δοκιμή με συνθετικά δεδομένα, πριν τρέξει σε πραγματικά και πριν από οποιαδήποτε πρόσβαση στον στόχο. Προσαρμογή που μεταβάλλεται στον χρόνο (V3) είναι μελλοντικό ερευνητικό θέμα, όχι ενεργή εργασία — κανένα αποτέλεσμα, κανένας δείκτης.',
+    ev: { href: '#learned-river', text: 'εύρημα: παροχή ποταμών' } },
+];
+{
+  // Ένα νέο θέμα στο `badge.ts` σπάει το build ΕΔΩ — δεν λείπει σιωπηλά από τον πίνακα.
+  const keys = Object.keys(READINESS_TOPICS);
+  const seen = READINESS_ROWS.map((r) => r.topic);
+  const missing = keys.filter((k) => !seen.includes(k as ReadinessTopic));
+  if (missing.length || seen.length !== keys.length || new Set(seen).size !== seen.length) {
+    throw new Error(`/method#readiness: ο πίνακας δεν καλύπτει το μητρώο ΜΙΑ φορά ανά θέμα (λείπουν: ${missing.join(', ')})`);
+  }
+}
+
+/**
+ * Αρχεία που διαβάζει η σελίδα ΕΚΤΟΣ του `m.provenance` και του `SAT_FILES_USED` (claim audit #98).
+ * Φιλτράρονται ώστε ένα αρχείο να μη γράφεται δύο φορές αν μπει αργότερα στο `method.ts`.
+ */
+const EXTRA_FILES = [
+  { csv: 'a7_mhw_vs_7yr_baseline.csv', script: 'a7_longterm.py', what: 'ημέρες MHW με σταθερή βάση έναντι 7ετούς in-sample βάσης (Όρος 1)' },
+  { csv: 'a7_climatology_1991_2020.csv', script: 'a7_longterm.py', what: 'η βάση 1991–2020 ανά ημέρα του έτους (δεύτερο γράφημα της ενότητας 2)' },
+  { csv: 's9_summary.csv', script: 's9_ekby.py', what: 'πλήθη, περίοδοι και ακραίες τιμές των οργάνων ΕΚΒΥ (ενότητες 9 και 12, «Τι έχουμε μάθει»)' },
+  { csv: 's9_stratification_by_month.csv', script: 's9_ekby.py', what: 'οξυγόνο επιφάνειας μείον πυθμένα ανά μήνα, όργανα (ενότητα 12)' },
+  { csv: 's9_bottom_oxygen.csv', script: 's9_ekby.py', what: 'οξυγόνο πυθμένα ανά προφίλ — το προφίλ της υποξίας («Τι έχουμε μάθει»)' },
+  { csv: 's5_bottom_seasonal.csv', script: 's5_bottom_o2.py', what: 'οξυγόνο επιφάνειας μείον πυθμένα ανά μήνα, μοντέλο (ενότητα 12)' },
+].filter((f) => !m.provenance.some((p) => p.csv === f.csv));
+---
+<Base title="Μέθοδος" path="/method">
+  {/* Η ΣΕΙΡΑ (Φάση 3, D-63): πρώτα πώς βγαίνουν οι προτάσεις που διαβάζει ο κόσμος, μετά τι μάθαμε, μετά τι στέκει για κάθε θέμα,
+      και τελευταίοι οι τεχνικοί έλεγχοι. Κάθε έλεγχος δείχνει τον τίτλο του και ανοίγει ολόκληρος επί τόπου. */}
+  <Fragment slot="head">
+    <h1>Μέθοδος</h1>
+    <p class="lede">Πώς βγαίνει κάθε συμπέρασμα, πώς το δοκιμάσαμε, και τι δεν στάθηκε.</p>
+  </Fragment>
+  <p>Κάθε στοιχείο έρχεται από δημόσια πηγή: όργανα τρίτων, δορυφόρους, μοντέλα και επίσημες αποφάσεις. Γράφουμε τι δείχνουν, και όπου ένας
+    έλεγχος δεν πέρασε, το λέμε.</p>
+
+  <nav class="onpage" aria-labelledby="toc-ttl">
+    <span class="ttl" id="toc-ttl">Σε αυτή τη σελίδα</span>
+    <ul>
+      <li><a href="#conclusions">Τα πέντε συμπεράσματα</a></li>
+      <li><a href="#learned">Τι έχουμε μάθει</a></li>
+      <li><a href="#readiness">Τι στέκει για κάθε θέμα</a></li>
+      <li><a href="#checks">Οι έλεγχοι, ένας προς έναν</a></li>
+      <li><a href="#files">Αρχεία και εντολές</a></li>
+    </ul>
+  </nav>
+
+  {/* ΤΑ ΠΕΝΤΕ ΣΥΜΠΕΡΑΣΜΑΤΑ (D-62). ΧΩΡΙΣ fold: εδώ στέλνει ο σύνδεσμος της αρχικής, και δεύτερο κλικ θα έκρυβε την απάντηση. */}
+  <h2 id="conclusions">Πώς βγαίνουν τα πέντε συμπεράσματα</h2>
+  <p class="sub">
+    Κάθε πρόταση της <a href={to('/')}>αρχικής</a> βγαίνει από σταθερό κανόνα. Ο ίδιος κανόνας δοκιμάστηκε σε παλιές προγνώσεις και λήψεις: τι θα έλεγε, και τι έγινε.
+  </p>
+  <ConclusionRules region={HOME} />
+
+  {/* ΤΙ ΕΧΟΥΜΕ ΜΑΘΕΙ (ia_plan 04, 2026-09-13). Κάθε εύρημα ταξιδεύει μόνο του: badge πηγής + badge
+      ετοιμότητας + «Τι ΔΕΝ σημαίνει» ΜΕΣΑ στο ίδιο κουτί. Τα αρνητικά γράφονται με την ίδια έμφαση.
+      Το `<summary>` είναι ο τίτλος του ευρήματος και ΔΕΝ έχει ψηφίο (`rail.test.ts`). Ράγα = πηγή του
+      ευρήματος· το επεισόδιο ΔΑΟΚ δεν έχει απόσταση από το νερό, άρα δεν φοράει ράγα. */}
+  <h2 id="learned">Τι έχουμε μάθει μέχρι τώρα</h2>
+  {/* 2026-09-14: «Επτά» → «Οκτώ» με το #learned-heat-regional (§2.107). Το οξυγόνο της σημαδούρας Άθως (§2.108)
+      ΔΕΝ είναι νέο εύρημα: μπήκε μέσα στο #learned-oxygen. Τα «όχι» μένουν πέντε — το νέο εύρημα είναι θετικό.
+      Κανένα test δεν μετρά αυτή τη λέξη· αν προστεθεί εύρημα, αλλάζει εδώ ΚΑΙ στον πίνακα του `index.astro`. */}
+  <p class="sub">
+    Οκτώ πράγματα που ξέρουμε σήμερα — και τα πέντε λένε «όχι» ή «όχι ακόμη». Κάθε ένα λέει τι το
+    στηρίζει, πού ελέγχεται και τι <b>δεν</b> σημαίνει.
+  </p>
+
+  <details class="fold" id="learned-hab">
+    <summary>Οι επίσημες αποφάσεις λένε πότε εκδόθηκε ένα μέτρο — όχι πότε έγινε η άνθιση</summary>
+    <p class="lrn-b"><Badge kind="source" value="derived" from="official" detail="αποφάσεις ΔΑΟΚ" /> <Badge kind="readiness" topic="hab" /></p>
+    <p class="say">
+      Από τις επίσημες αποφάσεις της ΔΑΟΚ προκύπτουν <b data-claim="toxic-episodes">{tox.length}</b> επεισόδια τοξικού
+      φυτοπλαγκτού ({toxYears.first}–{toxYears.last}) — αποφάσεις συγχωνευμένες με κανόνα, όχι μετρημένες
+      ανθίσεις. Τα <b data-claim="episodes-with-cells">{toxWithCells}</b> από αυτά αναφέρουν μέγιστο αριθμό κυττάρων, αλλά <b>κανένα</b> δεν
+      έχει ημερομηνία δειγματοληψίας: τα έγγραφα γράφουν πότε εκδόθηκε το μέτρο, όχι πότε πάρθηκε το
+      δείγμα. Χωρίς αυτήν δεν μπορεί να ειπωθεί πότε ξεκίνησε μια άνθιση ούτε τι προηγήθηκε — άρα κανένα
+      μοντέλο δεν μπορεί να εκπαιδευτεί ή να ελεγχθεί. Αυτό που θα ξεκλείδωνε το θέμα είναι οι ημερομηνίες δειγματοληψίας του εργαστηρίου
+      που αναλύει τα δείγματα.
+    </p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Ότι μια ζώνη έχει ή δεν έχει μέτρο σήμερα — αυτό το λέει μόνο η τελευταία
+      απόφαση της αρχής. Ούτε ότι η κατανομή ανά μήνα δείχνει εποχή άνθισης: δείχνει πότε εκδόθηκαν
+      αποφάσεις. Και δεν υπάρχει πρόγνωση για το τοξικό φυτοπλαγκτόν.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> <a href={to('/data#episodes')}>όλα τα επεισόδια, ένα προς ένα</a></p>
+  </details>
+
+  <details class="fold rail r-inst" id="learned-oxygen">
+    <summary>Η υποξία στον Θερμαϊκό είναι φαινόμενο πυθμένα — και η επιφάνεια δεν τη βλέπει</summary>
+    <p class="lrn-b"><Badge kind="source" value="in_situ" thirdParty detail="ΕΚΒΥ / Δήμος Θεσσαλονίκης" /> <Badge kind="source" value="in_situ" thirdParty detail="σημαδούρα Άθως, ΕΛΚΕΘΕ · Copernicus Marine" /> <Badge kind="readiness" topic="oxygen" /></p>
+    <p class="say">
+      Στα ιστορικά κατακόρυφα προφίλ του ΕΚΒΥ, <b data-claim="ekby-hypoxic-profiles ekby-bottom-profiles">{num(kO2.hypoxic, 0)} στα {num(kCov.profiles, 0)}</b>
+      βρήκε τον πυθμένα κάτω από το κατώφλι υποξίας των 2,0 mg/L: <b data-claim="ekby-bottom-o2-min">{num(kO2.minMgL, 2)} mg/L στη
+      διεπιφάνεια ιζήματος-νερού στα {num(hypox.depthM, 0)} m</b>, τον {MONTH_ACC_EL[hypox.month - 1]} του
+      {' '}{hypox.year} — ενώ στο ίδιο προφίλ η επιφάνεια ήταν πλουσιότερη σε οξυγόνο. Υπάρχει, είναι
+      σπάνιο στο δείγμα και είναι καλοκαιρινό. Το μοντέλο της περιοχής δεν είναι μέτρο σύγκρισης: από τον
+      Ιούλιο ως τον Νοέμβριο αντιστρέφει τη διαφορά οξυγόνου επιφάνειας–πυθμένα, εκεί που υπάρχουν όργανα να το ελέγξουν.
+    </p>
+    {/* §2.108 (2026-09-14): συγχωνευμένο εδώ αντί για χωριστό εύρημα — τα 214 προφίλ και το ελάχιστο του ΕΚΒΥ
+        τυπώνονται ήδη πιο πάνω με ισχυρισμούς του μητρώου· ένα δεύτερο κουτί θα τα ξανάγραφε χωρίς αυτούς. */}
+    <p class="say">
+      Η ανοιχτή θάλασσα δεν έδειξε κάτι ανάλογο. Στη σημαδούρα Άθως του ΕΛΚΕΘΕ, <b>{int(rg.distKm)} km</b> μακριά
+      στον Βόρειο Αιγαίο, το οξυγόνο στα {depthList(rg.o2Depths)} m — από το {rg.o2Y1} ως τον
+      {' '}{MONTH_ACC_EL[rg.o2LastMonth - 1]} του {rg.o2Y2} — δεν έπεσε σε καμία μέτρηση καλής ποιότητας κάτω από
+      {' '}<b>{dec(rg.o2Min, 2)} mg/L</b> ({int(rg.o2MinDepth)} m)· στα {int(rg.o2ShallowDepth)} m όχι κάτω από
+      {' '}{dec(rg.o2ShallowMin, 2)} mg/L. Στα προφίλ του κόλπου, <b>{int(rg.ekbyBelowCmp)}</b> είχαν στο βαθύτερο
+      σημείο τους λιγότερο από {O2_CMP_MG_L} mg/L — η σημαδούρα καμία.
+    </p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Καμία δήλωση για την κατάσταση του πυθμένα σήμερα — ούτε ότι υπάρχει υποξία
+      ούτε το αντίθετο. Ένα σπάνιο εύρημα σε μηνιαία προφίλ δεν είναι συχνότητα του φαινομένου. Ούτε ότι ο
+      κόλπος έχει «χειρότερο» νερό από το Αιγαίο: η σημαδούρα μετρά ανοιχτά, στα
+      {' '}{int(Math.min(...rg.o2Depths))}–{int(Math.max(...rg.o2Depths))} m, τα προφίλ τον πυθμένα του κόλπου ως
+      {' '}{int(rg.ekbyMaxDepth)} m, σε άλλα έτη — δεν είναι σύγκριση ίδιου βάθους. Δείχνει ότι η ανοιχτή θάλασσα
+      δεν είχε χαμηλό οξυγόνο, όχι γιατί το έχει ο κόλπος.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> <a href="#oxygen">ενότητα 12 — όργανο εναντίον μοντέλου</a> · σημαδούρα Άθως: <code>data/derived/research/regional_context.json</code> (<code>tools/analysis/regional_context.py</code>)</p>
+  </details>
+
+  {/* §2.107 (2026-09-14). ΧΩΡΙΣ badge ετοιμότητας — δηλωμένο: κανένα θέμα του `READINESS_TOPICS` δεν
+      καλύπτει «περιφερειακό πλαίσιο», και οι ετικέτες είναι αποφάσεις owner (§2.98), δεν επινοούνται εδώ.
+      Ράγα δορυφόρου: ο αριθμός του μυχού είναι δορυφορικός· η σημαδούρα απέχει εκατοντάδες χιλιόμετρα. */}
+  <details class="fold rail r-sat" id="learned-heat-regional">
+    <summary>Όταν ο μυχός ζεσταίνεται ασυνήθιστα, συνήθως ζεσταίνεται και ο ανοιχτός Βόρειος Αιγαίος — η ένταση όμως είναι τοπική</summary>
+    <p class="lrn-b"><Badge kind="source" value="satellite" product="L3S" detail="Copernicus SST, μυχός" /> <Badge kind="source" value="in_situ" thirdParty detail="σημαδούρα Άθως, ΕΛΚΕΘΕ · Copernicus Marine" /></p>
+    <p class="say">
+      Η δορυφορική θερμοκρασία επιφάνειας στον μυχό συγκρίθηκε με το θερμόμετρο του 1 m της σημαδούρας Άθως
+      του ΕΛΚΕΘΕ, <b>{int(rg.distKm)} km</b> μακριά στον ανοιχτό Βόρειο Αιγαίο, σε <b>{int(rg.commonDays)}</b> κοινές
+      ημέρες ({rg.y1}–{rg.y2}) που ο δορυφόρος είδε νερό έως 2 km από το σημείο αναφοράς, αφού αφαιρέθηκε από την καθεμία ο δικός της εποχικός κύκλος. Οι ανωμαλίες κινούνται
+      εν μέρει μαζί — r <b>{dec(rg.r, 2)}</b> ημέρα με ημέρα, <b>{dec(rg.rMonthly, 2)}</b> σε μηνιαίους μέσους
+      {' '}{int(rg.months)} μηνών — και στο ζεστότερο {int(rg.hotPct)} % των ημερών του μυχού η Άθως ήταν πάνω από
+      τον δικό της κύκλο στο <b>{rg.pos} %</b>, αλλά στο δικό της ζεστότερο {int(rg.hotPct)} % μόνο στο
+      {' '}<b>{rg.own} %</b>. Ο μυχός έχει και εντονότερο εποχικό κύκλο (πλάτος {dec(rg.ampGulf, 1)} έναντι
+      {' '}{dec(rg.ampAthos, 1)} °C): η διαφορά μυχός − Άθως έχει διάμεσο {sgn(rg.cold.c, 1)} °C τον
+      {' '}{MONTH_ACC_EL[rg.cold.m - 1]} και {sgn(rg.warm.c, 1)} °C τον {MONTH_ACC_EL[rg.warm.m - 1]}.
+    </p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Ότι η ζέστη του μυχού «έρχεται» από το Αιγαίο — είναι συσχέτιση, και ο ίδιος καιρός
+      μπορεί να ζεσταίνει και τα δύο νερά. Ούτε ότι η σημαδούρα μετρά τον μυχό: ο δορυφόρος βλέπει το λεπτό
+      επιφανειακό στρώμα (ενότητα 10), η σημαδούρα το 1 m, σε άλλο νερό. Και η σειρά της σταματά το {rg.y2} —
+      δεν λέει τίποτα για σήμερα.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> <code>data/derived/research/regional_context.json</code> (<code>tools/analysis/regional_context.py</code>) · δεδομένα σημαδούρας: Copernicus Marine Service, <code>cmems_obs-ins_med_phybgcwav_mynrt_na_irr</code>, ΕΛΚΕΘΕ</p>
+  </details>
+
+  <details class="fold rail r-mod" id="learned-bgc">
+    <summary>Το βιογεωχημικό μοντέλο δεν έχει τοπική ικανότητα στον αστικό όρμο</summary>
+    <p class="lrn-b"><Badge kind="source" value="model" detail="Copernicus MEDSEA BGC" /> <Badge kind="readiness" topic="bgc_local" /></p>
+    <p class="say">
+      Ο όρμος είναι στεριά στο πλέγμα του μοντέλου: και οι τέσσερις σταθμοί της εκστρατείας
+      {' '}{chl.TABLE2_YEARS.first}–{chl.TABLE2_YEARS.last} πέφτουν στο <b>ίδιο</b> υγρό κελί, στα ανοιχτά —
+      το μοντέλο δεν μπορεί καν να τους ξεχωρίσει. Στις ίδιες ημέρες η χλωροφύλλη, τα νιτρικά και το
+      αμμώνιο του μοντέλου <b>δεν ακολουθούν</b> τη μέτρηση· τα φωσφορικά ακολουθούν μόνο τον ετήσιο κύκλο,
+      και η συμφωνία σχεδόν χάνεται μόλις αυτός αφαιρεθεί. Το μοντέλο μένει πλαίσιο ανοιχτής θάλασσας και
+      δεν χρησιμοποιείται ως είσοδος σε κανένα τοπικό μοντέλο. Είναι αρνητικό αποτέλεσμα, και γράφεται ως
+      τέτοιο.
+    </p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Ότι το μοντέλο είναι «λάθος» παντού — ελέγχθηκε μόνο απέναντι στον αστικό
+      όρμο. Ούτε ότι τα θρεπτικά του όρμου είναι υψηλά ή χαμηλά: αυτό είναι άλλη ερώτηση.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> σύγκριση με τη δημοσιευμένη εκστρατεία στον όρμο (Genitsaris et al. 2019, Diversity, Πίν. 2) — οι αριθμοί της δεν δημοσιεύονται ακόμη εδώ.</p>
+  </details>
+
+  <details class="fold rail r-sat" id="learned-chl">
+    <summary>Η δορυφορική χλωροφύλλη συμφωνεί με το όργανο μόνο την ίδια ημέρα</summary>
+    <p class="lrn-b"><Badge kind="source" value="satellite" detail="Copernicus OLCI" /> <Badge kind="readiness" topic="chlorophyll" /></p>
+    <p class="say">
+      Με κανόνα δηλωμένο <b>πριν</b> από τη σύγκριση — ίδια ημερολογιακή ημέρα, κοντινότερο έγκυρο pixel —
+      ο δορυφόρος και οι μετρήσεις της εκστρατείας στον όρμο κινούνται μαζί. Με μία ή τρεις ημέρες
+      απόσταση η συμφωνία <b>καταρρέει</b>: η χλωροφύλλη του όρμου αλλάζει ταχύτερα από μία ημέρα. Τα
+      ζεύγη ίδιας ημέρας είναι λίγα, και σε αυτά τα οπτικά σύνθετα νερά ο δορυφόρος δίνει υψηλότερες
+      τιμές από το όργανο.
+    </p>
+    <p class="say" data-claim="ekby-chl-measurements">{chl.availabilitySentence()}</p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Ότι ο δορυφόρος αντικαθιστά μέτρηση στο σημείο ή δίνει συνεχή σειρά για τον
+      μυχό. Ούτε ότι μια ημέρα χωρίς δορυφορική τιμή είναι αποτυχία — είναι πληροφορία για τη νέφωση και
+      τη θολότητα εκείνης της ημέρας.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> <a href={to('/sea#insitu')}>η ιστορική μετρημένη χλωροφύλλη</a></p>
+  </details>
+
+  <details class="fold rail r-inst" id="learned-phyto">
+    <summary>Ο αριθμός των κυττάρων φυτοπλαγκτού έχει δομή που αξίζει ερευνητικό μοντέλο — η χλωροφύλλη των ίδιων δειγμάτων όχι</summary>
+    <p class="lrn-b"><Badge kind="source" value="in_situ" thirdParty detail="Genitsaris et al." /> <Badge kind="readiness" topic="phytoplankton" /></p>
+    <p class="say">
+      Στα εβδομαδιαία δείγματα του Λευκού Πύργου ({chl.TABLE2_YEARS.first}–{chl.TABLE2_YEARS.last})
+      δοκιμάστηκαν απλά baselines που χρησιμοποιούν μόνο πληροφορία πριν από κάθε ημέρα. Το καλύτερο —
+      εποχή μαζί με την τιμή του προηγούμενου δείγματος — κερδίζει τον τρέχοντα κλιματολογικό μέσο, και
+      το κέρδος αντέχει τον έλεγχο που λαμβάνει υπόψη ότι δοκιμάστηκαν <b>πολλά</b> baselines μαζί. Στα
+      ίδια δείγματα η χλωροφύλλη δεν δείχνει ούτε την εποχή ούτε τη μνήμη που στηρίζουν ένα τέτοιο
+      baseline: η χλωροφύλλη ανά κύτταρο αλλάζει με το είδος και το φως. Το σήμα είναι κυρίως εποχή και λίγη μνήμη.
+    </p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Ότι υπάρχει πρόγνωση, ότι γενικεύεται σε άλλο έτος ή σταθμό, ή ότι λέει
+      κάτι για το τοξικό φυτοπλαγκτόν των ζωνών οστράκων — είναι ολική αφθονία, άλλος στόχος, σε άλλο νερό.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> δείγματα αφθονίας της ίδιας δημοσίευσης (Genitsaris et al. 2019, Diversity) — οι αριθμοί του ελέγχου δεν δημοσιεύονται ακόμη εδώ.</p>
+  </details>
+
+  <details class="fold rail r-mod" id="learned-river">
+    <summary>Η παροχή του EFAS επικυρώθηκε — η επίδραση των ποταμών δεν έχει ακόμη ελεγχθεί</summary>
+    <p class="lrn-b"><Badge kind="source" value="model" detail="EFAS, Copernicus" /> <Badge kind="readiness" topic="river_response" /></p>
+    <p class="say">
+      Η ημερήσια παροχή του EFAS είναι έξοδος <b>μοντέλου</b>, όχι μέτρηση. Ελέγχθηκε πρώτα μόνη της
+      απέναντι σε ανεξάρτητο υδρομετρικό σταθμό του Αξιού, ανάντη των εκβολών — η ονομασία του σταθμού
+      διαφέρει ανάμεσα σε δύο μητρώα και εκκρεμεί επιβεβαίωση — με κριτήρια γραμμένα πριν από τον έλεγχο,
+      και πέρασε: φέρει πληροφορία για το <b>πότε</b> ανεβαίνει η παροχή πέρα από την εποχή — όχι για το
+      πόση είναι ούτε για την εποχή της. Γι'
+      αυτό χρησιμοποιείται μόνο ως ανωμαλία.
+    </p>
+    <p class="say">
+      Η τελευταία διαθέσιμη ημέρα του EFAS φαίνεται στον <a href={to('/map#efas')}>χάρτη</a> μόνο ως κατάσταση: αν ο Αξιός στις
+      εκβολές είναι στο ανώτερο δέκατο των ημερών του ίδιου του μοντέλου — ο κανόνας γεγονότων αυτού του ελέγχου. Καμία
+      παροχή, και τίποτα για το νερό του κόλπου.
+    </p>
+    <p class="say">
+      Το πείραμα που θα έλεγχε αν αυτή η παροχή εξηγεί την οπτική εικόνα στις εκβολές κλειδώθηκε πριν από
+      οποιαδήποτε ένωση των δύο σειρών — και <b>σταμάτησε πριν διαβαστεί οποιαδήποτε τιμή του στόχου</b>,
+      επειδή απέτυχε ο δικός του αυτοέλεγχος εποχικής προσαρμογής. Απέτυχε το πρωτόκολλο, <b>όχι</b> ο
+      predictor. Ένα δεύτερο πρωτόκολλο εποχικής προσαρμογής κρίθηκε <b>επίσης ανεπαρκές</b> (<b>V2 STILL INADEQUATE</b>): η
+      απόφαση πάρθηκε σε δοκιμή με συνθετικά δεδομένα, πριν τρέξει ο έλεγχος σε πραγματικά δεδομένα και
+      πριν από οποιαδήποτε πρόσβαση στον στόχο. Εποχική προσαρμογή που μεταβάλλεται στον χρόνο (V3) μένει
+      μελλοντικό ερευνητικό θέμα — <b>δεν</b> είναι ενεργή εργασία. Δεν υπάρχει κανένα αποτέλεσμα:
+      <b>RIVER RESPONSE REMAINS BLOCKED</b>.
+    </p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Ότι τα ποτάμια δεν επηρεάζουν τον κόλπο — δεν μετρήθηκε τίποτα ακόμη. Ούτε ότι
+      θα υπάρξει δημόσιος δείκτης «επίδρασης ποταμού»: δεν θα δημοσιευτεί, ακόμη κι αν το πείραμα κάποτε
+      πετύχει.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> έλεγχος του EFAS απέναντι σε μετρημένη ημερήσια παροχή — οι αριθμοί του δεν δημοσιεύονται ακόμη εδώ.</p>
+  </details>
+
+  <details class="fold rail r-sat" id="learned-sst">
+    <summary>Μια εκτίμηση θερμοκρασίας επιφάνειας δοκιμάζεται σε shadow — και δεν δημοσιεύεται</summary>
+    <p class="lrn-b"><Badge kind="source" value="satellite" product="L3S" detail="στόχος σύγκρισης" /> <Badge kind="readiness" topic="sst_shadow" /></p>
+    <p class="say">
+      Για κάθε ημέρα που έκλεισε εκδίδεται, από <b>παγωμένο</b> μοντέλο, μια εκτίμηση της θερμοκρασίας
+      επιφάνειας, και συγκρίνεται αργότερα με ό,τι είδε ο δορυφόρος (τι βλέπει ο δορυφόρος: ενότητα 10).
+      Κάθε αλλαγή του μοντέλου σημαίνει νέα έκδοση και μέτρηση από την αρχή. Προάγεται μόνο αν περάσει
+      φραγές γραμμένες πριν από την πρώτη προοπτική έκδοση — καμία συνδυαστική «ετοιμότητα», καμία
+      ημερομηνία. Στόχος είναι το κοντινότερο καθαρό pixel της ημέρας: με σύννεφα στον μυχό μπορεί να απέχει
+      δεκάδες χιλιόμετρα, άρα η δοκιμή αφορά τον κόλπο, όχι αυστηρά το σημείο αναφοράς.
+    </p>
+    <p class="lrn-not">
+      <b>Τι ΔΕΝ σημαίνει.</b> Ότι το δικό μας μοντέλο SST δίνει τιμή θερμοκρασίας νερού για σήμερα, ούτε ότι αρκεί να περάσει
+      χρόνος. Καμία τιμή και καμία ακρίβεια αυτής της εκτίμησης δεν δημοσιεύεται πριν συγκριθεί με
+      όργανο μέσα στο νερό.
+    </p>
+    <p class="check"><b>Τεκμήριο:</b> <a href="#sat-check">ενότητα 10 — ο έλεγχος απέναντι σε δορυφορικό SST</a></p>
+  </details>
+
+  {/* ΠΙΝΑΚΑΣ ΕΠΙΣΤΗΜΟΝΙΚΗΣ ΕΤΟΙΜΟΤΗΤΑΣ — ΟΡΑΤΟΣ (design sprint, owner 2026-09-14). Ήταν πίνακας
+      κλεισμένος σε fold. Τώρα: ένα κελί ανά θέμα με την ετικέτα του μητρώου ορατή· «τι το κρατά εκεί» και το
+      τεκμήριο σε συρτάρι. */}
+  <h2 id="readiness">Τι στέκει για κάθε θέμα</h2>
+  <p class="sub">Τι επιτρέπεται να ισχυριστούμε με τα δεδομένα που έχουμε. Αν ήρθε σήμερα νέα τιμή, το λέει η <a href={to('/status')}>Κατάσταση πηγών</a>.</p>
+  <ul class="rdy-m">
+    {READINESS_ROWS.map((r) => (
+      <li class="rdy-c">
+        <p class="rdy-topic">{READINESS_TOPICS[r.topic].topic}</p>
+        <p class="rdy-b"><Badge kind="readiness" topic={r.topic} /></p>
+        <details class="drawer">
+          <summary>Τι το κρατά εκεί</summary>
+          <div class="drawer-b">
+            <p>{r.why}</p>
+            <p>Τεκμήριο: {r.ev.href ? <a href={r.ev.href}>{r.ev.text}</a> : r.ev.text}</p>
+          </div>
+        </details>
+      </li>
+    ))}
+  </ul>
+  <details class="fold">
+    <summary>Τι σημαίνει κάθε ετικέτα ετοιμότητας</summary>
+    <BadgeLegend axis="readiness" />
+  </details>
+
+  {/* ΟΙ ΕΛΕΓΧΟΙ. Η εισαγωγή κάθε ενότητας ζει μέσα στο fold της: έξω μένουν ο τίτλος και το τι έχει μέσα. */}
+  <h2 id="checks">Οι έλεγχοι, ένας προς έναν</h2>
+  <p class="sub">Για κάθε αριθμό υπάρχει ένα αρχείο, ένα script και μια εντολή. Κάθε έλεγχος τα δίνει, ώστε να τον ξανατρέξει όποιος θέλει.</p>
+  {/* Η ΡΑΓΑ ΤΗΣ ΑΠΟΣΤΑΣΗΣ (docs/design/IDENTITY.md).
+      Κάθε αριθμός αυτού του site κάθεται σε γνωστή απόσταση από το νερό, και η απόσταση φαίνεται
+      ως ΣΤΥΛ της αριστερής ράγας — συμπαγής όσο πιο κοντά, αραιή όσο πιο μακριά. Αντικαθιστά την
+      πρόζα επιφύλαξης που επαναλαμβανόταν σε κάθε κάρτα.
+      ΓΙΑΤΙ ΧΩΡΙΣ ΨΗΦΙΑ ΣΤΟΝ ΥΠΟΜΝΗΜΑ: κάθε αριθμός οθόνης θέλει γραμμή στο §2 και μετριέται από
+      το `check:numbers`. Οι αποστάσεις λέγονται ήδη, με τη γραμμή τους, μέσα στις κάρτες. */}
+  <p class="raillegend">
+    <span class="rk r-inst"></span> όργανο μέσα στο νερό
+    <span class="rk r-sat"></span> δορυφόρος
+    <span class="rk r-mod"></span> μοντέλο —
+    <b>όσο πιο αραιή η ράγα, τόσο πιο μακριά από το νερό κάθεται ο αριθμός.</b>
+  </p>
+  {/* Υπόμνημα του ΤΥΠΟΥ ΠΗΓΗΣ — μία φορά ανά σελίδα (`BadgeLegend.astro`). Η ετοιμότητα έχει το δικό
+      της, μέσα στην ενότητα της: ποτέ δύο άξονες σε ένα υπόμνημα. */}
+  <BadgeLegend axis="source" />
+
+  <div class="grid g2">
+    <div class="card rail r-mod">
+      <div class="k">Τι σημαίνει ΜΟΝΤΕΛΟ</div>
+      <details>
+      <summary>Ποιο προϊόν, ποιο κελί, και πόσο μακριά από τον μυχό</summary>
+      <p class="t">
+        <b>Reanalysis</b>: ένα μοντέλο που αναπαράγει το παρελθόν αφομοιώνοντας παρατηρήσεις — <b>όχι
+        όργανο στο νερό</b>. Εδώ: Copernicus MEDSEA, πλέγμα 4,2 km, βάθος {num(m.CELL.depthM, 3)} m.
+        Το κελί λέγεται πάντα με το όνομά του: <code>{m.CELL.id}</code>, μεσο-κόλπος,
+        <b>{num(m.CELL.distanceKm, 1)} km</b> από τη Νέα Παραλία. Ο μυχός είναι mask στεριάς
+        <b>σε αυτό το πλέγμα</b> — τον βλέπει μόνο ο δορυφόρος, στην επόμενη κάρτα.
+      </p>
+      </details>
+    </div>
+    <div class="card rail r-inst">
+      <div class="k">Τι σημαίνει ΜΕΤΡΗΣΗ</div>
+      <details>
+      <summary>Ποιες σειρές μετρήσεων υπάρχουν, και πώς ζωγραφίζονται</summary>
+      <p class="t">
+        Όργανο, δείγμα, εργαστήριο — με φορέα, σημείο και ημερομηνία. Στο site υπάρχουν τρεις σειρές:
+        οι <b>21 δειγματοληψίες νερού του ΟΛΘ</b> (<a href={to('/history')}>{label('/history')}</a>), το
+        <b>ημερήσιο PM10 του ΟΛΘ</b> (<a href={to('/weather#years')}>{label('/weather')}</a>) και τα <b>ιστορικά προφίλ οξυγόνου και
+        η χλωροφύλλη του ΕΚΒΥ</b>, ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ (<a href={to('/sea#insitu')}>{label('/sea')}</a>). Το μοντέλο ζωγραφίζεται ως ζώνη ή
+        γραμμή, η μέτρηση ως διακριτά σημεία — <b>ποτέ τα δύο ως μία καμπύλη</b>.
+      </p>
+      </details>
+    </div>
+    <div class="card rail r-sat">
+      <div class="k">Τι σημαίνει ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ <Badge kind="source" value="satellite" detail="Copernicus SST" /></div>
+      <details>
+      <summary>Γιατί είναι τρίτη κατηγορία, και τι δεν βλέπει ο δορυφόρος</summary>
+      <p class="t">
+        <b>Τρίτη κατηγορία, από τον Σεπτέμβριο του 2026.</b> Δεν είναι όργανο στο νερό, αλλά
+        δεν είναι ούτε προσομοίωση: είναι <b>μετρημένη ακτινοβολία από ραδιόμετρο σε τροχιά</b>.
+        Πλέγμα 1 km, και το κοντινότερο υγρό pixel στη Νέα Παραλία απέχει
+        <b>{int(sat.HEAD.distanceM)} m</b> — έναντι {num(m.CELL.distanceKm, 1)} km του μοντέλου.
+        Δύο πράγματα δεν παραλείπονται ποτέ: το ένα είναι <b>ωμή ανάκτηση με κενά</b> και το άλλο
+        <b>ανάλυση</b> (παρεμβολή), και ο δορυφόρος <b>δεν βλέπει το ένα μέτρο</b> — δείτε την ενότητα 10.
+      </p>
+      </details>
+    </div>
+    <div class="card">
+      <div class="k">Πώς τρέχουν τα ίδια scripts</div>
+      <details>
+      <summary>Οι εντολές, και πού γράφουν τα αρχεία τους</summary>
+      <p class="t">
+        Από τη ρίζα του repo:<br />
+        <code class="cmd">{m.VENV} tools/analysis/a7_longterm.py</code><br />
+        <code class="cmd">{m.VENV} tools/analysis/a4_thresholds.py</code><br />
+        Γράφουν στο <code>data/derived/patterns/</code>. Η σελίδα διαβάζει <b>αυτά τα αρχεία</b> στο
+        build — δεν αντιγράφει νούμερα από κείμενο.
+      </p>
+      </details>
+    </div>
+  </div>
+
+  <h3 class="chk" id="baselines">1 · Οι δύο baselines, και γιατί δύο</h3>
+  <details class="fold rail r-mod">
+    <summary>Οι δύο βάσεις μία προς μία, και η αποσύνθεση της διαφοράς τους</summary>
+  <p class="sub">
+    Ένα «κανονικό» δεν είναι ουδέτερη επιλογή: <b>μετακινεί το αποτέλεσμα</b>. Γι' αυτό το site
+    χρησιμοποιεί δύο, ονομασμένα, και δεν τα ανακατεύει ποτέ.
+  </p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="k">Baseline A — ζώνη context στο <a href={to('/history')}>{label('/history')}</a> <Badge kind="source" value="model" /></div>
+      <div class="v2">κλιματολογία {referencePeriodEl} του προϊόντος</div>
+      <p class="t">
+        Είναι το <code>climatology.json</code> που τρέχει στο app. <b>Ταυτοποιήθηκε</b>: η διαφορά
+        του από την κλιματολογία {referencePeriodEl} του προϊόντος Copernicus είναι
+        <b data-claim="clim-json-minus-product">{num(m.clim.jsonMinusProductMean, 4)} °C</b> κατά μέσο όρο, με μέγιστη απόλυτη διαφορά
+        <b>{num(m.clim.jsonMinusProductMaxAbs, 4)} °C</b> σε {m.clim.nMonths}/{m.clim.nMonths} μήνες.
+        Δεν είναι «WMO normal» και δεν είναι «1987–2026»: είναι <b>η κλιματολογία του προϊόντος</b>.
+      </p>
+    </div>
+    <div class="card">
+      <div class="k">Baseline B — κατώφλι MHW <Badge kind="source" value="model" /></div>
+      <div class="v2">WMO normal 1991–2020</div>
+      <p class="t">
+        Είναι η κανονική περίοδος κλίματος του WMO. Χρειάζεται <b>άλλη</b> βάση
+        από την Α για έναν λόγο: ο αριθμός των ημερών MHW πρέπει να είναι <b>συγκρίσιμος με τα
+        δημοσιευμένα</b>, ενώ η ζώνη του <code>/history</code> είναι περιφερειακό context του ίδιου
+        προϊόντος με τα δεδομένα. Η ευαισθησία στη βάση φαίνεται στην ενότητα 2 και είναι μεγάλη.
+      </p>
+    </div>
+  </div>
+  <blockquote class="note">
+    {/* §5.2 κανόνας 5 — «Το μοντέλο δίνει», ΟΧΙ «η θάλασσα είναι» (`24` §2.64). */}
+    <b>Και οι δύο βάσεις είναι μιας θάλασσας που άλλαξε.</b> Στα 2019–2025 το μοντέλο δίνει το κελί
+    <code>{m.CELL.id}</code> <b>{sgn(m.clim.total)} °C</b> πάνω από τη ζώνη {referencePeriodEl}. Από αυτό,
+    <b>{sgn(m.clim.warming)} °C ({num(m.climWarmingPct, 0)} %)</b> είναι <b>θέρμανση</b> και
+    <b>{sgn(m.clim.offset)} °C ({num(100 - m.climWarmingPct, 0)} %)</b> είναι offset του προϊόντος
+    μεταξύ των δύο downloads. Το json <b>δεν είναι λάθος</b> — είναι σωστό για μια εποχή που πέρασε,
+    και δεν λέει πουθενά ποια. Η λύση είναι <b>δύο ρητά ονομασμένα baselines</b>, όχι rebaselining
+    στα πρόσφατα έτη: rebaselining εκεί κατασκευάζει ανωμαλία ≈ 0 και σβήνει το σήμα.
+  </blockquote>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>data/derived/patterns/a7_clim_decomposition.csv</code>, στήλη
+    <code>json_minus_product_1993_2020</code> (μηδέν σε κάθε μήνα) και οι στήλες
+    <code>product_offset_ours_minus_product</code> + <code>warming_1993_2020_to_2019_2025</code>, που
+    αθροίζουν στο <code>total_now_minus_product</code>.
+  </p>
+  </details>
+
+  <h3 class="chk" id="mhw">2 · Ημέρες MHW (Hobday) — και οι πέντε όροι που τις συνοδεύουν</h3>
+  <details class="fold rail r-mod">
+    <summary>Τα δύο γραφήματα, οι όροι που συνοδεύουν τον αριθμό, και ο πίνακας ανά έτος</summary>
+  <p class="sub">
+    Ορισμός: ημέρες όπου η θερμοκρασία ξεπερνά το p90 της ημέρας-του-έτους, σε γεγονότα ≥ 5
+    συνεχόμενων ημερών (κενά ≤ 2 ημερών ενώνονται) — Hobday et al. 2016. Κλιματολογία και p90 ανά
+    ημέρα-έτους με παράθυρο 11 ημερών και smoothing 31 ημερών.
+    <b>Αυτός ο αριθμός δεν μπαίνει σε καμία άλλη σελίδα του site</b> — μόνο σε αυτή την τεχνική
+    σελίδα, και μόνο με τους πέντε όρους που ακολουθούν.
+  </p>
+
+  <div class="chart" tabindex="0">
+    <h4>Ημέρες MHW ανά έτος — κελί <code>{m.CELL.id}</code> <Badge kind="source" value="model" /></h4>
+    <div class="r">
+      στήλες: βάση WMO 1991–2020 · γραμμή: το ίδιο μετά από γραμμικό detrend · 1987–{m.LAST_YEAR}{' '}
+      ({m.mhwYears.length} πλήρη έτη)
+    </div>
+    <Fragment set:html={mhwSvg} />
+    <p class="legend">
+      <span class="sw bar"></span> ημέρες με βάση 1991–2020
+      &ensp;<span class="sw ln"></span> ημέρες μετά από detrend
+      &ensp;† το {m.INTERIM_YEAR} είναι <b>μεικτό</b> έτος (consolidated έως 31/07, interim από 01/08 — όριο επαληθευμένο σε 8/8 datasets) και εξαιρείται από κατατάξεις· το 2026 είναι μερικό και δεν εμφανίζεται.
+    </p>
+    <p id="mhw-txt" class="say">
+      Το ίδιο σε λέξεις: με βάση το 1991–2020 το <b>2024</b> βγάζει <b>{y2024.wmo} ημέρες</b>·
+      μετά από γραμμικό detrend της ίδιας σειράς βγάζει <b>{y2024.detrended}</b>. Αντίστροφα το
+      <b>1994</b> πάει από <b>{y1994.wmo}</b> σε <b>{y1994.detrended}</b>. Η καμπύλη των στηλών
+      ανεβαίνει· η γραμμή του detrended δεν πάει πουθενά.
+    </p>
+    <details id="mhw-tbl">
+      <summary>Ο πίνακας όλων των ετών (κείμενο)</summary>
+      <div class="tw" tabindex="0" role="region" aria-labelledby="cap-mhw-days">
+        <table class="mon">
+          <caption id="cap-mhw-days" class="sr-only">Ημέρες MHW ανά έτος στο κελί της σελίδας, με τις δύο βάσεις και μετά από detrend — ΜΟΝΤΕΛΟ</caption>
+          <thead><tr><th>Έτος</th><th class="num">βάση 1991–2020</th><th class="num">βάση 1987–2016</th><th class="num">detrended</th></tr></thead>
+          <tbody>
+            {m.mhwYears.map((r) => (
+              <tr>
+                <td>{r.year}{r.interim && <span class="dag"> †</span>}</td>
+                <td class="num">{r.wmo}</td>
+                <td class="num">{r.alt}</td>
+                <td class="num">{r.detrended}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <div class="chart" tabindex="0" style="margin-top:14px">
+    <h4>Η ίδια η βάση 1991–2020, ως καμπύλη 366 ημερών <Badge kind="source" value="model" /></h4>
+    <div class="r">
+      μέση τιμή ανά ημέρα του έτους και ζώνη p10–p90 · {int(lt.mhwBaselinePool)} τιμές ανά ημέρα
+      (30 έτη × παράθυρο 11 ημερών, smoothing 31 ημερών) · κελί <code>{m.CELL.id}</code>
+    </div>
+    <Fragment set:html={baseSvg} />
+    <p id="base-txt" class="say">
+      <b>Ποια βάση είναι αυτή:</b> η <b>Baseline B</b> της ενότητας 1 — WMO normal
+      <b>1991–2020</b>, το κατώφλι του δείκτη MHW. <b>Δεν</b> είναι η Baseline A
+      ({referencePeriodEl}, η ζώνη context του <code>/history</code>), και οι δύο καμπύλες
+      <b>δεν αφαιρούνται η μία από την άλλη</b>: είναι διαφορετικές περίοδοι, διαφορετικός
+      υπολογισμός (ημέρα-του-έτους με παράθυρο 11 ημερών εδώ, μηνιαίος μέσος εκεί) και
+      διαφορετικός σκοπός. Η διαφορά τους <b>δεν</b> είναι η θέρμανση των{' '}
+      {sgn(m.clim.warming)} °C που αποσυνθέτει η ενότητα 1 — εκείνη μετράει τα <b>2019–2025</b> έναντι
+      της Baseline A, όχι μια βάση έναντι της άλλης.
+    </p>
+    <p class="say">
+      Το ίδιο σε λέξεις: η βάση του δείκτη <b>δεν είναι ένας αριθμός</b> — είναι καμπύλη. Η μέση
+      ημέρα-του-έτους πάει από <b>{nm(baseMin, 1)} °C</b> στα τέλη του χειμώνα έως
+      <b> {nm(baseMax, 1)} °C</b> στα μέσα Αυγούστου, και το κατώφλι του δείκτη είναι το
+      <b> p90 της κάθε ημέρας</b> (το πάνω όριο της σκίασης), που κορυφώνεται στους
+      <b> {nm(baseP90Max, 1)} °C</b>. Η διακεκομμένη κόκκινη γραμμή είναι το <b>απόλυτο</b> κατώφλι
+      των {lt.THRESHOLD_C} °C που δείχνει η δημόσια σελίδα. Είναι δύο διαφορετικά πράγματα: το ένα
+      κινείται με την εποχή και με την περίοδο που θα διαλέξεις, το άλλο όχι. Γι' αυτό ο μετρητής
+      των {lt.THRESHOLD_C} °C βγαίνει σε κοινό και αυτός εδώ μένει σε αυτή τη σελίδα.
+    </p>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card term">
+      <div class="k">Όρος 1 — η base period, πάντα δίπλα στον αριθμό <Badge kind="source" value="model" /></div>
+      <p class="t" data-claim="mhw-threshold-shift">
+        Το 2024: <b>{y2024.wmo} ημέρες</b> με βάση <b>1991–2020</b>, <b>{y2024.alt} ημέρες</b> με βάση
+        <b>1987–2016</b> (ίδια υλοποίηση, άρα άμεσα συγκρίσιμα· η μετατόπιση κατωφλιού είναι{' '}
+        {sgn(m.mhwThresholdShift, 3)} °C). Έναντι μιας 7ετούς <i>in-sample</i> βάσης, ο λόγος φτάνει
+        το <b>{nm(m.mhwFixedVs7yr.ratio, 1)}×</b> ({m.mhwFixedVs7yr.yearFirst}–{m.mhwFixedVs7yr.yearLast}, πλήρη έτη). Ένας γυμνός αριθμός «ημέρες MHW» χωρίς τη βάση του δεν σημαίνει τίποτα.
+      </p>
+    </div>
+    <div class="card term">
+      <div class="k">Όρος 2 — το detrended δίπλα στο raw <Badge kind="source" value="model" /></div>
+      <p class="t">
+        Το τιμιότερο νούμερο που έχουμε, και είναι <b>δικό μας</b>: 2024 <b>{y2024.wmo} → {y2024.detrended}</b>,
+        1994 <b>{y1994.wmo} → {y1994.detrended}</b>. Το ίδιο γεγονός αλλάζει τάξη μεγέθους ανάλογα με το
+        αν αφαιρέσεις πρώτα τη θέρμανση.
+      </p>
+    </div>
+    <div class="card term">
+      {/* ΔΙΟΡΘΩΣΗ 2026-09-13 (PUBLIC-CLAIM-AUDIT #26). Η κάρτα τύπωνε «±9» και «218 → 209» από το
+          `a7_mhw_step_attribution.csv`, που μετακινεί το κατώφλι κατά ΟΛΟΚΛΗΡΟ το βήμα. Το `docs/24`
+          §2.4 το αντικατέστησε (E-05, `s6_mhw_clean.py`). Μέχρι να αποκτήσει το `method.ts` reader για
+          το `s6_threshold_shift.csv`, ο μηχανισμός γράφεται με λέξεις — κανένα ξεπερασμένο ψηφίο. */}
+      <div class="k">Όρος 3 — το βήμα προϊόντος, και γιατί μετράει λιγότερο απ' ό,τι φαίνεται <Badge kind="source" value="model" /></div>
+      <p class="t">
+        Τα δύο downloads (1987–2018 και 2019–) διαφέρουν κατά <b>{sgn(m.mhwStep.stepC, 3)} °C</b> στο
+        όριο. Μια παλαιότερη εκδοχή αυτής της κάρτας μετακινούσε το κατώφλι κατά <b>ολόκληρο</b> το
+        βήμα — σαν να περνούσε αυτούσιο στη βάση. Δεν περνά: από τα τριάντα έτη της βάσης 1991–2020 μόνο
+        τα δύο τελευταία είναι από το νέο προϊόν, και μετρημένο καθαρά το βήμα αλλάζει τις ημέρες MHW
+        <b>λίγο</b>. Το μεγαλύτερο μέγεθος είναι ότι τα 2019–2020 βρίσκονται <b>μέσα</b> στη βάση — που δεν
+        είναι σφάλμα: είναι ο ορισμός της κανονικής περιόδου. Ευαισθησία:
+        <b>{num(m.mhwStep.daysPer0p1C, 1)} ημέρες ανά 0,1 °C</b> κατωφλιού.
+      </p>
+    </div>
+    <div class="card term">
+      <div class="k">Όρος 4 — μετρητής θέρμανσης, όχι μεταβλητότητας <Badge kind="source" value="model" /></div>
+      <p class="t" data-claim="mhw-days-trend-detr-p">
+        Τάση ημερών MHW: <b>{sgn(m.mhwDaysTrend.cellSlope, 1)} ημέρες/δεκαετία</b> στο
+        <code>{m.CELL.id}</code> (Theil–Sen, 95 % CI {sgn(m.mhwDaysTrend.cellCiLo, 1)}…{sgn(m.mhwDaysTrend.cellCiHi, 1)},
+        Kendall τ = {num(m.mhwDaysTrend.cellTau, 3)}, p {pv(m.mhwDaysTrend.cellP)}) — σημαντική σε
+        <b>{m.mhwDaysTrend.nSignificant}/{m.mhwDaysTrend.nCells}</b> κελιά.
+        <b>Μετά από detrend: {sgn(m.mhwDaysTrend.cellDetrSlope, 1)} ημέρες/δεκαετία</b>
+        (CI {sgn(m.mhwDaysTrend.cellDetrCiLo, 1)}…{sgn(m.mhwDaysTrend.cellDetrCiHi, 1)}, p {pv(m.mhwDaysTrend.cellDetrP)}) —
+        σημαντική σε <b>{m.mhwDaysTrend.nSignificantDetr}/{m.mhwDaysTrend.nCells}</b>. Οι διάμεσοι των{' '}
+        {m.mhwDaysTrend.nCells} κελιών: <b>{sgn(m.mhwDaysTrend.medianSlope, 2)}</b> → <b>{sgn(m.mhwDaysTrend.medianDetrSlope, 2)}</b>.
+        Δηλαδή: οι ημέρες MHW πολλαπλασιάστηκαν επειδή <b>ολόκληρη η θάλασσα ζεστάθηκε</b>, όχι επειδή
+        ο καιρός έγινε πιο άστατος. Το «κανονικό» μετακινήθηκε.
+      </p>
+    </div>
+  </div>
+  </details>
+
+  <h3 class="chk" id="oros">3 · Όρος 5 — γιατί ο όρος «marine heatwave» μένει αμετάφραστος</h3>
+  <details class="fold rail r-mod">
+    <summary>Πότε συμβαίνουν τα γεγονότα, και γιατί δεν μετρώνται γραμμές CSV</summary>
+  <p class="sub">
+    Ο ορισμός Hobday είναι <b>στατιστικός</b>, όχι θερμικός: μετρά υπέρβαση του p90 <b>της ημέρας
+    του έτους</b>. Άρα ένα «γεγονός» μπορεί να συμβεί μέσα στον χειμώνα, σε νερό 14 °C. Δεν είναι
+    σφάλμα του ορισμού — είναι ο ορισμός. Είναι όμως λόγος να μη μεταφραστεί σε ελληνική λέξη που
+    ο αναγνώστης θα διαβάσει ως «η θάλασσα καίει»: το ίδιο το CSV δείχνει γιατί.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-mhw-events">
+    <table>
+      <caption id="cap-mhw-events">Πότε συμβαίνουν τα γεγονότα MHW του μοντέλου: πλήθος, εποχή έναρξης και θερμοκρασία κορυφής, ανά σύνολο. <Badge kind="source" value="model" /></caption>
+      <thead><tr><th>Σύνολο γεγονότων</th><th class="num">πλήθος</th><th class="num">ξεκινούν Νοέ–Μάρ</th><th class="num">διάμεση κορυφή, ψυχρά</th><th class="num">διάμεση κορυφή, θερμά</th><th class="num">με κορυφή &lt; 26 °C</th></tr></thead>
+      <tbody>
+        {m.coldSeason.map((c) => (
+          <tr>
+            <td>{c.scope}</td>
+            <td class="num">{int(c.nEvents)}</td>
+            <td class="num">{int(c.nColdStart)} ({num(c.pctColdStart, 1)} %)</td>
+            <td class="num">{num(c.medianPeakCold, 1)} °C</td>
+            <td class="num">{num(c.medianPeakWarm, 1)} °C</td>
+            <td class="num">{int(c.nBelow26)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Σε λέξεις: <b>{num(coldAll.pctColdStart, 1)} %</b> των {int(coldAll.nEvents)} γεγονότων ξεκινούν
+    μεταξύ Νοεμβρίου και Μαρτίου, με διάμεση κορυφή <b>{num(coldAll.medianPeakCold, 1)} °C</b>, και
+    <b>{int(coldAll.nBelow26)}</b> από αυτά κορυφώνονται κάτω από τους 26 °C. Γι' αυτό η μετρική
+    λέγεται εδώ <b>«ημέρες MHW (Hobday)»</b> και τίποτε άλλο.
+  </p>
+  <blockquote class="note">
+    <b>Και γιατί δεν μετράμε «γεγονότα» από τις γραμμές ενός CSV.</b> Η κατηγορία III/IV του 2024 δίνει
+    <b>{episodes2024.rows} γραμμές γεγονότων</b> — αλλά σε <b>{episodes2024.cells} γειτονικά κελιά</b>
+    του ίδιου πλέγματος, που είναι <b>{episodes2024.distinctStartEnd} διακριτά ζεύγη (αρχή, τέλος)</b>
+    και <b>{episodes2024.distinctStart} διακριτές ημερομηνίες έναρξης</b>. Ένα επεισόδιο που καλύπτει τον κόλπο μετριέται <b>{episodes2024.cells} φορές</b>.
+    Η λέξη «γεγονότα» για τις γραμμές ενός CSV είναι πολλαπλασιασμός, όχι εύρημα.
+  </blockquote>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a7_mhw_baseline_sensitivity.csv</code> (<code>days_wmo</code>,
+    <code>days_alt</code>, <code>days_detrended</code>) · <code>a7_mhw_step_attribution.csv</code> ·
+    <code>a7_mhw_days_trend.csv</code> (<code>ts_slope_dec</code> έναντι <code>detr_ts_slope_dec</code>) ·
+    <code>a7_mhw_cold_season.csv</code> · <code>a7_mhw_distinct_episodes.csv</code>.
+    Εντολή: <code class="cmd">{m.VENV} tools/analysis/a7_longterm.py</code>
+  </p>
+  </details>
+
+  <h3 class="chk" id="placebo">4 · Placebo seams — το τεστ που ελέγχει το τεστ</h3>
+  <details class="fold rail r-mod">
+    <summary>Ο πίνακας των ψεύτικων ραψιμάτων, και τι σημαίνει για την αλατότητα</summary>
+  <p class="sub">
+    Η σειρά θερμοκρασίας είναι ραμμένη από <b>δύο downloads</b> στο όριο 2018/2019. Η προφανής
+    ένσταση είναι «μήπως η τάση είναι το ράψιμο;». Η προφανής απάντηση — «ψάξαμε για βήμα εκεί και
+    δεν βρήκαμε» — <b>δεν αρκεί</b>: πρέπει πρώτα να ξέρουμε αν το τεστ βλέπει τίποτα. Άρα το ίδιο
+    τεστ τρέχει σε <b>έξι ψεύτικα έτη ραψίματος</b>, όπου <b>δεν υπάρχει</b> ράψιμο.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-placebo">
+    <table>
+      <caption id="cap-placebo">Το τεστ βήματος στα ψεύτικα έτη ραψίματος και στο πραγματικό: διάμεσο βήμα, διάμεσο |t|, κελιά με μεγάλο |t| και ταβάνι ευαισθησίας. <Badge kind="source" value="model" /></caption>
+      <thead>
+        <tr>
+          <th>Έτος «ραψίματος»</th><th>είδος</th>
+          <th class="num">διάμεσο βήμα</th><th class="num">διάμεσο |t|</th>
+          <th class="num">κελιά με |t| &gt; 2</th><th class="num">ταβάνι ευαισθησίας (2×SE)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="grp"><td colspan="6"><b>Θερμοκρασία</b> — η μεταβλητή της τάσης</td></tr>
+        {thetaoSeams.map((s) => (
+          <tr class:list={[{ real: s.real }]}>
+            <td>{s.year}</td>
+            <td>{s.real ? <b>πραγματικό ράψιμο</b> : 'ψεύτικο (placebo)'}</td>
+            <td class="num">{sgn(s.stepMedian, 3)} °C</td>
+            <td class="num">{num(s.absTMedian, 2)}</td>
+            <td class="num">{s.nSignificant}/{s.nCells}</td>
+            <td class="num">±{num(s.floor, 3)} °C</td>
+          </tr>
+        ))}
+        <tr class="grp"><td colspan="6"><b>Αλατότητα</b> — γιατί δεν δείχνουμε τίποτα γι' αυτήν</td></tr>
+        {soSeams.map((s) => (
+          <tr class:list={[{ real: s.real }]}>
+            <td>{s.year}</td>
+            <td>{s.real ? <b>πραγματικό ράψιμο</b> : 'ψεύτικο (placebo)'}</td>
+            <td class="num">{sgn(s.stepMedian, 3)} PSU</td>
+            <td class="num">{num(s.absTMedian, 2)}</td>
+            <td class="num">{s.nSignificant}/{s.nCells}</td>
+            <td class="num">±{num(s.floor, 3)} PSU</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Τι διαβάζεται εδώ, σε λέξεις. <b>Πρώτο:</b> στη θερμοκρασία, το τεστ βρίσκει «τίποτα»
+    <b>και στα έξι ψεύτικα έτη</b> — άρα το «τίποτα» στο πραγματικό {thetaoSeams.find((s) => s.real)!.year}
+    <b>δεν είναι απόδειξη</b>. Το ταβάνι ευαισθησίας είναι <b>±{num(thetaoFloor.lo, 2)} έως
+    ±{num(thetaoFloor.hi, 2)} °C</b>: ένα βήμα μικρότερο από αυτό δεν θα φαινόταν ούτως ή άλλως.
+    Γι' αυτό η άμυνα για την τάση δεν είναι αυτό το τεστ — είναι η ενότητα 5.
+    <b>Δεύτερο:</b> στην αλατότητα, ένα <b>ψεύτικο</b> seam στο {soSeam2013.year} πυροδοτεί σε
+    <b>{soSeam2013.nSignificant} από {soSeam2013.nCells} κελιά</b>. Το πεδίο έχει δεκαετείς εσωτερικές
+    μετατοπίσεις μεγαλύτερες από κάθε ανωμαλία που θα θέλαμε να δείξουμε — γι' αυτό
+    <b>καμία δήλωση για τάση ή κατάταξη αλατότητας</b> δεν υπάρχει πουθενά σε αυτό το site.
+  </p>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a7_placebo_seams.csv</code>, στήλες <code>is_real_seam</code>,
+    <code>n_cells_abs_t_gt2</code>, <code>detection_floor_2se</code>.
+  </p>
+  </details>
+
+  <h3 class="chk" id="trend-split">5 · Trend split — «μήπως είναι η πύκνωση του observing system;»</h3>
+  <details class="fold rail r-mod">
+    <summary>Οι δύο τομές της σειράς, και ο έλεγχος του ίδιου του ραψίματος</summary>
+  <p class="sub">
+    Δεύτερη προφανής ένσταση: ένα reanalysis αφομοιώνει <b>περισσότερες</b> παρατηρήσεις με τον χρόνο,
+    άρα η «θέρμανση» θα μπορούσε να είναι αλλαγή του πλήθους των δεδομένων. Ο έλεγχος: σπάμε τη σειρά
+    στα δύο και ρωτάμε αν η τάση του <b>παλιού</b> μισού διαφέρει από του <b>νέου</b>. Με δύο
+    διαφορετικές τομές, ώστε να μην είναι η τομή που παράγει το αποτέλεσμα.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-trend-split">
+    <table>
+      <caption id="cap-trend-split">Η τάση στο παλιό και στο νέο μισό της σειράς, για δύο τομές, με το διάστημα εμπιστοσύνης της. <Badge kind="source" value="model" /></caption>
+      <thead><tr><th>Τομή</th><th>Μισό</th><th class="num">έτη</th><th class="num">n</th><th class="num">τάση °C/δεκαετία</th><th class="num">95 % CI</th></tr></thead>
+      <tbody>
+        {m.splits.map((s) => (
+          <tr>
+            <td>{s.cutYear}</td>
+            <td>{s.half === 'early' ? 'παλιό' : 'νέο'}</td>
+            <td class="num">{s.yearFirst}–{s.yearLast}</td>
+            <td class="num">{s.n}</td>
+            {/* «± SE», όχι σκέτο «±»: στο /climate το ± είναι μισό 95 % CI, εδώ το s.se είναι 1 SE — το ίδιο
+                σύμβολο για δύο μεγέθη στην ίδια σελίδα διαβάζεται λάθος (audit «scientist» SCI-03 / «numbers» N-03). */}
+            <td class="num"><b>{sgn(s.slope, 3)}</b> <span class="ci">(SE {num(s.se, 3)})</span></td>
+            <td class="num">{sgn(s.ciLo, 3)}…{sgn(s.ciHi, 3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Σε λέξεις: τα δύο μισά δίνουν <b>την ίδια τάση μέσα στα διαστήματα εμπιστοσύνης τους</b>, και με
+    τομή στο 2002 σχεδόν ταυτίζονται. Αν η τάση ήταν τεχνούργημα της πύκνωσης του observing system,
+    το νέο μισό θα ξεχώριζε.
+  </p>
+  <div class="card" style="margin-top:14px">
+    <div class="k">Και ο έλεγχος του ίδιου του ραψίματος <Badge kind="source" value="model" /></div>
+    <p class="t">
+      Στο <code>{m.CELL.id}</code>: το βήμα στο όριο 2018/2019 είναι <b>{sgn(m.join.step, 3)} °C</b>
+      (SE {num(m.join.stepSe, 3)}, <b>t = {num(m.join.stepT, 2)}</b> — δηλαδή μέσα στον θόρυβο). Η τάση
+      <b>μόνο</b> στο ιστορικό τμήμα 1987–2018, χωρίς καθόλου το δεύτερο download, είναι
+      <b>{sgn(m.join.histOnly, 3)} °C/δεκαετία</b> — έναντι <b>{sgn(m.join.merged, 3)}</b> στην ενωμένη
+      σειρά. Στις διαμέσους των {m.join.nCells} κελιών: <b>{sgn(m.join.histOnlyMedian, 3)}</b> έναντι
+      <b>{sgn(m.join.mergedMedian, 3)}</b>. Τα δύο downloads καλύπτουν <b>τα ίδια υγρά κελιά</b>
+      ({m.join.wetEqual ? 'ναι' : 'ΟΧΙ'}), με <b>{m.join.gaps}</b> κενά ημερών και
+      <b>{m.join.dups}</b> διπλές ημερομηνίες.
+    </p>
+  </div>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a7_trend_split.csv</code> (<code>slope_dec</code>, <code>ci_lo_dec</code>,
+    <code>ci_hi_dec</code>) και <code>a7_join_check.csv</code> (<code>step_2019</code>,
+    <code>step_t</code>, <code>trend_dec_1987_2018</code>, <code>trend_dec_1987_2025</code>).
+  </p>
+  </details>
+
+  <h3 class="chk" id="field-dep">6 · Field dependence — γιατί τα {m.nCells} κελιά είναι <i>ένα</i> δείγμα</h3>
+  <details class="fold rail r-mod">
+    <summary>Πόσο εξαρτημένα είναι τα κελιά μεταξύ τους, με και χωρίς την τάση</summary>
+  <p class="sub">
+    Η ανάλυση τρέχει σε {m.nCells} κελιά του πλέγματος. Είναι δελεαστικό να διαβαστεί ως «{m.nCells}{' '}
+    ανεξάρτητες επιβεβαιώσεις». <b>Δεν είναι.</b> Είναι γειτονικά κομμάτια του <b>ίδιου πεδίου</b>,
+    και το μετράμε.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-field-dep">
+    <table>
+      <caption id="cap-field-dep">Πόσο εξαρτημένα είναι τα κελιά μεταξύ τους, ανά ποσότητα: μέσο και ελάχιστο r, ενεργός αριθμός δειγμάτων και ποσοστό της πρώτης συνιστώσας. <Badge kind="source" value="model" /></caption>
+      <thead><tr><th>Ποσότητα</th><th>Μεταβλητή</th><th class="num">κελιά × έτη</th><th class="num">μέσο r</th><th class="num">ελάχιστο r</th><th class="num">N_eff (Bretherton)</th><th class="num">PC1</th><th class="num">μέσο r (detrended)</th><th class="num">N_eff (detrended)</th></tr></thead>
+      <tbody>
+        {m.fieldDep.map((f) => (
+          <tr>
+            <td>{f.quantity}</td>
+            <td>{varEl[f.varName] ?? f.varName}</td>
+            <td class="num">{f.nCells} × {f.nYears}</td>
+            <td class="num">{num(f.rMean, 4)}</td>
+            <td class="num">{num(f.rMin, 4)}</td>
+            <td class="num"><b>{num(f.nEff, 2)}</b></td>
+            <td class="num">{num(f.pc1 * 100, 1)} %</td>
+            <td class="num">{num(f.rMeanDet, 4)}</td>
+            <td class="num"><b>{num(f.nEffDet, 2)}</b></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say" data-claim="field-r-min">
+    Σε λέξεις: οι ετήσιοι μέσοι των {fdAnnual.nCells} κελιών συσχετίζονται μεταξύ τους με
+    <b>r = {num(fdAnnual.rMean, 3)}</b> κατά μέσο όρο (χειρότερη περίπτωση {num(fdAnnual.rMin, 3)}),
+    και η πρώτη κύρια συνιστώσα εξηγεί <b>{num(fdAnnual.pc1 * 100, 1)} %</b> της διακύμανσης. Το
+    ισοδύναμο πλήθος <b>ανεξάρτητων</b> δειγμάτων είναι <b>{num(fdAnnual.nEff, 2)}</b> — ουσιαστικά
+    ένα. Το ίδιο ισχύει για τις ημέρες MHW (N_eff = {num(fdMhw.nEff, 2)}). Άρα η συμφωνία των κελιών
+    αποκλείει <b>ένα</b> πράγμα — ότι το αποτέλεσμα είναι artefact ενός μεμονωμένου κελιού — και
+    <b>τίποτε άλλο</b>. Δεν πολλαπλασιάζει την ισχύ και δεν αντικαθιστά ανεξάρτητη επικύρωση.
+  </p>
+  <p class="say" data-claim="field-r-mean-detrended">
+    <b>«Μήπως το r σας είναι απλώς η κοινή τάση;»</b> Δίκαιη ένσταση: δύο κελιά που ανεβαίνουν
+    και τα δύο θα συσχετιστούν ακόμη κι αν ο θόρυβός τους είναι ανεξάρτητος. Οι δύο τελευταίες
+    στήλες αφαιρούν από <b>κάθε κελί τη δική του</b> γραμμική τάση και ξαναμετρούν στα residuals:
+    r πέφτει σε <b>{num(fdAnnual.rMeanDet, 3)}</b> και το N_eff ανεβαίνει σε{' '}
+    <b>{num(fdAnnual.nEffDet, 2)}</b> (ημέρες MHW: {num(fdMhw.rMeanDet, 3)} και{' '}
+    {num(fdMhw.nEffDet, 2)}). Δηλαδή <b>το συμπέρασμα δεν αλλάζει</b>: ούτε χωρίς την τάση τα 37
+    κελιά γίνονται ανεξάρτητα δείγματα — παραμένουν ένα πεδίο.
+  </p>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a7_field_dependence.csv</code>, στήλες <code>r_mean</code>,
+    <code>n_eff_bretherton</code>, <code>var_explained_pc1</code>,
+    <code>r_mean_detrended</code>, <code>n_eff_bretherton_detrended</code>.
+  </p>
+  </details>
+
+  <h3 class="chk" id="persistence">7 · Persistence skill — ποιοι ορίζοντες πρόβλεψης έχουν καν νόημα</h3>
+  <details class="fold rail r-sat">
+    <summary>Ο πίνακας ανά ορίζοντα, οι επιφυλάξεις του, και το σημείο αναφοράς</summary>
+  <p class="sub">
+    Πριν σχεδιαστεί οποιοδήποτε alert ή μοντέλο, χρειάζεται να ξέρουμε το <b>ταβάνι</b>: μέχρι πόσες
+    ημέρες μπροστά είναι η πιο ανόητη πρόβλεψη — «<b>αύριο = σήμερα</b>» — καλύτερη από το να πεις
+    απλώς την κλιματολογία. Το <code>skill</code> είναι <code>1 − MAE(πρόβλεψης) / MAE(κλιματολογίας)</code>:
+    <b>θετικό σημαίνει «νικά την κλιματολογία»</b>, αρνητικό σημαίνει «χειρότερο από το να μην πεις τίποτα».
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-persistence">
+    <table class="skill">
+      <caption id="cap-persistence">Persistence skill ανά μεταβλητή και ορίζοντα ημερών, και ο τελευταίος ορίζοντας όπου η επιμονή νικά την κλιματολογία. <Badge kind="source" value="model" /></caption>
+      <thead>
+        <tr>
+          <th>Μεταβλητή</th>
+          {m.horizons.map((h) => <th class="num">{h} ημ.</th>)}
+          <th class="num">τελευταίος χρήσιμος</th>
+        </tr>
+      </thead>
+      <tbody>
+        {persVarOrder.map((v) => (
+          <tr>
+            <td>{varEl[v] ?? v}</td>
+            {m.horizons.map((h) => {
+              const s = m.skillOf(v, h);
+              return <td class:list={['num', { neg: s.skillPers <= 0 }]}>{nm(s.skillPers, 2)}</td>;
+            })}
+            <td class="num"><b>{m.lastUsefulHorizon(v) === null ? 'κανένας' : `${m.lastUsefulHorizon(v)} ${m.lastUsefulHorizon(v) === 1 ? 'ημέρα' : 'ημέρες'}`}</b></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Σε λέξεις: η ωμή επιμονή («αύριο = σήμερα») νικά την κλιματολογία μέχρι περίπου
+    <b>{m.lastUsefulHorizon('thetao')} ημέρες</b> για τη θερμοκρασία, το οξυγόνο και το pH,
+    <b>{m.lastUsefulHorizon('so')} ημέρες</b> για την αλατότητα (μηδενίζεται κάπου μεταξύ{' '}
+    {m.lastUsefulHorizon('so')} και {m.horizons[m.horizons.length - 1]}), και μόνο
+    <b>{m.lastUsefulHorizon('chl')} ημέρα</b> για τη χλωροφύλλη. Πέρα από εκεί, οι αρνητικοί
+    αριθμοί σημαίνουν ότι η πρόβλεψη είναι <b>χειρότερη από το να μη μιλήσεις</b>.
+  </p>
+  <blockquote class="note">
+    <b>Δύο επιφυλάξεις που δεν αφαιρούνται.</b> <b>(α)</b> Αυτό μετράει πόσο προβλέψιμο είναι
+    <b>το μοντέλο από τον εαυτό του</b>, όχι η θάλασσα — badge <Badge kind="source" value="model" />.
+    <b>(β)</b> Είναι υπολογισμένο σε <b>ημερήσιο</b> reanalysis με ρ₁ = {num(m.skillOf('thetao', 1).rho1, 2)}·
+    πυκνότερη μέτρηση έχει εντελώς άλλο φάσμα θορύβου, και ο ορίζοντας <b>δεν μεταφέρεται</b> σε
+    αυτήν. Η στήλη έχει σημασία: με
+    <i>damped anomaly persistence</i> αντί για ωμή επιμονή, η θερμοκρασία μένει οριακά θετική ακόμη
+    και στις 30 ημέρες ({num(m.skillOf('thetao', 30).skillDamped, 2)}) — γι' αυτό ο αριθμός δεν
+    εμφανίζεται ποτέ χωρίς το όνομα της πρόβλεψης και της αναφοράς.
+  </blockquote>
+  <blockquote class="note sat-note">
+    <b>Και στο σημείο αναφοράς;</b> <Badge kind="source" value="satellite" detail="Copernicus SST" />
+    Ο πίνακας από πάνω είναι <b>νούμερο ΜΟΝΤΕΛΟΥ</b> — μετράει πόσο προβλέψιμο είναι το κελί
+    <code>{m.CELL.id}</code> από τον εαυτό του, με κριτήριο «skill πάνω από μηδέν». Εδώ το κριτήριο
+    είναι <b>άλλο</b> και αυστηρότερο — <code>SS_mse ≥ 0,10</code> — και στο δορυφορικό pixel των
+    <b>{int(sat.HEAD.distanceM)} m</b> οι ορίζοντες βγαίνουν <b>μικρότεροι</b>: σκέτο
+    persistence <b>{num(sat.horizons.head.persistence, 0)} ημέρες</b> (έναντι
+    {num(sat.horizons.modelCell.persistence, 0)} στο κελί), με damped anomaly persistence
+    <b>{num(sat.horizons.head.dampedSs10, 0)}</b> (έναντι {num(sat.horizons.modelCell.dampedSs10, 0)}),
+    και με το <b>δεσμευτικό</b> κριτήριο — κάτω άκρο του CI ≥ 0,10 — μόλις
+    <b>{num(sat.horizons.head.dampedSs10Ci, 0)} ημέρες</b>, έναντι
+    {num(sat.horizons.modelCell.dampedSs10Ci, 0)}. <b>Ο μυχός είναι δυσκολότερος, όχι ευκολότερος.</b>
+    Κάθε τέτοιος αριθμός είναι το τελευταίο σημείο ενός <b>αραιού πλέγματος οριζόντων</b> που περνά το
+    κριτήριο: η πραγματική διέλευση πέφτει ανάμεσα σε αυτόν και τον επόμενο ορίζοντα που δοκιμάστηκε —
+    δεν είναι ακριβής στην ημέρα.
+    Και η στήλη του μοντέλου παρακάτω <b>αναπαράγει ακριβώς</b> τα MAE που δίνει ανεξάρτητα το
+    <code>a4_persistence.csv</code> — επικύρωση της αλυσίδας, όχι δεύτερο εύρημα.
+  </blockquote>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-damped">
+    <table class="mon">
+      <caption id="cap-damped">Σφάλμα της ίδιας πρόβλεψης (damped anomaly persistence) σε δύο σειρές: το δορυφορικό pixel του μυχού και η σειρά του μοντέλου στο κελί <code>{m.CELL.id}</code>. <Badge kind="source" value="satellite" product="L4" /> <Badge kind="source" value="model" /></caption>
+      <thead>
+        <tr>
+          <th>ορίζοντας</th>
+          <th class="num">μυχός, {sat.PRODUCT_LABEL.l4} · MAE °C</th>
+          <th class="num">κελί <code>{m.CELL.id}</code>, μοντέλο · MAE °C</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sat.horizonMaeTable.map((r) => (
+          <tr>
+            <td>+{r.horizonD} {r.horizonD === 1 ? 'ημέρα' : 'ημέρες'}</td>
+            <td class="num">{num(r.head, 3)}</td>
+            <td class="num">{num(r.modelCell, 3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a4_persistence.csv</code>, στήλες <code>horizon_d</code>,
+    <code>skill_persistence</code>, <code>skill_damped</code>, <code>mae_climatology</code>.
+    Εντολή: <code class="cmd">{m.VENV} tools/analysis/a4_thresholds.py</code> ·
+    για τη δορυφορική στήλη: <code>f3_predictability.csv</code>, γραμμές
+    <code>metric=horizon_h_ss10_ci</code> και <code>metric=mae</code>, στήλη <code>value</code>,
+    εντολή <code class="cmd">{m.VENV} tools/analysis/f3_predictability.py</code>
+  </p>
+  </details>
+
+  <h3 class="chk" id="chl-artefact">8 · Το εβδομαδιαίο artefact της χλωροφύλλης — data hazard για κάθε μοντέλο</h3>
+  <details class="fold rail r-mod">
+    <summary>Η καμπύλη autocorrelation, οι τιμές της, και η πρακτική συνέπεια</summary>
+  <p class="sub" data-claim="acf-chl-lag7 acf-chl-lag1 acf-chl-lag3">
+    Αυτό είναι το πιο χρήσιμο εύρημα αυτής της σελίδας για όποιον σκέφτεται να εκπαιδεύσει μοντέλο
+    σε αυτά τα δεδομένα. Η ημερήσια χλωροφύλλη του Copernicus <b>θυμάται τον εαυτό της μία εβδομάδα
+    πριν ({nm(m.acfChl[6], 2)}) σχεδόν όσο τη χθεσινή της τιμή ({nm(m.acfChl[0], 2)}) — και πολύ καλύτερα
+    απ' ό,τι τρεις ημέρες πριν ({nm(m.acfChl[2], 2)})</b>. Καμία φυσική διεργασία δεν κάνει
+    εβδομαδιαίο κύκλο.
+  </p>
+
+  <div class="chart" tabindex="0">
+    <h4>Autocorrelation των ημερήσιων residuals — κελί <code>{m.CELL.id}</code> <Badge kind="source" value="model" /></h4>
+    <div class="r">residuals ως προς τον αρμονικό εποχικό κύκλο · lags 1–30 ημέρες</div>
+    <Fragment set:html={acfSvg} />
+    <p class="legend">
+      <span class="sw chl"></span> χλωροφύλλη (έντονες στήλες: πολλαπλάσια του 7)
+      &ensp;<span class="sw ln teal"></span> θερμοκρασία, για σύγκριση
+    </p>
+    <p id="acf-txt" class="say" data-claim="acf-thetao-lag1 acf-thetao-lag7">
+      Το ίδιο σε λέξεις: η θερμοκρασία φθίνει <b>ομαλά</b> ({num(m.acfThetao[0], 2)} στη μία ημέρα,{' '}
+      {num(m.acfThetao[6], 2)} στις επτά) — έτσι συμπεριφέρεται ένα φυσικό πεδίο. Η χλωροφύλλη
+      πέφτει στο <b>{nm(m.acfChl[2], 3)}</b> μέσα σε <b>τρεις</b> ημέρες και ξαναχτυπά
+      <b>{nm(m.acfChl[6], 3)} στις επτά</b>, <b>{nm(m.acfChl[13], 3)} στις δεκατέσσερις</b> και
+      <b>{nm(m.acfChl[20], 3)} στις είκοσι μία</b>. Είναι χτένι, όχι μνήμη: το ημερολόγιο της
+      <b>εβδομαδιαίας αφομοίωσης δορυφορικής χλωροφύλλης</b>.
+    </p>
+    <details id="acf-tbl">
+      <summary>Οι τιμές ACF, ανά υστέρηση (κείμενο)</summary>
+      <div class="tw" tabindex="0" role="region" aria-labelledby="cap-acf">
+        <table class="mon">
+          <caption id="cap-acf" class="sr-only">Οι τιμές ACF ανά lag ημερών, για χλωροφύλλη και θερμοκρασία — ΜΟΝΤΕΛΟ</caption>
+          <thead><tr><th>lag (ημέρες)</th><th class="num">χλωροφύλλη</th><th class="num">θερμοκρασία</th></tr></thead>
+          <tbody>
+            {m.acfChl.map((v, i) => (
+              <tr class:list={[{ wk: (i + 1) % 7 === 0 }]}>
+                <td>{i + 1}{(i + 1) % 7 === 0 && ' (πολλαπλάσιο του 7)'}</td>
+                <td class="num">{nm(v, 3)}</td>
+                <td class="num">{nm(m.acfThetao[i], 3)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <blockquote class="note">
+    <b>Η συνέπεια, μετρημένη.</b> Στην ίδια σειρά, το σφάλμα της πρόβλεψης «σε <i>h</i> ημέρες =
+    σήμερα» για τη χλωροφύλλη είναι <b>{num(chl3.maePers, 3)} {chl3.unit} στις 3 ημέρες</b>,
+    <b>{num(chl5.maePers, 3)} στις 5</b> και <b>{num(chl7.maePers, 3)} στις 7</b> — με αναφορά
+    κλιματολογίας {num(chl3.maeClim, 3)}. Δηλαδή η πρόβλεψη <b>επτά</b> ημερών είναι
+    <b>καλύτερη</b> από την πρόβλεψη <b>τριών</b>. Καμία θάλασσα δεν κάνει αυτό.
+    <br /><br />
+    <b>Τι σημαίνει πρακτικά.</b> Η ημερήσια χλωροφύλλη του μοντέλου <b>δεν</b> χρησιμοποιείται
+    πουθενά ως κατώφλι, alert ή δείκτης — ούτε εδώ, ούτε σε μελλοντικό μοντέλο. Επιτρέπεται μόνο
+    <b>μηνιαία/εποχική</b> και μόνο ως <b>αναλογία</b> (π.χ. «ο βορράς έχει τριπλάσια από το
+    ανοιχτό»), ποτέ ως απόλυτος αριθμός. Τι <b>μετρημένη</b> χλωροφύλλη υπάρχει, και πού, λέγεται σε
+    ένα σημείο της σελίδας: στο εύρημα <a href="#learned-chl">για τη δορυφορική χλωροφύλλη</a>. Ένα μοντέλο
+    που εκπαιδεύεται σε αυτή τη σειρά θα μάθει το χρονοδιάγραμμα του κέντρου επεξεργασίας.
+  </blockquote>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a4_acf.csv</code>, γραμμή <code>var=chl</code>,
+    <code>cell={m.CELL.name}</code>, <code>baseline=harm</code>, στήλες <code>acf_1</code>…<code>acf_30</code> ·
+    <code>a4_persistence.csv</code>, στήλη <code>mae_persistence</code>.
+  </p>
+  </details>
+
+  <h3 class="chk" id="limits">9 · Τι <i>δεν</i> ελέγχει αυτή η σελίδα</h3>
+  <details class="fold rail r-mod">
+    <summary>Τα κενά του καταλόγου, ένα προς ένα</summary>
+  <p class="sub">
+    Ένας κατάλογος ελέγχων που δεν αναφέρει τα κενά του είναι διαφήμιση. Τα τρία που μετράνε:
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-limits"><table>
+    <caption id="cap-limits" class="sr-only">Τι δεν ελέγχει αυτή η σελίδα: τα κενά του καταλόγου ελέγχων</caption>
+    <tbody>
+      <tr>
+        <th style="width:34%">Η σύγκριση με δορυφορικό SST έγινε — αλλά δεν είναι ανεξάρτητη</th>
+        <td>
+          <b>Έγινε η μισή δουλειά</b> (ενότητα 10): η τάση συγκρίθηκε με δορυφορικό SST και το νούμερο
+          <b>δεν άλλαξε</b>. Δεν είναι όμως ανεξάρτητη επικύρωση — το MEDSEA αφομοιώνει δορυφορικό SST
+          στην επιφάνειά του, άρα είναι <b>μερικώς εξαρτημένο παρατηρησιακό προϊόν</b>. Οι δύο
+          εσωτερικές άμυνες (ενότητες 4 και 5) δείχνουν ότι το αποτέλεσμα δεν είναι τεχνούργημα της
+          ένωσης ή της πύκνωσης· ο δορυφορικός έλεγχος ότι δεν είναι τεχνούργημα <b>του μοντέλου
+          μόνο</b>. <b>Από 2026-09-10 υπάρχει in-situ σειρά</b> — {num(kCov.profiles, 0)} προφίλ οξυγόνου
+          πυθμένα στους πελαγικούς σταθμούς του ΕΚΒΥ, {kPer.ctdFirst}–{kPer.ctdLast} (ενότητα 12) — αλλά{' '}
+          <b>όχι για SST</b>: είναι μηνιαία δειγματοληψία σε άγνωστη ώρα, όχι συνεχής σειρά
+          επιφάνειας, και δεν κρίνει τάση 39 ετών. Η παλιά in-situ σύγκριση ήταν <b>n = 11</b>
+          δειγματοληψίες ΟΛΘ σε απόσταση {num(m.CELL.distanceKm, 1)} km. Και
+          <b>καμία σύγκριση δορυφόρου–ΟΛΘ δεν είναι σύγκριση στο ίδιο σημείο</b>: και οι τέσσερις
+          σταθμοί του ΟΛΘ είναι mask στεριάς ακόμη και στο πλέγμα του 1 km
+          ({int(sat.olthDistanceRangeM.min)} – {int(sat.olthDistanceRangeM.max)} m από το κοντινότερο
+          υγρό pixel).
+        </td>
+      </tr>
+      <tr>
+        <th>Καμία διεκδίκηση πρωτιάς</th>
+        <td>
+          Η θέρμανση του κόλπου, το ρεκόρ του 2024 και ο εαρινός κύκλος άνθισης είναι
+          <b>δημοσιευμένα — και τα ελέγξαμε</b> (docs/24 §5.5): ο Θερμαϊκός ταυτοποιείται ρητά ως
+          <b>hotspot θαλάσσιων καυσώνων</b> στους Androulidakis &amp; Krestenitis (2022),
+          <i>JMSE</i> 10(1):42, και η θέρμανση του Αιγαίου είναι μετρημένη σε <b>0,45–0,67 °C ανά
+          δεκαετία</b> ανάλογα με το παράθυρο — το δικό μας +0,49 <b>συμφωνεί</b>. Είναι
+          επιβεβαίωση, όχι ανακάλυψη. Δικό μας είναι <b>μόνο το audit συγκεκριμένων
+          αρχείων</b>: το εβδομαδιαίο artefact της chl, η ταυτοποίηση της περιόδου του
+          <code>climatology.json</code>, το ότι ο μετρητής MHW είναι μετρητής θέρμανσης, και τα
+          ευρήματα ποιότητας δεδομένων του <a href={to('/history')}>{label('/history')}</a> και του <a href={to('/weather#prov')}>σταθμού PM10</a>.
+        </td>
+      </tr>
+      <tr>
+        <th>Κανένας δείκτης, καμία ζώνη, κανένα verdict</th>
+        <td>
+          Ο κανόνας: μια τιμή κρίνεται <b>μόνο</b> απέναντι στο ιστορικό του ίδιου προϊόντος στο ίδιο
+          σημείο, ή σε δημόσια κλίμακα. Η κλιματολογία άλλης περιοχής{' '}
+          {num(m.CELL.distanceKm, 1)} km μακριά δεν αρκεί. Καμία τιμή δεν παίρνει σκορ — και <b>η μικροβιολογία δεν καλύπτεται καθόλου</b> από
+          τίποτα σε αυτή τη σελίδα· ο βυθός μόνο από {num(kCov.profiles, 0)} μηνιαία προφίλ οξυγόνου
+          τρίτου (ενότητα 12), όχι συνεχώς. Ο <b>μυχός</b> καλύπτεται πλέον (ενότητες 10
+          και 11), αλλά <b>μόνο από δορυφόρο</b>: επιφάνεια, μία τιμή την ημέρα, και πραγματική
+          ανάκτηση στο <b>{num(sat.coverageAll.pctDays, 0)} %</b> των ημερών — <b>όχι όργανο στο
+          νερό</b>.
+        </td>
+      </tr>
+    </tbody>
+  </table></div>
+  </details>
+
+  <h3 class="chk" id="sat-check">10 · Ο έλεγχος απέναντι σε δορυφορικό SST — τι έδειξε, και γιατί δεν γράφεται «επικυρώθηκε»</h3>
+  <details class="fold rail r-sat">
+    <summary>Το εποχικό bias, η τάση, και γιατί δεν γράφεται «επικυρώθηκε»</summary>
+  <p class="sub">
+    Μέχρι πρόσφατα αυτή η σελίδα δήλωνε «καμία σύγκριση με ανεξάρτητο παρατηρησιακό SST» — είναι η
+    <b>πρώτη ερώτηση</b> ενός ειδικού σε τάση δεκαετιών από reanalysis. Η σύγκριση <b>έγινε</b> — και το αποτέλεσμα δεν είναι ούτε «επικυρώθηκε» ούτε «καταρρίφθηκε». Η πηγή είναι
+    <b>τρίτη κατηγορία</b>, ούτε ΜΕΤΡΗΣΗ ούτε ΜΟΝΤΕΛΟ: ραδιόμετρο σε τροχιά.
+    <b>Ένα πράγμα λέγεται μία φορά και δεν ξαναγράφεται με άλλα λόγια:</b> {sat.SKIN_SENTENCE}.
+    Και μέσα στην ίδια πηγή υπάρχουν <b>δύο διαφορετικά προϊόντα</b>: το
+    <b>{sat.PRODUCT_LABEL.l3s}</b> είναι ωμή ανάκτηση <b>με κενά</b> — η μόνη τιμή που δικαιούται τη
+    λέξη «παρατήρηση» — ενώ το <b>{sat.PRODUCT_LABEL.l4}</b> είναι <b>παρεμβολή</b> των ίδιων
+    ανακτήσεων, και η πλήρης κάλυψή του είναι <b>εξ ορισμού</b>, όχι εύρημα.
+  </p>
+
+  <h4>(α) Το εποχικό bias, μήνα με μήνα — και η αιτία του</h4>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-sat-bias">
+    <table class="mon">
+      <caption id="cap-sat-bias">Δορυφορική ανάλυση έναντι μοντέλου στο ίδιο κελί <code>{m.CELL.id}</code>, ημερησίως: bias (μοντέλο μείον δορυφόρος), RMSE και συσχέτιση ανωμαλιών, ανά μήνα. Οι μήνες μετρούν ζεύγη ημερών· η γραμμή «όλο το έτος» δίνει τις ημέρες υγρού pixel. <Badge kind="source" value="satellite" product="L4" /> <Badge kind="source" value="model" /></caption>
+      <thead>
+        <tr>
+          <th>μήνας</th>
+          <th class="num">bias °C</th>
+          <th class="num">RMSE °C</th>
+          <th class="num">r ανωμαλιών</th>
+          <th class="num">ημέρες</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sat.skinBias.byMonth.map((r) => (
+          <tr class:list={[{ real: r.month === 5 || r.month === 9 }]}>
+            <td>{MONTHS_EL[r.month - 1]}</td>
+            <td class="num">{sgn(r.bias, 2)}</td>
+            <td class="num">{num(r.rmse, 2)}</td>
+            <td class="num">{num(r.rAnom, 2)}</td>
+            <td class="num">{int(r.n)}</td>
+          </tr>
+        ))}
+        <tr class="grp">
+          <td><b>όλο το έτος</b></td>
+          <td class="num"><b>{sgn(sat.skinBias.annual, 3)}</b></td>
+          <td class="num">{num(sat.skinBias.annualRmse, 2)}</td>
+          <td class="num">{num(sat.skinBias.annualRAnom, 2)}</td>
+          <td class="num">{int(sat.coverageAll.nDaysPossible)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Σε λέξεις: ο ετήσιος μέσος των δύο σειρών είναι <b>σχεδόν ο ίδιος</b> ({sgn(sat.skinBias.annual, 3)} °C),
+    αλλά μέσα στη χρονιά η διαφορά ταλαντεύεται από <b>{sgn(sat.skinBias.may, 2)} °C τον Μάιο</b> έως
+    <b>{sgn(sat.skinBias.september, 2)} °C τον Σεπτέμβριο</b> — <b>13</b> φορές μεγαλύτερη από τον
+    ετήσιο μέσο. Και στους δύο αυτούς μήνες <b>το bias είναι το μεγαλύτερο κομμάτι του RMSE</b> — το
+    σφάλμα δεν είναι κυρίως διασπορά, είναι <b>μετατόπιση</b>. Αυτό είναι το ίχνος που αφήνει μια
+    <b>διαφορά φάσης</b>, όχι ένα τυχαίο λάθος.
+  </p>
+  <blockquote class="note sat-note">
+    <b>Η εξήγηση, και τι ΔΕΝ είναι.</b>
+    <Badge kind="source" value="satellite" detail="Copernicus SST" />
+    Ο ετήσιος κύκλος του δορυφόρου <b>κορυφώνεται νωρίτερα</b> από του μοντέλου: ημέρα
+    <b>{num(sat.seasonalPhase.satPeakDoy, 1)}</b> του έτους έναντι
+    <b>{num(sat.seasonalPhase.modelPeakDoy, 1)}</b>, δηλαδή <b>{num(phaseLeadDays, 0)} ημέρες</b> μπροστά.
+    Δύο καμπύλες με το ίδιο πλάτος και τέσσερις ημέρες διαφορά φάσης παράγουν <b>μόνες τους</b> ακριβώς
+    αυτό που δείχνει ο πίνακας: αρνητική διαφορά στην άνοδο της άνοιξης, θετική στην κάθοδο του
+    φθινοπώρου, μηδέν στον ετήσιο μέσο. <b>Τα πρώτα μικρόμετρα της επιφάνειας ζεσταίνονται και κρυώνουν
+    γρηγορότερα από το ένα μέτρο</b> — αυτό είναι φυσική, όχι σφάλμα.
+    <br /><br />
+    <b>Γι' αυτό δεν παρουσιάζεται ως σφάλμα του μοντέλου και δεν αφαιρείται.</b> Μια «διόρθωση bias»
+    εδώ θα έσβηνε ένα πραγματικό φαινόμενο και θα έκανε τις δύο σειρές να μοιάζουν πιο συμβατές απ'
+    ό,τι είναι. Ο δορυφόρος και το μοντέλο <b>δεν μετρούν το ίδιο νερό</b>.
+  </blockquote>
+
+  <h4>(β) Η τάση — το νούμερο που έπρεπε να αντέξει</h4>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-sat-trend">
+    <table>
+      <caption id="cap-sat-trend">Η τάση θερμοκρασίας επιφάνειας με <b>την ίδια μέθοδο</b> (ετήσιοι μέσοι πλήρων ετών, OLS με 95 % CI διορθωμένο για lag-1), σε τέσσερις σειρές και στις δύο σειρές διαφοράς τους. <Badge kind="source" value="satellite" detail="ανάλυση L4 και L4 REP" /> <Badge kind="source" value="model" /></caption>
+      <thead>
+        <tr>
+          <th style="width:34%">σειρά</th>
+          <th>πηγή</th>
+          <th>περίοδος</th>
+          <th class="num">°C / δεκαετία</th>
+          <th class="num">95 % CI</th>
+          <th class="num">p</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          { el: `Το κελί που δείχνει το site (${m.CELL.id})`, t: sat.trends.modelR04c07 },
+          { el: 'Δορυφόρος: το κοντινότερο pixel στο ίδιο κελί', t: sat.trends.repNearest39 },
+          { el: 'Δορυφόρος: το ίδιο pixel, όλο το αρχείο του', t: sat.trends.repNearest44 },
+          { el: 'Δορυφόρος: μέσος των pixel στο αποτύπωμα του κελιού', t: sat.trends.repFootprint39 },
+          { el: 'Δορυφόρος: μέσος των pixel ΒΟΡΕΙΑ του μοντέλου (νερό που το μοντέλο δεν έχει)', t: sat.trends.repNorthOfModel44 },
+        ].map((r) => (
+          <tr>
+            <td>{r.el}</td>
+            <td>{r.t.kind}</td>
+            <td>{r.t.period}</td>
+            <td class="num"><b>{sgn(r.t.slopeDec, 3)}</b></td>
+            <td class="num">{sgn(r.t.ciLoDec, 3)} … {sgn(r.t.ciHiDec, 3)}</td>
+            <td class="num">{r.t.pAr1 < 0.0001 ? '< 0,0001' : num(r.t.pAr1, 4)}</td>
+          </tr>
+        ))}
+        <tr class="grp"><td colspan="6">Η διαφορά των δύο, ως δική της σειρά</td></tr>
+        {[sat.trends.diffNearest39, sat.trends.diffL4After2008].map((t) => (
+          <tr>
+            <td>{t.series.includes('l4_1km') ? 'Μοντέλο μείον δορυφόρος, μετά το 2008' : 'Μοντέλο μείον δορυφόρος, όλη η κοινή περίοδος'}</td>
+            <td>{t.kind}</td>
+            <td>{t.period}</td>
+            <td class="num"><b>{sgn(t.slopeDec, 3)}</b></td>
+            <td class="num">{sgn(t.ciLoDec, 3)} … {sgn(t.ciHiDec, 3)}</td>
+            <td class="num">{t.pAr1 < 0.0001 ? '< 0,0001' : num(t.pAr1, 4)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Σε λέξεις: το μοντέλο δίνει <b>{sgn(sat.trends.modelR04c07.slopeDec, 3)} °C ανά δεκαετία</b>, ο
+    δορυφόρος <b>{sgn(satRange.lo, 2)} έως {sgn(satRange.hi, 2)}</b> ανάλογα με το ποιο pixel και
+    ποια περίοδο κοιτάς — <b>με διαστήματα εμπιστοσύνης που επικαλύπτονται</b>. Η υπολειπόμενη
+    διαφορά είναι <b>{sgn(sat.trends.diffNearest39.slopeDec, 3)} °C ανά δεκαετία</b>, και εδώ μπαίνει
+    ο έλεγχος που εμποδίζει το εύκολο συμπέρασμα: αν αντί για ράμπα ζητήσεις από τα ίδια δεδομένα ένα
+    <b>σκαλοπάτι</b> στο πρώιμο δορυφορικό αρχείο, η κλίση της διαφοράς <b>πέφτει και παύει να
+    ξεχωρίζει από το μηδέν</b>.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-sat-step">
+    <table class="mon">
+      <caption id="cap-sat-step">Η ίδια σειρά διαφοράς, με ένα σκαλοπάτι στάθμης στο έτος-τομή: πόση κλίση απομένει μετά. <Badge kind="source" value="satellite" detail="ανάλυση L4 και L4 REP" /> <Badge kind="source" value="model" /></caption>
+      <thead>
+        <tr>
+          <th>έτος-τομή</th>
+          <th class="num">σκαλοπάτι °C</th>
+          <th class="num">κλίση που απομένει °C/δεκ.</th>
+          <th class="num">p της κλίσης</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[seam2002, seam2007].map((s) => (
+          <tr>
+            <td>{s.seam}</td>
+            <td class="num">{sgn(s.stepC, 2)}</td>
+            <td class="num">{sgn(s.slopeAfterStepDec, 3)}</td>
+            <td class="num">{num(s.pSlope, 2)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Δηλαδή: η διαφορά περιγράφεται <b>εξίσου καλά</b> ως μετατόπιση στάθμης του πρώιμου δορυφορικού
+    αρχείου — και <b>μηδενίζεται μετά το 2008</b>, απέναντι στο πλέγμα του 1 km
+    ({sgn(sat.trends.diffL4After2008.slopeDec, 3)}). Γι' αυτό <b>δεν γράφεται πουθενά ότι «το μοντέλο
+    ζεσταίνεται γρηγορότερα»</b>: η διατύπωση δεν επιβιώνει αυτού του ελέγχου. Και ένα εύρημα που δεν
+    ήταν στο ερώτημα: το νερό <b>βόρεια</b> του μοντέλου — που το MEDSEA δεν έχει καθόλου· μέσος πολλών
+    pixel, όχι μόνο το pixel του μυχού — θερμαίνεται <b>λιγότερο</b>
+    ({sgn(sat.trends.repNorthOfModel44.slopeDec, 3)}, στα {sat.trends.repNorthOfModel44.period}), όχι περισσότερο.
+    Το νούμερο του site <b>δεν υποεκτιμά</b> τη Νέα Παραλία.
+  </p>
+
+  <h4>(γ) Γιατί αυτό δεν είναι ανεξάρτητη επικύρωση</h4>
+  <p class="say">
+    Ένα reanalysis που θα έτρεχε ελεύθερο και θα έβγαζε την ίδια τάση με τον δορυφόρο θα ήταν ισχυρό
+    τεκμήριο. <b>Το MEDSEA δεν τρέχει ελεύθερο:</b> η επιφάνειά του <b>περιορίζεται από δορυφορικό
+    SST</b>. Άρα δεν συγκρίνουμε δύο ανεξάρτητους μάρτυρες — συγκρίνουμε ένα <b>μερικώς εξαρτημένο
+    παρατηρησιακό προϊόν</b> με την πηγή που το περιορίζει. Το <b>μετρήσαμε</b> αντί να το υποθέσουμε:
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-anom-corr">
+    <table class="mon">
+      <caption id="cap-anom-corr">Συσχέτιση των ημερήσιων ανωμαλιών ανά ζεύγος σειρών: πόσο κοντά κινείται το μοντέλο στον δορυφόρο, σε σχέση με το πόσο κοντά κινούνται τα δύο δορυφορικά προϊόντα μεταξύ τους. <Badge kind="source" value="satellite" /> <Badge kind="source" value="model" /></caption>
+      <thead>
+        <tr>
+          <th>ζεύγος σειρών</th>
+          <th class="num">κελί <code>{m.CELL.id}</code></th>
+          <th class="num">διάμεσος 37 κελιών</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>μοντέλο ↔ ωμή δορυφορική ανάκτηση</td>
+          <td class="num">{num(sat.independence.cell.modelVsL3s, 2)}</td>
+          <td class="num">{num(sat.independence.median37.modelVsL3s, 2)}</td>
+        </tr>
+        <tr>
+          <td>μοντέλο ↔ δορυφορική ανάλυση</td>
+          <td class="num">{num(sat.independence.cell.modelVsL4, 2)}</td>
+          <td class="num">{num(sat.independence.median37.modelVsL4, 2)}</td>
+        </tr>
+        <tr class="real">
+          <td>τα δύο δορυφορικά προϊόντα μεταξύ τους</td>
+          <td class="num">{num(sat.independence.cell.l3sVsL4, 2)}</td>
+          <td class="num">{num(sat.independence.median37.l3sVsL4, 2)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <blockquote class="note">
+    <b>Πώς διαβάζεται.</b> Αν το μοντέλο ήταν απλώς «ο δορυφόρος με άλλο όνομα», η πρώτη γραμμή θα
+    έμοιαζε με την τρίτη. Δεν μοιάζει: <b>{num(modelSatR.lo, 2)} – {num(modelSatR.hi, 2)}</b>
+    έναντι <b>{num(satSatR.lo, 2)} – {num(satSatR.hi, 2)}</b>.
+    Το μοντέλο <b>κρατά δική του ημερήσια διακύμανση</b>.
+    <br /><br />
+    <b>Και τι ΔΕΝ αποκλείει αυτό.</b> Μια αφομοίωση με <b>μεγάλη σταθερά χρόνου</b> αφήνει ακριβώς
+    αυτή την εικόνα: ελεύθερες ημερήσιες ανωμαλίες, καρφωμένο τον πολυδεκαετή μέσο. Δηλαδή ο έλεγχος
+    <b>δεν</b> μπορεί να αποκλείσει ότι η τάση των δύο σειρών έχει κοινή προέλευση. Γι' αυτό εδώ δεν
+    γράφεται «επικυρώθηκε». <b>Πραγματικά ανεξάρτητος έλεγχος θέλει σειρά από όργανο μέσα στο νερό</b>
+    — για παράδειγμα σημαδούρα. Το ερώτημα E-04 του καταλόγου είναι <b>μερικώς κλειστό</b>, όχι
+    κλειστό.
+  </blockquote>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>s2_sat_vs_model.csv</code>, γραμμές <code>product=l4</code>,
+    <code>cell_id={m.CELL.id}</code>, <code>scope=month</code>, στήλες <code>bias</code>,
+    <code>rmse</code>, <code>r_anom</code>, <code>n</code> · <code>s2_seasonal_phase.csv</code>,
+    στήλες <code>peak_day_of_year</code>, <code>peak_lag_vs_model_days</code> ·
+    <code>s2_sat_trend.csv</code> και <code>s2_diff_step_or_trend.csv</code>, στήλες
+    <code>slope_dec</code>, <code>ci_lo_dec</code>, <code>ci_hi_dec</code>, <code>b_dec</code>,
+    <code>step_c</code>, <code>p_b</code> · <code>s2_independence.csv</code>, στήλη
+    <code>r_anom</code>. Εντολή:
+    <code class="cmd">{m.VENV} tools/analysis/s2_sat_validation.py</code>
+  </p>
+  </details>
+
+  <h3 class="chk" id="forecast">11 · Έλεγχος προβλεψιμότητας SST — τι νικά τι, και γιατί κανένα μοντέλο δεν βγήκε στην οθόνη</h3>
+  <details class="fold rail r-sat">
+    <summary>Ο πήχης, τα μοντέλα που μαθαίνουν, το gate, και τι δεν προβλέπεται</summary>
+  <p class="sub">
+    Το έργο υπόσχεται μοντέλα που <b>μαθαίνουν</b>, με έναν κανόνα: κάθε στοιχείο που εκπαιδεύεται
+    μένει σε <b>δοκιμαστική λειτουργία</b> μέχρι να νικήσει μια ανόητη πρόβλεψη σε τίμιο τεστ. Χωρίς
+    μετρημένο πήχη ο κανόνας είναι διακοσμητικός· εδώ είναι ο μετρημένος πήχης. <b>Δεν είναι πρόγνωση
+    και δεν γίνεται ποτέ πρόγνωση:</b> κανένας αριθμός αυτής της ενότητας δεν βγαίνει σε δημόσια
+    κάρτα, και καμία σελίδα δεν λέει τι θα κάνει η θάλασσα αύριο. Ο στόχος είναι το δορυφορικό pixel
+    των <b>{int(sat.HEAD.distanceM)} m</b>, βαθμολογημένο <b>μόνο στις ημέρες με πραγματική
+    ανάκτηση</b> — ποτέ σε ημέρα που η τιμή είναι υπολογισμένη.
+  </p>
+  <p class="say">
+    <b>Χωριστό από αυτή την ενότητα.</b> Η εκτίμηση θερμοκρασίας επιφάνειας τέλους ημέρας, που ελέγχεται
+    σε shadow και δεν δημοσιεύεται, έχει δικές της φραγές — δείτε <a href="#learned-sst">«Τι έχουμε μάθει»</a>.
+  </p>
+  <blockquote class="note warn">
+    <b>ΠΡΟΣΟΧΗ — οι δύο πίνακες που ακολουθούν.</b> {sat.FORECAST_WARNING}
+  </blockquote>
+
+  <h4>Πίνακας Α — ο πήχης: τι πετυχαίνει μια πρόβλεψη χωρίς μυαλό</h4>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-naive-l4">
+    <table class="mon">
+      <caption id="cap-naive-l4">Σφάλμα των naive baselines στο pixel του μυχού, βαθμολογημένο απέναντι στη δορυφορική <b>ανάλυση</b>, walk-forward ανά έτος. <Badge kind="source" value="satellite" product="L4" /></caption>
+      <thead>
+        <tr>
+          <th>ορίζοντας</th>
+          <th class="num">κλιματολογία + ανωμαλία · MAE</th>
+          <th class="num">RMSE</th>
+          <th class="num">κέρδος έναντι εμμονής</th>
+          <th class="num">σκέτη εμμονή · MAE</th>
+          <th class="num">σκέτη κλιματολογία · MAE</th>
+          <th class="num">CRPS</th>
+          <th class="num">κάλυψη 90 %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sat.baselineTable.damped.map((r) => (
+          <tr>
+            <td>+{r.horizonD} {r.horizonD === 1 ? 'ημέρα' : 'ημέρες'}</td>
+            <td class="num"><b>{num(r.mae, 3)}</b></td>
+            <td class="num">{num(r.rmse, 3)}</td>
+            <td class="num">{num(r.ssMae * 100, 1)} %</td>
+            <td class="num">{num(b1('persistence', r.horizonD).mae, 3)}</td>
+            <td class="num">{num(b1('climatology', r.horizonD).mae, 3)}</td>
+            <td class="num">{num(r.crps, 3)}</td>
+            <td class="num">{num(r.coverage90, 3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    Σε λέξεις: στο <b>+1 ημέρα</b> δεν υπάρχει περιθώριο — η καλύτερη ανόητη πρόβλεψη κερδίζει τη
+    σκέτη εμμονή κατά λίγα εκατοστά του βαθμού, και τα κορυφαία baselines ισοπαλούν μεταξύ τους. Στο
+    <b>+14</b> ο πραγματικός ανταγωνιστής δεν είναι πια η εμμονή αλλά η <b>κλιματολογία</b>: το
+    «κανονικό της ημερομηνίας» είναι ήδη σχεδόν τόσο καλό όσο οτιδήποτε άλλο. Οι δύο τελευταίες
+    στήλες μπαίνουν <b>μαζί</b> για έναν λόγο: το CRPS υπάρχει, αλλά <b>δεν είναι βαθμονομημένο</b> —
+    η ονομαστική κάλυψη είναι <b>0,90</b> και η πραγματική
+    <b>{num(coverage90Range.lo, 2)} – {num(coverage90Range.hi, 2)}</b>. Η κατανομή είναι
+    <b>πολύ στενή</b>, και γι' αυτό τίποτε εδώ <b>δεν</b> παρουσιάζεται ως probabilistic προϊόν.
+  </p>
+
+  <h4>Πίνακας Β — τα μοντέλα που μαθαίνουν, και το δάπεδο</h4>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-naive-l3s">
+    <table class="mon">
+      <caption id="cap-naive-l3s">Τα ίδια δεδομένα, βαθμολογημένα απέναντι στην ωμή δορυφορική <b>παρατήρηση</b>: ένα από τα fitted μοντέλα (<code>ridge</code>) σε κάθε ορίζοντα, απέναντι στο καλύτερο naive baseline, ζευγαρωτά ανά έτος. Η στήλη p είναι της <b>pooled</b> ανάγνωσης, που βαραίνει το καλοκαίρι· με ισοβαρή στάθμιση ανά μήνα κανένα gate δεν φτάνει α = 0,05. <Badge kind="source" value="satellite" product="L3S" /></caption>
+      <thead>
+        <tr>
+          <th>ορίζοντας</th>
+          <th class="num">MAE</th>
+          <th class="num">καλύτερο baseline</th>
+          <th class="num">έτη που κέρδισε</th>
+          <th class="num">διάμεσο κέρδος</th>
+          <th class="num">p</th>
+          <th class="num">κέρδος σε °C</th>
+          <th>κατάσταση</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sat.forecastTable.ridge.map((r) => (
+          <tr>
+            <td>+{r.horizonD} {r.horizonD === 1 ? 'ημέρα' : 'ημέρες'}</td>
+            <td class="num"><b>{dec(r.mae, 3)}</b></td>
+            <td class="num">{dec(r.bestBaselineMae, 3)}</td>
+            <td class="num">{r.yearsWon} / {r.yearsTested}</td>
+            <td class="num">{sgn(r.medianGainPct!, 2)} %</td>
+            <td class="num">{num(r.signTestP, 4)}</td>
+            <td class="num">{sgn(r.maeGainC!, 3)}</td>
+            <td>{gateEl(r.gateStatus)}</td>
+          </tr>
+        ))}
+        <tr class="grp">
+          <td><b>η ανάλυση της ΙΔΙΑΣ ημέρας</b> — δεν είναι πρόβλεψη</td>
+          <td class="num"><b>{dec(floor1.mae, 3)}</b></td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td>δάπεδο αναφοράς</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <blockquote class="note sat-note">
+    <b>Το εύρημα που μετράει, και δεν είναι το μοντέλο.</b> Στο <b>+1 ημέρα</b> η καλύτερη πρόβλεψη
+    κάνει λάθος <b>{dec(ridge1.mae, 3)} °C</b>. Η δορυφορική ανάλυση <b>της ίδιας ημέρας</b> — που
+    δεν προβλέπει τίποτα, βλέπει το αποτέλεσμα — κάνει <b>{dec(floor1.mae, 3)} °C</b>. Άρα από όλο το
+    λάθος, μόνο περίπου <b>{num(forecastSharePct, 0)} %</b> είναι <b>πρόβλεψη</b>· το υπόλοιπο
+    <b>{num(100 - forecastSharePct, 0)} %</b> είναι <b>θόρυβος της ίδιας της μέτρησης</b> και η
+    διαφορά ανάμεσα στην επιφάνεια που βλέπει ο δορυφόρος και σε αυτό που περιγράφει η ανάλυση.
+    <br /><br />
+    <b>Τι σημαίνει αυτό, χωρίς υπερβολή.</b> Δεν σημαίνει ότι η θάλασσα είναι απρόβλεπτη· σημαίνει ότι
+    <b>σε αυτή τη σειρά</b> το ταβάνι δεν το βάζει ο αλγόριθμος, το βάζει <b>η ποιότητα της
+    παρατήρησης</b>. Ένα καλύτερο μοντέλο πάνω στα ίδια δεδομένα έχει να κερδίσει, στην καλύτερη
+    περίπτωση, ένα μικρό κλάσμα του λάθους. <b>Ένα όργανο μέσα στο νερό αλλάζει τον παρονομαστή</b>:
+    δίνει τιμή μέσα στο νερό, με γνωστή ώρα, κάθε ημέρα και όχι μία στις τέσσερις. Αυτό είναι
+    επιχείρημα <b>για μέτρηση</b>, όχι απόδειξη ότι η μέτρηση θα λύσει το πρόβλημα — και δεν θα
+    δικαιωθεί παρά μόνο αν και όταν υπάρξει η σειρά που θα το ελέγξει.
+  </blockquote>
+
+  <h4>Το gate: τρεις καταστάσεις, και μόνο η μία ανοίγει από άνθρωπο</h4>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-gate"><table>
+    <caption id="cap-gate" class="sr-only">Οι τρεις καταστάσεις του gate προαγωγής ενός fitted μοντέλου, και τι απαιτεί η καθεμία</caption>
+    <tbody>
+      <tr>
+        <th style="width:26%"><code>shadow_not_significant</code></th>
+        <td>
+          Το μοντέλο <b>δεν ξεχωρίζει από τον θόρυβο</b>. Η δοκιμή είναι ζευγαρωτή ανά έτος (sign test
+          + bootstrap διάστημα του διάμεσου κέρδους), γιατί οι βαθμολογημένες ημέρες μέσα σε ένα έτος
+          <b>δεν είναι ανεξάρτητα δείγματα</b>. Εδώ ανήκουν οι ορίζοντες <b>+7</b> και <b>+14</b>,
+          όπου το κέρδος αλλάζει και πρόσημο.
+        </td>
+      </tr>
+      <tr>
+        <th><code>shadow_immaterial</code></th>
+        <td>
+          Το μοντέλο <b>κερδίζει στην pooled ανάγνωση — και δεν αλλάζει καμία απόφαση</b>. Το χαρακτηριστικό παράδειγμα
+          είναι ο ορίζοντας <b>+3</b>: διάμεσο κέρδος <b>{sgn(ridge3.medianGainPct!, 2)} %</b>,
+          <b>{ridge3.yearsWon} από {ridge3.yearsTested}</b> έτη, <b>p {pv(ridge3.signTestP!)}</b> —
+          στην <b>pooled</b> ανάγνωση, που βαραίνει το καλοκαίρι. Με <b>ισοβαρή στάθμιση ανά μήνα</b>
+          κανένα gate δεν φτάνει ούτε το αδιόρθωτο α = 0,05, και με διόρθωση για όλες τις δοκιμές της
+          οικογένειας δεν επιβιώνει κανένα. Και σε βαθμούς Κελσίου το κέρδος είναι
+          <b>{sgn(ridge3.maeGainC!, 3)} °C</b> — ενώ το κατώφλι υλικότητας αυτών των ερευνητικών μοντέλων είναι
+          <b>0,10 °C</b>. Ένα alert δεν αλλάζει γνώμη για τρία εκατοστά του βαθμού. Το ίδιο ισχύει
+          στο <b>+1</b>: <b>{sgn(ridge1.medianGainPct!, 2)} %</b> ακούγεται πολύ, αλλά είναι
+          <b>{sgn(ridge1.maeGainC!, 3)} °C</b>.
+        </td>
+      </tr>
+      <tr>
+        <th><code>active</code></th>
+        <td>
+          <b>Δεν υπάρχει σε καμία γραμμή κανενός αρχείου.</b> Είναι πόρτα που ανοίγει
+          <b>μόνο άνθρωπος</b>, και μόνο αφού περάσουν τα δύο προηγούμενα. Το build το επιβάλλει:
+          ο reader αυτής της σελίδας <b>σπάει</b> αν κάποιο fitted μοντέλο εμφανιστεί εκτός
+          δοκιμαστικής λειτουργίας — δεν είναι υπόσχεση κειμένου, είναι έλεγχος που ρίχνει το site.
+          Και τα <b>{sat.shadowModels.n}</b> fitted μοντέλα
+          ({sat.shadowModels.names.map((n, i) => (<span>{i ? ', ' : ''}<code>{n}</code></span>))})
+          παραμένουν
+          <b>σε δοκιμαστική λειτουργία σε κάθε ορίζοντα</b>.
+        </td>
+      </tr>
+    </tbody>
+  </table></div>
+  <blockquote class="note">
+    <b>Το κατώφλι των 0,10 °C είναι δανεικό, και λέγεται.</b> Είναι η ακρίβεια <b>±0,1 °C</b> ενός
+    αισθητήρα PT-1000, ενώ ο στόχος εδώ είναι δορυφορική <b>ανάλυση</b> της επιφάνειας. Το ίδιο το έργο
+    έχει γράψει άλλο, αυστηρότερο νούμερο για τον θόρυβο της θερμοκρασίας. Κρατιέται μόνο ως κατώφλι
+    <b>απόφασης</b> («βελτίωση που δεν αλλάζει alert δεν είναι βελτίωση που βγαίνει σε κοινό»), και
+    <b>η ετυμηγορία δεν αλλάζει με κανένα από τα δύο</b>: με το ένα κατώφλι ή με το άλλο, όλα τα
+    μοντέλα μένουν δοκιμαστικά.
+  </blockquote>
+
+  <h4>Από πού έρχεται το λίγο που κερδίζεται — και τι δεν προβλέπεται καθόλου</h4>
+  <p class="say">
+    Το ablation απαντά «ποιο feature κάνει τη δουλειά» με τον μόνο τίμιο τρόπο: βγάζοντάς το. Χωρίς
+    τη σειρά του <b>μοντέλου</b> στα features, το κέρδος του +1 πέφτει από
+    <b>{sgn(sat.ablationH1.full.medianGainPct, 2)} %</b> σε
+    <b>{sgn(sat.ablationH1.noModel.medianGainPct, 2)} %</b> — και παύει να είναι σημαντικό. Δηλαδή
+    σχεδόν όλο το «μαθαίνει» είναι <b>το reanalysis</b>: covariate που δεν είναι επιχειρησιακά
+    διαθέσιμο (έρχεται με καθυστέρηση) <b>και</b> δεν είναι ανεξάρτητο από τον ίδιο δορυφόρο
+    (ενότητα 10). Και το κενό «περισσότερα δεδομένα» είναι <b>2 έως 10 φορές</b> μεγαλύτερο από το
+    κενό «καλύτερο μοντέλο».
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-events">
+    <table class="mon">
+      <caption id="cap-events">Πόσα «γεγονότα» υπάρχουν καν για να μάθει κανείς, στα 18 έτη του δορυφορικού αρχείου στον μυχό — και σε πόσα έτη υπάρχουν τουλάχιστον τρία. <Badge kind="source" value="satellite" product="L4" /></caption>
+      <thead>
+        <tr>
+          <th>κλάση</th>
+          <th class="num">πλήθος</th>
+          <th class="num">έτη με τουλάχιστον τρία</th>
+          <th class="num">διάμεσος ανά έτος</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sat.eventLabels.map((e) => (
+          <tr>
+            <td>{EVENT_EL[e.scope] ?? e.scope}</td>
+            <td class="num">{int(e.count)}</td>
+            <td class="num">{int(e.yearsWithGe3)} / 18</td>
+            <td class="num">{num(e.perYearMedian, 1)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="say">
+    <b>Καμία από αυτές τις κλάσεις δεν φτάνει το προ-δηλωμένο κατώφλι</b> του έργου (τουλάχιστον
+    τριάντα γεγονότα <b>και</b> τουλάχιστον τρία σε <b>κάθε</b> έτος του τεστ). Άρα δεν επιτρέπεται
+    ταξινομητής για καμία τους — και αυτό είναι απόφαση που πάρθηκε <b>πριν</b> δει κανείς
+    αποτέλεσμα, όχι μετά. Εκτός λίστας μένουν, με ό,τι έχουμε: θολότητα (μόνο δορυφορικό πεδίο από το
+    2023 — DESCRIPTIVE ONLY, όχι σειρά όσο το αρχείο αυτής της ενότητας),
+    χλωροφύλλη στον μυχό (στο μοντέλο mask στεριάς και εβδομαδιαίο artefact, ενότητα 8· οι
+    μετρήσεις είναι μόνο ιστορικές και ο δορυφόρος μόνο πλαίσιο της ίδιας ημέρας), μικροβιολογία ακτών
+    (επίσημη πηγή, δεν δημοσιεύεται εδώ), υποξία βυθού, και ο <b>ημερήσιος κύκλος</b> — μία τιμή την ημέρα δεν τον δείχνει.
+  </p>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>f1_baselines.csv</code>, γραμμές <code>target_pixel=r37c52</code>,
+    <code>truth=l4</code>, <code>period_type=ALL</code>, στήλες <code>mae</code>, <code>rmse</code>,
+    <code>ss_mae</code>, <code>crps</code>, <code>coverage90</code> ·
+    <code>f2_forecast_skill.csv</code>, στήλες <code>mae</code>,
+    <code>best_baseline_t2_mae</code>, <code>years_won</code>, <code>median_gain_pct</code>,
+    <code>sign_test_p</code>, <code>mae_gain_c</code>, <code>gate_status</code> ·
+    <code>f2_ablation.csv</code>, στήλη <code>feature_set</code> ·
+    <code>f3_predictability.csv</code>, γραμμές <code>metric=event_count</code> και
+    <code>metric=events_years_with_ge3</code>. Εντολές:
+    <code class="cmd">{m.VENV} tools/model/baselines.py</code>
+    <code class="cmd">{m.VENV} tools/model/forecast.py</code>
+    <code class="cmd">{m.VENV} tools/analysis/f3_predictability.py</code>
+  </p>
+  </details>
+
+  <h3 class="chk" id="oxygen">12 · Όργανο εναντίον μοντέλου: η δομή του οξυγόνου</h3>
+  <details class="fold rail r-inst">
+    <summary>Η σύγκριση οργάνου και μοντέλου, μήνα με μήνα</summary>
+  <p class="sub">
+    Οι ενότητες 10 και 11 έλεγξαν το μοντέλο απέναντι σε <i>δορυφόρο</i> — δηλαδή απέναντι σε ένα
+    προϊόν που το ίδιο το μοντέλο αφομοιώνει. Εδώ γίνεται ο πρώτος έλεγχος της <b>κατακόρυφης
+    δομής</b> απέναντι σε <b>όργανο μέσα στο νερό</b> (η παλιά σύγκριση επιφάνειας ήταν οι δειγματοληψίες
+    ΟΛΘ της ενότητας 9): {num(kCov.profiles, 0)} προφίλ βάθους του ΕΚΒΥ, {kPer.ctdFirst}–{kPer.ctdLast},
+    στους πελαγικούς σταθμούς της πηγής, έως {num(kNear.farthestKm, 1)} km από το σημείο.
+    <b>ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ</b>.
+  </p>
+  <p class="lrn-b"><Badge kind="source" value="in_situ" thirdParty detail="ΕΚΒΥ / Δήμος Θεσσαλονίκης" /> <Badge kind="source" value="model" detail="Copernicus MEDSEA" /></p>
+
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-oxygen"><table>
+    <caption id="cap-oxygen" class="sr-only">Διαφορά οξυγόνου επιφάνειας μείον πυθμένα ανά μήνα: ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ (όργανα ΕΚΒΥ) έναντι ΜΟΝΤΕΛΟ (Copernicus MEDSEA)</caption>
+    <thead>
+      <tr>
+        <th>Μήνας</th>
+        <th class="num">Όργανο<br />επιφ. − πυθμ.</th>
+        <th class="num">n</th>
+        <th class="num">Μοντέλο<br />επιφ. − πυθμ.</th>
+        <th>Συμφωνούν;</th>
+      </tr>
+    </thead>
+    <tbody>
+      {kStrat.byMonth.map((r) => {
+        const mo = kModel.byMonth.find((x) => x.month === r.month);
+        const agree = mo ? Math.sign(r.mean) === Math.sign(mo.mean) : false;
+        return (
+          <tr class={agree ? '' : 'hi'}>
+            <td>{MONTHS_EL[r.month - 1]}</td>
+            <td class="num">{sig(r.mean)}</td>
+            <td class="num">{num(r.n, 0)}</td>
+            <td class="num">{mo ? sig(mo.mean) : '—'}</td>
+            <td>{agree ? 'ναι' : <b>όχι — αντίθετο πρόσημο</b>}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table></div>
+
+  <p>
+    <b>Το πρόσημο είναι το εύρημα, όχι το μέγεθος.</b> Θετικό σημαίνει «η επιφάνεια έχει
+    περισσότερο οξυγόνο από τον πυθμένα» — ό,τι περιμένει κανείς σε στρωματωμένη λεκάνη, όπου το
+    βαθύ νερό αποκόπτεται από την ατμόσφαιρα και καταναλώνει οξυγόνο. Τα όργανα το δίνουν θετικό
+    σε <b>{kStrat.monthsPositive} από {kStrat.monthsTotal}</b> μήνες, με μέση{' '}
+    <b>{sig(kStrat.meanMgL)} mg/L</b>. Το μοντέλο το δίνει <b>αρνητικό σε{' '}
+    {kModel.negativeMonths}</b> μήνες — δηλαδή βάζει <i>περισσότερο</i> οξυγόνο στον πυθμένα μέσα
+    στο καλοκαίρι.
+  </p>
+
+  <p>
+    <b>Και το επεισόδιο που το μοντέλο λέει ότι δεν συμβαίνει.</b> Στα {num(kCov.profiles, 0)} προφίλ,{' '}
+    <b>{num(kO2.hypoxic, 0)}</b> βρήκε τον πυθμένα κάτω από το κατώφλι υποξίας των 2,0 mg/L:{' '}
+    <b>{num(kO2.minMgL, 2)} mg/L</b>. Συνολικά{' '}
+    {num(kO2.below5, 0)} προφίλ, μαζί με αυτό, είναι κάτω από 5,0 mg/L. Το μοντέλο δίνει <b>μηδέν</b> σε 102.453
+    κελιά-ημέρες.
+  </p>
+
+  <p class="unknown">
+    <b>Γιατί δεν γράφουμε «% κορεσμού» εδώ.</b> Μέχρι τις 11/9/2026 αυτή η παράγραφος έλεγε
+    «1,04 mg/L, 15,4 % κορεσμού». Το ποσοστό <b>αφαιρέθηκε</b> για δύο ανεξάρτητους λόγους. Πρώτον,
+    το «%» της πηγής είναι υπολογισμένο σε <b>αναφορά γλυκού νερού</b> — σε ολόκληρη τη σειρά ο
+    υπονοούμενος κορεσμός είναι <b>0,995×</b> ο κορεσμός γλυκού νερού και <b>1,27×</b> ο κορεσμός
+    θαλασσινού, άρα σε αλατότητα ~37 είναι ~25 % λάθος. Δεύτερον, σε αυτό ακριβώς το βάθος το
+    κανάλι <b>θερμοκρασίας</b> του οργάνου είναι αναξιόπιστο, οπότε δεν υπάρχει σωστό T για να
+    υπολογιστεί κορεσμός καθόλου. <b>Η ίδια η μέτρηση των {num(kO2.minMgL, 2)} mg/L δεν θίγεται:</b>
+    είναι άμεση, δεν παράγεται από θερμοκρασία ή αλατότητα, και το βάθος της αποδεικνύεται από την
+    αγωγιμότητα, που πέφτει μονότονα σε όλο το cast.
+  </p>
+
+  <p class="unknown">
+    <b>Τι σημαίνει και τι δεν σημαίνει.</b> Σημαίνει ότι το MEDSEA <b>δεν είναι αξιόπιστο για την
+    κατακόρυφη δομή του οξυγόνου</b> σε αυτή τη λεκάνη — και ότι κάθε συμπέρασμα για πυθμένα που
+    στηρίζεται μόνο σε αυτό είναι αστήρικτο. <b>Δεν</b> σημαίνει ότι το μοντέλο είναι λάθος στη
+    θερμοκρασία, όπου οι έλεγχοι των ενοτήτων 10–11 στέκουν. Και <b>δεν</b> σημαίνει ότι ο
+    Θερμαϊκός είναι υποξικός: {num(kO2.hypoxic, 0)} στα {num(kCov.profiles, 0)} προφίλ είναι σπάνιο.
+    Σημαίνει ότι το φαινόμενο <b>υπάρχει</b>, ότι είναι καλοκαιρινό και βαθύ, και ότι καμία
+    πηγή μας δεν το παρακολουθεί συνεχώς.
+  </p>
+
+  <p class="sub">
+    Πηγές: <code>s9_stratification_by_month.csv</code>, <code>s9_bottom_oxygen.csv</code>,
+    <code>s9_summary.csv</code> (όργανο) · <code>s5_bottom_seasonal.csv</code> (μοντέλο).
+    Ορισμοί: <code>docs/24</code> §2.22 και §2.23. Εντολές:
+    <code class="cmd">{m.VENV} tools/import/import_ekby.py</code>
+    <code class="cmd">{m.VENV} tools/analysis/s9_ekby.py</code>
+    <code class="cmd">{m.VENV} tools/analysis/s5_bottom_o2.py</code>
+  </p>
+  </details>
+
+  <h2 id="files">Αρχεία και εντολές</h2>
+  <p class="sub">
+    Κάθε αριθμός δεδομένων παραπάνω διαβάστηκε στο build από ένα από αυτά· οι βιβλιογραφικές αναφορές
+    και οι κανόνες έχουν γραμμή στο <code>docs/24</code>. Εντολή, από τη ρίζα του repo:
+    <code class="cmd">{m.VENV} tools/analysis/&lt;script&gt;</code>
+  </p>
+  {/* Η ΜΟΝΗ ΠΤΥΣΣΟΜΕΝΗ ΕΝΟΤΗΤΑ ΤΗΣ ΣΕΛΙΔΑΣ (2026-09-11, `24` §2.80).
+      Κριτήριο, ρητό: πτύσσεται ΜΟΝΟ ό,τι είναι **ευρετήριο αναπαραγωγής** — ονόματα αρχείων και
+      scripts, χρήσιμα σε όποιον θα τα τρέξει, άχρηστα σε όποιον διαβάζει. ΔΕΝ πτύσσεται τίποτα
+      που είναι εύρημα, επιφύλαξη ή **αναφορά άδειας**: η παράγραφος Copernicus από κάτω μένει
+      ορατή γιατί η αναφορά είναι ΟΡΟΣ ΤΗΣ ΑΔΕΙΑΣ, όχι επιλογή παρουσίασης (`24` §2.39).
+      Το <h2> μένει ΕΞΩ από το <details>: αλλιώς η επικεφαλίδα εξαφανίζεται από την πλοήγηση
+      επικεφαλίδων του screen reader όταν το στοιχείο είναι κλειστό (`30` §11.2, Semantics). */}
+  <details class="fold">
+    <summary>Δείτε τον κατάλογο των αρχείων</summary>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-files">
+    <table>
+      <caption id="cap-files" class="sr-only">Τα αρχεία της σελίδας: CSV, script που το παράγει και τι περιέχει</caption>
+      <thead><tr><th style="width:30%">CSV στο <code>data/derived/patterns/</code></th><th style="width:20%">script</th><th>τι περιέχει</th></tr></thead>
+      <tbody>
+        {m.provenance.map((p) => (
+          <tr>
+            <td><code>{p.csv}</code></td>
+            <td><code>{p.script}</code></td>
+            <td>{p.what}</td>
+          </tr>
+        ))}
+        {EXTRA_FILES.map((p) => (
+          <tr>
+            <td><code>{p.csv}</code></td>
+            <td><code>{p.script}</code></td>
+            <td>{p.what}</td>
+          </tr>
+        ))}
+        <tr class="grp"><td colspan="3">Η τρίτη κατηγορία πηγής — δορυφορικό SST (ενότητες 10 και 11)</td></tr>
+        {satFiles.map((f) => (
+          <tr>
+            <td><code>{f.file}</code></td>
+            <td><code>{f.script}</code></td>
+            <td>{f.what} <span class="dag">— συμβόλαιο: §{f.section}</span></td>
+          </tr>
+        ))}
+        <tr class="grp"><td colspan="3">Εκτός <code>data/derived/patterns/</code> — «Τι έχουμε μάθει»</td></tr>
+        <tr>
+          <td><code>analysis/hab/03_event_inventory.csv</code></td>
+          <td><code>tools/hab/build_inventory.py</code></td>
+          <td>επεισόδια τοξικού φυτοπλαγκτού — ΠΑΡΑΓΩΓΟ από επίσημες αποφάσεις</td>
+        </tr>
+        <tr>
+          <td><code>data/derived/research/regional_context.json</code></td>
+          <td><code>tools/analysis/regional_context.py</code></td>
+          <td>μυχός έναντι σημαδούρας Άθως (ΕΛΚΕΘΕ, Copernicus Marine): ανωμαλίες θερμοκρασίας και οξυγόνο σε βάθος — ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ + ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  </details>
+  <p class="sub" style="margin-top:10px">
+    Πηγή δεδομένων: <b>E.U. Copernicus Marine Service</b> — MEDSEA reanalysis, πλέγμα 4,2 km, βάθος{' '}
+    {num(m.CELL.depthM, 3)} m, και τα <b>τρία δορυφορικά προϊόντα SST</b> των ενοτήτων 10 και 11:
+    {sat.PRODUCTS.datasets.map((d, i) => (
+      <span>{i ? ' · ' : ' '}<code>{d.id}</code> ({d.role}, DOI <code>{d.doi}</code>)</span>
+    ))}. Τα ωμά δορυφορικά αρχεία ζουν εκτός repo και κατεβαίνουν από το Copernicus με το product ID τους.
+    Απαιτείται αναφορά σε κάθε χρήση, με το DOI: «{sat.PRODUCTS.attribution}». Το πλήρες συμβόλαιο κάθε μετρικής — ορισμός, αλγόριθμος, inputs,
+    αβεβαιότητα, missing-data rule — είναι στο <code>docs/24-metrics-and-evidence.md</code> §2.
+  </p>
+</Base>
+
+<style>
+  .card .t{font-size:13.5px;line-height:1.5;margin:0;color:var(--tx)}
+  .card .v2{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin-bottom:8px}
+  .card.term{border-left:3px solid var(--teal)}
+  code.cmd{display:inline-block;font-size:12px;background:var(--foam);padding:2px 6px;border-radius:3px;
+    margin:2px 0;word-break:break-all}
+  code{font-size:.92em}
+  /* Τα badges πηγής (ΜΟΝΤΕΛΟ, ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ, ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ) δεν έχουν πια τοπικό κανόνα: ζουν
+     στο `components/Badge.astro` και στην ενότητα BADGES του app.css (2026-09-13, ia_plan 02). */
+  .note{margin:16px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid #8A9AA0;border-radius:5px;font-size:14px;line-height:1.55}
+  .note.sat-note{border-left-color:#2C5670}
+  /* Το κουτί «οι δύο πίνακες δεν συγκρίνονται»: πρέπει να διαβαστεί ΠΡΙΝ τους πίνακες. */
+  .note.warn{border-left-color:#BE2F79;background:#FDF6FA}
+  h3{margin:20px 0 4px;font-size:15.5px}
+  /* «Η πρόταση που λέει το ίδιο με το γράφημα» — υποχρεωτική δίπλα σε κάθε SVG (accessibility). */
+  .say{font-size:13.5px;line-height:1.55;margin:10px 0 0;color:var(--tx)}
+  .check{font-size:13px;line-height:1.55;color:var(--mut);margin:10px 0 0;padding-left:12px;
+    border-left:2px solid var(--line)}
+  .legend{font-size:12.5px;color:var(--mut);margin:6px 0 4px;line-height:1.5}
+  .sw{display:inline-block;width:12px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:3px}
+  .sw.bar{background:#137F8E;opacity:.35;border:1px solid #137F8E}
+  .sw.chl{background:#6F9E2A;opacity:.9}
+  .sw.ln{background:#0C3D4C;height:3px;border-radius:0}
+  .sw.ln.teal{background:#137F8E}
+  .tw{overflow-x:auto}
+  table th.num,table td.num{text-align:right;white-space:nowrap}
+  table tr.grp td{background:var(--foam);font-size:13px}
+  /* Το πραγματικό seam ξεχωρίζει με ΒΑΡΟΣ, όχι με χρώμα — χρώμα δίπλα σε τιμή διαβάζεται ως κρίση. */
+  table tr.real td{font-weight:600;background:#F7FAF9}
+  table.skill td.neg{color:var(--mut)}
+  table.mon{margin-top:6px;font-size:13px}
+  table.mon th,table.mon td{padding:5px 8px}
+  table.mon tr.wk td{font-weight:600;background:#F7FAF9}
+  details{margin-top:8px;font-size:13px}
+  /* ΣΤΟΧΟΣ ΑΦΗΣ ≥44 px (`30` §11.2) — ΥΠΟΛΟΓΙΣΜΕΝΟ, ΟΧΙ ΕΚΤΙΜΗΜΕΝΟ.
+     Μετά την προοδευτική αποκάλυψη το `<summary>` είναι Η αλληλεπίδραση αυτής της σελίδας, σε
+     δεκάδες σημεία — δεν επιτρέπεται να μείνει στο προεπιλεγμένο ύψος γραμμής.
+       `details` (13 px × line-height 1,4 = 18,2) + 13 + 13 = **44,2 px**
+       `details.fold` (14 px × 1,4 = 19,6)      + 13 + 13 = **45,6 px**
+     Το προηγούμενο `padding:12px 0` του `.fold` έδινε **43,6 px** — οριακά ΚΑΤΩ από το κατώφλι.
+     ΧΡΩΜΑ: var(--teal) #0F6C79 = 5,43:1 σε --foam, 6,10:1 σε --paper (WCAG 1.4.3 ✓).
+     Το focus ring είναι το καθολικό `:focus-visible` 2 px σε --ink = 14,70:1 (WCAG 1.4.11 ✓). */
+  /* Μόνο τα γυμνά πτυσσόμενα: το `.fold` κρατά τη θέση του δείκτη από το app.css, αλλιώς το τρίγωνο κολλά στο περίγραμμα. */
+  details:not(.fold) > summary{padding:13px 0;line-height:1.4}
+  /* Πτυσσόμενο ευρετήριο αρχείων (`24` §2.80): κανονικό σώμα κειμένου, όχι 13 px — μέσα του
+     ζει πίνακας, όχι υποσημείωση. Ο στόχος αφής του summary ≥44 px κατά `30` §11.2. */
+  details.fold{font-size:14px;margin-top:10px}
+  /* ΠΡΟΣΟΧΗ: ΚΑΜΙΑ αλλαγή του `display` εδώ. Το <summary> είναι `display:list-item` και το
+     τρίγωνο είναι το `::marker` του — ένα `display:flex` το ΣΒΗΝΕΙ σε Chromium και WebKit, και
+     τότε το μόνο στοιχείο του site που θέλει κλικ για να αποκαλύψει περιεχόμενο μοιάζει με
+     απλό έντονο κείμενο. Το ύψος αφής των 44 px (`30` §11.2) βγαίνει από padding + line-height. */
+  details.fold > summary{font-weight:600}
+
+  /* ── Η ΡΑΓΑ ΤΗΣ ΑΠΟΣΤΑΣΗΣ ────────────────────────────────────────────────────────────────
+     docs/design/IDENTITY.md: «κάθε αριθμός κάθεται σε γνωστή απόσταση από το νερό, και η
+     απόσταση φαίνεται». Το ΣΤΥΛ της ράγας είναι η απόσταση — συμπαγής για όργανο μέσα στο νερό,
+     διάστικτη για δορυφόρο, αραιή για μοντέλο. Ένα τολμηρό πράγμα· όλα τα υπόλοιπα ήσυχα.
+
+     ΧΡΩΜΑ: --silt #8A5A22 («φερτά ποταμών», μόνο για δείκτες απόστασης). ΜΕΤΡΗΜΕΝΟΙ ΛΟΓΟΙ
+     ΑΝΤΙΘΕΣΗΣ (WCAG 2.x relative luminance, υπολογισμένοι — όχι από μνήμη):
+       #8A5A22 έναντι --foam #EDF3F1 = **5,24:1**   (φόντο του body)
+       #8A5A22 έναντι --paper #ffffff = **5,89:1**  (φόντο της κάρτας)
+     Και τα δύο πάνω από το 3:1 του WCAG 1.4.11 για μη-κειμενικό περιεχόμενο — και πάνω από το
+     4,5:1, ώστε να αντέχει ακόμη κι αν αύριο πάρει κείμενο.
+
+     ΓΙΑΤΙ ΟΧΙ ΜΟΝΟ ΧΡΩΜΑ: WCAG 1.4.1 — η διάκριση των τριών κατηγοριών δεν επιτρέπεται να
+     εξαρτάται από χρώμα. Εδώ φέρει το ΣΤΥΛ (solid/dotted/dashed), και το όνομα της κατηγορίας
+     λέγεται πάντα με λέξεις στο chip ΜΟΝΤΕΛΟ / ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ δίπλα. */
+  /* Στην κάρτα η ράγα αντικαθιστά το αριστερό περίγραμμα, δεν προστίθεται σε αυτό. */
+  .card.rail{padding-left:13px}
+  /* Υπόμνημα ράγας: δείγματα χωρίς ψηφία. Τυλίγεται στα 320 px (inline, χωρίς nowrap). */
+  .dag{color:var(--mut)}
+  .chart{margin-top:12px}
+  .chart h3{margin:0 0 2px;font-size:15px}
+</style>

@@ -1,0 +1,63 @@
+name: ci
+
+# Οι ίδιοι έλεγχοι με το CONTRIBUTING.md. Κανένα secret, κανένα deploy: τρέχει και σε fork.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Site, αριθμοί και περιοχές
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run check:numbers
+          npm run test:regions
+      - name: Έλεγχος πριν τη δημοσίευση
+        run: python tools/deploy/publish_preflight.py --site
+
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Το site, γιατί ο έλεγχος της δημοσίευσης διαβάζει τις χτισμένες σελίδες
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - run: pip install --quiet -r tools/requirements.txt
+      - run: python tools/run_guards.py

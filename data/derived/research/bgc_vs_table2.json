@@ -1,0 +1,240 @@
+{
+ "script": "tools/analysis/bgc_vs_table2.py",
+ "command": "tools/copernicus/.venv/bin/python tools/analysis/bgc_vs_table2.py",
+ "inputs": {
+  "data/curated/diversity2019_table2.csv": "f5a00d8ce186c0a1ad813d69252a2f4847e16aa59b1594a7a981a0d4ad30b150",
+  "data/external/copernicus/chlorophyll-backfill/chlorophyll-backfill.csv": "2c3edd344192d0c120d65e825be362d799ec72f25392ec9d8d1208ac427784b9",
+  "data/external/copernicus/nutrients-backfill/nutrients-backfill.csv": "2cc94bbcfd1e10b345078a44ce40b473be6d4d7c823efade97eb2b78a0de2ebc",
+  "data/external/copernicus/oxygen-backfill/oxygen-backfill.csv": "65f111a9f6b430ddb60de78470151f6b30c819622dd68704536cde9dda47a81d"
+ },
+ "grid": {
+  "n_wet_cells": 37,
+  "northernmost_lat": 40.479168
+ },
+ "stations": {
+  "AR": {
+   "station_lat": 40.5747,
+   "station_lon": 22.9439,
+   "cell_lat": 40.479168,
+   "cell_lon": 22.791666,
+   "km": 16.696815752311988
+  },
+  "HB": {
+   "station_lat": 40.6319,
+   "station_lon": 22.9358,
+   "cell_lat": 40.479168,
+   "cell_lon": 22.791666,
+   "km": 20.912773247919496
+  },
+  "MH": {
+   "station_lat": 40.5992,
+   "station_lon": 22.9481,
+   "cell_lat": 40.479168,
+   "cell_lon": 22.791666,
+   "km": 18.798161382246864
+  },
+  "WT": {
+   "station_lat": 40.6261,
+   "station_lon": 22.9475,
+   "cell_lat": 40.479168,
+   "cell_lon": 22.791666,
+   "km": 20.997256679979195
+  }
+ },
+ "same_day_and_sensitivity": [
+  {
+   "variable": "chlorophyll-a",
+   "tol_days": 0,
+   "primary": true,
+   "n": 83,
+   "unit": "µg/L ≡ mg/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": -0.8661629500000001,
+   "mae": 1.8133216813253012,
+   "r_log": 0.06986439677849689,
+   "rho_spearman": 0.08076688101285875,
+   "median_ratio_model_over_obs": 0.5702804
+  },
+  {
+   "variable": "chlorophyll-a",
+   "tol_days": 1,
+   "primary": false,
+   "n": 83,
+   "unit": "µg/L ≡ mg/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": -0.890868433333333,
+   "mae": 1.8142468370682734,
+   "r_log": 0.06798869625635319,
+   "rho_spearman": 0.09705573511219479,
+   "median_ratio_model_over_obs": 0.622110488888889
+  },
+  {
+   "variable": "chlorophyll-a",
+   "tol_days": 3,
+   "primary": false,
+   "n": 83,
+   "unit": "µg/L ≡ mg/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": -0.9451363385714284,
+   "mae": 1.8411241337177284,
+   "r_log": 0.05113501242830251,
+   "rho_spearman": 0.06432049447542466,
+   "median_ratio_model_over_obs": 0.5895431247619047
+  },
+  {
+   "variable": "NO3",
+   "tol_days": 0,
+   "primary": true,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "NO₃ = (NO₃+NO₂) − NO₂ από τον Table 2",
+   "bias_median": -1.2788328249999998,
+   "mae": 2.226911110304878,
+   "r_log": 0.0016715108381218102,
+   "rho_spearman": 0.0006425616404788999,
+   "median_ratio_model_over_obs": 0.272055458937198
+  },
+  {
+   "variable": "NO3",
+   "tol_days": 1,
+   "primary": false,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "NO₃ = (NO₃+NO₂) − NO₂ από τον Table 2",
+   "bias_median": -1.2243394441666666,
+   "mae": 2.2087906204146344,
+   "r_log": 0.0003873622935498349,
+   "rho_spearman": 0.02936179970730702,
+   "median_ratio_model_over_obs": 0.29673267954911436
+  },
+  {
+   "variable": "NO3",
+   "tol_days": 3,
+   "primary": false,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "NO₃ = (NO₃+NO₂) − NO₂ από τον Table 2",
+   "bias_median": -1.235332346785714,
+   "mae": 2.165459273348432,
+   "r_log": 0.008397180257479016,
+   "rho_spearman": 0.034404274953777035,
+   "median_ratio_model_over_obs": 0.33748162939958587
+  },
+  {
+   "variable": "NH4",
+   "tol_days": 0,
+   "primary": true,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": -3.438215555,
+   "mae": 6.476621055097561,
+   "r_log": -0.028872021783548838,
+   "rho_spearman": -0.08354844018952581,
+   "median_ratio_model_over_obs": 0.05930901785714286
+  },
+  {
+   "variable": "NH4",
+   "tol_days": 1,
+   "primary": false,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": -3.4423693061666665,
+   "mae": 6.4698359685284546,
+   "r_log": -0.027915687258705635,
+   "rho_spearman": -0.09508175155766867,
+   "median_ratio_model_over_obs": 0.06103502564102564
+  },
+  {
+   "variable": "NH4",
+   "tol_days": 3,
+   "primary": false,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": -3.446847444714286,
+   "mae": 6.450366152160279,
+   "r_log": -0.026999988223618928,
+   "rho_spearman": -0.08217620484260796,
+   "median_ratio_model_over_obs": 0.06474230886970174
+  },
+  {
+   "variable": "PO4",
+   "tol_days": 0,
+   "primary": true,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": 0.14795998000000002,
+   "mae": 0.4387005363414634,
+   "r_log": 0.22264419692121398,
+   "rho_spearman": 0.21731549840952424,
+   "median_ratio_model_over_obs": 1.803970034482759
+  },
+  {
+   "variable": "PO4",
+   "tol_days": 1,
+   "primary": false,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": 0.15675707333333333,
+   "mae": 0.4383409483739837,
+   "r_log": 0.22581804674981096,
+   "rho_spearman": 0.22085705724031754,
+   "median_ratio_model_over_obs": 1.876501471264368
+  },
+  {
+   "variable": "PO4",
+   "tol_days": 3,
+   "primary": false,
+   "n": 82,
+   "unit": "µmol/L ≡ mmol/m³",
+   "semantics": "ίδιος ορισμός",
+   "bias_median": 0.1528702428571429,
+   "mae": 0.4426926235714285,
+   "r_log": 0.21208348851888917,
+   "rho_spearman": 0.20843435857230413,
+   "median_ratio_model_over_obs": 1.9996004630541873
+  }
+ ],
+ "seasonal_dependence": [
+  {
+   "variable": "chlorophyll-a",
+   "tol_days": 3,
+   "harmonics": 1,
+   "n": 83,
+   "r_log_raw": 0.05113501242830251,
+   "r_log_deseasonalised": -0.055687595073193485
+  },
+  {
+   "variable": "NO3",
+   "tol_days": 3,
+   "harmonics": 1,
+   "n": 82,
+   "r_log_raw": 0.008397180257479016,
+   "r_log_deseasonalised": -0.07761537229950391
+  },
+  {
+   "variable": "NH4",
+   "tol_days": 3,
+   "harmonics": 1,
+   "n": 82,
+   "r_log_raw": -0.026999988223618928,
+   "r_log_deseasonalised": -0.13145385651715402
+  },
+  {
+   "variable": "PO4",
+   "tol_days": 3,
+   "harmonics": 1,
+   "n": 82,
+   "r_log_raw": 0.21208348851888917,
+   "r_log_deseasonalised": 0.06884936365268937
+  }
+ ],
+ "notes": {
+  "seasonal_dependence_tolerance": "Το αποεποχικοποιημένο r υπολογίζεται σε ±3 ημέρες (όπως τυπώνεται), ΟΧΙ στο ίδιο σύνολο ζευγών με τον πρωτεύοντα κανόνα ±0.",
+  "model_surface_depth_m": "1,018 — σταθερά του docstring (μοναδικό επίπεδο του backfill), δεν μετριέται εδώ."
+ }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Thermaikos Sentinel">
+<title>Thermaikos Sentinel</title>
+<clipPath id="b"><path d="M32 2a30 30 0 0 1 30 30c0 13-12 23-23.4 29.2a9 9 0 0 1-9.2 0C18 55 2 45 2 32A30 30 0 0 1 32 2Z"/></clipPath>
+<g clip-path="url(#b)">
+<rect width="64" height="64" fill="#12798A"/>
+<path d="M0 36c8-6 15-6 22 0s14 6 22 0 15-6 22 0v30H0Z" fill="#0C3D4C"/>
+<path d="M0 36c8-6 15-6 22 0s14 6 22 0 15-6 22 0" fill="none" stroke="#EDF3F1" stroke-width="4"/>
+<circle cx="32" cy="22" r="6.5" fill="#06222B"/>
+<path d="M14 20a20 20 0 0 1 36 0" fill="none" stroke="#EDF3F1" stroke-width="3.4" stroke-linecap="round"/>
+</g>
+</svg>

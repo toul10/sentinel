@@ -1,0 +1,9 @@
+# Ξεχωριστό venv για το Sentinel-2 (live-data Phase 4, 2026-09-14): το rasterio φέρνει δικό του GDAL
+# (~145 MB) και δεν μπαίνει στο κοινό `tools/copernicus/.venv`.
+#   python3 -m venv tools/sentinel2/.venv
+#   tools/sentinel2/.venv/bin/python3 -m pip install -r tools/sentinel2/requirements.txt
+rasterio==1.5.1
+numpy>=2.4
+pillow>=12.2
+requests>=2.34
+shapely>=2.1

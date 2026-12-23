@@ -1,0 +1,679 @@
+---
+/**
+ * Ο ΣΤΑΘΜΟΣ PM10 ΤΟΥ ΟΛΘ — ημέρες πάνω από 50 µg/m³ ανά έτος, και η δοκιμή «σκόνη → θάλασσα» (docs/24 §2.10, §2.15).
+ * Από την παλιά σελίδα `/air` (Φάση 3, D-63): τα κείμενα των πτυσσόμενων μετακόμισαν ΑΥΤΟΥΣΙΑ, άλλαξε μόνο τι φαίνεται πριν από κλικ.
+ *
+ * ΤΡΕΙΣ ΕΠΙΦΥΛΑΞΕΙΣ ΠΟΥ ΔΕΝ ΑΦΑΙΡΟΥΝΤΑΙ ΠΟΤΕ (docs/24 §2.10, N15), και γι' αυτό είναι ορατές πάνω από το γράφημα: (1) αέρας, όχι
+ * νερό· (2) ιδιόκτητος σταθμός, όχι σημείο του εθνικού δικτύου, άρα καμία σύγκριση με κατώφλι οδηγίας και καμία χρήση της λέξης
+ * «όριο»· (3) reference method μόνο τα πρώτα έτη, και οι ημέρες σκόνης χωριστά.
+ *
+ * Η ΘΑΛΑΣΣΙΑ ΣΥΝΔΕΣΗ (§2.15, FINDINGS_a6 Ε8/Ε9) λέγεται ως καθαρό αρνητικό, χωρίς μέγεθος επίδρασης, χωρίς p, χωρίς γράφημα.
+ */
+import { label, to } from '../lib/nav';
+import { num } from '../lib/format';
+import * as air from '../lib/reference/air';
+import * as olth from '../lib/reference/olth';
+// Τι χλωροφύλλη υπάρχει και πού — ΜΙΑ πρόταση για όλο το site (semantics.test.ts §7).
+import * as chl from '../lib/reference/chl';
+import { frame, text, at, scale, thin } from '../lib/charts/frame';
+import Badge from './Badge.astro';
+import { valueText } from '../lib/badge';
+// Μόνο για το `days_expected` του a6_coverage.csv (μερικό έτος) — το `air.ts` δεν το εκθέτει.
+import { readPattern, reqNum } from '../lib/reference/patternsCsv';
+
+const int = (n: number) => new Intl.NumberFormat('el-GR').format(Math.round(n));
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Τα ονόματα οργάνων όπως τα δίνει το CSV — μεταφράζεται μόνο η λέξη «βαρυμετρική». */
+const eraEl = (e: string) => e
+  .replace('gravimetric', 'βαρυμετρική (reference)')
+  .replace('grimmEDM280', 'GRIMM EDM 280 (οπτικό)')
+  .replace('grimm180', 'GRIMM 180+ (οπτικό)')
+  .replace('mixed2020', 'DustTrak / VEREWA (Μάι–Ιούν 2020)');
+
+// Όλα τα έτη του διαστήματος, ΜΑΖΙ με όσα λείπουν — ένα κενό έτος δεν κρύβεται.
+const slots: { year: number; row: (typeof air.years)[number] | null }[] =
+  Array.from({ length: air.span.last - air.span.first + 1 }, (_, i) => air.span.first + i)
+    .map((year) => ({ year, row: air.years.find((y) => y.year === year) ?? null }));
+
+/**
+ * ΜΕΡΙΚΟ ΕΤΟΣ (claims 55/56). Το `capture_pct` του 2024 είναι 164/182: παρονομαστής το εξάμηνο της
+ * πηγής, όχι το έτος. Χωρίς το παράθυρο δίπλα, το ποσοστό διαβάζεται καλύτερο από έτος με περισσότερες
+ * ημέρες. Το παράθυρο βγαίνει από το `days_expected` του `a6_coverage.csv`: αν κλείνει ακριβώς σε
+ * τέλος μήνα από την 1η Ιανουαρίου λέγεται ο μήνας, αλλιώς το πλήθος ημερών.
+ *
+ * ΜΕΤΑΚΟΜΙΣΕ ΠΑΝΩ ΑΠΟ ΤΟ `chart` (2026-09-13): το tooltip της στήλης
+ * χρειάζεται το παράθυρο, και το `chart` είναι IIFE που τρέχει αμέσως — κάτω από αυτό θα ήταν TDZ.
+ */
+const daysExpected = new Map(readPattern('a6_coverage.csv').map((r) => [reqNum(r, 'year'), reqNum(r, 'days_expected')]));
+const partial = (year: number): { label: string; expected: number } | null => {
+  const exp = daysExpected.get(year);
+  if (exp === undefined) throw new Error(`a6_coverage.csv: λείπει days_expected για το ${year}`);
+  const full = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1 ? 366 : 365;
+  if (exp >= full) return null;
+  let cum = 0;
+  for (let m = 0; m < 12 && cum < exp; m++) {
+    cum += new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+    if (cum === exp) return { label: `Ιαν–${air.MONTHS_EL[m]}`, expected: exp };
+  }
+  return { label: `${exp} ημέρες`, expected: exp };
+};
+const partialYears = air.years.flatMap((y) => {
+  const p = partial(y.year);
+  return p ? [{ year: y.year, ...p }] : [];
+});
+/**
+ * ΤΟ ΕΤΟΣ ΜΑΖΙ ΜΕ ΤΟ ΠΑΡΑΘΥΡΟ ΤΟΥ (2026-09-13): «Ιαν–Ιούν 2024», σκέτο «2024»
+ * μόνο για πλήρες έτος. Κάθε στατιστικό μερικού έτους (κάλυψη, υπερβάσεις, SERVICE, n) κουβαλά το
+ * παράθυρο ΜΕΣΑ στο ίδιο στοιχείο — αλλιώς διαβάζεται ως ολόκληρο έτος (semantics.test.ts §8).
+ */
+const yearScope = (year: number): string => {
+  const p = partial(year);
+  if (!p) return String(year);
+  return p.label.startsWith('Ιαν–') ? `${p.label} ${year}` : `${year}, ${p.label}`;
+};
+/* owner 2026-09-13 final audit: και η ΥΠΟΔΙΑΙΡΕΣΗ του άξονα κάτω από στήλη μερικού έτους σημαίνεται («2024*»),
+   με το παράθυρο στο υπόμνημα — ένα σκέτο «2024» κάτω από στήλη Ιαν–Ιούν διαβάζεται ως ολόκληρο έτος. */
+/* Μόνο για έτη με γραμμή στην πηγή: έτος χωρίς δεδομένα (π.χ. «δεν υπάρχει στην πηγή») δεν έχει παράθυρο. */
+const tickLabel = (year: number, hasRow: boolean): string => (hasRow && partial(year) ? `${year}*` : String(year));
+const partialScopes = air.years.filter((y) => partial(y.year)).map((y) => yearScope(y.year));
+
+const chart = (() => {
+  // Γεωμετρία σε μονάδες του παλιού viewBox· γράφεται σε ποσοστά του κουτιού σχεδίασης (lib/charts/frame).
+  const W = 1040, H = 300, L = 44, R = 14, T = 14, B = 46;
+  const pw = W - L - R, ph = H - T - B;
+  const S = scale(L, T, pw, ph);
+  const hi = Math.max(...air.years.map((y) => y.exceedances));
+  const top = Math.ceil(hi / 20) * 20;
+  const x = (i: number) => L + (i + 0.5) * (pw / slots.length);
+  const y = (v: number) => T + ph - (v / top) * ph;
+  const bw = (pw / slots.length) * 0.52;
+  const ticks = Array.from({ length: top / 20 + 1 }, (_, i) => i * 20);
+
+  const grid = ticks.map((t) =>
+    `<line x1="0" x2="100%" y1="${S.Y(y(t))}" y2="${S.Y(y(t))}" stroke="#C6D9D5" stroke-width="0.8"/>` +
+    text('0', S.Y(y(t)), String(t), { anchor: 'end', dx: -6, dy: '.35em' }),
+  ).join('');
+
+  const bars = slots.map((s, i) => {
+    if (!s.row) {
+      // Άγκυρα στη βάση της στήλης, περιστροφή −90°: η φράση ΑΝΕΒΑΙΝΕΙ από τον άξονα. (Ήταν
+      // `text-anchor="middle"` γύρω από το y(0) − 6, δηλαδή η μισή φράση κατέβαινε πάνω στο έτος.)
+      return at(S.X(x(i)), S.Y(y(0)), text('0', '0', 'δεν υπάρχει στην πηγή', { dx: 6, dy: '.35em', extra: 'transform="rotate(-90)"' }));
+    }
+    const r = s.row;
+    // Μη συγκρίσιμο έτος: ΞΕΘΩΡΙΑΣΜΕΝΟ (opacity), ποτέ άλλο χρώμα — χρώμα δίπλα σε τιμή διαβάζεται ως κρίση.
+    const o = r.comparable ? 1 : 0.38;
+    const base = r.minusDust ?? r.exceedances;
+    // 2026-09-13 (owner production closure — άρση του κλειδώματος κειμένου γραφήματος ΜΟΝΟ γι' αυτό): το
+    // tooltip μερικού έτους αρχίζει «Ιαν–Ιούν 2024:», ώστε η «κάλυψη 90,1 %» να μη διαβάζεται ως έτος.
+    const tip = `${yearScope(r.year)}: ${r.exceedances} ημέρες > ${air.THRESHOLD} µg/m³ · ${
+      r.dustAvailable ? `${r.dustDays} συμβατές με μεταφορά σκόνης, ${r.minusDust} χωρίς αυτές` : 'ο ανιχνευτής σκόνης δεν ορίζεται'
+    } · κάλυψη ${num(r.capturePct, 1)} % · ${eraEl(r.eras)}${r.comparable ? '' : ' · μη συγκρίσιμο έτος'}`;
+    // Όπου ο ανιχνευτής ΔΕΝ ορίζεται, η στήλη δεν χωρίζεται: μία στήλη με διακεκομμένο περίγραμμα
+    // και «?». Μια συμπαγής στήλη θα διαβαζόταν «καμία από αυτές δεν είναι σκόνη» — που δεν το ξέρουμε.
+    const col = (top: number, bottom: number) =>
+      `x="${S.X(x(i) - bw / 2)}" y="${S.Y(top)}" width="${S.W(bw)}" height="${S.H(bottom - top)}"`;
+    if (!r.dustAvailable) {
+      return `<g><title>${esc(tip)}</title>` +
+        `<rect ${col(y(r.exceedances), y(0))} ` +
+        `fill="#137F8E" fill-opacity="${0.4 * o}" stroke="#137F8E" stroke-opacity="${0.7 * o}" stroke-width="1" stroke-dasharray="3 2"/>` +
+        // owner 2026-09-13 final audit (WCAG 1.4.3): το κείμενο ΔΕΝ ξεθωριάζει — μόνο η στήλη. Το «?» σε opacity έδινε 1,74:1.
+        text(S.X(x(i)), S.Y(y(r.exceedances)), '?', { anchor: 'middle', dy: -5 }) + '</g>';
+    }
+    const solid = `<rect ${col(y(base), y(0))} fill="#137F8E" fill-opacity="${0.8 * o}"/>`;
+    const dust = r.dustDays
+      ? `<rect ${col(y(r.exceedances), y(base))} fill="#137F8E" fill-opacity="${0.26 * o}" stroke="#137F8E" stroke-opacity="${0.5 * o}" stroke-width="0.6"/>`
+      : '';
+    return `<g><title>${esc(tip)}</title>${solid}${dust}</g>`;
+  }).join('');
+
+  // Αραίωση στα στενά: τα έτη ανά δύο· η λέξη «συγκρίσιμο» ΟΛΗ ή ΚΑΘΟΛΟΥ — μια λέξη που λείπει από
+  // ένα μόνο έτος θα διαβαζόταν «αυτό δεν συγκρίνεται». Η σύγκριση μένει στο ξεθώριασμα της στήλης.
+  const at01 = (i: number) => (x(i) - L) / pw;
+  const yearCls = thin(slots.map((s, i) => ({ at: at01(i), label: tickLabel(s.year, !!s.row) })), L + R);
+  const cmpIdx = slots.flatMap((s, i) => (s.row?.comparable ? [i] : []));
+  const cmpCls = thin(cmpIdx.map((i) => ({ at: at01(i), label: 'συγκρίσιμο' })), L + R, { together: true });
+  const labels = slots.map((s, i) =>
+    // owner 2026-09-13 final audit (WCAG 1.4.3): το έτος δεν ξεθωριάζει (ήταν 2,54:1)· η μη συγκρισιμότητα φαίνεται στη στήλη.
+    text(S.X(x(i)), '100%', tickLabel(s.year, !!s.row), { anchor: 'middle', dy: 20, cls: yearCls[i] || undefined }) +
+    (s.row?.comparable ? text(S.X(x(i)), '100%', 'συγκρίσιμο', { anchor: 'middle', dy: 34, cls: cmpCls[cmpIdx.indexOf(i)] || undefined }) : ''),
+  ).join('');
+
+  const title = `ΜΕΤΡΗΣΗ (${air.STATION.operator}, αέρας) — ημέρες ανά έτος με ημερήσιο μέσο PM10 πάνω από ${air.THRESHOLD} µg/m³ στον σταθμό του ΟΛΘ στην Πύλη 10Α. Το σκούρο τμήμα κάθε στήλης είναι οι ημέρες χωρίς όσες είναι συμβατές με μεταφορά σκόνης· το ανοιχτό τμήμα είναι αυτές. Τα έτη που δεν συγκρίνονται είναι ξεθωριασμένα.`;
+  return frame({
+    titleId: 'pm-t', title, describedBy: 'pm-txt pm-tbl',
+    gutter: { l: L, r: R, t: T, b: B }, height: ph,
+    body: grid + bars
+      + `<line x1="0" x2="100%" y1="${S.Y(y(0))}" y2="${S.Y(y(0))}" stroke="#C6D9D5" stroke-width="1"/>`
+      + labels,
+  });
+})();
+
+const cmp = air.comparableYears;
+const cmpDust = cmp.filter((y) => y.dustAvailable);
+
+/** «60–140», ή σκέτο «68» όταν τα άκρα συμπίπτουν. */
+const range = (xs: number[]) => {
+  const lo = Math.min(...xs), hi = Math.max(...xs);
+  return lo === hi ? String(lo) : `${lo}–${hi}`;
+};
+/** Συνεχόμενα έτη ως «2016–2018», αλλιώς λίστα: ένα κενό έτος δεν κρύβεται μέσα σε παύλα. */
+const yrs = (ys: number[]) => {
+  const s = [...ys].sort((a, b) => a - b);
+  const contiguous = s.every((y, i) => i === 0 || y === s[i - 1] + 1);
+  return s.length > 1 && contiguous ? `${s[0]}–${s[s.length - 1]}` : s.join(', ');
+};
+
+/**
+ * CLAIM-AUDIT 54 (2026-09-13): τα «συγκρίσιμα» έτη είναι ΔΥΟ ΕΠΟΧΕΣ ΟΡΓΑΝΟΥ — βαρυμετρική και
+ * οπτικό GRIMM — χωρίς δήλωση ισοδυναμίας. Το ενιαίο εύρος της κάρτας τις ανακάτευε, ενώ η ίδια
+ * σελίδα λέει ότι οπτικό PM10 δεν συγκρίνεται με βαρυμετρικό. Ομαδοποιούνται ανά `eras` του CSV.
+ */
+const eraGroups = [...new Set(cmp.map((y) => y.eras))].map((era) => {
+  const ys = cmp.filter((y) => y.eras === era);
+  const dust = ys.filter((y) => y.dustAvailable);
+  return {
+    era,
+    years: ys.map((y) => y.year),
+    exceed: range(ys.map((y) => y.exceedances)),
+    dustYears: dust.map((y) => y.year),
+    minusDust: dust.length ? range(dust.map((y) => y.minusDust!)) : null,
+  };
+});
+const [era0, ...eraRest] = eraGroups;
+
+/** Βαρυμετρική (reference): ΟΛΑ τα έτη της, και χωριστά όσα είναι και συγκρίσιμα (claim 16). */
+const refAll = air.years.filter((y) => y.referenceMethod).map((y) => y.year);
+const refYears = air.years.filter((y) => y.referenceMethod && y.comparable).map((y) => y.year);
+const firstNonRef = Math.min(...air.years.filter((y) => !y.referenceMethod).map((y) => y.year));
+
+/**
+ * Γιατί ένα έτος δεν συγκρίνεται — ο κανόνας του `a6_air.py`: ομοιογενής μέθοδος ΚΑΙ πλήρες έτος με
+ * κάλυψη ≥ 90 %. Αν ο λόγος που βγαίνει εδώ διαφωνεί με τη στήλη `comparable`, το build σπάει.
+ */
+const whyNot = (r: (typeof air.years)[number]): string => {
+  const out: string[] = [];
+  if (partial(r.year)) out.push('μερικό έτος');
+  else if (r.capturePct < 90) out.push('κάλυψη < 90 %');
+  if (!r.methodHomogeneous) out.push('μεικτή μέθοδος');
+  if (r.comparable === out.length > 0) {
+    throw new Error(`a6: το ${r.year} έχει comparable=${r.comparable} αλλά λόγους «${out.join(', ')}»`);
+  }
+  return out.join(', ');
+};
+air.years.forEach(whyNot);
+
+/**
+ * Η στήλη SERVICE με τον κανόνα μηδέν/κενό (claim 143, `badge.ts` `valueText`). «0» ΜΟΝΟ όπου οι
+ * εκθέσεις του έτους χρησιμοποιούν τη σήμανση (εποχές GRIMM / DustTrak)· στις βαρυμετρικές εκθέσεις
+ * η σήμανση δεν τεκμηριώνεται, άρα η απουσία της δεν είναι μηδέν — «—» με λόγο.
+ */
+const serviceCell = (r: (typeof air.years)[number]) =>
+  r.serviceDays > 0
+    ? valueText({ value: r.serviceDays })
+    : /grimm|mixed/i.test(r.eras)
+      ? valueText({ value: 0, complete: true, scope: 'καμία ημέρα σημασμένη SERVICE, σε εκθέσεις που χρησιμοποιούν τη σήμανση' })
+      : valueText({ dash: true, reason: 'οι βαρυμετρικές εκθέσεις δεν τεκμηριώνουν σήμανση SERVICE, άρα η απουσία της δεν είναι μηδέν — δείτε την κάλυψη' });
+
+const dustPeak = air.dustPeakMonths;
+/** Τα δύο ελάχιστα ΥΠΟΛΟΓΙΖΟΝΤΑΙ (claim 149) — ήταν καρφωμένα στον Δεκέμβριο και τον Ιανουάριο. */
+const dustLow = air.dust.byMonth
+  .map((n, i) => ({ month: i + 1, n }))
+  .sort((a, b) => a.n - b.n || a.month - b.month)
+  .slice(0, 2);
+
+/**
+ * Ο διπλότυπος μήνας (claim 144). Τα 62 `suspect_days_excluded` είναι ΔΥΟ μήνες, Μάρτιος και Μάιος
+ * 2014 (31 + 31, `flag = duplicate_month_pair` στο `air_pm_measurements.csv`), χωρίς να ξέρουμε ποιος
+ * είναι ο αυθεντικός. Οι μήνες δεν υπάρχουν στα patterns CSV — γι' αυτό ο φύλακας: αν αλλάξει το
+ * έτος, η πρόταση ξαναγράφεται αντί να μείνει λάθος.
+ */
+const dupYears = air.years.filter((y) => y.suspectDaysExcluded > 0).map((y) => y.year);
+if (dupYears.join() !== '2014') {
+  throw new Error(`a6_coverage.csv: suspect_days_excluded στα «${dupYears.join(', ')}» — ξαναγράψε την πρόταση του διπλότυπου μήνα`);
+}
+
+/** Η περίοδος των δειγματοληψιών νερού, από το `observations.csv` — όχι «10 χρόνια» με το χέρι. */
+const derivedPm25 = air.pm25Derived.map((p) => p.year);
+const AIR_DETAIL = `${air.STATION.operator}, αέρας`;
+const lastWord = partialScopes.length > 0 ? `, το ${partialYears.map((p) => p.year).join(', ')} μόνο ${partialYears.map((p) => p.label).join(', ')}` : '';
+---
+<section class="sec" aria-labelledby="years">
+  <div class="wrap">
+    <h2 id="years">Σωματίδια PM10 στο λιμάνι: ημέρες πάνω από {air.THRESHOLD} µg/m³</h2>
+    <p>
+      Ημερήσιες τιμές του {air.STATION.operator} στην «{air.STATION.label}», {air.span.first}–{air.span.last}{lastWord}. Είναι <b>αέρας, όχι νερό</b>. Ο σταθμός είναι
+      ιδιόκτητος και εκτός εθνικού δικτύου, άρα <b>δεν δείχνει συμμόρφωση</b>. Τα όργανα άλλαξαν, άρα <b>δεν δίνουμε τάση</b>.
+      {' '}<Badge kind="source" value="in_situ" thirdParty detail={AIR_DETAIL} />
+    </p>
+    <div class="chart" tabindex="0">
+    {/* Claim 140: η άδεια λέγεται στο ίδιο το γράφημα/πίνακα, όχι μόνο στο κλειστό fold της προέλευσης. */}
+    <div class="r">ημερήσιος μέσος PM10 · χωρίς φιλτράρισμα σημαιών (ο εναλλακτικός ορισμός δίνει τους ίδιους αριθμούς — βλ. παρακάτω) · πηγή {air.STATION.operator}, άδεια CC BY-SA 4.0</div>
+    <Fragment set:html={chart} />
+    <p class="legend">
+      <span class="sw solid"></span> ημέρες χωρίς όσες είναι συμβατές με μεταφορά σκόνης
+      &ensp;<span class="sw light"></span> ημέρες συμβατές με μεταφορά σκόνης
+      &ensp;<span class="sw faded"></span> έτος που <b>δεν συγκρίνεται</b> (μερικό έτος, κάλυψη &lt; 90 % ή μεικτή μέθοδος)
+      &ensp;<span class="sw dash"></span> <b>?</b> ο ανιχνευτής σκόνης δεν ορίζεται για το έτος — η στήλη δεν χωρίζεται
+      {partialScopes.length > 0 && <>&ensp;<b>*</b> μερικό έτος: μόνο {partialScopes.join(', ')}</>}
+    </p>
+    {/* ΠΡΟΣΟΧΗ: το «(κείμενο)» στο τέλος αυτού του summary ΕΙΝΑΙ σημασιολογικό — έτσι το
+        `check_numbers.mjs` αναγνωρίζει το κείμενο-ισοδύναμο του γραφήματος. Μένει ως έχει,
+        και ΔΕΝ φωλιάζεται μέσα σε άλλο <details>. */}
+    <details id="pm-tbl" class="fold">
+      <summary>Το ίδιο σε λέξεις, και ο πίνακας όλων των ετών (κείμενο)</summary>
+    <p id="pm-txt" class="say">
+      Το ίδιο σε λέξεις: στα <b>{cmp.length} συγκρίσιμα έτη</b> ({cmp.map((y) => y.year).join(', ')} —
+      πλήρες ημερολογιακό έτος, κάλυψη ≥ 90 %, μία μέθοδος) οι
+      ημέρες με PM10 πάνω από {air.THRESHOLD} µg/m³ είναι <b>{cmp.map((y) => `${y.year}: ${y.exceedances}`).join(' · ')}</b>.
+      {eraRest.length > 0 && <>Είναι όμως {eraGroups.length} εποχές οργάνου ({eraGroups.map((g) => `${eraEl(g.era)} ${yrs(g.years)}`).join(' · ')}), που <b>δεν συγκρίνονται μεταξύ τους</b>.</>}
+      Αφαιρώντας τις ημέρες που είναι συμβατές με μεταφορά σκόνης, εκεί όπου ο ανιχνευτής ορίζεται:
+      <b>{cmpDust.map((y) => `${y.year}: ${y.minusDust}`).join(' · ')}</b>. Τα υπόλοιπα έτη είναι
+      ξεθωριασμένα επειδή <b>ο αριθμός εξαρτάται από το πόσες ημέρες μετρήθηκαν</b> και από το ποιο
+      όργανο μετρούσε — δεν συγκρίνονται, και δεν τα συγκρίνουμε.
+    </p>
+      <div class="tw" tabindex="0" role="region" aria-labelledby="cap-pm-years">
+        <table class="mon">
+          <caption id="cap-pm-years" class="sr-only">Ο πίνακας όλων των ετών του σταθμού: ημέρες με τιμή, κάλυψη, ημέρες πάνω από το κατώφλι και πόσες από αυτές είναι σκόνη, μέσος, εκατοστημόριο, μέγιστο, όργανο, ημέρες SERVICE, συγκρισιμότητα — ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ · {air.STATION.operator} · αέρας · άδεια CC BY-SA 4.0</caption>
+          <thead>
+            <tr>
+              <th>Έτος</th><th class="num">ημέρες με τιμή</th><th class="num">κάλυψη</th>
+              <th class="num">&gt; {air.THRESHOLD} µg/m³</th><th class="num">εκ των οποίων σκόνη</th>
+              <th class="num">μείον σκόνη</th><th class="num">μέσος</th><th class="num">p95</th><th class="num">max</th>
+              <th>όργανο</th><th class="num">SERVICE</th><th>συγκρίσιμο</th>
+            </tr>
+          </thead>
+          <tbody>
+            {slots.map((s) => {
+              if (!s.row) {
+                return <tr class="dim"><td>{s.year}</td><td colspan="11" class="nd">δεν υπάρχει στην πηγή — ούτε xlsx ούτε PDF</td></tr>;
+              }
+              const r = s.row;
+              const p = partial(r.year);
+              const svc = serviceCell(r);
+              return (
+                <tr class:list={[{ dim: !r.comparable }]}>
+                  <td>{yearScope(r.year)}</td>
+                  <td class="num">{r.daysWithValue}</td>
+                  {/* Claim 55: σε μερικό έτος ο παρονομαστής λέγεται — «90,1 %» σκέτο διαβαζόταν ως έτος.
+                      2026-09-13 (owner production closure): και το ΕΤΟΣ μέσα στο κελί («του Ιαν–Ιούν 2024»). */}
+                  <td class="num">{num(r.capturePct, 1)} %{p && <span class="nd"> του {yearScope(r.year)} ({r.daysWithValue}/{p.expected})</span>}</td>
+                  <td class="num"><b>{r.exceedances}</b>{p && <span class="nd"> (μόνο {yearScope(r.year)})</span>}</td>
+                  <td class="num">{r.dustAvailable ? r.dustDays : <span class="nd">δεν ορίζεται</span>}</td>
+                  <td class="num">{r.dustAvailable ? <b>{r.minusDust}</b> : <span class="nd">—</span>}</td>
+                  <td class="num">{num(r.pm10Mean, 1)}</td>
+                  <td class="num">{num(r.pm10P95, 1)}</td>
+                  <td class="num">{num(r.pm10Max, 1)}</td>
+                  <td class="meth">{eraEl(r.eras)}</td>
+                  <td class="num">{svc.reason ? <><span aria-hidden="true">{svc.text}</span><span class="sr-only">{svc.reason}</span></> : svc.text}</td>
+                  <td>{r.comparable ? 'ναι' : `όχι — ${whyNot(r)}`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="check">
+        <b>SERVICE:</b> αριθμός = ημέρες με όργανο εκτός λειτουργίας· «0» = καμία τέτοια ημέρα, σε έτος
+        όπου οι εκθέσεις χρησιμοποιούν τη σήμανση· «—» = οι βαρυμετρικές εκθέσεις δεν τεκμηριώνουν τη
+        σήμανση, άρα η απουσία της <b>δεν είναι μηδέν</b> — δείτε την κάλυψη.
+      </p>
+    </details>
+    </div>
+      <details class="fold">
+        <summary>Ο σταθμός: ιδιόκτητος, εκτός εθνικού δικτύου, και με ποιο όργανο κάθε έτος</summary>
+        <div class="in">
+  <blockquote class="guard">
+    <b>Τρία πράγματα, πριν από κάθε αριθμό αυτής της σελίδας.</b>
+    <ol>
+      <li>
+        <b>Είναι αέρας, όχι νερό.</b> Καμία θαλάσσια σύνδεση δεν τεκμηριώθηκε — τη δοκιμάσαμε και
+        δεν βγήκε (δείτε παρακάτω). Τίποτα εδώ δεν μπαίνει σε δείκτη του κόλπου, σε alert ή σε
+        οτιδήποτε αφορά το νερό.
+      </li>
+      <li>
+        <b>Είναι ιδιόκτητος σταθμός, όχι σημείο του εθνικού δικτύου.</b> Δεν έχουμε τεκμήριο ότι
+        είναι σημείο εκτίμησης με χωροθέτηση κατά την οδηγία. Άρα <b>καμία σύγκριση με κατώφλι
+        της οδηγίας</b>: κανένας αριθμός εδώ δεν είναι κατώφλι συμμόρφωσης, δεν συγκρίνεται
+        με κανένα, και <b>δεν πρέπει να διαβαστεί ως δήλωση συμμόρφωσης</b>.
+      </li>
+      <li>
+        {/* Claims 16 και 142 (2026-09-13): η βαρυμετρική μέθοδος καλύπτει ΚΑΙ τα 2014 και 2019 — απλώς
+            δεν είναι συγκρίσιμα έτη· και τα «11» είναι αρχεία PDF, όχι εκθέσεις (δύο έχουν ίδιο sha256). */}
+        <b>Βαρυμετρική (reference) μέθοδος τα έτη {yrs(refAll)}· από τα συγκρίσιμα, μόνο τα {refYears.join(', ')}.</b>{' '}
+        Από το {firstNonRef}: {eraEl('mixed2020')} και έπειτα <b>οπτικά</b> όργανα GRIMM — και σε κανένα από
+        τα έντεκα αρχεία PDF των εκθέσεων (δέκα διακριτές εκθέσεις) δεν υπάρχει <b>καμία</b> δήλωση
+        ισοδυναμίας ή συντελεστή διόρθωσης. Οπτικό PM10 δεν συγκρίνεται με βαρυμετρικό χωρίς αποδεδειγμένο συντελεστή — γι'
+        αυτό <b>δεν αναφέρεται καμία τάση</b> από το {air.span.first} στο {air.span.last}. Και οι
+        ημέρες που είναι συμβατές με <b>μεταφορά σκόνης</b> δίνονται <b>χωριστά</b>.
+      </li>
+    </ol>
+  </blockquote>
+  {/* Claim 141: «Πραγματικές μετρήσεις» χωρίς εξαίρεση ήταν ψευδές για το PM2.5 δύο ετών. */}
+  <p class="sub">
+    Μετρήσεις όπως δημοσιεύτηκαν στις ετήσιες εκθέσεις του φορέα — εκτός από το PM2.5 του{' '}
+    {derivedPm25.join(' και ')}, που είναι <b>παράγωγο</b> του PM10 (<a href="#import">βλ. παρακάτω</a>).
+  </p>
+        </div>
+      </details>
+      <details class="fold" id="dust">
+        <summary>Οι ημέρες σκόνης: πώς ξεχωρίζουν, και γιατί δίνονται χωριστά</summary>
+        <div class="in">
+  <p class="sub">
+    Μια εισβολή χονδρόκοκκης σκόνης ανεβάζει το PM10 πολύ περισσότερο από το PM2.5, άρα <b>ρίχνει τον
+    λόγο</b> των δύο· η καύση για θέρμανση κάνει το αντίθετο. Ημέρα επεισοδίου = PM10 στο ανώτερο
+    δέκατο <b>και</b> λόγος PM2.5/PM10 στο κατώτερο τέταρτο — με τα δύο κατώφλια υπολογισμένα
+    <b>μέσα σε κάθε εποχή οργάνου χωριστά</b>, αλλιώς η αλλαγή οργάνου θα περνούσε για επεισόδιο.
+  </p>
+  <div class="grid g2">
+    <div class="card">
+      {/* Ο ανιχνευτής είναι ΔΙΚΟΣ ΜΑΣ κανόνας πάνω σε μετρήσεις τρίτου → ΠΑΡΑΓΩΓΟ από ΜΕΤΡΗΣΗ (IA 74). */}
+      <div class="k">Τι βρίσκει <Badge kind="source" value="derived" from="in_situ" detail={AIR_DETAIL} /></div>
+      <p class="t">
+        <b>{air.dust.n} ημέρες</b> ({air.dust.first} → {air.dust.last}), με μέσο PM10
+        <b>{num(air.dust.pm10Mean, 1)} µg/m³</b> και μέσο λόγο PM2.5/PM10 <b>{num(air.dust.ratioMean, 3)}</b>.
+        Ανά εποχή οργάνου: {air.dust.byEra.map((e) => `${eraEl(e.era)} ${e.n}`).join(' · ')}.
+      </p>
+    </div>
+    <div class="card">
+      <div class="k">Γιατί πιστεύουμε ότι πιάνει σκόνη <Badge kind="source" value="derived" from="in_situ" detail={AIR_DETAIL} /></div>
+      {/* Claim 149 (UNSUPPORTED): «ακριβώς η εποχή μεταφοράς σκόνης» ήταν εξωτερικός ισχυρισμός χωρίς
+          παραπομπή. Λέγεται μόνο ό,τι δείχνουν τα δεδομένα· τα δύο ελάχιστα υπολογίζονται. */}
+      <p class="t">
+        Η <b>εποχικότητα</b>, και μόνο αυτή: αιχμή {dustPeak.map((d) => `${air.MONTHS_EL[d.month - 1]} ${d.n}`).join(' · ')},
+        ελάχιστα {dustLow.map((d) => `${air.MONTHS_EL[d.month - 1]} ${d.n}`).join(' και ')}. Η κατανομή
+        είναι <b>συμβατή</b> με εποχική μεταφορά σκόνης — <b>δεν την αποδεικνύει</b>. Ο ανιχνευτής είναι
+        <b>κατώφλι κατανομής, όχι χημική ταυτοποίηση</b>: δεν υπάρχει ανάλυση σύστασης σε αυτά τα δεδομένα.
+        Γι' αυτό γράφεται παντού «<b>ημέρες συμβατές με μεταφορά σκόνης</b>».
+      </p>
+    </div>
+  </div>
+  <div class="tw" tabindex="0" style="margin-top:12px" role="region" aria-labelledby="cap-dust-month">
+    <table class="mon">
+      <caption id="cap-dust-month">Ημέρες συμβατές με μεταφορά σκόνης, ανά μήνα, αθροιστικά σε όλα τα έτη του αρχείου. <Badge kind="source" value="derived" from="in_situ" detail={`${AIR_DETAIL}, άδεια CC BY-SA 4.0`} /></caption>
+      <thead><tr><th>Μήνας</th>{air.MONTHS_EL.map((mn) => <th class="num">{mn}</th>)}</tr></thead>
+      <tbody>
+        <tr>
+          <td>ημέρες επεισοδίου</td>
+          {air.dust.byMonth.map((n) => <td class="num">{n}</td>)}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+        </div>
+      </details>
+  <details class="fold">
+    <summary>Ποια αρχεία στηρίζουν το γράφημα, και γιατί ο ορισμός της υπέρβασης δεν αλλάζει μεταξύ ετών</summary>
+    <div class="in">
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>data/derived/patterns/a6_exceedances.csv</code>, στήλες
+    <code>days_pm10_gt50</code>, <code>dust_flagged_days_among_them</code>,
+    <code>exceedances_minus_dust_days</code>, <code>reference_method</code>, <code>comparable</code>,
+    <code>site</code> · <code>a6_coverage.csv</code> για κάλυψη, <code>service_days</code> και
+    ομοιογένεια μεθόδου. Εντολή: <code class="cmd">{air.VENV} tools/analysis/a6_air.py</code>
+  </p>
+  <p class="sub">
+    <b>Ο ορισμός δεν αλλάζει μεταξύ ετών, και ελέγχθηκε.</b> Οι σημαίες εγκυρότητας υπάρχουν στα παλιά
+    έτη αλλά όχι στα πρόσφατα. Αν τις εφαρμόζαμε, τα παλιά έτη θα μετριούνταν με άλλον κανόνα από τα
+    νέα — οπότε μετράμε <b>όλες τις παρούσες τιμές</b> και δίνουμε τον άλλο ορισμό σε χωριστή στήλη
+    του CSV. {air.validOnlyIdentical
+      ? <>Σε <b>κάθε</b> έτος οι δύο αριθμοί είναι <b>ταυτόσημοι</b>: καμία ημέρα σημασμένη ως άκυρη δεν ήταν ημέρα πάνω από {air.THRESHOLD} µg/m³. Η ασυμμετρία υπάρχει στα δεδομένα, αλλά δεν επηρεάζει κανέναν αριθμό εδώ.</>
+      : <>Οι δύο ορισμοί <b>διαφέρουν</b> σε τουλάχιστον ένα έτος — δείτε τη στήλη <code>exceedances_valid_only</code>.</>}
+  </p>
+    </div>
+  </details>
+  <details class="fold" id="import">
+    {/* Χωρίς ψηφίο: το «PM2.5» θα ήταν αριθμός μέσα σε κλειστό κουτί. Λέγεται με λέξεις. */}
+    <summary>Δύο ευρήματα ποιότητας: το λεπτόκοκκο κλάσμα δύο ετών, και το «SERVICE» των εκθέσεων</summary>
+    <div class="in">
+  <p class="sub">
+    Και τα δύο είναι ευρήματα <b>ποιότητας δεδομένων</b> — για το αρχείο, όχι για τον αέρα και όχι
+    για τον φορέα. Δεν διορθώνουμε τιμές κάποιου άλλου· δείχνουμε τι λέει το αρχείο και τι δεν
+    βγάζει νόημα.
+  </p>
+  <div class="grid g2">
+    <div class="card">
+      {/* Ετυμηγορία ΔΙΚΗ ΜΑΣ πάνω σε μετρήσεις τρίτου → ΠΑΡΑΓΩΓΟ από ΜΕΤΡΗΣΗ (ia_plan 02, IA 74). */}
+      <div class="k">1 · Το PM2.5 δύο ετών είναι <b>παράγωγο</b> του PM10 <Badge kind="source" value="derived" from="in_situ" detail={AIR_DETAIL} /></div>
+      <div class="tw" tabindex="0" role="region" aria-labelledby="cap-pm25">
+        <table class="mon">
+          <caption id="cap-pm25" class="sr-only">Ανά έτος: πλήθος ημερών, συσχέτιση των δύο κλασμάτων σωματιδίων, διασπορά του λόγου τους και ετυμηγορία «παράγωγο» — ΠΑΡΑΓΩΓΟ από ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ · {air.STATION.operator} · αέρας · άδεια CC BY-SA 4.0</caption>
+          <thead><tr><th>Έτος</th><th class="num">n</th><th class="num">R² ως προς PM10</th><th class="num">sd του λόγου</th><th>ετυμηγορία</th></tr></thead>
+          <tbody>
+            {air.pm25.map((p) => (
+              <tr class:list={[{ hit: p.derived }]}>
+                <td>{yearScope(p.year)}</td>
+                <td class="num">{p.n}</td>
+                <td class="num">{num(p.r2, 3)}</td>
+                <td class="num">{num(p.ratioSd, 3)}</td>
+                <td>{p.derived ? <b>παράγωγο του PM10</b> : 'ανεξάρτητη μέτρηση'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="t" style="margin-top:8px">
+        Ένα πραγματικά μετρημένο PM2.5 <b>δεν μπορεί</b> να ακολουθεί το PM10 με R²
+        {' '}{num(Math.max(...air.pm25Derived.map((p) => p.r2)), 3)} και σχεδόν σταθερό λόγο: ο λόγος
+        αλλάζει με την πηγή — η καύση τον ανεβάζει, η χονδρόκοκκη σκόνη τον ρίχνει — όπως ακριβώς
+        κάνει στα υπόλοιπα {air.pm25Independent.length} έτη. Τα δύο έτη <b>εξαιρούνται από κάθε
+        ανάλυση λόγου</b>, και γι' αυτό ο ανιχνευτής σκόνης δεν ορίζεται εκεί.
+      </p>
+    </div>
+    <div class="card">
+      <div class="k">2 · «SERVICE» σημαίνει <b>όργανο εκτός λειτουργίας</b>, όχι μηδέν <Badge kind="source" value="in_situ" thirdParty detail={AIR_DETAIL} /></div>
+      <p class="t">
+        Στις εκθέσεις, οι ημέρες που το όργανο ήταν εκτός λειτουργίας γράφονται <code>SERVICE</code>.
+        {/* Όχι «καθαρότερο»: το §5.4 απαγορεύει τη λέξη δίπλα σε τιμή, ακόμη κι όταν περιγράφει
+            τεχνούργημα του αρχείου. Ο μηχανισμός λέγεται με τα δύο μεγέθη που κουνάει. */}
+        Ένας importer που το διάβαζε ως αριθμό θα έβαζε <b>0 µg/m³</b> — και ένα μηδέν εδώ κάνει δύο
+        ζημιές μαζί: <b>κατεβάζει</b> τον ετήσιο μέσο και <b>ανεβάζει</b> την κάλυψη. Δηλαδή μια
+        ημέρα που <b>δεν μετρήθηκε</b> θα μετρούσε δύο φορές υπέρ του έτους.
+        Εδώ η τιμή μένει <b>κενή</b>, με δική της σήμανση:
+        <b> {air.serviceDaysTotal} ημέρες</b> συνολικά ({air.years.filter((y) => y.serviceDays > 0).map((y) => `${yearScope(y.year)}: ${y.serviceDays}`).join(' · ')}).
+        Οι δηλώσεις των εκθέσεων του τύπου «Διάρκεια: 23 ημέρες, (8 ημέρες service)» ελέγχονται
+        αυτόματα ανά μηνιαίο μπλοκ.
+      </p>
+      <p class="t" style="margin-top:8px;color:var(--mut)">
+        {/* Δύο είδη qc=suspect με ΔΙΑΦΟΡΕΤΙΚΗ μοίρα — δεν λέγονται πια μαζί ως «έξω από κάθε άθροισμα»
+            (audit «numbers» N-01): ο διπλότυπος μήνας εξαιρείται· οι ημέρες Valid=no μετριούνται
+            επίτηδες (ίδιος ορισμός σε όλα τα έτη), και από αυτές κρέμεται η συγκρισιμότητα του 2016. */}
+        Στην ίδια λογική, {int(air.suspectDaysExcludedTotal)} ημέρες φέρουν <code>qc=suspect</code> και μένουν
+        έξω από κάθε άθροισμα — ο Μάρτιος και ο Μάιος του {dupYears[0]}, πανομοιότυποι μεταξύ τους, χωρίς
+        να ξέρουμε ποιος από τους δύο είναι ο αυθεντικός.
+        Άλλες {int(air.suspectDaysCountedTotal)} ημέρες ({air.years.filter((y) => y.suspectDaysCounted > 0).map((y) => `${yearScope(y.year)}: ${y.suspectDaysCounted}`).join(' · ')})
+        φέρουν <code>qc=suspect</code> επειδή το xlsx τις σημαίνει <code>Valid=no</code>, αλλά{' '}
+        <b>μετριούνται επίτηδες</b> — ο ορισμός δεν αλλάζει μεταξύ ετών (βλ. παραπάνω). Έχει συνέπεια:
+        το {air.marginalYear ? air.marginalYear.year : '—'} περνά το κατώφλι κάλυψης 90 % <b>μόνο μαζί τους</b>
+        ({air.marginalYear ? `${num(air.marginalYear.capturePct, 1)} % έναντι ${num(air.marginalYear.captureExclValidNo, 1)} % χωρίς αυτές` : '—'}).
+        Και τα δύο είδη <b>σημαίνονται, δεν σβήνονται.</b>
+      </p>
+    </div>
+  </div>
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a6_pm25_independence.csv</code> (στήλες <code>r2</code>,
+    <code>ratio_sd</code>, <code>verdict</code>) · <code>a6_coverage.csv</code> (στήλες
+    <code>service_days</code>, <code>suspect_days</code>).
+  </p>
+    </div>
+  </details>
+  <details class="fold">
+    <summary>Ο φορέας ήταν καταγεγραμμένος λάθος στον κατάλογο πηγών — και γιατί αυτό έχει σημασία για το νερό</summary>
+    <div class="in">
+  <div class="grid g2">
+    <div class="card">
+      <div class="k">Ήταν καταγεγραμμένο λάθος</div>
+      {/* Claims 139/142: «η καταγραφή» είναι ο κατάλογος πηγών (το MANIFEST δεν έχει διορθωθεί ακόμη)·
+          τα «έντεκα» είναι αρχεία PDF — δύο με ίδιο sha256 (2017), άρα δέκα διακριτές εκθέσεις. Και
+          οι μετρήσεις νερού είναι σε τέσσερις σταθμούς του λιμανιού, όχι «στην ίδια προκυμαία». */}
+      <p class="t">
+        Στον κατάλογο πηγών του έργου αυτά τα δεδομένα ήταν χρεωμένα στον <b>«Δήμο Θεσσαλονίκης»</b>,
+        ως «ατμοσφαιρικά δεδομένα πόλης, χαμηλή προτεραιότητα». <b>Δεν είναι.</b> Και τα έντεκα
+        αρχεία PDF των εκθέσεων (δέκα διακριτές — δύο αρχεία είναι πανομοιότυπα) γράφουν στην κεφαλίδα
+        τους «Λιμάνι Θεσσαλονίκης Πύλη 10Α» ή «Παρουσίαση αποτελεσμάτων μετρήσεων
+        <b>{air.STATION.operator}</b>». Είναι <b>ο ίδιος φορέας, στο ίδιο λιμάνι</b>, με τις
+        εργαστηριακές μετρήσεις νερού του <a href={to('/history')}>{label('/history')}</a>. Η καταγραφή στον κατάλογο
+        πηγών διορθώθηκε.
+      </p>
+    </div>
+    <div class="card">
+      <div class="k">Γιατί έχει σημασία <Badge kind="source" value="in_situ" thirdParty detail={`${air.STATION.operator}, αέρας και νερό`} /></div>
+      {/* Claim 57: «ημέρες με τιμή PM10» (η υποχρεωτική ετικέτα του `24` §2.10), όχι «ημέρες με
+          μέτρηση αέρα»· το 21 δεν γράφεται με το χέρι· και «στο ίδιο λιμάνι», όχι «στο ίδιο σημείο». */}
+      <p class="t">
+        Ο ίδιος φορέας δημοσιεύει <b>{int(air.daysWithValueTotal)} ημέρες με τιμή PM10</b> και{' '}
+        <b>{olth.summary.campaigns} ημέρες δειγματοληψίας νερού</b> στο ίδιο λιμάνι. Δεν είναι κατηγορία: έτσι
+        δουλεύει η ρουτίνα — ο αέρας μετριέται με όργανο που γράφει συνέχεια, το νερό με δειγματοληψία
+        και εργαστήριο. Είναι όμως ο λόγος που μια <b>συνεχής μέτρηση στο νερό</b> θα άλλαζε αυτό που
+        ξέρουμε: για τον αέρα υπάρχει ημερήσιο αρχείο, για το νερό περίπου δύο ημέρες τον χρόνο.
+        <b>Συντεταγμένες</b> δεν δίνονται πουθενά στην πηγή και δεν εφευρίσκονται.
+      </p>
+    </div>
+  </div>
+    </div>
+  </details>
+  <details class="fold" id="prov">
+    <summary>Ποιος μέτρησε και με ποια άδεια, πού είναι ο σταθμός, και ποιο αρχείο κρατά τι</summary>
+    <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-prov"><table>
+    <caption id="cap-prov" class="sr-only">Προέλευση, άδεια και αρχεία των δεδομένων αυτής της σελίδας, ανά πεδίο</caption>
+    <tbody>
+      <tr>
+        <th style="width:26%">Μετρήσεις</th>
+        <td>
+          <b>{air.STATION.operator}</b> — σταθμός «{air.STATION.label}»,
+          <code>{air.STATION.id}</code>. Ετήσιες εκθέσεις μετρήσεων (PDF και xlsx), {air.span.first}–{air.span.last}.
+          Οι τιμές παίρνονται από τα <b>PDF</b> και οι σημαίες εγκυρότητας από τα <b>xlsx</b>: εκεί που
+          επικαλύπτονται συμφωνούν 100 %, και τα PDF προσθέτουν εκατοντάδες ημέρες που κανένα xlsx δεν έχει.
+          Άδεια <b>CC BY-SA 4.0</b>. Εισαγωγή: <code>tools/import/import_air_pm.py</code> →
+          <code>data/curated/air_pm_measurements.csv</code>.
+        </td>
+      </tr>
+      <tr>
+        <th>Θέση</th>
+        <td>
+          Η πηγή <b>δεν δίνει συντεταγμένες</b> για τον σταθμό, και δεν εφευρίσκονται. Στον χάρτη δεν
+          εμφανίζεται σημείο. Ξέρουμε τι γράφει η κεφαλίδα κάθε έκθεσης — «Πύλη 10Α» — και τίποτε
+          ακριβέστερο.
+        </td>
+      </tr>
+      <tr>
+        <th>Τι δεν έγινε</th>
+        <td>
+          Καμία τιμή δεν διορθώθηκε και καμία δεν συμπληρώθηκε. Καμία τάση δεν υπολογίστηκε. Καμία
+          σύγκριση με κατώφλι οδηγίας, κανένα χρώμα δίπλα σε τιμή, καμία κρίση για την ποιότητα του
+          αέρα — <b>δεν είναι αρμοδιότητά μας και τα δεδομένα δεν το στηρίζουν</b>.
+        </td>
+      </tr>
+      {air.provenance.map((p) => (
+        <tr>
+          <th><code>{p.csv}</code></th>
+          <td>{p.what} — παράγεται από <code>tools/analysis/{p.script}</code></td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+  {/* ΕΠΙΠΕΔΟ Γ (ia_plan 01 §6, «Έλεγξέ το» → fold στο τέλος): ήταν ορατό κάτω από τον πίνακα σκόνης. */}
+  <p class="check">
+    <b>Έλεγξέ το:</b> <code>a6_dust_events.csv</code> — μία γραμμή ανά ημέρα επεισοδίου, με
+    <code>pm10</code>, <code>pm25</code>, <code>ratio</code> και <code>era</code>. Το πλήθος, ο μέσος
+    και η κατανομή ανά μήνα υπολογίζονται από αυτό το αρχείο στο build.
+  </p>
+  <p class="sub" style="margin-top:10px">
+    Το πλήρες συμβόλαιο κάθε αριθμού αυτής της σελίδας — ορισμός, αλγόριθμος, inputs, αβεβαιότητα,
+    missing-data rule, απαγορεύσεις — είναι στο <code>docs/24-metrics-and-evidence.md</code>
+    §2.10 και §2.15. Η μεθοδολογία των μοντέλων του site είναι στο <a href={to('/method')}>{label('/method')}</a>.
+  </p>
+    </div>
+  </details>
+  </div>
+</section>
+
+<section class="sec sec--paper" aria-labelledby="sea">
+  <div class="wrap">
+    <h2 id="sea">Φέρνει η σκόνη κάτι στη θάλασσα; Το δοκιμάσαμε, δεν βγήκε</h2>
+    <p>Καμία αποδεδειγμένη σύνδεση με τη θάλασσα. Η υπόθεση «σκόνη Σαχάρας, άρα περισσότερη χλωροφύλλη» <b>δεν τεκμηριώθηκε</b>, και το γράφουμε γιατί ένα σαφές αρνητικό είναι αποτέλεσμα.</p>
+      <details class="fold">
+        <summary>Τι δοκιμάσαμε, και γιατί δεν στέκει ως εύρημα</summary>
+        <div class="in">
+  <blockquote class="neg">
+    <p>
+      Η προφανής υπόθεση είναι δελεαστική: <b>σκόνη Σαχάρας → θρεπτικά στο νερό → περισσότερη
+      χλωροφύλλη</b>. Την ελέγξαμε. <b>Δεν τεκμηριώθηκε</b>, και το λέμε εδώ γιατί ένα σαφές
+      αρνητικό είναι αποτέλεσμα.
+    </p>
+    <p>Τρεις λόγοι, με αυτή τη σειρά:</p>
+    <ol>
+      <li>
+        <b>Το πρόσημο είναι αντίθετο από την υπόθεση.</b> Μετά τα επεισόδια σκόνης, η χλωροφύλλη
+        του μοντέλου είναι <b>χαμηλότερη</b>, όχι υψηλότερη.
+      </li>
+      {/* Claim 145 (2026-09-13, a6_dust_chl_lag.csv): η μισή πτώση ισχύει στο lag των δύο ημερών (χωρίς
+          το 2022)· στο ισχυρότερο lag η αφαίρεση ενός έτους ΔΕΝ το μισεύει. Το αδύναμο σημείο εκεί είναι
+          ότι τα έντεκα lag είναι αυτοσυσχετισμένα, όχι ανεξάρτητες δοκιμές. Χωρίς μέγεθος, χωρίς p (§2.15). */}
+      <li>
+        <b>Το αποτέλεσμα δεν στέκει ως εύρημα.</b> Στο lag των δύο ημερών, η αφαίρεση μόνο του 2022
+        ρίχνει το μέγεθος κάτω από το μισό. Στο ισχυρότερο lag κρατιέται — αλλά τα lag που βγαίνουν
+        «σημαντικά» είναι γειτονικά και αυτοσυσχετισμένα, όχι ανεξάρτητες δοκιμές, και το πλήθος τους
+        δεν μετρά ως επιβεβαίωση.
+      </li>
+      <li data-claim="ekby-chl-measurements">
+        <b>Και έτσι κι αλλιώς η χλωροφύλλη είναι ΜΟΝΤΕΛΟ.</b> Είναι έξοδος βιογεωχημικού μοντέλου,
+        όχι μέτρηση. {chl.availabilitySentence()} Οι ιστορικές μετρήσεις σταματούν <b>πριν από το
+        πρώτο επεισόδιο σκόνης της δοκιμής</b>, άρα δεν ελέγχουν κανένα από αυτά. Δεν μπορούμε
+        καν να επαληθεύσουμε ότι η εναπόθεση σκόνης υπάρχει στο forcing του. Άρα <b>ούτε θετικό ούτε
+        αρνητικό</b> αποτέλεσμα από εκεί σημαίνει κάτι για τον πραγματικό Θερμαϊκό. Η δοκιμή έγινε
+        και κλείνει το ερώτημα <b>ως μη απαντήσιμο με ό,τι έχουμε</b>.
+      </li>
+    </ol>
+    <p>
+      Η δεύτερη δοκιμή — τα <b>αιωρούμενα στερεά</b> του ΟΛΘ στο νερό, την ίδια ημέρα με το PM —
+      {/* Claim 146: το διάστημα (r −0,12, [−0,63, +0,46]) πιάνει ~55 % του [−1, +1] — όχι «σχεδόν όλο». */}
+      έχει <b>n = 13 κοινές ημέρες</b>: το 95 % διάστημα εμπιστοσύνης περιέχει το μηδέν και εκτείνεται
+      σε πάνω από το μισό δυνατό εύρος. <b>Δεν απαντά τίποτα</b>, και δεν αναφέρεται ως αποτέλεσμα. Επιπλέον το PM
+      είναι <b>ατμοσφαιρικό</b> και τα αιωρούμενα στερεά <b>υδάτινα</b>: η διαδρομή θα ήταν εναπόθεση,
+      όχι κοινή πηγή.
+    </p>
+    {/* Claim 147: το a6_olth_pm.csv κρατά μόνο τα ζεύγη (όχι r, CI, LOYO ή p), και τα αρχεία είναι στο
+        ιδιωτικό repo του έργου — καμία υπόσχεση δημόσιας πρόσβασης. */}
+    <p class="sm">
+      <b>Γιατί δεν δείχνουμε τους αριθμούς.</b> Ένα μέγεθος επίδρασης και ένα γράφημα δίπλα σε ένα
+      αποτέλεσμα που αποκηρύσσουμε διαβάζονται ως εύρημα, όσες επιφυλάξεις κι αν έχουν από κάτω. Οι
+      αριθμοί της δοκιμής σκόνη → χλωροφύλλη, με τα leave-one-year-out και τα permutation p, είναι στο
+      αρχείο <code>a6_dust_chl_lag.csv</code> του έργου· τα ζεύγη της δεύτερης δοκιμής στο{' '}
+      <code>a6_olth_pm.csv</code>.
+    </p>
+  </blockquote>
+        </div>
+      </details>
+  </div>
+</section>
+
+<style>
+  .card .t{font-size:13.5px;line-height:1.5;margin:0;color:var(--tx)}
+  code{font-size:.92em}
+  code.cmd{display:inline-block;font-size:12px;background:var(--foam);padding:2px 6px;border-radius:3px;word-break:break-all}
+  .guard{margin:14px 0 0;padding:12px 16px 12px 8px;background:var(--paper);border:1px solid var(--line); border-left:4px solid var(--deep);border-radius:5px;font-size:14px;line-height:1.55}
+  .guard ol{margin:8px 0 0;padding-left:22px}
+  .guard li{margin:6px 0}
+  .neg{margin:12px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line); border-left:4px solid #8A9AA0;border-radius:5px;font-size:14px;line-height:1.55}
+  .neg p{margin:0 0 8px}
+  .neg ol{margin:0 0 8px;padding-left:22px}
+  .neg li{margin:6px 0}
+  .neg .sm{font-size:13px;color:var(--mut);margin-bottom:0}
+  .legend{font-size:12.5px;color:var(--mut);margin:6px 0 4px;line-height:1.5}
+  .sw{display:inline-block;width:12px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:3px}
+  .sw.solid{background:#137F8E;opacity:.8}
+  .sw.light{background:#137F8E;opacity:.26;border:1px solid rgba(19,127,142,.5)}
+  .sw.faded{background:#137F8E;opacity:.3}
+  .sw.dash{background:rgba(19,127,142,.4);border:1px dashed #137F8E}
+  .tw{overflow-x:auto}
+  table th.num,table td.num{text-align:right;white-space:nowrap}
+  table.mon{margin-top:6px;font-size:13px}
+  table.mon th,table.mon td{padding:5px 8px}
+  table tr.dim td{color:var(--mut)}
+  table tr.hit td{background:#F7FAF9;font-weight:600}
+  td.meth{color:var(--mut);font-size:12.5px;white-space:nowrap}
+  .nd{color:var(--mut);font-style:italic;font-size:12.5px}
+</style>

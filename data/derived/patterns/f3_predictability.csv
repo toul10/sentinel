@@ -1,0 +1,781 @@
+metric,scope,baseline,product,horizon_d,value,ci_lo,ci_hi,n,n_eff,source_class,note
+series_days,head,,L4 UHR 1 km,,6818,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,2008-01-01→2026-08-31 χωρίς κενά (ανάλυση)
+l3s_valid_frac,head,,L3S 1 km,,0.270607,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,ποσοστό ημερών με πραγματική ανάκτηση ραδιομέτρου· οι υπόλοιπες στο L4 είναι παρεμβολή
+acf_lag1,head_l4,month,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.875878,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,head_l4,month,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.308368,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,head_l4,month,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.422568,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,head_l4,month,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,44.0,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,head_l4,month,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,19.967639,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,head_l4,month,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,6.113631,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,head_l4,harm,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.919174,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,head_l4,harm,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.538755,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,head_l4,harm,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.189303,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,head_l4,harm,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,156.0,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,head_l4,harm,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,45.305631,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,head_l4,harm,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,13.143965,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,head_l4,harm_lvl,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.788138,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,head_l4,harm_lvl,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,-0.157759,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,head_l4,harm_lvl,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,-0.034512,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,head_l4,harm_lvl,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,6.0,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,head_l4,harm_lvl,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,4.946874,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,head_l4,harm_lvl,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,2.988847,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,head_l3s,month,"L3S 1 km (ωμή ανάκτηση, κενά)",,0.851513,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,head_l3s,month,"L3S 1 km (ωμή ανάκτηση, κενά)",,0.254462,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,head_l3s,month,"L3S 1 km (ωμή ανάκτηση, κενά)",,0.279956,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,head_l3s,month,"L3S 1 km (ωμή ανάκτηση, κενά)",,14.0,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,head_l3s,month,"L3S 1 km (ωμή ανάκτηση, κενά)",,9.323215,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,head_l3s,month,"L3S 1 km (ωμή ανάκτηση, κενά)",,5.220446,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,head_l3s,harm,"L3S 1 km (ωμή ανάκτηση, κενά)",,0.857539,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,head_l3s,harm,"L3S 1 km (ωμή ανάκτηση, κενά)",,0.431944,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,head_l3s,harm,"L3S 1 km (ωμή ανάκτηση, κενά)",,0.025925,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,head_l3s,harm,"L3S 1 km (ωμή ανάκτηση, κενά)",,111.0,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,head_l3s,harm,"L3S 1 km (ωμή ανάκτηση, κενά)",,31.634057,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,head_l3s,harm,"L3S 1 km (ωμή ανάκτηση, κενά)",,7.603512,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,head_l3s,harm_lvl,"L3S 1 km (ωμή ανάκτηση, κενά)",,0.73499,,,310,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,head_l3s,harm_lvl,"L3S 1 km (ωμή ανάκτηση, κενά)",,-0.259907,,,310,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,head_l3s,harm_lvl,"L3S 1 km (ωμή ανάκτηση, κενά)",,-0.290962,,,310,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,head_l3s,harm_lvl,"L3S 1 km (ωμή ανάκτηση, κενά)",,5.0,,,310,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,head_l3s,harm_lvl,"L3S 1 km (ωμή ανάκτηση, κενά)",,4.779565,,,310,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,head_l3s,harm_lvl,"L3S 1 km (ωμή ανάκτηση, κενά)",,2.998069,,,310,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,cell_l4,month,L4 UHR 1 km @ r04c07,,0.87772,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,cell_l4,month,L4 UHR 1 km @ r04c07,,0.327149,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,cell_l4,month,L4 UHR 1 km @ r04c07,,0.44225,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,cell_l4,month,L4 UHR 1 km @ r04c07,,45.0,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,cell_l4,month,L4 UHR 1 km @ r04c07,,21.091045,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,cell_l4,month,L4 UHR 1 km @ r04c07,,6.397169,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,cell_l4,harm,L4 UHR 1 km @ r04c07,,0.922124,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,cell_l4,harm,L4 UHR 1 km @ r04c07,,0.575237,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,cell_l4,harm,L4 UHR 1 km @ r04c07,,0.214855,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,cell_l4,harm,L4 UHR 1 km @ r04c07,,,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,το ACF δεν περνά κάτω από 0 μέσα σε 200 d
+tau_integral_d,cell_l4,harm,L4 UHR 1 km @ r04c07,,,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"ΑΟΡΙΣΤΟ — υπολειπόμενη εποχικότητα, το άθροισμα θα μετρούσε τη νέα εποχή ως μνήμη"
+tau_efolding_d,cell_l4,harm,L4 UHR 1 km @ r04c07,,15.056244,,,6818,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,cell_l4,harm_lvl,L4 UHR 1 km @ r04c07,,0.778251,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag7,cell_l4,harm_lvl,L4 UHR 1 km @ r04c07,,-0.142131,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+acf_lag30,cell_l4,harm_lvl,L4 UHR 1 km @ r04c07,,-0.028262,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+first_nonpositive_lag_d,cell_l4,harm_lvl,L4 UHR 1 km @ r04c07,,6.0,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+tau_integral_d,cell_l4,harm_lvl,L4 UHR 1 km @ r04c07,,5.009101,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,cell_l4,harm_lvl,L4 UHR 1 km @ r04c07,,3.032835,,,6809,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,model_r04c07,month,"MEDSEA thetao 4,2 km 1 m",,0.894204,,,2769,,ΜΟΝΤΕΛΟ,
+acf_lag7,model_r04c07,month,"MEDSEA thetao 4,2 km 1 m",,0.331823,,,2769,,ΜΟΝΤΕΛΟ,
+acf_lag30,model_r04c07,month,"MEDSEA thetao 4,2 km 1 m",,0.498913,,,2769,,ΜΟΝΤΕΛΟ,
+first_nonpositive_lag_d,model_r04c07,month,"MEDSEA thetao 4,2 km 1 m",,47.0,,,2769,,ΜΟΝΤΕΛΟ,
+tau_integral_d,model_r04c07,month,"MEDSEA thetao 4,2 km 1 m",,23.539227,,,2769,,ΜΟΝΤΕΛΟ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,model_r04c07,month,"MEDSEA thetao 4,2 km 1 m",,6.43667,,,2769,,ΜΟΝΤΕΛΟ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,model_r04c07,harm,"MEDSEA thetao 4,2 km 1 m",,0.960465,,,2769,,ΜΟΝΤΕΛΟ,
+acf_lag7,model_r04c07,harm,"MEDSEA thetao 4,2 km 1 m",,0.628817,,,2769,,ΜΟΝΤΕΛΟ,
+acf_lag30,model_r04c07,harm,"MEDSEA thetao 4,2 km 1 m",,0.250115,,,2769,,ΜΟΝΤΕΛΟ,
+first_nonpositive_lag_d,model_r04c07,harm,"MEDSEA thetao 4,2 km 1 m",,153.0,,,2769,,ΜΟΝΤΕΛΟ,
+tau_integral_d,model_r04c07,harm,"MEDSEA thetao 4,2 km 1 m",,57.544242,,,2769,,ΜΟΝΤΕΛΟ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,model_r04c07,harm,"MEDSEA thetao 4,2 km 1 m",,22.783848,,,2769,,ΜΟΝΤΕΛΟ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+acf_lag1,model_r04c07,harm_lvl,"MEDSEA thetao 4,2 km 1 m",,0.869869,,,2760,,ΜΟΝΤΕΛΟ,
+acf_lag7,model_r04c07,harm_lvl,"MEDSEA thetao 4,2 km 1 m",,-0.188098,,,2760,,ΜΟΝΤΕΛΟ,
+acf_lag30,model_r04c07,harm_lvl,"MEDSEA thetao 4,2 km 1 m",,-0.075165,,,2760,,ΜΟΝΤΕΛΟ,
+first_nonpositive_lag_d,model_r04c07,harm_lvl,"MEDSEA thetao 4,2 km 1 m",,6.0,,,2760,,ΜΟΝΤΕΛΟ,
+tau_integral_d,model_r04c07,harm_lvl,"MEDSEA thetao 4,2 km 1 m",,5.36382,,,2760,,ΜΟΝΤΕΛΟ,1+2·Σρ με αποκοπή στον πρώτο μη-θετικό lag
+tau_efolding_d,model_r04c07,harm_lvl,"MEDSEA thetao 4,2 km 1 m",,3.206934,,,2760,,ΜΟΝΤΕΛΟ,"lag όπου ρ = 1/e, γραμμική παρεμβολή"
+n_eff_daily_mean_tau,head_l4,month,L4 UHR 1 km,,341.452481,,,6818,341.452481,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/τ (integral time scale, με αποκοπή στον πρώτο μη-θετικό lag)"
+n_eff_daily_mean_efold,head_l4,month,L4 UHR 1 km,,557.606408,,,6818,557.606408,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/(2τ_e) — ορίζεται πάντα, ισοδύναμη AR(1)"
+n_eff_daily_mean_ar1,head_l4,month,L4 UHR 1 km,,451.130175,,,6818,451.130175,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N·(1−ρ₁)/(1+ρ₁) — κλασική AR(1), αισιόδοξη σε μακριά ουρά"
+n_eff_daily_mean_tau,head_l4,harm,L4 UHR 1 km,,150.489021,,,6818,150.489021,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/τ (integral time scale, με αποκοπή στον πρώτο μη-θετικό lag)"
+n_eff_daily_mean_efold,head_l4,harm,L4 UHR 1 km,,259.358578,,,6818,259.358578,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/(2τ_e) — ορίζεται πάντα, ισοδύναμη AR(1)"
+n_eff_daily_mean_ar1,head_l4,harm,L4 UHR 1 km,,287.138726,,,6818,287.138726,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N·(1−ρ₁)/(1+ρ₁) — κλασική AR(1), αισιόδοξη σε μακριά ουρά"
+n_eff_daily_mean_tau,head_l4,harm_lvl,L4 UHR 1 km,,1378.244207,,,6818,1378.244207,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/τ (integral time scale, με αποκοπή στον πρώτο μη-θετικό lag)"
+n_eff_daily_mean_efold,head_l4,harm_lvl,L4 UHR 1 km,,1140.573665,,,6818,1140.573665,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/(2τ_e) — ορίζεται πάντα, ισοδύναμη AR(1)"
+n_eff_daily_mean_ar1,head_l4,harm_lvl,L4 UHR 1 km,,807.810647,,,6818,807.810647,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N·(1−ρ₁)/(1+ρ₁) — κλασική AR(1), αισιόδοξη σε μακριά ουρά"
+n_eff_note,head,,L4 UHR 1 km,,,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"ΟΛΑ τα n_eff του L4 είναι ΑΝΩ ΦΡΑΓΜΑ ανεξάρτητης ΠΛΗΡΟΦΟΡΙΑΣ: το L4 είναι χωρικά υπερ-λειασμένο (S3: διασπορά διαφοράς γειτονικών pixel 0,031 vs 0,166 °C του L3S) και το 72,9 % των ημερών στον μυχό δεν έχει καθόλου ανάκτηση — είναι παρεμβολή"
+n_eff_doy_climatology,head,,L4 UHR 1 km,,18.0,,,18,18.0,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"μία τιμή ανά doy ανά έτος· γειτονικές doy δεν είναι ανεξάρτητες, άρα 18 και όχι 18×365"
+n_eff_trend_18y,head,,L4 UHR 1 km,,18.0,,,18,18.0,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"S4: +0,45 °C/δεκαετία CI [0,19, 0,71]· το ημι-εύρος ±0,26 είναι συγκρίσιμο με το σήμα — 18 ετήσιοι μέσοι, όχι 6.818 ημέρες"
+n_eff_daily_mean_tau,head_l3s,harm,L3S 1 km (ωμή ανάκτηση),,58.323218,,,1845,58.323218,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/τ (integral time scale, με αποκοπή στον πρώτο μη-θετικό lag)"
+n_eff_daily_mean_efold,head_l3s,harm,L3S 1 km (ωμή ανάκτηση),,121.325509,,,1845,121.325509,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N/(2τ_e) — ορίζεται πάντα, ισοδύναμη AR(1)"
+n_eff_daily_mean_ar1,head_l3s,harm,L3S 1 km (ωμή ανάκτηση),,141.499321,,,1845,141.499321,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"N·(1−ρ₁)/(1+ρ₁) — κλασική AR(1), αισιόδοξη σε μακριά ουρά"
+n_eff_l3s_caveat,head,harm,L3S 1 km,,,,,1845,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"ανεξάρτητες ΠΑΡΑΤΗΡΗΣΕΙΣ (όχι ημέρες ανάλυσης)· υπό αίθριο καιρό ΜΟΝΟ — S3: οι ημέρες με L3S δεν είναι τυχαίο δείγμα (Ιαν: χωρική διαφορά −0,09 σε όλες τις ημέρες vs −0,66 στις L3S)"
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.837827,0.815933,0.855284,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=28 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.624431,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.308543,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.822
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.845943,0.824988,0.862534,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=28 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.633703,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.300925,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.822
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.851872,0.832869,0.86683,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=28 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.637014,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.298206,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.822
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.85885,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.851872,0.832249,0.867934,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=28 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.636991,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),1,0.298225,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.822
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.647264,0.596949,0.686177,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=29 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.431589,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.466893,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.679709,0.63517,0.714578,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=29 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.462438,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.441553,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.705206,0.665247,0.737859,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=29 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.478685,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.428207,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.737623,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.705344,0.667254,0.736978,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=29 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.478114,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),2,0.428676,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.462328,0.388343,0.526835,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=30 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.289357,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.583621,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.535372,0.470733,0.590661,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=30 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.34824,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.535263,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.589014,0.53913,0.630458,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=30 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.378812,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.510155,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.633508,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.589348,0.537444,0.631757,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=30 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.377942,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),3,0.51087,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.095767,-0.022597,0.196717,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.069197,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.764161,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.29867,0.199587,0.383684,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.194753,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.661083,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.421138,0.354591,0.478671,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.2617,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.606122,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.46729,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.421534,0.353762,0.475291,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.260963,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),5,0.606727,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,-0.277998,-0.446463,-0.142836,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,-0.113469,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.913982,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.119841,0.000415,0.228593,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.099086,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.739508,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.313206,0.237632,0.37483,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.19437,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.661295,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.344684,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.313304,0.241513,0.377323,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.19361,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),7,0.661918,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,-0.880522,-1.139885,-0.669429,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=37 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,-0.372483,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,1.126472,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,-0.068768,-0.216879,0.060006,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=37 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.009776,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.812731,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.216247,0.146109,0.273653,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=37 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.137896,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.707576,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.21836,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.216546,0.150374,0.274489,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=37 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.138988,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),10,0.706679,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,-1.831316,-2.210102,-1.510414,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,-0.702611,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,1.397213,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,-0.242257,-0.398158,-0.087367,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,-0.074797,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.88201,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.140532,0.091179,0.188864,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.093733,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.74371,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.118807,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.143416,0.083582,0.196784,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.098337,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),14,0.739931,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.821
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,-2.953875,-3.536701,-2.508633,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,-1.054077,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,1.685282,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,-0.33416,-0.519622,-0.176103,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,-0.121559,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.920191,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.101387,0.061524,0.141174,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.06782,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.764814,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.064641,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.110817,0.059576,0.16256,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.078172,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),18,0.756321,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,-3.966788,-4.668725,-3.377897,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,-1.327938,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,1.909691,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,-0.411265,-0.601753,-0.243121,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,-0.161488,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.952811,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.074763,0.040831,0.105586,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.04697,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.781805,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.040951,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.086652,0.037422,0.131163,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.057178,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),21,0.773431,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,-5.52264,-6.498884,-4.744897,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,-1.695633,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,2.210848,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,-0.506132,-0.703392,-0.324484,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,-0.198483,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.982946,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.048367,0.024352,0.070429,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.029923,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.795617,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.022281,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.061051,0.018667,0.101909,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.039739,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),25,0.787567,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,-7.741718,-9.09402,-6.673849,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=57 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,-2.177511,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,2.605109,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,-0.565023,-0.746539,-0.387959,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=57 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,-0.225991,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,1.005139,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,0.031158,0.017336,0.046823,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=57 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,0.018604,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,0.804606,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,0.010412,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,0.047535,0.010423,0.081437,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=57 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,0.031307,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),30,0.794191,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,-10.261724,-11.949578,-8.815947,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=62 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,-2.654492,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,2.995654,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,-0.57304,-0.767537,-0.398232,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=62 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,-0.234582,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,1.01201,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,0.022202,0.012937,0.031427,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=62 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,0.012408,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,0.809547,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,0.004865,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,0.045901,0.009912,0.079924,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=62 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,0.026081,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),35,0.798339,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,-13.104541,-15.507694,-11.46463,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,-3.136246,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,3.391946,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,-0.576362,-0.801283,-0.392638,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,-0.243631,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,1.019845,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,0.015511,0.008876,0.021595,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,0.00853,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,0.813059,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,0.002273,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,0.0451,0.012021,0.072757,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,0.024705,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),40,0.799795,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,-16.311669,-19.133597,-14.113754,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=72 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,-3.610289,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,3.782014,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,-0.638737,-0.846018,-0.454459,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=72 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,-0.275039,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,1.045968,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,0.009045,0.004562,0.013301,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=72 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,0.005104,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,0.816155,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,0.001062,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,0.032747,0.002358,0.061155,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=72 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,0.0195,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),45,0.804346,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,-19.82903,-23.11062,-17.216362,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=77 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,-4.086225,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,4.171241,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,-0.717267,-0.952065,-0.520284,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=77 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,-0.310585,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,1.074818,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,0.004812,0.001707,0.007696,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=77 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,0.002926,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,0.817706,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,0.000496,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,0.020184,-0.00398,0.043471,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=77 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,0.01311,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),50,0.809354,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,-27.544112,-32.669463,-23.597443,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=87 d
+ss_mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,-5.007488,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,4.924884,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,-0.809045,-1.065525,-0.594231,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=87 d
+ss_mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,-0.347659,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,anomaly_persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,1.104799,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ss_mse,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,0.001504,4.7e-05,0.002932,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=87 d
+ss_mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,0.001055,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,0.818926,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+ar1_theory_ss_mse,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,0.000108,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=13.14 d (red noise, κλειστή μορφή)"
+ss_mse,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,0.009369,-0.009102,0.024683,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=87 d
+ss_mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,0.007408,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,head_l4,damped_rho_h,L4 UHR 1 km (ΑΝΑΛΥΣΗ),60,0.813718,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.820
+horizon_h_ci_pos,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,3,,5,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με CI95 του SS_mse πάνω από 0 · η αληθινή διέλευση είναι στο διάστημα (3, 5] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,3,,5,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με SS_mse ≥ 0.1 (gate docs/23 §8.2) · η αληθινή διέλευση είναι στο διάστημα (3, 5] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10_ci,head_l4,persistence,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,3,,5,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με CI_lo ≥ 0.1 — το αυστηρό · η αληθινή διέλευση είναι στο διάστημα (3, 5] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ci_pos,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,60,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,τελευταίος συνεχόμενος h με CI95 του SS_mse πάνω από 0 · δεν βρέθηκε διέλευση μέσα στους ορίζοντες που δοκιμάστηκαν
+horizon_h_ss10,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,18,,21,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με SS_mse ≥ 0.1 (gate docs/23 §8.2) · η αληθινή διέλευση είναι στο διάστημα (18, 21] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10_ci,head_l4,damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,10,,14,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με CI_lo ≥ 0.1 — το αυστηρό · η αληθινή διέλευση είναι στο διάστημα (10, 14] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_theory_ss10_d,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,15.132549,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"κλειστή μορφή red-noise: SS_mse=exp(−2h/τ_e) ≥ 0,10 ⇔ h ≤ 1,151·τ_e (τ_e=13.14 d)"
+horizon_theory_dss002_d,head_l4,,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,25.709746,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"ίδια μορφή: ΔSS ≥ 0,02 (κατώφλι challenger, docs/23 §8.4) ⇔ h ≤ 1,956·τ_e"
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,1,0.843623,0.821323,0.863086,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,1,0.636713,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,1,0.290928,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,1,0.851927,0.829467,0.868744,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,1,0.645148,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,1,0.284174,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,1,0.857423,0.837076,0.874477,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,1,0.648662,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,1,0.28136,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,1,0.875609,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,1,0.857423,0.836922,0.8738,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=32 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,1,0.648641,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,1,0.281376,,,6817,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,2,0.666377,0.616983,0.705112,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=33 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,2,0.453884,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,2,0.437242,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,2,0.699605,0.653142,0.737575,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=33 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,2,0.484628,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,2,0.412627,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,2,0.722197,0.686118,0.755015,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=33 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,2,0.499125,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,2,0.40102,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,2,0.766692,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,2,0.722256,0.683399,0.755778,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=33 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,2,0.498632,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,2,0.401415,,,6816,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.801
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,3,0.501515,0.432098,0.560088,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,3,0.322769,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,3,0.542104,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,3,0.576285,0.516586,0.629066,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,3,0.381379,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,3,0.495188,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,3,0.621305,0.567219,0.664414,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,3,0.41022,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,3,0.472102,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,3,0.671322,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,3,0.621338,0.567393,0.661017,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=34 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,3,0.409981,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,3,0.472293,,,6815,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,5,0.158004,0.026233,0.258356,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=36 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,5,0.109669,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,5,0.712352,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,5,0.365688,0.269765,0.446791,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=36 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,5,0.23955,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,5,0.608435,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,5,0.466565,0.398467,0.52317,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=36 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,5,0.295898,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,5,0.56335,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,5,0.514697,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,5,0.466568,0.39187,0.52186,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=36 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,5,0.295944,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,5,0.563314,,,6813,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,7,-0.216076,-0.384586,-0.071092,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=38 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,7,-0.076372,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,7,0.861022,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,7,0.191119,0.057819,0.299487,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=38 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,7,0.143041,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,7,0.685507,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,7,0.354865,0.282688,0.41488,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=38 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,7,0.223277,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,7,0.621324,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,7,0.394614,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,7,0.355011,0.283377,0.417485,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=38 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,7,0.22415,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,7,0.620626,,,6811,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,10,-0.824912,-1.076056,-0.622117,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,10,-0.342501,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,10,1.073708,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,10,0.005974,-0.147439,0.139429,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,10,0.050462,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,10,0.759424,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,10,0.251768,0.186684,0.311303,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,10,0.160063,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,10,0.671766,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,10,0.264913,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,10,0.253372,0.185107,0.317091,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=41 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,10,0.16375,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,10,0.668818,,,6808,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,14,-1.807434,-2.236244,-1.466412,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,14,-0.688972,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,14,1.350451,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,14,-0.180628,-0.360486,-0.019663,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,14,-0.04017,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,14,0.831689,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,14,0.16352,0.101832,0.212407,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,14,0.106222,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,14,0.714638,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,14,0.15572,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,14,0.168386,0.097879,0.232177,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=45 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,14,0.11322,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,14,0.709042,,,6804,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.800
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,18,-2.963111,-3.524038,-2.512085,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,18,-1.044955,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,18,1.634537,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,18,-0.280626,-0.463942,-0.110517,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,18,-0.091485,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,18,0.872426,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,18,0.117918,0.07079,0.158309,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,18,0.077261,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,18,0.737548,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,18,0.091535,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,18,0.130081,0.062896,0.183542,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,18,0.090452,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,18,0.727004,,,6800,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,21,-4.005352,-4.688378,-3.429567,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,21,-1.322521,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,21,1.855733,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,21,-0.363101,-0.562445,-0.193527,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,21,-0.1336,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,21,0.905765,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,21,0.087616,0.053369,0.120193,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,21,0.056403,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,21,0.75395,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,21,0.061449,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,21,0.102246,0.047439,0.15254,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=52 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,21,0.070456,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,21,0.742721,,,6797,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,25,-5.59543,-6.686455,-4.825696,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,25,-1.695047,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,25,2.152707,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,25,-0.455414,-0.640715,-0.271762,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,25,-0.173236,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,25,0.937139,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,25,0.058718,0.033391,0.081466,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,25,0.038025,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,25,0.768391,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,25,0.036121,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,25,0.075054,0.029426,0.123446,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,25,0.0526,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,25,0.756749,,,6793,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,30,-7.868573,-9.250764,-6.677778,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=61 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,30,-2.1802,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,30,2.53936,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,30,-0.514226,-0.708614,-0.332359,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=61 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,30,-0.195805,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,30,0.954839,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,30,0.038841,0.021728,0.056166,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=61 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,30,0.024178,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,30,0.779185,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,30,0.018591,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,30,0.060004,0.016688,0.096652,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=61 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,30,0.041312,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,30,0.765504,,,6788,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,35,-10.459207,-12.205228,-8.991442,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=66 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,35,-2.665838,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,35,2.926243,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,35,-0.528195,-0.735994,-0.34158,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=66 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,35,-0.208129,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,35,0.964385,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,35,0.027678,0.01578,0.038106,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=66 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,35,0.016924,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,35,0.784737,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,35,0.009569,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,35,0.056761,0.014884,0.095826,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=66 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,35,0.037905,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,35,0.767989,,,6783,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,40,-13.382231,-15.752359,-11.453446,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,40,-3.147912,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,40,3.312176,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,40,-0.540048,-0.738377,-0.374732,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,40,-0.225086,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,40,0.978251,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,40,0.019278,0.011599,0.026291,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,40,0.011185,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,40,0.789585,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,40,0.004925,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,40,0.053953,0.017378,0.09127,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,40,0.032359,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,40,0.772677,,,6778,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,45,-16.658858,-19.681981,-14.448054,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,45,-3.628576,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,45,3.696838,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,45,-0.589712,-0.797759,-0.407168,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,45,-0.253088,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,45,1.00084,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,45,0.012026,0.006247,0.017363,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,45,0.006898,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,45,0.793189,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,45,0.002535,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,45,0.043066,0.007879,0.074778,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,45,0.025915,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,45,0.778,,,6773,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.799
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,50,-20.253679,-23.848119,-17.335635,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,50,-4.109813,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,50,4.07947,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,50,-0.652379,-0.886289,-0.429276,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,50,-0.281776,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,50,1.023318,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,50,0.007087,0.003184,0.010433,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,50,0.004365,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,50,0.794875,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,50,0.001305,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,50,0.03124,-2.1e-05,0.060913,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,50,0.021675,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,50,0.781056,,,6768,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,persistence,L4 UHR 1 km @ r04c07,60,-28.192529,-33.55798,-23.934997,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,60,-5.045907,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,persistence,L4 UHR 1 km @ r04c07,60,4.823859,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,60,-0.757493,-0.99762,-0.523677,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,60,-0.321982,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,anomaly_persistence,L4 UHR 1 km @ r04c07,60,1.054773,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ss_mse,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,60,0.002374,0.000596,0.004326,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,60,0.00156,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,60,0.796627,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+ar1_theory_ss_mse,cell_l4,,L4 UHR 1 km @ r04c07,60,0.000346,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"exp(−2h/τ_e) με τ_e=15.06 d (red noise, κλειστή μορφή)"
+ss_mse,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,60,0.015634,-0.007973,0.037072,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,60,0.010966,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,cell_l4,damped_rho_h,L4 UHR 1 km @ r04c07,60,0.789122,,,6758,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.798
+horizon_h_ci_pos,cell_l4,persistence,L4 UHR 1 km @ r04c07,,5,,7,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με CI95 του SS_mse πάνω από 0 · η αληθινή διέλευση είναι στο διάστημα (5, 7] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10,cell_l4,persistence,L4 UHR 1 km @ r04c07,,5,,7,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με SS_mse ≥ 0.1 (gate docs/23 §8.2) · η αληθινή διέλευση είναι στο διάστημα (5, 7] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10_ci,cell_l4,persistence,L4 UHR 1 km @ r04c07,,3,,5,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με CI_lo ≥ 0.1 — το αυστηρό · η αληθινή διέλευση είναι στο διάστημα (3, 5] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ci_pos,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,,60,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,τελευταίος συνεχόμενος h με CI95 του SS_mse πάνω από 0 · δεν βρέθηκε διέλευση μέσα στους ορίζοντες που δοκιμάστηκαν
+horizon_h_ss10,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,,18,,21,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με SS_mse ≥ 0.1 (gate docs/23 §8.2) · η αληθινή διέλευση είναι στο διάστημα (18, 21] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10_ci,cell_l4,damped_rho1,L4 UHR 1 km @ r04c07,,14,,18,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"τελευταίος συνεχόμενος h με CI_lo ≥ 0.1 — το αυστηρό · η αληθινή διέλευση είναι στο διάστημα (14, 18] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_theory_ss10_d,cell_l4,,L4 UHR 1 km @ r04c07,,17.334141,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"κλειστή μορφή red-noise: SS_mse=exp(−2h/τ_e) ≥ 0,10 ⇔ h ≤ 1,151·τ_e (τ_e=15.06 d)"
+horizon_theory_dss002_d,cell_l4,,L4 UHR 1 km @ r04c07,,29.450186,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"ίδια μορφή: ΔSS ≥ 0,02 (κατώφλι challenger, docs/23 §8.4) ⇔ h ≤ 1,956·τ_e"
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",1,0.92425,0.900373,0.942462,2768,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=47 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",1,0.758468,,,2768,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",1,0.207958,,,2768,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",1,0.931864,0.910384,0.949916,2768,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=47 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",1,0.788058,,,2768,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",1,0.182481,,,2768,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",1,0.933032,0.913003,0.949071,2768,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=47 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",1,0.78854,,,2768,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",1,0.182066,,,2768,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",1,0.915961,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",1,0.933032,0.911805,0.949741,2768,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=47 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",1,0.78852,,,2768,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",1,0.182083,,,2768,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",2,0.779207,0.712884,0.831062,2767,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",2,0.578898,,,2767,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",2,0.362526,,,2767,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",2,0.809708,0.751786,0.858199,2767,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",2,0.63995,,,2767,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",2,0.309966,,,2767,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",2,0.817994,0.764095,0.86243,2767,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",2,0.64425,,,2767,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",2,0.306265,,,2767,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",2,0.838985,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",2,0.818799,0.763421,0.864198,2767,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=48 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",2,0.64125,,,2767,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",2,0.308848,,,2767,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",3,0.621218,0.518695,0.705342,2766,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",3,0.442932,,,2766,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",3,0.479509,,,2766,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",3,0.689876,0.603332,0.767739,2766,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",3,0.533043,,,2766,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",3,0.401944,,,2766,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",3,0.710812,0.626554,0.782042,2766,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",3,0.544405,,,2766,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",3,0.392165,,,2766,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",3,0.768477,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",3,0.714013,0.641082,0.781232,2766,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=49 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",3,0.53857,,,2766,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",3,0.397187,,,2766,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.861
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",5,0.309799,0.107394,0.464,2764,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=51 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",5,0.225873,,,2764,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",5,0.665946,,,2764,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.860
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",5,0.500428,0.340613,0.625871,2764,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=51 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",5,0.392938,,,2764,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",5,0.522228,,,2764,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.860
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",5,0.554751,0.435568,0.66829,2764,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=51 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",5,0.417445,,,2764,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",5,0.501146,,,2764,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.860
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",5,0.64474,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",5,0.563034,0.460675,0.656646,2764,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=51 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",5,0.409042,,,2764,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",5,0.508375,,,2764,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.860
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",7,-0.013838,-0.285545,0.225797,2762,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=53 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",7,0.043539,,,2762,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",7,0.822005,,,2762,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.859
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",7,0.359659,0.145427,0.523655,2762,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=53 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",7,0.299082,,,2762,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",7,0.602386,,,2762,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.859
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",7,0.451322,0.291801,0.580793,2762,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=53 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",7,0.341132,,,2762,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",7,0.566247,,,2762,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.859
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",7,0.540927,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",7,0.462323,0.334644,0.57988,2762,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=53 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",7,0.333193,,,2762,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",7,0.57307,,,2762,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.859
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",10,-0.574555,-1.025388,-0.261828,2759,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",10,-0.226119,,,2759,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",10,1.051701,,,2759,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.858
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",10,0.190235,-0.075438,0.399286,2759,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",10,0.200236,,,2759,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",10,0.685996,,,2759,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.858
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",10,0.342692,0.151552,0.489925,2759,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",10,0.264005,,,2759,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",10,0.631298,,,2759,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.858
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",10,0.41569,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",10,0.355399,0.200834,0.474695,2759,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=56 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",10,0.25659,,,2759,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",10,0.637658,,,2759,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.858
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",14,-1.449037,-2.108363,-0.983202,2755,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=60 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",14,-0.582616,,,2755,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",14,1.353701,,,2755,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.855
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",14,0.057252,-0.230329,0.285448,2755,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=60 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",14,0.111384,,,2755,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",14,0.760083,,,2755,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.855
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",14,0.274724,0.113203,0.414058,2755,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=60 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",14,0.20387,,,2755,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",14,0.680975,,,2755,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.855
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",14,0.292602,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",14,0.282424,0.130908,0.402955,2755,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=60 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",14,0.200522,,,2755,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",14,0.683839,,,2755,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.855
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",18,-2.497161,-3.490899,-1.75794,2751,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=64 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",18,-0.947716,,,2751,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",18,1.661202,,,2751,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.853
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",18,0.00074,-0.288437,0.236984,2751,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=64 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",18,0.041065,,,2751,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",18,0.817873,,,2751,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.853
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",18,0.254016,0.109339,0.370208,2751,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=64 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",18,0.171498,,,2751,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",18,0.706627,,,2751,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.853
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",18,0.205961,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",18,0.255294,0.108149,0.346797,2751,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=64 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",18,0.170749,,,2751,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",18,0.707266,,,2751,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.853
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",21,-3.461521,-4.704532,-2.54901,2748,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",21,-1.228905,,,2748,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",21,1.896808,,,2748,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.851
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",21,-0.055281,-0.343694,0.167413,2748,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",21,-0.004127,,,2748,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",21,0.854517,,,2748,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.851
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",21,0.22938,0.082807,0.33798,2748,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",21,0.142068,,,2748,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",21,0.730104,,,2748,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.851
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",21,0.158277,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",21,0.229472,0.093964,0.327719,2748,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=67 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",21,0.141822,,,2748,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",21,0.730313,,,2748,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.851
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",25,-5.032984,-6.82572,-3.782079,2744,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",25,-1.606282,,,2744,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",25,2.213302,,,2744,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.849
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",25,-0.20828,-0.554396,0.069227,2744,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",25,-0.080869,,,2744,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",25,0.917893,,,2744,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.849
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",25,0.163468,0.029132,0.268263,2744,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",25,0.096964,,,2744,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",25,0.766874,,,2744,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.849
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",25,0.11141,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",25,0.163937,0.031977,0.259733,2744,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=71 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",25,0.096067,,,2744,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",25,0.767636,,,2744,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.849
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",30,-7.282652,-9.886471,-5.432252,2739,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",30,-2.095699,,,2739,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",30,2.623878,,,2739,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.848
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",30,-0.356505,-0.702448,0.009417,2739,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",30,-0.158133,,,2739,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",30,0.98162,,,2739,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.848
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",30,0.110329,-0.007264,0.214935,2739,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",30,0.062324,,,2739,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",30,0.794763,,,2739,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.848
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",30,0.071831,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",30,0.111017,0.007463,0.205213,2739,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=76 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",30,0.06164,,,2739,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",30,0.795343,,,2739,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.848
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",35,-9.83558,-13.062952,-7.382201,2734,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",35,-2.588873,,,2734,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",35,3.036273,,,2734,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",35,-0.443141,-0.789316,-0.079231,2734,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",35,-0.207993,,,2734,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",35,1.021991,,,2734,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",35,0.08477,-0.020727,0.174709,2734,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",35,0.036756,,,2734,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",35,0.814928,,,2734,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",35,0.046312,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",35,0.084889,-0.016061,0.165143,2734,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=81 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",35,0.036989,,,2734,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",35,0.81473,,,2734,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",40,-12.640301,-16.777613,-9.189238,2729,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=86 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",40,-3.083411,,,2729,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",40,3.451876,,,2729,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",40,-0.464741,-0.831221,-0.107672,2729,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=86 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",40,-0.22898,,,2729,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",40,1.038908,,,2729,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",40,0.078155,-0.004915,0.152775,2729,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=86 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",40,0.029241,,,2729,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",40,0.820623,,,2729,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",40,0.029859,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",40,0.078834,-0.013855,0.159985,2729,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=86 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",40,0.028304,,,2729,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",40,0.821414,,,2729,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",45,-15.750999,-21.134125,-11.614781,2724,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",45,-3.567562,,,2724,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",45,3.861552,,,2724,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",45,-0.508876,-0.915556,-0.134838,2724,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",45,-0.251771,,,2724,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",45,1.058285,,,2724,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",45,0.065212,-0.00642,0.134014,2724,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",45,0.027116,,,2724,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",45,0.822505,,,2724,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",45,0.019251,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",45,0.06725,-0.027719,0.146727,2724,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=91 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",45,0.027064,,,2724,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",45,0.822549,,,2724,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.845
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",50,-19.158215,-25.228566,-13.943083,2719,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=96 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",50,-4.046374,,,2719,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",50,4.267182,,,2719,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",50,-0.588857,-1.014531,-0.210717,2719,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=96 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",50,-0.290513,,,2719,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",50,1.091249,,,2719,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",50,0.046724,-0.016809,0.105584,2719,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=96 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",50,0.019862,,,2719,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",50,0.828798,,,2719,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",50,0.012412,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",50,0.048301,-0.030148,0.118012,2719,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=96 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",50,0.01913,,,2719,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",50,0.829417,,,2719,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",60,-26.657306,-34.976463,-19.815451,2709,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=106 d
+ss_mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",60,-4.96092,,,2709,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",60,5.045276,,,2709,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",60,-0.690831,-1.139841,-0.26134,2709,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=106 d
+ss_mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",60,-0.331896,,,2709,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,anomaly_persistence,"MEDSEA thetao 4,2 km 1 m",60,1.127306,,,2709,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ss_mse,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",60,0.026579,-0.020145,0.069821,2709,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=106 d
+ss_mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",60,0.011134,,,2709,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",60,0.836969,,,2709,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+ar1_theory_ss_mse,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",60,0.00516,,,,,ΜΟΝΤΕΛΟ,"exp(−2h/τ_e) με τ_e=22.78 d (red noise, κλειστή μορφή)"
+ss_mse,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",60,0.02826,-0.032645,0.09033,2709,,ΜΟΝΤΕΛΟ,αναφορά: LOYO αρμονική κλιματολογία· moving-block bootstrap block=106 d
+ss_mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",60,0.011912,,,2709,,ΜΟΝΤΕΛΟ,MAE-based (συγκρίσιμο με a4_persistence.csv / docs/23 §5.5)
+mae,model_r04c07,damped_rho_h,"MEDSEA thetao 4,2 km 1 m",60,0.83631,,,2709,,ΜΟΝΤΕΛΟ,MAE κλιματολογίας στον ίδιο ορίζοντα: 0.846
+horizon_h_ci_pos,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",,5,,7,,,ΜΟΝΤΕΛΟ,"τελευταίος συνεχόμενος h με CI95 του SS_mse πάνω από 0 · η αληθινή διέλευση είναι στο διάστημα (5, 7] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα· ΠΡΟΣΟΧΗ: στο 4,2 km το CI είναι φαρδύ επειδή n = 2.769 ημέρες με block h+2τ_e ≈ 46+h d αφήνει λίγες δεκάδες blocks — γι' αυτό το h_ci_pos μπορεί να βγει ΜΙΚΡΟΤΕΡΟ από το h_ss10 χωρίς αυτό να είναι σφάλμα"
+horizon_h_ss10,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",,5,,7,,,ΜΟΝΤΕΛΟ,"τελευταίος συνεχόμενος h με SS_mse ≥ 0.1 (gate docs/23 §8.2) · η αληθινή διέλευση είναι στο διάστημα (5, 7] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10_ci,model_r04c07,persistence,"MEDSEA thetao 4,2 km 1 m",,5,,7,,,ΜΟΝΤΕΛΟ,"τελευταίος συνεχόμενος h με CI_lo ≥ 0.1 — το αυστηρό · η αληθινή διέλευση είναι στο διάστημα (5, 7] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ci_pos,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",,25,,30,,,ΜΟΝΤΕΛΟ,"τελευταίος συνεχόμενος h με CI95 του SS_mse πάνω από 0 · η αληθινή διέλευση είναι στο διάστημα (25, 30] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα· ΠΡΟΣΟΧΗ: στο 4,2 km το CI είναι φαρδύ επειδή n = 2.769 ημέρες με block h+2τ_e ≈ 46+h d αφήνει λίγες δεκάδες blocks — γι' αυτό το h_ci_pos μπορεί να βγει ΜΙΚΡΟΤΕΡΟ από το h_ss10 χωρίς αυτό να είναι σφάλμα"
+horizon_h_ss10,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",,30,,35,,,ΜΟΝΤΕΛΟ,"τελευταίος συνεχόμενος h με SS_mse ≥ 0.1 (gate docs/23 §8.2) · η αληθινή διέλευση είναι στο διάστημα (30, 35] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_h_ss10_ci,model_r04c07,damped_rho1,"MEDSEA thetao 4,2 km 1 m",,18,,21,,,ΜΟΝΤΕΛΟ,"τελευταίος συνεχόμενος h με CI_lo ≥ 0.1 — το αυστηρό · η αληθινή διέλευση είναι στο διάστημα (18, 21] — το πλέγμα ορίζοντα είναι αραιό, ο αριθμός ΔΕΝ είναι ακριβής στην ημέρα"
+horizon_theory_ss10_d,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",,26.230874,,,,,ΜΟΝΤΕΛΟ,"κλειστή μορφή red-noise: SS_mse=exp(−2h/τ_e) ≥ 0,10 ⇔ h ≤ 1,151·τ_e (τ_e=22.78 d)"
+horizon_theory_dss002_d,model_r04c07,,"MEDSEA thetao 4,2 km 1 m",,44.565468,,,,,ΜΟΝΤΕΛΟ,"ίδια μορφή: ΔSS ≥ 0,02 (κατώφλι challenger, docs/23 §8.4) ⇔ h ≤ 1,956·τ_e"
+event_count,mhw_onsets_head,,,,69,,,69,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"2008–2025, declustered ≥7 d· Hobday, βάση REP 1991–2020 γεφυρωμένη (donor rep_2km), pixel μυχού"
+events_per_year_median,mhw_onsets_head,,,,3.5,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+events_years_with_ge3,mhw_onsets_head,,,,11,,,18,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,έτη με ≥3 γεγονότα από 18
+label_gate_pass,mhw_onsets_head,,,,0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,docs/23 §5.1: n≥30 ΚΑΙ ≥3/έτος σε ΚΑΘΕ έτος LOYO → ΔΕΝ ΠΕΡΝΑ
+mhw_share_of_days_2024,mhw_onsets_head,,,,0.15035,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,ποσοστό όλων των ημερών MHW 2008–2025 που ανήκουν στο 2024 (6 γεγονότα)
+event_count,exceed_26C_head,,,,27,,,27,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"2008–2025, declustered ≥7 d· ημέρες L4 ≥26 °C, declustered· το L4 είναι ΜΙΑ ημερήσια τιμή ανάλυσης, όχι απογευματινή κορυφή"
+events_per_year_median,exceed_26C_head,,,,1.0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+events_years_with_ge3,exceed_26C_head,,,,1,,,18,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,έτη με ≥3 γεγονότα από 18
+label_gate_pass,exceed_26C_head,,,,0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,docs/23 §5.1: n≥30 ΚΑΙ ≥3/έτος σε ΚΑΘΕ έτος LOYO → ΔΕΝ ΠΕΡΝΑ
+event_count,exceed_28C_head,,,,28,,,28,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"2008–2025, declustered ≥7 d· ημέρες L4 ≥28 °C, declustered· το L4 είναι ΜΙΑ ημερήσια τιμή ανάλυσης, όχι απογευματινή κορυφή"
+events_per_year_median,exceed_28C_head,,,,2.0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+events_years_with_ge3,exceed_28C_head,,,,2,,,18,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,έτη με ≥3 γεγονότα από 18
+label_gate_pass,exceed_28C_head,,,,0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,docs/23 §5.1: n≥30 ΚΑΙ ≥3/έτος σε ΚΑΘΕ έτος LOYO → ΔΕΝ ΠΕΡΝΑ
+event_count,exceed_30C_head,,,,3,,,3,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"2008–2025, declustered ≥7 d· ημέρες L4 ≥30 °C, declustered· το L4 είναι ΜΙΑ ημερήσια τιμή ανάλυσης, όχι απογευματινή κορυφή"
+events_per_year_median,exceed_30C_head,,,,0.0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+events_years_with_ge3,exceed_30C_head,,,,0,,,18,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,έτη με ≥3 γεγονότα από 18
+label_gate_pass,exceed_30C_head,,,,0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,docs/23 §5.1: n≥30 ΚΑΙ ≥3/έτος σε ΚΑΘΕ έτος LOYO → ΔΕΝ ΠΕΡΝΑ
+event_count,cold_intrusions_head,,,,67,,,67,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"2008–2025, declustered ≥7 d· ανωμαλία < P05 = -1.62 °C (αρμονικό baseline)"
+events_per_year_median,cold_intrusions_head,,,,3.5,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,
+events_years_with_ge3,cold_intrusions_head,,,,13,,,18,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,έτη με ≥3 γεγονότα από 18
+label_gate_pass,cold_intrusions_head,,,,0,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,docs/23 §5.1: n≥30 ΚΑΙ ≥3/έτος σε ΚΑΘΕ έτος LOYO → ΔΕΝ ΠΕΡΝΑ
+cold_intrusion_p05_C,cold_intrusions_head,harm,L4 UHR 1 km,,-1.619981,,,6575,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"κατώφλι ορισμού ψυχρής εισβολής, από τα ΙΔΙΑ 18 έτη που μετρώνται τα επεισόδια"
+delta_ss_optimal_damping_max30d,head_l4,damped_rho_h − damped_rho1,L4 UHR 1 km (ΑΝΑΛΥΣΗ),,0.016377,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"μέγιστο ΔSS_mse σε ορίζοντες ≤30 d από ΤΕΛΕΙΑ (in-sample) απόσβεση ανά ορίζοντα αντί για ρ₁ʰ· το gate challenger του docs/23 §8.4 είναι ΔSS ≥ 0,02 → ΔΕΝ ΤΟ ΠΕΡΝΑ — δεν υπάρχει περιθώριο για πιο σύνθετο μοντέλο"
+delta_ss_optimal_damping_max30d,cell_l4,damped_rho_h − damped_rho1,L4 UHR 1 km @ r04c07,,0.021163,,,,,ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"μέγιστο ΔSS_mse σε ορίζοντες ≤30 d από ΤΕΛΕΙΑ (in-sample) απόσβεση ανά ορίζοντα αντί για ρ₁ʰ· το gate challenger του docs/23 §8.4 είναι ΔSS ≥ 0,02 → ΤΟ ΠΕΡΝΑ"
+delta_ss_optimal_damping_max30d,model_r04c07,damped_rho_h − damped_rho1,"MEDSEA thetao 4,2 km 1 m",,0.012707,,,,,ΜΟΝΤΕΛΟ,"μέγιστο ΔSS_mse σε ορίζοντες ≤30 d από ΤΕΛΕΙΑ (in-sample) απόσβεση ανά ορίζοντα αντί για ρ₁ʰ· το gate challenger του docs/23 §8.4 είναι ΔSS ≥ 0,02 → ΔΕΝ ΤΟ ΠΕΡΝΑ — δεν υπάρχει περιθώριο για πιο σύνθετο μοντέλο"
+model_skill_at_zero_lead,head,,MEDSEA thetao vs L3S μυχού,,0.476,,,832,,ΜΟΝΤΕΛΟ vs ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ,"S3 (s3_skill.csv, common_days): η ΣΗΜΕΡΙΝΗ τιμή του μοντέλου στο r04c07 εξηγεί την ανωμαλία του μυχού με RMSE 0,676 έναντι 1,290 μηδενικής δεξιότητας — skill 0,476 σε ΜΗΔΕΝΙΚΟ lead. Ό,τι ορίζοντας κι αν βρεθεί, ξεκινά από εδώ: το μοντέλο δεν ξέρει σήμερα τι κάνει ο μυχός"
+role_of_prediction,cold-start μ(t) του C2 στο ΣΩΣΤΟ σημείο,,,,ΑΞΙΑ,,,,,—,"Το C2 σήμερα ξεκινά με T1 την ημέρα 3 και T2 την ημέρα 14 (docs/23 §2/§4.1) — δηλαδή οι δύο πρώτες εβδομάδες του κόμβου δεν έχουν baseline. Το seeding (§4.4, σήμερα ASSUMED) θα το έπαιρνε από proxy 19,5 km. Ο δορυφόρος 1 km δίνει doy-κλιματολογία ΣΤΑ 409 m: 18 έτη, εύρος 16,18 °C, μέγιστο 04/08, ελάχιστο 18/02 (S4). Αυτό είναι το μόνο πράγμα που ΜΟΝΟ ο δορυφόρος μπορεί να κάνει. | ΦΡΕΝΟ: το seed κουβαλάει τον όρο ΜΕΘΟΔΟΥ των 0,72 °C (S3) — skin vs 1 m + σφάλμα προϊόντος. Μπαίνει ως ΑΡΧΙΚΗ ΤΙΜΗ που ξαναγίνεται fit μόλις υπάρχουν δεδομένα κόμβου, ΠΟΤΕ ως το baseline εναντίον του οποίου πυροδοτεί alert."
+role_of_prediction,«αναμενόμενη τιμή» ως baseline για να ΞΕΧΩΡΙΣΕΙ η ανωμαλία,,,,ΑΞΙΑ,,,,,—,"Η κλιματολογία στον μυχό δίνει MAE 0,82 °C. Ένας damped-persistence 1 ημέρας δίνει 0,30 °C. Άρα μια απόκλιση 1 °C από την «αναμενόμενη τιμή» είναι θόρυβος ως προς την κλιματολογία αλλά 3σ ως προς το τι ξέρουμε χθες — αυτή η διάκριση είναι όλο το νόημα του C3. | ΦΡΕΝΟ: το σ που θα προκύψει από ΜΙΑ ημερήσια τιμή ανάλυσης ΔΕΝ είναι το σ ενός 15λεπτου αισθητήρα. Το seeded σ του C3 είναι λάθος κλίμακα εξ ορισμού — υποψήφιο, όχι τιμή."
+role_of_prediction,όριο για το τι επιτρέπεται να υποσχεθεί το έργο,,,,ΑΞΙΑ,,,,,—,"Ο ορίζοντας SS ≥ 0,10 στον μυχό είναι 18 ημέρες (CI: 10). Κάθε στοιχείο C13/BR που ζητά μεγαλύτερο ορίζοντα ξέρει από πριν ότι δεν έχει τι να νικήσει. | ΦΡΕΝΟ: ο αριθμός είναι για ΘΕΡΜΟΚΡΑΣΙΑ ΕΠΙΦΑΝΕΙΑΣ. Δεν μεταφέρεται σε turbidity, chl ή DO."
+role_of_prediction,δημόσια πρόγνωση / «θα έχει X °C»,,,,ΔΙΑΚΟΣΜΗΣΗ,,,,,—,Απαγορευμένο ήδη: docs/21:1716 «η λέξη προβλέπουμε απαγορεύεται». Επιπλέον δεν έχει αποδέκτη — κανείς δεν σχεδιάζει τίποτα με το SST του μυχού σε 3 ημέρες. | —
+role_of_prediction,πρόγνωση 1 ημέρας,,,,ΔΙΑΚΟΣΜΗΣΗ,,,,,—,"Η damped persistence δίνει ήδη 0,30 °C MAE στον μυχό χωρίς κανένα μοντέλο. Δεν υπάρχει τίποτα να νικηθεί και κανένα αίτημα να καλυφθεί. | —"
+role_of_prediction,πρόγνωση θαλάσσιου καύσωνα / bloom,,,,ΔΙΑΚΟΣΜΗΣΗ,,,,,—,Καμία κλάση γεγονότων δεν περνά το προ-δηλωμένο κατώφλι εκπαίδευσης του ίδιου του έργου (docs/23 §5.1: ≥30 declustered ΚΑΙ ≥3 σε κάθε έτος LOYO) — βλ. γραμμές label_gate_pass. | —
+role_of_prediction,"οτιδήποτε πέρα από τον ορίζοντα SS ≥ 0,10",,,,ΔΙΑΚΟΣΜΗΣΗ,,,,,—,"Πέρα από ~18 ημέρες (μυχός) η κλιματολογία είναι εξίσου καλή με ό,τι κι αν χτιστεί. Ένα μοντέλο εκεί δεν είναι λάθος — είναι απλώς η κλιματολογία με περισσότερο κώδικα. | —"
+not_predictable,θολότητα στον μυχό,,,,,,,,,—,"ΛΟΓΟΣ: ΔΕΝ ΥΠΑΡΧΕΙ ΚΑΝ ΜΕΤΑΒΛΗΤΗ: το MEDSEA reanalysis δεν έχει turbidity. Κανένα από τα τρία δορυφορικά προϊόντα SST δεν τη μετράει. Δεν υπάρχει σειρά να μάθει μοντέλο. | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: αισθητήρας κόμβου/σημαδούρας (docs/23 §5.2, C13 variant α — nowcast 6/12/24 h από ΔΙΚΑ ΤΟΥ features)"
+not_predictable,χλωροφύλλη / bloom στον μυχό,,,,,,,,,—,"ΛΟΓΟΣ: ΔΙΠΛΟ ΦΡΑΓΜΑ. (α) Ο μυχός είναι mask στεριάς στο 4,2 km — δεν υπάρχει chl μοντέλου στον μυχό, μόνο 19,5 km μακριά. (β) Η ημερήσια chl του MEDSEA έχει εβδομαδιαίο τεχνούργημα αφομοίωσης (ACF lag3 −0,11, lag7 +0,64 — docs/24 S7) — απαγορευμένη ως feature, label ή κατώφλι σε ημερήσιο βήμα (docs/23 §5.5 data hazard). | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: fluorescence σημαδούρας ΠΚΜ (≥30 declustered episodes, docs/23 §5.1) ή OLCI match-up (P1.11)"
+not_predictable,μικροβιολογία / κολοβακτηρίδια,,,,,,,,,—,"ΛΟΓΟΣ: ΚΑΜΙΑ ΠΗΓΗ. Δεν υπάρχει σειρά μικροβιολογίας πουθενά στο repo, ούτε proxy που να έχει επικυρωθεί εδώ. Και ακόμη κι αν υπήρχε, ο κανόνας 2 του docs/24 απαγορεύει κάθε δήλωση για κολύμβηση/υγεία — άρα το συμπέρασμα θα ήταν αδημοσίευτο ούτως ή άλλως. | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: τίποτα από τα σημερινά δεδομένα· θα χρειαζόταν εργαστηριακή σειρά τρίτου με γνωστό πρωτόκολλο"
+not_predictable,ρύπανση / βαρέα μέταλλα,,,,,,,,,—,"ΛΟΓΟΣ: n = 21 δειγματοληψίες σε 10 έτη, με όριο ανίχνευσης που αλλάζει 10–200× μεταξύ δειγματοληψιών (docs/24 S2/S3) και station_id που δεν είναι ταυτότητα σημείου (S5). Η σειρά δεν συγκρίνεται ούτε με τον εαυτό της μεταξύ ετών — πολύ λιγότερο εκπαιδεύει μοντέλο. | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: σταθερό DL και σταθερή ταυτότητα σταθμού· δεν εξαρτάται από εμάς"
+not_predictable,υποξία βυθού,,,,,,,,,—,"ΛΟΓΟΣ: Ο σχεδιασμός μετράει ΕΠΙΦΑΝΕΙΑ (sonde επιφανείας, δορυφόρος skin). Η υποξία συμβαίνει στον πυθμένα. Το DO του ΟΛΘ δεν συμφωνεί με το μοντέλο ούτε σε πρόσημο ανά εποχή και άλλαξε μέθοδο το 2023 (FINDINGS_a3 §8) — δεν χρησιμεύει ούτε ως label (docs/23 §5.3). | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: αισθητήρας βυθού — εκτός σημερινού BOM"
+not_predictable,ημερήσιος κύκλος / απογευματινή κορυφή στον μυχό,,,,,,,,,—,ΛΟΓΟΣ: Το L4 είναι ΜΙΑ ημερήσια τιμή ανάλυσης. Όλα τα πλήθη ημερών ≥26/28/30 °C του S4 είναι ΚΑΤΩ ΟΡΙΟ. Τίποτα ωριαίο δεν βγαίνει από αυτά τα δεδομένα. | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: ο κόμβος (15΄ ή ωριαίο) — ο ημερήσιος κύκλος T κορυφώνει ~15:00 τοπική (docs/23 P1.1)
+not_predictable,επεισόδιο ποταμού / πλημμύρα,,,,,,,,,—,"ΛΟΓΟΣ: Το friver του reanalysis είναι ΗΜΕΡΟΛΟΓΙΟ, όχι μέτρηση (docs/24 S8): σχεδόν ίδιος ετήσιος κύκλος κάθε χρόνο, χωρίς πλημμύρες, ξηρασίες ή φράγματα. Δεν μπορεί να πει τίποτα για συγκεκριμένο επεισόδιο, άρα ούτε να το προβλέψει. | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: μετρητές παροχής ανάντη (docs/22 ανοιχτό #7 / M-13) ή βροχή Open-Meteo ως proxy με ρητή επιφύλαξη"
+not_predictable,θαλάσσιος καύσωνας ως ΠΡΟΓΝΩΣΗ,,,,,,,,,—,"ΛΟΓΟΣ: Η επιλογή της 30ετούς βάσης κυριαρχεί στην αβεβαιότητα (S4: 47,6 ημέρες/έτος με γεφυρωμένη βάση vs 23,5 με in-sample — διαφορά ~24 ημέρες). Τα MHW onsets που μετρήθηκαν εδώ δεν φτάνουν το προ-δηλωμένο κατώφλι εκπαίδευσης του §5.1, και το 2024 κυριαρχεί. | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: τίποτα τοπικό· η πρόγνωση MHW είναι δουλειά επιχειρησιακού κέντρου, όχι αυτού του έργου"
+not_predictable,τάση θέρμανσης στον μυχό από τα 18 έτη του 1 km,,,,,,,,,—,"ΛΟΓΟΣ: Τα δύο προϊόντα διαφωνούν στο αν είναι καν ανιχνεύσιμη (UHR +0,45 [0,19, 0,71] vs REP +0,32 [−0,01, 0,64] στο ίδιο παράθυρο — S4). Το n_eff είναι 18 ετήσιοι μέσοι, όχι 6.818 ημέρες. | ΤΙ ΤΟ ΞΕΚΛΕΙΔΩΝΕΙ: η 44ετία του REP δίνει +0,37 [0,28, 0,47] — αυτός είναι ο αριθμός που λέγεται, στη ΓΕΙΤΟΝΙΑ του μυχού"

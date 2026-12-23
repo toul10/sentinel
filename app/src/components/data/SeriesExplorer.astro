@@ -1,0 +1,450 @@
+---
+/**
+ * ΧΡΟΝΟΣΕΙΡΕΣ — επιλογή μεταβλητής / πηγής / τόπου / εύρους, ένα διάγραμμα, και ο πίνακας διαθεσιμότητας που λέει γιατί
+ * κάποιες αναλύσεις γίνονται και κάποιες όχι. Ήταν μέσα στο `data.astro` ως τις 2026-12-23 (D-63).
+ *
+ * ⚠ Ο ΚΑΝΟΝΑΣ ΠΟΥ ΔΕΝ ΚΑΜΠΤΕΤΑΙ: **οι αραιές παρατηρήσεις φαίνονται αραιές.** Οι σειρές `render: points` σχεδιάζονται
+ * ως σημεία με κενά, ΠΟΤΕ ως συνεχής γραμμή.
+ *
+ * ⚠ ΚΑΜΙΑ ΣΥΓΧΩΝΕΥΣΗ ΠΗΓΩΝ. ΜΕΤΡΗΣΗ και ΜΟΝΤΕΛΟ μπορούν να συγκριθούν στο ίδιο διάγραμμα, αλλά με **δικό τους ίχνος,
+ * δικό τους χρώμα και δικό του badge** — ποτέ ως μία «αλήθεια», ποτέ με μετατροπή μονάδων μεταξύ τους.
+ *
+ * ΤΟ HTML ΕΧΕΙ ΤΑ ΠΑΝΤΑ: ο πίνακας διαθεσιμότητας είναι server-rendered, οπότε (α) δουλεύει χωρίς JavaScript και (β) ο
+ * `check_numbers.mjs` βλέπει κάθε αριθμό.
+ *
+ * ΕΝΑΣ ΠΙΝΑΚΑΣ, ΠΟΛΛΑ `<tbody>` (2026-09-13). Μία ομάδα (`tbody.fam`) ανά σύνολο δεδομένων, με γραμμή-κεφαλίδα που λέει
+ * πηγή, κάλυψη και άδεια· στα ≤560 px κάθε γραμμή γίνεται κάρτα με CSS. ΕΝΑΣ `<table class="avail">` ΚΑΙ ΟΧΙ ΠΕΝΤΕ: τα
+ * `a11y.test.ts` και `semantics.test.ts` διαβάζουν τον ΠΡΩΤΟ πίνακα και απαιτούν να απαριθμεί κάθε σειρά. Με JS, κάθε
+ * ομάδα δείχνει 10 (κινητό) / 25 γραμμές και κουμπί για τις υπόλοιπες.
+ */
+import Badge from '../Badge.astro';
+import { datasets, distinct, SOURCE_EL, type Entry } from '../../lib/reference/catalog';
+import { valueText } from '../../lib/badge';
+import { families, seriesDate, thirdParty } from '../../lib/reference/families';
+
+const all = datasets();
+const vars = distinct('label') as string[];
+const locs = distinct('location') as string[];
+const srcs = distinct('source') as Entry['source'][];
+const totalObs = all.reduce((s, d) => s + d.n, 0);
+const nCensored = all.reduce((s, d) => s + (d.censored ?? 0), 0);
+const nNoLimit = all.reduce((s, d) => s + (d.censored_no_limit ?? 0), 0);
+const libFirst = Math.min(...all.map((d) => Number(d.start.slice(0, 4))));
+const libLast = Math.max(...all.map((d) => Number(d.end.slice(0, 4))));
+
+/* ΚΕΝΟ ΚΕΛΙ ΜΕ ΛΟΓΟ (ia_plan 02 §iv): η παύλα δεν μένει γυμνή — ο λόγος πάει στον screen reader. */
+const censDash = (d: Entry) => valueText({
+  dash: true,
+  reason: d.censored === undefined
+    ? 'δεν εφαρμόζεται: η πηγή δεν καταγράφει «Μη ανιχνεύσιμο»'
+    : 'καμία δειγματοληψία «Μη ανιχνεύσιμο» σε αυτή τη σειρά',
+});
+const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά απόκλισης από εποχική βάση' });
+---
+{/* «ΤΙΜΕΣ», ΟΧΙ «ΠΑΡΑΤΗΡΗΣΕΙΣ» (§2.88): πάνω από το μισό σύνολο είναι αναανάλυση και μοντέλο. */}
+<p>
+  <span data-claim="data-series"><b>{all.length}</b> σειρές</span> με{' '}
+  <span data-claim="data-values"><b>{totalObs.toLocaleString('el')}</b> τιμές</span>, {libFirst}–{libLast}. Διαλέξτε μεταβλητή, πηγή και τόπο.
+</p>
+<form class="ctrls dctrls" id="ctrls" aria-label="Επιλογή δεδομένων">
+  <label class="dvar">Μεταβλητή
+    <select id="f-var">
+      {vars.map((v) => <option value={v} selected={v === 'Θερμοκρασία νερού'}>{v}</option>)}
+    </select>
+  </label>
+  <label>Πηγή
+    <select id="f-src">
+      <option value="">όλες</option>
+      {srcs.map((s) => <option value={s}>{SOURCE_EL[s]}</option>)}
+    </select>
+  </label>
+  <label>Τοποθεσία
+    <select id="f-loc"><option value="">όλες</option>
+      {locs.map((l) => <option value={l}>{l}</option>)}
+    </select>
+  </label>
+  <label>Εύρος
+    <select id="f-range">
+      <option value="all" selected>όλα</option>
+      <option value="5y">5 έτη</option>
+      <option value="1y">1 έτος</option>
+    </select>
+  </label>
+  <label class="chk"><input type="checkbox" id="f-flag" /> με σημασμένες τιμές</label>
+</form>
+
+<h3 id="ptitle" class="ptitle">Θερμοκρασία νερού</h3>
+<div id="plot" class="plot" role="img" aria-label="Διάγραμμα των επιλεγμένων σειρών. Ο πίνακας διαθεσιμότητας παρακάτω έχει το ίδιο περιεχόμενο σε κείμενο."></div>
+<p id="plegend" class="plegend"></p>
+<p id="pnote" class="pnote">Χωρίς JavaScript το διάγραμμα δεν σχεδιάζεται. Ο πίνακας διαθεσιμότητας παρακάτω έχει τα ίδια σύνολα.</p>
+
+<h3 id="avail">Όλες οι σειρές</h3>
+<details class="fold dfold" id="avail-table">
+  <summary>Ο πίνακας διαθεσιμότητας: πηγή, τόπος, περίοδος και πλήθος τιμών για κάθε σειρά</summary>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-avail">
+    <table class="avail">
+      <caption id="cap-avail" class="sr-only">Τα {all.length} σύνολα δεδομένων του explorer, ομαδοποιημένα ανά σύνολο δεδομένων</caption>
+      <thead><tr>
+        <th scope="col">Πηγή</th><th scope="col">Μεταβλητή</th><th scope="col">Τοποθεσία</th><th scope="col">Από</th><th scope="col">Έως</th>
+        <th scope="col">Παρατηρήσεις</th><th scope="col">Μη ανιχνεύσιμα</th><th scope="col">Ανάλυση</th><th scope="col">Βάση</th><th scope="col">Σύνολο</th>
+      </tr></thead>
+      {families.all.map((f, fi) => (
+        <tbody class="fam" id={`fam-${fi + 1}`}>
+          <tr class="famh">
+            <th colspan="10" scope="colgroup">
+              <Badge kind="source" value={f.source} thirdParty={thirdParty(f.head)} />
+              <span class="famt">{f.name}</span>
+              <span class="famm">{f.rows.length} {f.rows.length === 1 ? 'σειρά' : 'σειρές'}, {f.from} – {f.to}, άδεια: {f.licence}</span>
+            </th>
+          </tr>
+          {f.rows.map((d) => (
+            <tr>
+              <td class="c-src"><Badge kind="source" value={d.source} compact thirdParty={thirdParty(d)} /></td>
+              <td class="c-var">{d.label}{d.unit && <span class="u"> ({d.unit})</span>}</td>
+              <td class="c-loc">{d.location}</td>
+              <td class="c-from" data-l="Από">{seriesDate(d, 'start')}</td>
+              <td class="c-to" data-l="Έως">{seriesDate(d, 'end')}</td>
+              <td class="num c-n" data-l="Παρατηρήσεις">{d.n.toLocaleString('el')}</td>
+              {d.censored
+                ? <td class="num c-cens" data-l="Μη ανιχνεύσιμα">{d.censored}</td>
+                : <td class="num c-cens" data-l="Μη ανιχνεύσιμα" data-empty=""><span class="na"><span aria-hidden="true">{censDash(d).text}</span><span class="sr-only">{censDash(d).aria}</span></span></td>}
+              <td class="c-res" data-l="Ανάλυση">{d.render === 'points' ? 'σημεία' : 'συνεχές'} — {d.resolution}</td>
+              {d.baseline
+                ? <td class="c-base" data-l="Βάση">{d.baseline}</td>
+                : <td class="c-base" data-l="Βάση" data-empty=""><span class="na"><span aria-hidden="true">{baseDash.text}</span><span class="sr-only">{baseDash.aria}</span></span></td>}
+              <td class="c-set"><a href={d.provider} rel="noopener">{d.dataset}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </div>
+</details>
+
+<details class="fold dfold">
+  <summary>Πώς διαβάζεται ο πίνακας — σημεία, μη ανιχνεύσιμα, κλίμακα pH, άδειες</summary>
+  <p>
+    <b>«σημεία»</b> σημαίνει αραιές δειγματοληψίες: δεν σχεδιάζονται ως συνεχής γραμμή επειδή δεν
+    είναι.
+  </p>
+  <p data-claim="censored-no-limit censored">
+    Η στήλη <b>«Μη ανιχνεύσιμα»</b> μετρά δειγματοληψίες όπου το εργαστήριο έγραψε «Μη
+    ανιχνεύσιμο». <b>Δεν σχεδιάζονται</b> — οι {nNoLimit} από τις {nCensored}
+    δεν έχουν ούτε δηλωμένο όριο ανίχνευσης, άρα δεν υπάρχει τιμή να μπει. Μετριούνται όμως
+    εδώ, γιατί αλλιώς η σειρά δείχνει <b>μόνο τις ημέρες που η ουσία ήταν ανιχνεύσιμη</b> —
+    συστηματική μεροληψία προς τα πάνω.
+  </p>
+  <p>
+    <b>Ημερομηνίες.</b> Όπου η πηγή δίνει μόνο μήνα (μηνιαία αρχεία, μηνιαίοι μέσοι μοντέλου), το
+    «Από» και το «Έως» γράφονται ως μήνας — η ημέρα δεν είναι γνωστή.
+  </p>
+  <p>
+    <b>Ένα προειδοποιητικό για το pH.</b> Η ίδια επιλογή μενού δείχνει <b>και</b> μετρήσεις
+    <b>και</b> μοντέλο — επίτηδες, γιατί αυτή η σύγκριση είναι ο λόγος που υπάρχει η σελίδα.
+    Αλλά <b>καμία από τις δύο πηγές δεν δηλώνει κλίμακα pH</b> (total / NBS / free), και οι
+    τρεις κλίμακες διαφέρουν συστηματικά. Άρα η <b>κατακόρυφη απόσταση</b> μεταξύ της γραμμής
+    του μοντέλου και των σημείων μέτρησης <b>δεν είναι ερμηνεύσιμη</b>· η εποχική
+    <b>μορφή</b> είναι. Δεν το διορθώνουμε μόνοι μας — χρειάζεται απάντηση από τις πηγές.
+  </p>
+  <p>
+    <b>Κατέβασμα:</b> καμία από αυτές τις πηγές δεν αναδιανέμεται από εμάς. Οι πηγές
+    <b>αναφέρονται με σύνδεσμο και άδεια</b>: η άδεια κάθε συνόλου γράφεται
+    στη γραμμή-κεφαλίδα του, και κάθε σειρά δείχνει στον πάροχό της. Οι όροι όλων των πηγών:
+    <a href="#licences">Άδειες</a>.
+  </p>
+</details>
+
+<script>
+  import uPlot from 'uplot';
+  import 'uplot/dist/uPlot.min.css';
+  import { badgeHtml, type SourceClass } from '../../lib/badge';
+
+  type Pt = { t: string; v: number; qc: string; depth?: number; n_depths?: number; date_precision?: string };
+  type S = {
+    id: string; key: string; label: string; unit: string; location: string; dataset: string;
+    source: SourceClass; render: 'points' | 'line'; resolution: string; n: number;
+    start: string; end: string; points: Pt[]; anomaly?: boolean; baseline?: string;
+  };
+  type C = Omit<S, 'points'>;
+
+  // ΣΕΛΙΔΟΠΟΙΗΣΗ ΑΝΑ ΟΜΑΔΑ ΤΟΥ ΠΙΝΑΚΑ — ΠΡΙΝ ΑΠΟ ΚΑΘΕ fetch, ώστε να ισχύει ακόμη κι αν ο κατάλογος
+  // δεν φορτώσει. Χωρίς JS όλες οι γραμμές μένουν ορατές. Κουμπί, όχι σύνδεσμος· η εστίαση πάει στην
+  // πρώτη νέα γραμμή. 10 στο κινητό (κάρτες), 25 στον πίνακα του desktop (ia_plan 05 §iv).
+  const PAGE = matchMedia('(max-width: 560px)').matches ? 10 : 25;
+  for (const tb of document.querySelectorAll<HTMLTableSectionElement>('tbody.fam')) {
+    const rows = [...tb.rows].filter((r) => !r.classList.contains('famh'));
+    if (rows.length <= PAGE) continue;
+    let shown = PAGE;
+    rows.slice(shown).forEach((r) => { r.hidden = true; });
+    const tr = tb.insertRow();
+    tr.className = 'more';
+    const td = tr.insertCell();
+    td.colSpan = 10;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'exbtn';
+    td.append(b);
+    const label = () => {
+      const left = rows.length - shown;
+      tr.hidden = left <= 0;
+      b.textContent = `Άλλες ${Math.min(PAGE, left)} σειρές (απομένουν ${left})`;
+    };
+    b.addEventListener('click', () => {
+      const next = rows[shown];
+      rows.slice(shown, shown + PAGE).forEach((r) => { r.hidden = false; });
+      shown += PAGE;
+      label();
+      next?.querySelector('a')?.focus();
+    });
+    label();
+  }
+
+  // Ένα χρώμα ανά ΚΑΤΗΓΟΡΙΑ ΠΗΓΗΣ, όχι ανά σειρά: ο αναγνώστης πρέπει να βλέπει τη διαφορά
+  // μέτρησης/μοντέλου πριν διαβάσει το υπόμνημα. Η ΕΤΙΚΕΤΑ της κατηγορίας έρχεται από το badgeHtml()
+  // — το ίδιο markup με τον πίνακα, όχι δεύτερο τοπικό λεξικό.
+  const SRC_COL: Record<string, string> = {
+    in_situ: '#0F6C79', satellite: '#2C5670', model: '#8A5A22',
+    meteorology: '#6F9E2A', official: '#BE2F79', derived: '#4C6A72',
+  };
+  const srcBadge = (x: C) => badgeHtml({
+    kind: 'source', value: x.source, compact: true,
+    thirdParty: x.source === 'in_situ',
+    detail: x.dataset.split(' — ')[0],
+  });
+
+  const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const plot = el<HTMLDivElement>('plot');
+  if (plot) {
+    const cat: { datasets: C[] } = await fetch('/data/catalog.json').then((r) => r.json());
+    const cache = new Map<string, S>();
+    const load = async (id: string) => {
+      if (!cache.has(id)) cache.set(id, await fetch(`/data/series/${id}.json`).then((r) => r.json()));
+      return cache.get(id)!;
+    };
+
+    const fVar = el<HTMLSelectElement>('f-var'), fSrc = el<HTMLSelectElement>('f-src');
+    const fLoc = el<HTMLSelectElement>('f-loc'), fRange = el<HTMLSelectElement>('f-range');
+    const fFlag = el<HTMLInputElement>('f-flag');
+    const legend = el<HTMLParagraphElement>('plegend');
+    el<HTMLParagraphElement>('pnote').hidden = true;
+    let chart: uPlot | null = null;
+
+    // Οι τοποθεσίες περιορίζονται σε ό,τι υπάρχει ΓΙΑ ΤΗ ΜΕΤΑΒΛΗΤΗ — ένα μενού με επιλογές που
+    // δίνουν κενό διάγραμμα είναι χειρότερο από ένα μικρότερο μενού.
+    function syncLoc() {
+      const v = fVar.value, s = fSrc.value;
+      const ok = cat.datasets.filter((d) => d.label === v && (!s || d.source === s));
+      const cur = fLoc.value;
+      fLoc.innerHTML = '<option value="">όλες</option>' +
+        [...new Set(ok.map((d) => d.location))].sort((a, b) => a.localeCompare(b, 'el'))
+          .map((l) => `<option value="${l.replace(/"/g, '&quot;')}"${l === cur ? ' selected' : ''}>${l}</option>`).join('');
+    }
+
+    // ΤΟ ΟΡΙΟ ΤΩΝ 8 ΕΙΝΑΙ ΑΝΑΓΝΩΣΙΜΟΤΗΤΑ, ΟΧΙ ΑΛΗΘΕΙΑ — ΚΑΙ ΠΡΕΠΕΙ ΝΑ ΤΟ ΛΕΕΙ.
+    // Πριν: `picked.slice(0, 8)` σιωπηλά. Στη «Θερμοκρασία νερού» υπάρχουν 16 σειρές και
+    // σχεδιάζονταν 8· η σειρά με τις ΠΕΡΙΣΣΟΤΕΡΕΣ παρατηρήσεις έπεφτε έξω, και στο pH κοβόταν
+    // ΠΑΝΤΑ η σειρά ΜΟΝΤΕΛΟΥ επειδή ο κατάλογος ταξινομείται (source, label, location) και
+    // `in_situ` < `model`.
+    //
+    // ΔΥΟ ΚΑΝΟΝΕΣ: (α) καμία κατηγορία πηγής δεν εξαφανίζεται — παίρνει πρώτα μία σειρά κάθε
+    // κατηγορία, με τη ΜΕΓΑΛΥΤΕΡΗ πρώτη· (β) ό,τι κόβεται γράφεται στο υπόμνημα.
+    const CAP = 8;
+    function choose(picked: C[]) {
+      const byN = [...picked].sort((a, b) => b.n - a.n);
+      const first = new Map<string, C>();
+      for (const d of byN) if (!first.has(d.source)) first.set(d.source, d);
+      const head = [...first.values()];
+      const rest = byN.filter((d) => !head.includes(d));
+      return [...head, ...rest].slice(0, CAP);
+    }
+
+    async function draw() {
+      const v = fVar.value, s = fSrc.value, l = fLoc.value;
+      const picked = cat.datasets.filter((d) => d.label === v && (!s || d.source === s) && (!l || d.location === l));
+      const shown = choose(picked);
+      const series = await Promise.all(shown.map((d) => load(d.id)));
+
+      // ΠΑΡΑΘΥΡΟ ΑΠΟ ΤΟ URL — ΑΛΛΙΩΣ ΤΟ DEEP LINK ΕΙΝΑΙ ΨΕΜΑ. Οι καρτέλες επεισοδίων στέλνουν
+      // `?from=…&to=…` γύρω από τη ΔΙΚΗ ΤΟΥΣ ημερομηνία, και το select το δείχνει ως επιλογή.
+      const mv = /^w:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/.exec(fRange.value);
+      const all = [...new Set(series.flatMap((x) => x.points.map((p) => Date.parse(p.t))))];
+      let lo = -Infinity, hi = Infinity;
+      if (mv) { lo = Date.parse(mv[1]); hi = Date.parse(mv[2]); }
+      else {
+        const cut = ({ all: 0, '5y': 5, '1y': 1 } as Record<string, number>)[fRange.value] ?? 0;
+        const maxT = Math.max(...all, 0);
+        lo = cut ? maxT - cut * 365.25 * 864e5 : -Infinity;
+      }
+
+      const times = all.filter((t) => t >= lo && t <= hi).sort((a, b) => a - b);
+      if (!times.length) {
+        // Η ΚΕΝΗ ΟΘΟΝΗ ΠΡΕΠΕΙ ΝΑ ΔΕΙΧΝΕΙ ΤΟ ΣΩΣΤΟ ΚΟΥΜΠΙ.
+        const why = !cat.datasets.some((d) => d.label === v && (!s || d.source === s))
+          ? 'Δεν υπάρχει σειρά αυτής της μεταβλητής από αυτή την <b>πηγή</b>.'
+          : !picked.length ? 'Δεν υπάρχει σειρά αυτής της μεταβλητής σε αυτή την <b>τοποθεσία</b>.'
+          : 'Υπάρχουν δεδομένα, αλλά κανένα μέσα σε αυτό το <b>εύρος</b> — δοκιμάστε «όλα».';
+        legend.textContent = '';
+        chart?.destroy(); chart = null;
+        plot.innerHTML = `<p class="empty">${why}</p>`;
+        return;
+      }
+      const idx = new Map(times.map((t, i) => [t, i]));
+      const data: (number | null)[][] = [times.map((t) => t / 1000)];
+      // ΜΗΝΑΣ, ΟΧΙ ΗΜΕΡΑ, όπου η πηγή δίνει μήνα: σημαία ανά σημείο (ΕΚΒΥ) ή μηνιαίος μέσος (μοντέλο).
+      const monthT = new Set<number>();
+      for (const x of series) {
+        const monthly = /^μηνιαί/.test(x.resolution);
+        for (const p of x.points) if (monthly || p.date_precision === 'month') monthT.add(Date.parse(p.t));
+      }
+      for (const x of series) {
+        const col = new Array(times.length).fill(null);
+        for (const p of x.points) {
+          if (!fFlag.checked && p.qc !== 'valid') continue;   // ΔΕΝ σβήνονται — κρύβονται ρητά
+          const i = idx.get(Date.parse(p.t));
+          if (i !== undefined) col[i] = p.v;
+        }
+        data.push(col);
+      }
+
+      plot.innerHTML = '';
+      const unit = series[0]?.unit ?? '';
+      const isAnom = series.some((x) => x.anomaly);
+
+      // ΤΟ ΔΙΑΓΡΑΜΜΑ ΠΡΕΠΕΙ ΝΑ ΕΧΕΙ ΟΝΟΜΑ ΜΕΣΑ ΣΤΟ ΚΑΡΕ — το όνομα δεν ταξιδεύει μέσα στο <select>.
+      const title = el<HTMLHeadingElement>('ptitle');
+      title.textContent = v + (l ? ` · ${l}` : '')
+        + (isAnom ? ' · απόκλιση από την εποχική βάση, όχι απόλυτη τιμή' : '');
+
+      // ΤΕΣΣΕΡΑ ΣΧΗΜΑΤΑ ΜΕΣΑ ΣΤΗΝ ΙΔΙΑ ΚΑΤΗΓΟΡΙΑ. Το χρώμα λέει «πώς παρήχθη η τιμή», το σχήμα
+      // «ποιος σταθμός»: δύο ανεξάρτητα κανάλια, καμία υπόνοια εναλλαξιμότητας.
+      const shape = (i: number) => ['circle', 'square', 'triangle', 'diamond'][i % 4];
+      const drawPoint = (kind: string, col: string) =>
+        (u: uPlot, si: number) => {
+          const sc = u.series[si], d = u.data[si] as (number | null)[];
+          const ctx = (u as any).ctx as CanvasRenderingContext2D;
+          ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = '#fff'; ctx.lineWidth = 1.6;
+          for (let i = 0; i < d.length; i++) {
+            const y = d[i]; if (y == null) continue;
+            const cx = u.valToPos(u.data[0][i] as number, 'x', true);
+            const cy = u.valToPos(y, (sc as any).scale ?? 'y', true);
+            const r = 4.6 * devicePixelRatio;
+            ctx.beginPath();
+            if (kind === 'square') ctx.rect(cx - r, cy - r, r * 2, r * 2);
+            else if (kind === 'triangle') { ctx.moveTo(cx, cy - r * 1.2); ctx.lineTo(cx + r, cy + r * .8); ctx.lineTo(cx - r, cy + r * .8); ctx.closePath(); }
+            else if (kind === 'diamond') { ctx.moveTo(cx, cy - r * 1.2); ctx.lineTo(cx + r * 1.1, cy); ctx.lineTo(cx, cy + r * 1.2); ctx.lineTo(cx - r * 1.1, cy); ctx.closePath(); }
+            else ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+          return undefined;
+        };
+
+      const MON = ['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+      const wide = matchMedia('(min-width: 900px) and (pointer: fine)').matches;
+      const gr = (n: number, dp = 2) => n.toFixed(dp).replace('.', ',');
+
+      chart?.destroy();
+      chart = new uPlot({
+        // ΣΤΟ ΚΙΝΗΤΟ 200 px ΑΝΤΙ 260: μαζί με τη φόρμα δύο στηλών και το συμπαγές υπόμνημα, ανεβάζει
+        // την πρώτη γραμμή του πίνακα διαθεσιμότητας προς τη μιάμιση οθόνη (UX audit #4).
+        width: plot.clientWidth || 800,
+        height: Math.min(420, Math.max(PAGE === 10 ? 200 : 260, plot.clientWidth * 0.42)),
+        padding: [12, 10, 0, 0],
+        // ΕΝΑ ΥΠΟΜΝΗΜΑ ΣΤΟ ΚΙΝΗΤΟ, ΔΥΟ ΣΤΟ DESKTOP — το ενσωματωμένο του uPlot είναι ο ζωντανός δείκτης
+        // κάτω από τον κέρσορα, χωρίς νόημα σε αφή.
+        legend: { show: wide },
+        scales: { x: { time: true } },
+        // Ο ΑΞΟΝΑΣ ΜΙΛΑΕΙ ΕΛΛΗΝΙΚΑ — μέσω `fmtDate`, ΟΧΙ `values`: σε άξονα χρόνου ένα custom `values`
+        // παρακάμπτει την επιλογή προτύπου του uPlot και ο άξονας μένει χωρίς ετικέτες.
+        fmtDate: (tpl: string) => uPlot.fmtDate(tpl, {
+          MMMM: ['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος',
+                 'Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'],
+          MMM: MON,
+          WWWW: ['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'],
+          WWW: ['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'],
+        }),
+        axes: [
+          { stroke: '#4C6A72', grid: { stroke: '#E3ECEA' }, ticks: { stroke: '#C6D9D5' } },
+          { stroke: '#4C6A72', grid: { stroke: '#E3ECEA' }, ticks: { stroke: '#C6D9D5' },
+            label: unit || undefined, labelSize: unit ? 30 : 0,
+            values: (_u, vs) => vs.map((n) => gr(n, Math.abs(n) < 10 ? 1 : 0)) },
+        ],
+        // ΓΡΑΜΜΗ ΣΤΟ ΜΗΔΕΝ ΓΙΑ ΤΙΣ ΑΝΩΜΑΛΙΕΣ: χωρίς αυτήν, μια σειρά γύρω από το 0 διαβάζεται απόλυτη.
+        hooks: isAnom ? { draw: [(u) => {
+          const y = u.valToPos(0, 'y', true);
+          const c = (u as any).ctx as CanvasRenderingContext2D;
+          c.save(); c.strokeStyle = '#94ABA8'; c.setLineDash([4, 4]); c.lineWidth = devicePixelRatio;
+          c.beginPath(); c.moveTo(u.bbox.left, y); c.lineTo(u.bbox.left + u.bbox.width, y); c.stroke();
+          c.restore();
+        }] } : {},
+        series: [
+          // ΚΑΜΙΑ ΩΡΑ ΠΟΥ ΔΕΝ ΚΑΤΑΓΡΑΦΗΚΕ — και ΚΑΜΙΑ ΗΜΕΡΑ όπου η πηγή δίνει μόνο μήνα.
+          { label: 'Ημερομηνία',
+            value: (_u: uPlot, t: number | null) => {
+              if (t == null) return '—';
+              const d = new Date(t * 1000);
+              const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+              return monthT.has(t * 1000)
+                ? `${mm}/${d.getUTCFullYear()}`
+                : `${String(d.getUTCDate()).padStart(2, '0')}/${mm}/${d.getUTCFullYear()}`;
+            } },
+          ...series.map((x, i) => ({
+            label: `${x.location} — ${x.dataset.split(' — ')[0]}`,
+            stroke: SRC_COL[x.source] ?? '#0F6C79',
+            width: x.render === 'line' ? 1.4 : 0,
+            // ΕΔΩ ΖΕΙ Ο ΚΑΝΟΝΑΣ: αραιό ⇒ ΜΟΝΟ σημεία, καμία γραμμή που να ενώνει κενά.
+            points: x.render === 'points'
+              ? { show: drawPoint(shape(i), SRC_COL[x.source] ?? '#0F6C79') }
+              : { show: false },
+            paths: x.render === 'points' ? () => null : undefined,
+            // ΜΟΝΑΔΑ ΚΑΙ ΒΑΘΟΣ ΣΤΟΝ ΔΕΙΚΤΗ — χωρίς αυτά ο αναγνώστης νομίζει ότι συγκρίνει το ίδιο βάθος.
+            value: (_u: uPlot, r: number | null, _si: number, di?: number) => {
+              if (r == null) return '—';
+              const t = di != null ? times[di] : null;
+              const p = t != null ? x.points.find((q) => Date.parse(q.t) === t) : null;
+              const dep = p && p.depth != null
+                ? ` · ${gr(p.depth, 1)} m${(p.n_depths ?? 0) > 1 ? ` (1 από ${p.n_depths} βάθη)` : ''}` : '';
+              return `${gr(r)}${unit ? ' ' + unit : ''}${dep}`;
+            },
+          })),
+        ],
+      }, data as uPlot.AlignedData, plot);
+
+      // ΤΟ ΥΠΟΜΝΗΜΑ ΜΕΤΡΑΕΙ ΟΣΑ ΣΧΕΔΙΑΣΤΗΚΑΝ, ΟΧΙ ΟΣΑ ΥΠΑΡΧΟΥΝ. Η ανάλυση κάθε σειράς (`.lgr`) κρύβεται
+      // στο κινητό: είναι ίδια με τη στήλη «Ανάλυση» του πίνακα και τριπλασίαζε το ύψος του υπομνήματος.
+      const drawn = (k: number) => (data[k + 1] as (number | null)[]).filter((y) => y != null).length;
+      const capNote = shown.length < picked.length
+        ? `<span class="lgcap">Σχεδιάζονται <b>${shown.length}</b> από <b>${picked.length}</b> σειρές —
+             περιορίστε τόπο ή πηγή για να δείτε τις υπόλοιπες.</span>`
+        : '';
+      legend.innerHTML = capNote + series.map((x, i) =>
+        `<span class="lg"><i class="sh ${shape(i)}" style="--c:${SRC_COL[x.source]}"></i>` +
+        `<b>${x.location}</b> ${srcBadge(x)} ` +
+        `${drawn(i)} από ${x.n} παρατηρήσεις<span class="lgw"> στο παράθυρο</span><span class="lgr">, ${x.resolution}</span>` +
+        `${x.anomaly ? ` · βάση: ${x.baseline}` : ''}</span>`).join('');
+    }
+
+    for (const c of [fVar, fSrc]) c.addEventListener('change', () => { syncLoc(); draw(); });
+    for (const c of [fLoc, fRange, fFlag]) c.addEventListener('change', draw);
+    addEventListener('resize', () => { clearTimeout((window as any).__rt); (window as any).__rt = setTimeout(draw, 200); });
+
+    // Deep-link: /data?loc=TP16&var=...  — ο χάρτης και τα επεισόδια δείχνουν εδώ.
+    const q = new URLSearchParams(location.search);
+    if (q.get('var') && [...fVar.options].some((o) => o.value === q.get('var'))) fVar.value = q.get('var')!;
+    if (q.get('source')) fSrc.value = q.get('source')!;
+    syncLoc();
+    if (q.get('loc') && [...fLoc.options].some((o) => o.value === q.get('loc'))) fLoc.value = q.get('loc')!;
+    // Παράθυρο από URL: μπαίνει ως ΕΠΙΠΛΕΟΝ επιλογή στο select, ώστε ο επισκέπτης να βλέπει
+    // ΓΙΑΤΙ το διάγραμμα δείχνει αυτή την περίοδο και να μπορεί να βγει από αυτήν.
+    const qf = q.get('from'), qt = q.get('to');
+    if (qf && qt && /^\d{4}-\d{2}-\d{2}$/.test(qf) && /^\d{4}-\d{2}-\d{2}$/.test(qt)) {
+      const o = document.createElement('option');
+      const el = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+      o.value = `w:${qf}:${qt}`;
+      o.textContent = `${el(qf)} – ${el(qt)}`;
+      fRange.prepend(o);
+      fRange.value = o.value;
+    } else if (q.get('range')) fRange.value = q.get('range')!;
+    await draw();
+  }
+</script>

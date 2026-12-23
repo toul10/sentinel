@@ -1,0 +1,226 @@
+---
+/**
+ * ΚΑΤΑΣΤΑΣΗ ΠΗΓΩΝ (Φάση 3, D-63). Μία ερώτηση: ήρθε κάθε πηγή στην ώρα της; Μία γραμμή ανά πηγή, και πρόταση ΜΟΝΟ όπου κάτι έχει
+ * μείνει πίσω ή λείπει. Τα τεχνικά στοιχεία κλείνουν κάτω από τη γραμμή τους.
+ *
+ * Τι έφυγε από εδώ γιατί ζει αλλού: άδειες και όροι (/data#licences), επιστημονική ετοιμότητα ανά θέμα (/method#readiness), οι πηγές
+ * που είναι αρχεία (/data#sources).
+ *
+ * ΔΥΟ ΛΕΞΙΛΟΓΙΑ ΔΕΝ ΑΝΑΚΑΤΕΥΟΝΤΑΙ: αν ήρθε η πηγή (badge διαθεσιμότητας, `freshness.ts`) και τι αποφάσισε η αρχή για τα όστρακα (δύο
+ * ρολόγια: η απόφαση και ο έλεγχός μας). Η παραπομπή για την κολύμβηση μένει ΠΡΩΤΗ (`docpages.test.ts`, `24` §2.64).
+ */
+import Base from '../../layouts/Base.astro';
+import { label, to, BATHING } from '../../lib/nav';
+import { REF_POINT } from '../../lib/config';
+import Badge from '../../components/Badge.astro';
+import { fmtAsOf } from '../../lib/badge';
+import { num } from '../../lib/format';
+import { fmtDate, fmtLocal, fmtStamp } from '../../lib/ui/time';
+import { officialSyncNotice, OFFICIAL_SYNC_NOTICE_DAYS } from '../../lib/freshness';
+import { SOURCES } from '../../lib/reference/provenance';
+import { latestOf } from '../../lib/reference/latest';
+import { conclusions, behind } from '../../lib/reference/conclusions';
+import { forecastMeta } from '../../lib/reference/weather';
+import { HOME } from '../../lib/regions';
+import { official } from '../../lib/reference/official';
+import { copernicusWaves } from '../../lib/reference/waves';
+import { sentinel2Latest } from '../../lib/reference/sentinel2';
+import { oceanColourLatest, coveragePct } from '../../lib/reference/oceanColour';
+import { efasForcingLatest, forcingState, STATE_EL as EFAS_EL, trunkGivenMouthPct } from '../../lib/reference/efasForcing';
+import { camsAirLatest } from '../../lib/reference/camsAir';
+import { ghcnhHealth, icoadsHealth } from '../../lib/reference/noaa';
+import { latestSatelliteDay } from '../../lib/reference/satDay';
+import * as sat from '../../lib/reference/sat';
+
+/* ΑΠΟΛΥΤΕΣ ΩΡΕΣ, ποτέ «πριν 1 ώρα»: η σελίδα είναι στατική και μια σχετική ηλικία θα πάγωνε στο build. */
+const now = new Date();
+const latest = latestOf(now);
+const said = conclusions(now, HOME);
+const mute = said.filter((c) => !c.speaks);
+
+type Fact = { k: string; v: string; claim?: string };
+const int = (n: number) => new Intl.NumberFormat('el-GR').format(n);
+const wx = forecastMeta(HOME)!, waves = copernicusWaves(), s2 = sentinel2Latest(), oc = oceanColourLatest(), ef = efasForcingLatest(), cams = camsAirLatest(HOME), o = official();
+const sync = officialSyncNotice(o.syncedAt, now);
+const satDay = latestSatelliteDay();
+const ocDays = oc ? oc.window.days.filter((d) => d.valid_pixels > 0) : [];
+const REFRESH_LATE_H = 24;
+
+/** Τι σημαίνει το «πίσω» για κάθε πηγή. Γράφεται μόνο όταν η πηγή δεν είναι στην ώρα της. */
+const WHY: Record<string, string> = {
+  'icon-eu': 'Δεν έχει έρθει νεότερη πρόγνωση.',
+  cams: 'Δεν έχει έρθει ο σημερινός κύκλος του μοντέλου.',
+  waves: 'Δεν έχει έρθει νεότερη πρόγνωση.',
+  sst: latest.sst.verdict.value === 'NO_CURRENT_OBSERVATION' ? 'Τα αρχεία έρχονται, αλλά τα σύννεφα κρύβουν τη θάλασσα.' : 'Δεν έχουν έρθει νεότερες ημέρες.',
+  s2: 'Περιμένουμε την επόμενη ημέρα χωρίς σύννεφα πάνω από τον κόλπο.',
+  oc: latest.oc.verdict.value === 'NO_CURRENT_OBSERVATION' && oc?.image ? `Τα αρχεία έρχονται, αλλά η τελευταία καθαρή ημέρα είναι ${fmtAsOf(oc.image.date)}.` : 'Δεν έχουν έρθει νεότερα αρχεία.',
+  efas: 'Συνήθως έρχεται με καθυστέρηση έξι ημερών. Αυτή τη φορά αργεί περισσότερο.',
+};
+
+const FACTS: Record<string, Fact[]> = {
+  'icon-eu': [
+    { k: 'Run του μοντέλου', v: fmtStamp(wx.run_at) },
+    { k: 'Λήψη αρχείου', v: fmtStamp(wx.fetched_at) },
+    { k: 'Κελί του μοντέλου', v: `${num(wx.cell.lat, 3)} N, ${num(wx.cell.lon, 3)} E` },
+    { k: 'Script', v: 'tools/conclusions/fetch_weather.py' },
+  ],
+  cams: cams ? [
+    { k: 'Βάση της πρόγνωσης', v: fmtStamp(cams.base_time) },
+    { k: 'Λήψη αρχείου', v: fmtStamp(cams.fetched_at) },
+    { k: 'Ορίζοντας', v: 'τέσσερις ημέρες, ωριαία· ολόκληρος διαθέσιμος ως τις 10:00 UTC' },
+    { k: 'Κελί του μοντέλου', v: `${num(cams.cell.km_from_reference, 2)} km από το σημείο αναφοράς, πρώτο στρώμα πάνω από το έδαφος` },
+    { k: 'Επικύρωση', v: 'πειραματική για σκόνη και καπνό: η τεκμηρίωση CAMS Regional τη γράφει «experimental and without evaluation», ενώ το ADS βάζει τη σκόνη στα επικυρωμένα· κρατάμε τη συντηρητική ανάγνωση' },
+    { k: 'Dataset', v: `${cams.dataset}, ENSEMBLE, διάμεσος έντεκα μοντέλων` },
+    { k: 'Αναφορά', v: `CC BY 4.0, ${cams.citation}` },
+  ] : [],
+  waves: waves ? [
+    { k: 'Λήψη αρχείου', v: fmtStamp(waves._meta.fetched_at) },
+    { k: 'Κοντινότερο κελί με τιμή', v: `${num(waves._meta.nearest_valid_cell.km, 1)} km από το σημείο αναφοράς· ο μυχός είναι εκτός πλέγματος` },
+    { k: 'Dataset', v: waves._meta.dataset_id },
+  ] : [],
+  sst: [
+    { k: 'Νεότερη καθαρή λήψη κοντά στο σημείο αναφοράς', v: satDay ? fmtAsOf(satDay) : 'καμία στο αρχείο' },
+    { k: 'Αρχείο, πλέγμα 1 km', v: `${sat.SPAN.uhr.first} → ${sat.SPAN.uhr.last} (${int(sat.SPAN.uhr.days)} ημέρες)` },
+    { k: 'Αρχείο, πλέγμα 5 km', v: `επανεπεξεργασμένο, ${sat.SPAN.rep.first} → ${sat.SPAN.rep.last} (${int(sat.SPAN.rep.days)} ημέρες)` },
+    { k: 'Κάλυψη στο σημείο αναφοράς', v: `${int(sat.coverageAll.nObs)} από τις ${int(sat.coverageAll.nDaysPossible)} ημέρες, ${num(sat.coverageAll.pctDays, 1)} %. ${sat.COVERAGE_SENTENCE}` },
+    { k: 'Απόσταση', v: `το pixel απέχει ${int(sat.headPoint.nearestWetDistM)} m από το σημείο αναφοράς, το κελί ${sat.MODEL_CELL.id} του μοντέλου MEDSEA ${num(sat.MODEL_CELL.distanceKm, 1)} km` },
+    { k: 'Τι μετρά', v: `δεν είναι όργανο στο νερό: ${sat.SKIN_SENTENCE}` },
+  ],
+  s2: s2 ? [
+    { k: 'Λήψη του δορυφόρου', v: fmtStamp(s2.acquired_at) },
+    { k: 'Λήψη αρχείου', v: fmtStamp(s2.fetched_at) },
+    { k: 'Σύννεφο μέσα στον κόλπο', v: s2.scl_in_box.cloud_shadow_cirrus_pct_of_valid === null ? 'δεν υπολογίστηκε' : `${num(s2.scl_in_box.cloud_shadow_cirrus_pct_of_valid, 2)} %, από τη σκηνή ταξινόμησης και όχι από το ποσοστό του tile`, claim: 's2-cloud-in-box' },
+    { k: 'Datatake', v: s2.datatake_id },
+    { k: 'Tiles', v: s2.tiles.map((t) => `MGRS-${t.tile}`).join(', ') },
+    { k: 'Ίδια λήψη στο CDSE', v: s2.cdse_crosscheck?.length ? s2.cdse_crosscheck.map((c) => c.id).join(', ') : 'δεν επιβεβαιώθηκε' },
+    { k: 'Script', v: 'tools/sentinel2/fetch_s2_latest.py' },
+    { k: 'Αναφορά', v: s2.attribution },
+  ] : [],
+  oc: oc ? [
+    { k: 'Τελευταία ημέρα με καθαρά pixel', v: oc.image ? `${fmtAsOf(oc.image.date)}${oc.image.carried_over ? ', από προηγούμενη λήψη' : ''}` : 'καμία' },
+    ...(oc.image ? [
+      { k: 'Κάλυψη του νερού του κόλπου εκείνη την ημέρα', v: `${coveragePct(oc.image.valid_fraction)} %`, claim: 'hr-oc-coverage' },
+      { k: 'Πύλη κάλυψης (C-5)', v: oc.image.partial ? 'κάτω από την πύλη: μερική εικόνα, κανένας αριθμός πεδίου' : 'περνά' },
+    ] : []),
+    { k: 'Νεότερη ημέρα που έχει παραδώσει ο παραγωγός', v: fmtAsOf(oc.window.delivered_last_day) },
+    { k: 'Ημέρες με καθαρά pixel στο παράθυρο', v: ocDays.length ? ocDays.map((d) => fmtAsOf(d.date)).join(', ') : 'καμία' },
+    { k: 'Μονάδες', v: 'θολότητα FNU (όχι NTU), αιωρούμενα g/m³, χλωροφύλλη mg/m³, όπως στο αρχείο' },
+    { k: 'Ποιοτικός έλεγχος', v: oc.qc },
+    { k: 'Καθυστέρηση παραγωγού', v: oc.latency },
+    { k: 'Λήψη αρχείου', v: fmtStamp(oc.fetched_at) },
+    { k: 'Dataset', v: `${oc.dataset_id} (${oc.product_id})` },
+    { k: 'Αναφορά', v: oc.attribution },
+  ] : [],
+  efas: ef ? [
+    { k: 'Κατάσταση στις εκβολές', v: `${EFAS_EL[forcingState(ef)]}. Βάση είναι το ανώτερο δέκατο των ημερών του ίδιου κελιού, 1992–2025. Μοντέλο, καμία παροχή` },
+    { k: 'Κελί της επικύρωσης, ανάντη στον κορμό', v: ef.latest ? `${EFAS_EL[ef.latest.trunk_state]}${ef.latest.cells_agree ? ', ίδια με την εκβολή' : ', διαφέρει από την εκβολή'}` : EFAS_EL.NO_COMPLETE_DAY },
+    { k: 'Από τις ημέρες της εκβολής πάνω από τη βάση, όσες ήταν πάνω και στο κελί της επικύρωσης', v: `${trunkGivenMouthPct(ef)} %`, claim: 'efas-trunk-given-mouth' },
+    { k: 'Αξιοπιστία', v: 'περίπου μία στις τρεις ημέρες πάνω από τη βάση ήταν ημέρα υψηλής ροής και στη μέτρηση· η εποχή του μοντέλου είναι λάθος (κορυφή τον Δεκέμβριο, η μέτρηση τον Μάρτιο)' },
+    { k: 'Τελευταίο εξάωρο που παραδόθηκε', v: fmtStamp(ef.window.last_valid_time) },
+    { k: 'Λήψη αρχείου', v: fmtStamp(ef.fetched_at) },
+    { k: 'Dataset', v: `${ef.dataset} ${ef.system_version}, ${ef.variable}, DOI ${ef.doi}` },
+    { k: 'Αναφορά', v: `${ef.attribution}. «Information purposes only», όχι προειδοποίηση πλημμύρας` },
+  ] : [],
+  diavgeia: [
+    { k: 'Πιο πρόσφατη απόφαση', v: fmtAsOf(o.asOf) },
+    { k: 'Τελευταίος έλεγχος στη Διαύγεια', v: fmtStamp(o.syncedAt) },
+    { k: 'Τι σημαίνουν', v: 'η πρώτη λέει τι αποφάσισε η αρχή, ο δεύτερος πότε το διαβάσαμε εμείς· κανένα από τα δύο δεν είναι ημερομηνία δειγματοληψίας' },
+  ],
+};
+
+/* Πρώτα όσες βγάζουν πρόταση στην αρχική, με τη σειρά των θεμάτων. Μια πηγή που ανανεώνεται και δεν έχει γραμμή εδώ σπάει το build. */
+const ORDER = ['sst', 'icon-eu', 'cams', 'waves', 'diavgeia', 's2', 'oc', 'efas'];
+const live = SOURCES.filter((s) => s.cadence !== 'archive');
+if ([...ORDER].sort().join() !== live.map((s) => s.key).sort().join()) throw new Error('status: οι πηγές που ανανεώνονται δεν ταιριάζουν με τις γραμμές της σελίδας');
+const rows = ORDER.map((key) => {
+  const s = live.find((x) => x.key === key)!, l = latest[key], late = l.verdict.value !== 'CURRENT';
+  return { s, l, late, why: late ? WHY[key] : null, facts: FACTS[key] };
+});
+const nLate = rows.filter((r) => r.late).length;
+const ARCHIVES = [
+  { id: 'noaa-ghcnh', name: 'Σταθμοί ξηράς γύρω από τον κόλπο', who: 'NOAA GHCNh', h: ghcnhHealth(), extra: 'Με το αεροδρόμιο ελέγχουμε τις προτάσεις για άνεμο και βροχή.' },
+  { id: 'noaa-icoads', name: 'Θερμόμετρα πλοίων', who: 'NOAA ICOADS', h: icoadsHealth(), extra: 'Μόνο για να ελέγχουμε το μοντέλο θερμοκρασίας.' },
+];
+const wave = behind('wave', now, HOME);
+---
+<Base title="Κατάσταση" path="/status">
+  <Fragment slot="head">
+    <h1>Κατάσταση πηγών</h1>
+    <p class="lede">Ποια πηγή ήρθε, πότε, και ποια λείπει.</p>
+  </Fragment>
+
+  {/* REDIRECT-TO-AUTHORITY ΠΡΩΤΟ (docs/24 §2.64, §5.4) — ΠΟΙΟΣ και ΠΟΥ, ποτέ τι. */}
+  <section aria-labelledby="kolymvisi">
+    <h2 id="kolymvisi">Μπορώ να κολυμπήσω;</h2>
+    <p>Αυτό το αξιολογεί το <b>{BATHING.body}</b>, ακτή ακτή. Εμείς δεν έχουμε μετρήσεις μικροβίων. <a href={BATHING.href} rel="noopener">{BATHING.site}</a></p>
+  </section>
+
+  <h2 id="pigi">Πηγές που ανανεώνονται</h2>
+  <p>{nLate === 0
+    ? <>Και οι {rows.length} πηγές είναι στην ώρα τους.</>
+    : <>{rows.length - nLate} από τις {rows.length} πηγές είναι στην ώρα τους.</>}
+    {' '}{mute.length === 0
+    ? 'Και τα πέντε θέματα της αρχικής έχουν πρόταση.'
+    : `Χωρίς πρόταση στην αρχική: ${mute.map((c) => c.label.toLocaleLowerCase('el')).join(', ')}.`}</p>
+  <p class="small" data-valid-until={new Date(Date.parse(wx.fetched_at) + REFRESH_LATE_H * 3_600_000).toISOString()}
+     data-expired={`Η αυτόματη ανανέωση έχει σταματήσει. Ό,τι γράφει αυτή η σελίδα είναι από τις ${fmtLocal(wx.fetched_at)}.`}><span class="cn-s">Τελευταία ανανέωση: {fmtLocal(wx.fetched_at)}.</span></p>
+
+  <ul class="sts">
+    {rows.map(({ s, l, late, why, facts }) => (
+      <li id={s.key} class:list={[late && 'is-late']}>
+        <p class="src-n"><b>{s.title}</b><span>{s.who}</span></p>
+        <div class="sts-s">
+          <p><Badge kind="availability" {...l.verdict} /></p>
+          {why && <p class="small">{why}</p>}
+          {s.key === 'diavgeia' && <p class="small">{o.restricted.length ? `Σε ισχύ περιορισμός: ${o.restricted.map((z) => z.zone).join(', ')}.` : 'Κανένας ενεργός περιορισμός στο αρχείο μας.'} Αφορά όστρακα, όχι κολύμβηση.</p>}
+          {s.key === 'diavgeia' && sync.notice && <p class="small"><b>Ο έλεγχος στη Διαύγεια έχει να γίνει πάνω από {OFFICIAL_SYNC_NOTICE_DAYS} ημέρες.</b> Δεν αλλάζει το καθεστώς καμίας ζώνης.</p>}
+        </div>
+        {facts.length > 0 && (
+          <details class="dg-d">
+            <summary>Τεχνικά στοιχεία της πηγής</summary>
+            <dl class="kvs">{facts.map((f) => <div><dt>{f.k}</dt><dd data-claim={f.claim}>{f.v}</dd></div>)}</dl>
+          </details>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <h2 id="archeia">Αρχεία που ξαναελέγχουμε</h2>
+  <p>Τα κρατάμε για να ελέγχουμε όσα λέμε. Κάθε μέρα κοιτάμε αν η NOAA άλλαξε κάτι.</p>
+  <ul class="sts">
+    {ARCHIVES.map(({ id, name, who, h, extra }) => (
+      <li id={id} class:list={[h && !h.ok && 'is-late']}>
+        <p class="src-n"><b>{name}</b><span>{who}</span></p>
+        <div class="sts-s">
+          <p>{h ? <>{h.ok ? 'Εντάξει στον έλεγχο της' : 'Απέτυχε ο έλεγχος της'} <b>{fmtDate(h.lastCheck.slice(0, 10))}</b></> : 'Δεν έχει κατέβει ακόμη.'}</p>
+          <p class="small">{extra}</p>
+        </div>
+        {h && (
+          <details class="dg-d">
+            <summary>Τεχνικά στοιχεία του αρχείου</summary>
+            <dl class="kvs">
+              {h.latestObservation && <div><dt>Τελευταία παρατήρηση</dt><dd>{fmtStamp(h.latestObservation + 'Z')}</dd></div>}
+              <div><dt>Τελευταίος έλεγχος</dt><dd>{fmtStamp(h.lastCheck)}</dd></div>
+              <div><dt>Τελευταίος επιτυχής έλεγχος</dt><dd>{h.lastSuccess ? fmtStamp(h.lastSuccess) : 'κανένας'}</dd></div>
+              <div><dt>Τι ελέγχθηκε</dt><dd>{h.window}</dd></div>
+              <div><dt>Αν η NOAA αποσύρει παρατηρήσεις</dt><dd>το αρχείο τις κρατά και γράφει την απόκλιση</dd></div>
+            </dl>
+          </details>
+        )}
+      </li>
+    ))}
+  </ul>
+  <p class="small">Οι υπόλοιπες πηγές είναι αρχεία που κατέβηκαν μία φορά: <a href={to('/data#sources')}>όλες οι πηγές</a>.</p>
+
+  <h2 id="leipei">Τι λείπει</h2>
+  <ul class="miss">
+    <li><b>Μέτρηση μέσα στο νερό, τώρα.</b> Καμία πηγή μας δεν δίνει τρέχουσα μέτρηση από τον κόλπο. Το δίκτυο POSEIDON του ΕΛΚΕΘΕ μάς έδωσε πρόσβαση,
+      αλλά η κοντινότερη σημαδούρα, στον Άθω, απέχει 168&nbsp;km.</li>
+    <li><b>Κύμα στον μέσα κόλπο.</b> Το μοντέλο που διαβάζουμε {wave ? 'καλύπτει μόνο τον έξω' : 'δεν φτάνει ως εκεί'}. Ειδικό μοντέλο για τον
+      Θερμαϊκό έχει το Wave4Us του ΑΠΘ· δεν έχουμε ακόμη πρόσβαση στα δεδομένα του.</li>
+  </ul>
+  <p>Τι στέκει επιστημονικά για κάθε θέμα, και τι όχι ακόμη: <a href={to('/method#readiness')}>{label('/method')}</a>.</p>
+  <p class="small">Οι αποστάσεις μετριούνται από τη {REF_POINT.label}, {num(REF_POINT.lat, 3)} N, {num(REF_POINT.lon, 3)} E.</p>
+
+  <script is:inline src="/js/fresh.js" defer></script>
+</Base>

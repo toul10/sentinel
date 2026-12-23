@@ -1,0 +1,74 @@
+---
+/**
+ * ΤΩΡΑ, ΓΙΑ ΚΑΘΕ ΠΕΡΙΟΧΗ (Φάση 3, D-63 · Φάση 4, D-64): τι δείχνουν τα στοιχεία, πού, και τι άλλαξε. Έως 400 λέξεις, με ΟΛΑ ανοιχτά —
+ * κανένα πτυσσόμενο εδώ (`home.test.ts`). Το «γιατί» κάθε πρότασης ζει στη σελίδα του θέματος, και η ίδια η πρόταση είναι ο σύνδεσμος.
+ *
+ * ΤΙ ΔΕΝ ΕΜΦΑΝΙΖΕΤΑΙ ΠΟΤΕ ΕΔΩ: τιμή χωρίς σύγκριση · πρόγνωση έξω από τα συμπεράσματα (D-62) · κρίση για κολύμβηση ή υγεία ·
+ * συνθετικός δείκτης · πράσινο/κόκκινο «υγείας».
+ *
+ * `slot="map"`: ο χάρτης της περιοχής. Χωρίς αυτό, η ακτή με τα σημεία των στοιχείων. `events`: ό,τι άλλο άλλαξε εκεί. Περιοχή που δεν
+ * φέρνει δικά της γεγονότα δεν γράφει ποτέ «τίποτα δεν άλλαξε»: δεν το έχει κοιτάξει. Η ενότητα βγαίνει μόνο αν έχει κάτι να δείξει.
+ */
+import Base from '../../layouts/Base.astro';
+import Conclusions from '../ui/Conclusions.astro';
+import SourceMap from './SourceMap.astro';
+import { BATHING } from '../../lib/nav';
+import { conclusions } from '../../lib/reference/conclusions';
+import { reasonLabel } from '../../lib/reference/official';
+import { forecastMeta } from '../../lib/reference/weather';
+import { changes, type Change } from '../../lib/ui/changes';
+import { fmtDate, fmtLocal } from '../../lib/ui/time';
+import type { Region } from '../../lib/regions';
+
+const { region: r, events } = Astro.props as { region: Region; events?: Change[] };
+const { to } = r;
+const at = new Date();
+const feed = changes(at.toISOString(), conclusions(at, r).find((c) => c.topic === 'sea'), events);
+const showFeed = !!events || feed.items.length > 0;
+const fetched = forecastMeta(r)?.fetched_at;
+---
+<Base title="Τώρα" path="/" region={r} bare>
+  <section class="console now-top" aria-labelledby="now-h">
+    <div class="now-said">
+      <h1 id="now-h">{r.name} τώρα</h1>
+      {fetched && <p class="now-when">Τελευταία ανανέωση: {fmtLocal(fetched)}</p>}
+      <Conclusions now={at} region={r} />
+    </div>
+    {Astro.slots.has('map') ? <slot name="map" /> : <SourceMap region={r} />}
+  </section>
+
+  <section class="sec sec--paper">
+    <div class="wrap now-more">
+      {showFeed && <div>
+        <h2>Τι άλλαξε τον τελευταίο μήνα</h2>
+        {feed.items.length === 0 ? <p>Τίποτα στις πηγές που παρακολουθούμε.</p> : (
+          <ul class="feed">
+            {feed.items.map((c) => (
+              <li>
+                <span class="feed-d">{fmtDate(c.date)}</span>
+                {c.kind === 'sea' ? (
+                  <p>Η θάλασσα έγινε <a href={to('/sea#temperature')}>ασυνήθιστα {c.verdict === 'cold' ? 'κρύα' : 'ζεστή'} για την εποχή</a>.</p>
+                ) : c.kind === 'act' ? (
+                  <p>{c.zones.join(', ')}: {c.act === 'λήψη' ? 'περιορισμός στη διάθεση οστράκων' : 'άρση περιορισμού στα όστρακα'}{c.act === 'λήψη' && c.reason && c.reason !== 'n_a' && <> ({reasonLabel(c.reason)})</>}.
+                    {' '}<a href={c.url} rel="noopener">Η απόφαση</a></p>
+                ) : c.kind === 'episode' ? (
+                  <p>Νέο επεισόδιο τοξικού φυτοπλαγκτού: {c.zones.join(', ')}. <a href={to(`/data#${c.id}`)}>Η καρτέλα του</a></p>
+                ) : (
+                  <p>{c.river}: αυξημένη υδρολογική φόρτιση σε σχέση με τη βάση του EFAS{c.days > 1 && <>, από {fmtDate(c.start)}</>} (μοντέλο, όχι μέτρηση). <a href={to('/map#efas')}>Στον χάρτη</a></p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {feed.more > 0 && <p><a href={to('/sea#shellfish')}>Και άλλες {feed.more}</a></p>}
+      </div>}
+      <div>
+        <h2>Μπορώ να κολυμπήσω;</h2>
+        <p>Δεν το κρίνουμε εμείς. Οι επίσημοι έλεγχοι για την κολύμβηση είναι στο <a href={BATHING.href} rel="noopener">{BATHING.site}</a> ({BATHING.body}).</p>
+        <h2>Πώς βγαίνουν οι προτάσεις</h2>
+        <p>Με σταθερούς κανόνες πάνω σε δημόσια στοιχεία, όχι με AI. <a href={to(r.rules)}>Οι κανόνες και πόσο συχνά επιβεβαιώθηκαν</a></p>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/js/fresh.js" defer></script>
+</Base>

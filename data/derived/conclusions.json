@@ -1,0 +1,144 @@
+{
+ "_meta": {
+  "generator": "tools/conclusions/build.py",
+  "rules": "tools/conclusions/rules.py",
+  "region": "thermaikos",
+  "tested_in": "data/derived/conclusions_backtest.json",
+  "generated_at": "2026-12-23T11:38:30Z",
+  "note": "Σταθεροί κανόνες, όχι κείμενο από γλωσσικό μοντέλο. Μετά το valid_until η πρόταση δεν ισχύει."
+ },
+ "items": [
+  {
+   "topic": "sea",
+   "silent": false,
+   "verdict": "cold",
+   "sentence": "Ασυνήθιστα κρύα για την εποχή: 1,3 έως 2,1 °C κάτω από τα συνηθισμένα.",
+   "note": "",
+   "evidence": "Επιφάνεια κοντά στη Νέα Παραλία, 16–22/12, έναντι των ίδιων ημερών από το 2008. Χάρτης χωρίς κενά: 13,6 °C, συνήθως 14,9. Μόνο καθαρές λήψεις: 11,4 °C, συνήθως 13,5.",
+   "base_time": "2026-12-22T12:00:00Z",
+   "valid_until": "2026-12-27T00:00:00Z",
+   "values": {
+    "last_day": "2026-12-22",
+    "last_clear_day": "2026-12-21",
+    "l4_value": 13.56,
+    "l4_usual": 14.88,
+    "l4_low": 14.36,
+    "l4_high": 15.48,
+    "l3_value": 11.44,
+    "l3_usual": 13.53,
+    "l3_low": 12.26,
+    "l3_high": 14.71,
+    "l4_years": 18,
+    "l3_years": 16,
+    "since": "2026-12-11"
+   },
+   "source": {
+    "kind": "satellite",
+    "name": "Copernicus Marine",
+    "url": "https://doi.org/10.48670/moi-00172",
+    "catalog": "copernicus-sst"
+   }
+  },
+  {
+   "topic": "weather",
+   "silent": false,
+   "sentence": "Άνεμος έως 5 μποφόρ στο αεροδρόμιο, με βροχή, ως και την Παρασκευή 25/12.",
+   "verdict": "5bft-rain3",
+   "note": "Στην ανοιχτή θάλασσα ο άνεμος μπορεί να είναι ισχυρότερος.",
+   "evidence": "Πρόγνωση ICON-EU. Ο άνεμος διορθώνεται με τις μετρήσεις του αεροδρομίου.",
+   "base_time": "2026-12-23T06:00:00Z",
+   "valid_until": "2026-12-25T00:00:00Z",
+   "values": {
+    "window_end": "2026-12-25T22:00:00Z",
+    "max_forecast_ms": 5.5,
+    "at": "2026-12-25T08:00:00Z",
+    "direction_deg": 359,
+    "beaufort_upto": 5,
+    "rain_mm": 11.9,
+    "hours": 59
+   },
+   "source": {
+    "kind": "model",
+    "name": "ICON-EU μέσω Open-Meteo",
+    "url": "https://open-meteo.com/",
+    "catalog": "openmeteo-icon-eu"
+   }
+  },
+  {
+   "topic": "air",
+   "silent": false,
+   "verdict": "band2",
+   "sentence": "Στη χειρότερη ώρα «μέτρια» ποιότητα ή χειρότερη, κυρίως από διοξείδιο του αζώτου (NO₂), ως και την Παρασκευή 25/12.",
+   "note": "Μοντέλο για κελί 10 km. Σε κεντρικό δρόμο (σταθμός Αγίας Σοφίας) βγήκε χειρότερα σε 6 στα 10 διήμερα.",
+   "evidence": "Πρόγνωση CAMS, με τις βαθμίδες του European Air Quality Index.",
+   "base_time": "2026-12-23T00:00:00Z",
+   "valid_until": "2026-12-25T12:00:00Z",
+   "values": {
+    "window_end": "2026-12-25T22:00:00Z",
+    "band": 2,
+    "main": "no2",
+    "hours": 59,
+    "peak": {
+     "pm2_5": 32.4,
+     "pm10": 38.9,
+     "no2": 55.4,
+     "o3": 57.5,
+     "so2": 10.6,
+     "dust": 0.2
+    }
+   },
+   "source": {
+    "kind": "model",
+    "name": "CAMS (Copernicus)",
+    "url": "https://doi.org/10.24381/a4005cee",
+    "catalog": "cams-europe-aq-forecast"
+   }
+  },
+  {
+   "topic": "wave",
+   "silent": false,
+   "verdict": "upto1.0",
+   "sentence": "Κύμα έως 1 m στον έξω κόλπο, ως και την Παρασκευή 25/12.",
+   "note": "Από το Μεγάλο Έμβολο ως το ύψος της Κατερίνης. Ο μέσα κόλπος δεν καλύπτεται από το μοντέλο.",
+   "evidence": "Πρόγνωση ΕΛΚΕΘΕ μέσω Copernicus, το ψηλότερο σημείο της περιοχής.",
+   "base_time": "2026-12-22T12:00:00Z",
+   "valid_until": "2026-12-25T00:00:00Z",
+   "values": {
+    "window_end": "2026-12-25T22:00:00Z",
+    "max_forecast_m": 0.83,
+    "upto_m": 1.0,
+    "hours": 59
+   },
+   "source": {
+    "kind": "model",
+    "name": "ΕΛΚΕΘΕ μέσω Copernicus Marine",
+    "url": "https://doi.org/10.48670/mds-00373",
+    "catalog": "copernicus-med-waves"
+   }
+  },
+  {
+   "topic": "shellfish",
+   "silent": false,
+   "verdict": "restricted",
+   "sentence": "Ενεργός περιορισμός διάθεσης: Κλειδί Ημαθίας.",
+   "note": "Αφορά διάθεση οστράκων. Δεν αφορά κολύμβηση.",
+   "evidence": "Αποφάσεις της ΔΑΟΚ Θεσσαλονίκης στη Διαύγεια, η πιο πρόσφατη στις 17/12/2026.",
+   "base_time": "2026-12-23T11:10:00Z",
+   "valid_until": null,
+   "values": {
+    "restricted": [
+     "Κλειδί Ημαθίας"
+    ],
+    "unknown": [],
+    "zones": 8,
+    "as_of": "2026-12-17"
+   },
+   "source": {
+    "kind": "official",
+    "name": "ΔΑΟΚ Θεσσαλονίκης μέσω Διαύγειας",
+    "url": "https://diavgeia.gov.gr/",
+    "catalog": "diavgeia-shellfish"
+   }
+  }
+ ]
+}

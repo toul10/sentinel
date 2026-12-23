@@ -1,0 +1,10 @@
+station,pixel_id,sat_dist_m,in_pixel_wet
+LP2,r38c51,1580.6,False
+LP3,r37c52,1292.7,False
+LP4,r35c52,878.1,False
+LP5,r35c52,882.0,False
+SP1,r34c49,329.9,True
+SP2,r34c44,290.2,True
+SP3,r37c44,458.8,False
+SP4,r39c47,452.8,True
+SP5,r37c48,218.8,True

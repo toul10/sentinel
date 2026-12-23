@@ -1,0 +1,7 @@
+cell,cell_id,year,step_2019_C,baseline_hist_fraction,threshold_correction_C,days_raw,days_step_corrected,days_attributable_to_step,days_per_0p1C_from_alt_baseline
+inner_nearest,r04c07,2024,0.071,0.933,0.066,218,209,9,23.407
+inner_nearest,r04c07,2025,0.071,0.933,0.066,105,99,6,23.407
+buoy_nearest,r00c03,2024,0.066,0.933,0.062,212,207,5,17.361
+buoy_nearest,r00c03,2025,0.066,0.933,0.062,112,109,3,17.361
+outer,r00c08,2024,0.079,0.933,0.074,252,243,9,22.672
+outer,r00c08,2025,0.079,0.933,0.074,81,66,15,22.672

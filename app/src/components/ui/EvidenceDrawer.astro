@@ -1,0 +1,14 @@
+---
+/**
+ * EVIDENCE DRAWER — τα πρωτότυπα έγγραφα πίσω από μια γραμμή (ΑΔΑ, αρχεία, εντολές). Μηδέν JS:
+ * `<details>`, που ανοίγει με αφή και πληκτρολόγιο. Το `<summary>` χωρίς ψηφίο (`rail.test.ts`) —
+ * η ημερομηνία και οι αριθμοί της γραμμής ζουν ΟΡΑΤΑ έξω από το συρτάρι.
+ */
+interface Props { summary: string; id?: string }
+const { summary, id } = Astro.props;
+if (/\d/.test(summary)) throw new Error(`EvidenceDrawer: ψηφίο στο <summary> «${summary}»`);
+---
+<details class="drawer" id={id}>
+  <summary>{summary}</summary>
+  <div class="drawer-b"><slot /></div>
+</details>

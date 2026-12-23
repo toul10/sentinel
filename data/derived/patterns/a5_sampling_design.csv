@@ -1,0 +1,2 @@
+metric,tau_year_vs_doy,p,sen_slope_days_per_year,n_warm,model_spring_gradient_C_per_day,artefact_C_per_decade,note
+warm_season_sampling_drift,0.315,0.183,5.44,11,0.1352,7.36,ΜΟΝΤ μόνο για το gradient· η μετατόπιση ημερομηνίας είναι ΜΕΤΡΗΣΗ (ημερολόγιο εκθέσεων)

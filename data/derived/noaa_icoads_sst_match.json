@@ -1,0 +1,1078 @@
+{
+ "generated": "2026-09-16T11:04:14+00:00",
+ "what": "SST πλοίων ICOADS μείον ημερήσιο thetao (1,02 m) του κελιού r04c07 του Copernicus MEDSEA reanalysis, ανά ημέρα με αναφορά. Διαφορά > 0: το πλοίο πιο ζεστό.",
+ "cell": {
+  "id": "r04c07",
+  "lat": 40.4792,
+  "lon": 22.7917,
+  "note": "ίδιο κελί με τη σελίδα /climate (longterm.ts CELL)"
+ },
+ "model": {
+  "product": "cmems_mod_med_phy-temp_my_4.2km_P1D-m (MEDSEA_MULTIYEAR_PHY_006_004)",
+  "depth_m": 1.0182366,
+  "first_day": "1987-01-01",
+  "last_day": "2025-07-31",
+  "last_day_rule": "κλειστά έτη (D-56) και τέλος του reanalysis πριν το interim (01/08/2025, κάρτα 1 του /climate)",
+  "days": 14092
+ },
+ "independence_filter": {
+  "rule": "αφαιρείται κάθε ημέρα πλοίου με αναφορά προφίλ (PT 10/11/12/17) σε 20 km από το κελί, ±1 ημέρα",
+  "limit": "πληρεξούσιο: προφίλ που αφομοιώθηκαν χωρίς να υπάρχουν στο ICOADS δεν πιάνονται"
+ },
+ "independence": {
+  "source": "CMEMS-MED-PUM-006-004 («Assimilated observations»), ανακτήθηκε 2026-09-16",
+  "assimilated": "in-situ κατακόρυφα προφίλ T/S (CTD, XBT, MBT, bottles, Argo) και SLA· SST μόνο ως διόρθωση θερμικής ροής προς δορυφορικά OA-SST",
+  "independent_platform_types": {
+   "0": "US Navy / deck log / άγνωστο (≈ πλοίο κατά IMMA)",
+   "1": "εμπορικό ή ξένο στρατιωτικό",
+   "5": "πλοίο"
+  },
+  "not_independent_platform_types": {
+   "10": "bottle / low-res CTD",
+   "11": "MBT",
+   "12": "XBT",
+   "17": "high-res CTD/XCTD"
+  },
+  "platform_type_source": "IMMA R3.0 short documentation (NCEI), πίνακας PT"
+ },
+ "reports_by_group_all_distances": {
+  "ship": 2817,
+  "profile": 957
+ },
+ "dup_status_meaning": "IMMA πίνακας D8: 0 = μοναδική, 1 = καλύτερη διπλότυπη (η εγγραφή που ΚΡΑΤΗΘΗΚΕ), 2 = καλύτερη με υποκατάσταση. Οι χειρότερες (≥3) δεν βγαίνουν στο τελικό προϊόν. Η παραλλαγή «unique_only» κρατά μόνο 0.",
+ "tiers": {
+  "5km": {
+   "independent_ships": {
+    "by_season": {
+     "JJA": {
+      "days": 3,
+      "median_diff_c": 3.268
+     },
+     "MAM": {
+      "days": 3,
+      "median_diff_c": -0.638
+     },
+     "SON": {
+      "days": 4,
+      "median_diff_c": -1.079
+     }
+    },
+    "days": 10,
+    "reports": 10,
+    "platforms": 8,
+    "years": 9,
+    "first_day": "1991-05-17",
+    "last_day": "2025-05-08",
+    "days_by_decade": {
+     "1990s": 2,
+     "2000s": 4,
+     "2010s": 1,
+     "2020s": 3
+    },
+    "median_diff_c": -0.495,
+    "median_diff_ci95_c": [
+     -2.452,
+     2.107
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 9,
+    "removed_profile_coincident": {
+     "days": 4,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": -0.076,
+    "mae_c": 2.311,
+    "iqr_diff_c": [
+     -1.31,
+     1.521
+    ],
+    "share_days_ship_warmer": 0.4,
+    "median_distance_to_cell_km": 2.4
+   },
+   "sensitivity_unique_records_only": {
+    "by_season": {
+     "JJA": {
+      "days": 1,
+      "median_diff_c": 5.246
+     }
+    },
+    "days": 1,
+    "reports": 1,
+    "platforms": 1,
+    "years": 1,
+    "first_day": "2009-06-04",
+    "last_day": "2009-06-04",
+    "days_by_decade": {
+     "2000s": 1
+    },
+    "median_diff_c": 5.246,
+    "median_diff_ci95_c": null,
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 1,
+    "removed_profile_coincident": {
+     "days": 1,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": 5.246,
+    "mae_c": 5.246,
+    "iqr_diff_c": [
+     5.246,
+     5.246
+    ],
+    "share_days_ship_warmer": 1.0,
+    "median_distance_to_cell_km": 2.4
+   },
+   "sensitivity_without_profile_exclusion": {
+    "by_season": {
+     "DJF": {
+      "days": 2,
+      "median_diff_c": 0.041
+     },
+     "JJA": {
+      "days": 3,
+      "median_diff_c": 3.268
+     },
+     "MAM": {
+      "days": 4,
+      "median_diff_c": -0.029
+     },
+     "SON": {
+      "days": 5,
+      "median_diff_c": -1.085
+     }
+    },
+    "days": 14,
+    "reports": 14,
+    "platforms": 9,
+    "years": 12,
+    "first_day": "1991-05-17",
+    "last_day": "2025-05-08",
+    "days_by_decade": {
+     "1990s": 4,
+     "2000s": 6,
+     "2010s": 1,
+     "2020s": 3
+    },
+    "median_diff_c": -0.495,
+    "median_diff_ci95_c": [
+     -1.085,
+     0.947
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 13,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.085,
+    "mae_c": 1.878,
+    "iqr_diff_c": [
+     -0.992,
+     0.91
+    ],
+    "share_days_ship_warmer": 0.429,
+    "median_distance_to_cell_km": 2.4
+   },
+   "profile_surface_NOT_independent": {
+    "by_season": {
+     "DJF": {
+      "days": 4,
+      "median_diff_c": -0.538
+     },
+     "JJA": {
+      "days": 4,
+      "median_diff_c": -0.138
+     },
+     "MAM": {
+      "days": 5,
+      "median_diff_c": 1.172
+     },
+     "SON": {
+      "days": 4,
+      "median_diff_c": -0.09
+     }
+    },
+    "days": 17,
+    "reports": 66,
+    "platforms": 3,
+    "years": 10,
+    "first_day": "1987-06-05",
+    "last_day": "2002-02-04",
+    "days_by_decade": {
+     "1980s": 2,
+     "1990s": 12,
+     "2000s": 3
+    },
+    "median_diff_c": -0.083,
+    "median_diff_ci95_c": [
+     -0.205,
+     0.592
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 15,
+    "removed_profile_coincident": {},
+    "mean_diff_c": 0.182,
+    "mae_c": 0.532,
+    "iqr_diff_c": [
+     -0.205,
+     0.592
+    ],
+    "share_days_ship_warmer": 0.353,
+    "median_distance_to_cell_km": 3.0
+   }
+  },
+  "10km": {
+   "independent_ships": {
+    "by_season": {
+     "DJF": {
+      "days": 8,
+      "median_diff_c": -1.15
+     },
+     "JJA": {
+      "days": 8,
+      "median_diff_c": 1.657
+     },
+     "MAM": {
+      "days": 7,
+      "median_diff_c": -1.432
+     },
+     "SON": {
+      "days": 11,
+      "median_diff_c": -1.482
+     }
+    },
+    "days": 34,
+    "reports": 40,
+    "platforms": 18,
+    "years": 15,
+    "first_day": "1991-05-17",
+    "last_day": "2025-05-28",
+    "days_by_decade": {
+     "1990s": 8,
+     "2000s": 7,
+     "2010s": 6,
+     "2020s": 13
+    },
+    "median_diff_c": -0.67,
+    "median_diff_ci95_c": [
+     -1.576,
+     0.751
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 25,
+    "removed_profile_coincident": {
+     "days": 10,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": -0.468,
+    "mae_c": 1.803,
+    "iqr_diff_c": [
+     -1.638,
+     0.933
+    ],
+    "share_days_ship_warmer": 0.382,
+    "median_distance_to_cell_km": 8.8
+   },
+   "sensitivity_unique_records_only": {
+    "by_season": {
+     "DJF": {
+      "days": 2,
+      "median_diff_c": -0.094
+     },
+     "JJA": {
+      "days": 2,
+      "median_diff_c": 4.096
+     },
+     "SON": {
+      "days": 1,
+      "median_diff_c": 1.5
+     }
+    },
+    "days": 5,
+    "reports": 6,
+    "platforms": 3,
+    "years": 3,
+    "first_day": "2001-10-22",
+    "last_day": "2022-02-07",
+    "days_by_decade": {
+     "2000s": 3,
+     "2020s": 2
+    },
+    "median_diff_c": 1.5,
+    "median_diff_ci95_c": null,
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 4,
+    "removed_profile_coincident": {
+     "days": 3,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": 1.901,
+    "mae_c": 2.19,
+    "iqr_diff_c": [
+     0.536,
+     2.947
+    ],
+    "share_days_ship_warmer": 0.8,
+    "median_distance_to_cell_km": 7.8
+   },
+   "sensitivity_without_profile_exclusion": {
+    "by_season": {
+     "DJF": {
+      "days": 11,
+      "median_diff_c": -0.715
+     },
+     "JJA": {
+      "days": 9,
+      "median_diff_c": 0.995
+     },
+     "MAM": {
+      "days": 9,
+      "median_diff_c": -0.638
+     },
+     "SON": {
+      "days": 15,
+      "median_diff_c": -0.702
+     }
+    },
+    "days": 44,
+    "reports": 55,
+    "platforms": 18,
+    "years": 17,
+    "first_day": "1989-04-12",
+    "last_day": "2025-05-28",
+    "days_by_decade": {
+     "1980s": 1,
+     "1990s": 12,
+     "2000s": 12,
+     "2010s": 6,
+     "2020s": 13
+    },
+    "median_diff_c": -0.495,
+    "median_diff_ci95_c": [
+     -1.457,
+     0.513
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 32,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.386,
+    "mae_c": 1.514,
+    "iqr_diff_c": [
+     -1.556,
+     0.665
+    ],
+    "share_days_ship_warmer": 0.386,
+    "median_distance_to_cell_km": 8.1
+   },
+   "profile_surface_NOT_independent": {
+    "by_season": {
+     "DJF": {
+      "days": 8,
+      "median_diff_c": -0.465
+     },
+     "JJA": {
+      "days": 6,
+      "median_diff_c": -0.213
+     },
+     "MAM": {
+      "days": 6,
+      "median_diff_c": 0.378
+     },
+     "SON": {
+      "days": 7,
+      "median_diff_c": -0.205
+     }
+    },
+    "days": 27,
+    "reports": 184,
+    "platforms": 3,
+    "years": 10,
+    "first_day": "1987-06-05",
+    "last_day": "2002-02-04",
+    "days_by_decade": {
+     "1980s": 2,
+     "1990s": 19,
+     "2000s": 6
+    },
+    "median_diff_c": -0.205,
+    "median_diff_ci95_c": [
+     -0.465,
+     0.0
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 16,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.156,
+    "mae_c": 0.518,
+    "iqr_diff_c": [
+     -0.512,
+     0.09
+    ],
+    "share_days_ship_warmer": 0.296,
+    "median_distance_to_cell_km": 5.7
+   }
+  },
+  "15km": {
+   "independent_ships": {
+    "by_season": {
+     "DJF": {
+      "days": 11,
+      "median_diff_c": -0.224
+     },
+     "JJA": {
+      "days": 16,
+      "median_diff_c": 0.912
+     },
+     "MAM": {
+      "days": 12,
+      "median_diff_c": -0.673
+     },
+     "SON": {
+      "days": 18,
+      "median_diff_c": -0.663
+     }
+    },
+    "days": 57,
+    "reports": 66,
+    "platforms": 27,
+    "years": 22,
+    "first_day": "1987-07-27",
+    "last_day": "2025-05-28",
+    "days_by_decade": {
+     "1980s": 4,
+     "1990s": 13,
+     "2000s": 11,
+     "2010s": 9,
+     "2020s": 20
+    },
+    "median_diff_c": -0.283,
+    "median_diff_ci95_c": [
+     -1.39,
+     0.646
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 44,
+    "removed_profile_coincident": {
+     "days": 16,
+     "platforms": [
+      "SXYY",
+      "XXYY"
+     ]
+    },
+    "mean_diff_c": -0.312,
+    "mae_c": 1.751,
+    "iqr_diff_c": [
+     -1.576,
+     0.947
+    ],
+    "share_days_ship_warmer": 0.439,
+    "median_distance_to_cell_km": 9.4
+   },
+   "sensitivity_unique_records_only": {
+    "by_season": {
+     "DJF": {
+      "days": 3,
+      "median_diff_c": -0.224
+     },
+     "JJA": {
+      "days": 4,
+      "median_diff_c": 0.951
+     },
+     "SON": {
+      "days": 1,
+      "median_diff_c": 1.5
+     }
+    },
+    "days": 8,
+    "reports": 11,
+    "platforms": 5,
+    "years": 5,
+    "first_day": "1987-07-27",
+    "last_day": "2022-02-07",
+    "days_by_decade": {
+     "1980s": 1,
+     "1990s": 2,
+     "2000s": 3,
+     "2020s": 2
+    },
+    "median_diff_c": 0.331,
+    "median_diff_ci95_c": [
+     -3.026,
+     2.947
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 7,
+    "removed_profile_coincident": {
+     "days": 5,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": 0.281,
+    "mae_c": 2.363,
+    "iqr_diff_c": [
+     -1.54,
+     1.861
+    ],
+    "share_days_ship_warmer": 0.5,
+    "median_distance_to_cell_km": 8.1
+   },
+   "sensitivity_without_profile_exclusion": {
+    "by_season": {
+     "DJF": {
+      "days": 16,
+      "median_diff_c": 0.037
+     },
+     "JJA": {
+      "days": 19,
+      "median_diff_c": 0.904
+     },
+     "MAM": {
+      "days": 14,
+      "median_diff_c": -0.34
+     },
+     "SON": {
+      "days": 24,
+      "median_diff_c": -0.495
+     }
+    },
+    "days": 73,
+    "reports": 90,
+    "platforms": 28,
+    "years": 23,
+    "first_day": "1987-07-27",
+    "last_day": "2025-05-28",
+    "days_by_decade": {
+     "1980s": 5,
+     "1990s": 21,
+     "2000s": 18,
+     "2010s": 9,
+     "2020s": 20
+    },
+    "median_diff_c": -0.224,
+    "median_diff_ci95_c": [
+     -0.708,
+     0.514
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 51,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.241,
+    "mae_c": 1.498,
+    "iqr_diff_c": [
+     -1.432,
+     0.904
+    ],
+    "share_days_ship_warmer": 0.438,
+    "median_distance_to_cell_km": 9.4
+   },
+   "profile_surface_NOT_independent": {
+    "by_season": {
+     "DJF": {
+      "days": 9,
+      "median_diff_c": -0.515
+     },
+     "JJA": {
+      "days": 7,
+      "median_diff_c": -0.083
+     },
+     "MAM": {
+      "days": 7,
+      "median_diff_c": 0.175
+     },
+     "SON": {
+      "days": 9,
+      "median_diff_c": -0.32
+     }
+    },
+    "days": 32,
+    "reports": 306,
+    "platforms": 3,
+    "years": 10,
+    "first_day": "1987-06-05",
+    "last_day": "2002-02-04",
+    "days_by_decade": {
+     "1980s": 2,
+     "1990s": 24,
+     "2000s": 6
+    },
+    "median_diff_c": -0.15,
+    "median_diff_ci95_c": [
+     -0.515,
+     -0.075
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 16,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.263,
+    "mae_c": 0.521,
+    "iqr_diff_c": [
+     -0.562,
+     -0.031
+    ],
+    "share_days_ship_warmer": 0.219,
+    "median_distance_to_cell_km": 9.0
+   }
+  },
+  "20km": {
+   "independent_ships": {
+    "by_season": {
+     "DJF": {
+      "days": 34,
+      "median_diff_c": -2.037
+     },
+     "JJA": {
+      "days": 22,
+      "median_diff_c": -0.656
+     },
+     "MAM": {
+      "days": 40,
+      "median_diff_c": -0.479
+     },
+     "SON": {
+      "days": 42,
+      "median_diff_c": -1.316
+     }
+    },
+    "days": 138,
+    "reports": 308,
+    "platforms": 54,
+    "years": 33,
+    "first_day": "1987-07-27",
+    "last_day": "2025-06-25",
+    "days_by_decade": {
+     "1980s": 4,
+     "1990s": 28,
+     "2000s": 21,
+     "2010s": 19,
+     "2020s": 66
+    },
+    "median_diff_c": -1.033,
+    "median_diff_ci95_c": [
+     -1.466,
+     -0.546
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 84,
+    "removed_profile_coincident": {
+     "days": 18,
+     "platforms": [
+      "SXYY",
+      "XXYY"
+     ]
+    },
+    "mean_diff_c": -0.817,
+    "mae_c": 1.775,
+    "iqr_diff_c": [
+     -2.12,
+     0.539
+    ],
+    "share_days_ship_warmer": 0.341,
+    "median_distance_to_cell_km": 16.2
+   },
+   "sensitivity_unique_records_only": {
+    "by_season": {
+     "DJF": {
+      "days": 11,
+      "median_diff_c": -2.612
+     },
+     "JJA": {
+      "days": 4,
+      "median_diff_c": 0.951
+     },
+     "MAM": {
+      "days": 3,
+      "median_diff_c": 1.851
+     },
+     "SON": {
+      "days": 6,
+      "median_diff_c": -0.961
+     }
+    },
+    "days": 24,
+    "reports": 50,
+    "platforms": 11,
+    "years": 9,
+    "first_day": "1987-07-27",
+    "last_day": "2022-02-07",
+    "days_by_decade": {
+     "1980s": 1,
+     "1990s": 10,
+     "2000s": 9,
+     "2010s": 1,
+     "2020s": 3
+    },
+    "median_diff_c": -1.733,
+    "median_diff_ci95_c": [
+     -2.612,
+     1.5
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 13,
+    "removed_profile_coincident": {
+     "days": 5,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": -0.959,
+    "mae_c": 2.298,
+    "iqr_diff_c": [
+     -2.666,
+     0.207
+    ],
+    "share_days_ship_warmer": 0.25,
+    "median_distance_to_cell_km": 16.2
+   },
+   "sensitivity_without_profile_exclusion": {
+    "by_season": {
+     "DJF": {
+      "days": 40,
+      "median_diff_c": -1.732
+     },
+     "JJA": {
+      "days": 25,
+      "median_diff_c": -0.533
+     },
+     "MAM": {
+      "days": 42,
+      "median_diff_c": -0.181
+     },
+     "SON": {
+      "days": 49,
+      "median_diff_c": -1.113
+     }
+    },
+    "days": 156,
+    "reports": 336,
+    "platforms": 55,
+    "years": 34,
+    "first_day": "1987-07-27",
+    "last_day": "2025-06-25",
+    "days_by_decade": {
+     "1980s": 5,
+     "1990s": 37,
+     "2000s": 29,
+     "2010s": 19,
+     "2020s": 66
+    },
+    "median_diff_c": -0.737,
+    "median_diff_ci95_c": [
+     -1.295,
+     -0.32
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 92,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.723,
+    "mae_c": 1.641,
+    "iqr_diff_c": [
+     -1.943,
+     0.536
+    ],
+    "share_days_ship_warmer": 0.353,
+    "median_distance_to_cell_km": 16.2
+   },
+   "profile_surface_NOT_independent": {
+    "by_season": {
+     "DJF": {
+      "days": 11,
+      "median_diff_c": -0.481
+     },
+     "JJA": {
+      "days": 7,
+      "median_diff_c": -0.144
+     },
+     "MAM": {
+      "days": 8,
+      "median_diff_c": 0.453
+     },
+     "SON": {
+      "days": 10,
+      "median_diff_c": -0.237
+     }
+    },
+    "days": 36,
+    "reports": 390,
+    "platforms": 3,
+    "years": 10,
+    "first_day": "1987-06-05",
+    "last_day": "2002-02-04",
+    "days_by_decade": {
+     "1980s": 2,
+     "1990s": 26,
+     "2000s": 8
+    },
+    "median_diff_c": -0.166,
+    "median_diff_ci95_c": [
+     -0.5,
+     -0.052
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 16,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.186,
+    "mae_c": 0.569,
+    "iqr_diff_c": [
+     -0.556,
+     0.196
+    ],
+    "share_days_ship_warmer": 0.306,
+    "median_distance_to_cell_km": 11.6
+   }
+  }
+ },
+ "headline_tier": "10km",
+ "robustness_headline": {
+  "variants": {
+   "main": {
+    "by_season": {
+     "DJF": {
+      "days": 8,
+      "median_diff_c": -1.15
+     },
+     "JJA": {
+      "days": 8,
+      "median_diff_c": 1.657
+     },
+     "MAM": {
+      "days": 7,
+      "median_diff_c": -1.432
+     },
+     "SON": {
+      "days": 11,
+      "median_diff_c": -1.482
+     }
+    },
+    "days": 34,
+    "reports": 40,
+    "platforms": 18,
+    "years": 15,
+    "first_day": "1991-05-17",
+    "last_day": "2025-05-28",
+    "days_by_decade": {
+     "1990s": 8,
+     "2000s": 7,
+     "2010s": 6,
+     "2020s": 13
+    },
+    "median_diff_c": -0.67,
+    "median_diff_ci95_c": [
+     -1.576,
+     0.751
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 25,
+    "removed_profile_coincident": {
+     "days": 10,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": -0.468,
+    "mae_c": 1.803,
+    "iqr_diff_c": [
+     -1.638,
+     0.933
+    ],
+    "share_days_ship_warmer": 0.382,
+    "median_distance_to_cell_km": 8.8
+   },
+   "without_profile_exclusion": {
+    "by_season": {
+     "DJF": {
+      "days": 11,
+      "median_diff_c": -0.715
+     },
+     "JJA": {
+      "days": 9,
+      "median_diff_c": 0.995
+     },
+     "MAM": {
+      "days": 9,
+      "median_diff_c": -0.638
+     },
+     "SON": {
+      "days": 15,
+      "median_diff_c": -0.702
+     }
+    },
+    "days": 44,
+    "reports": 55,
+    "platforms": 18,
+    "years": 17,
+    "first_day": "1989-04-12",
+    "last_day": "2025-05-28",
+    "days_by_decade": {
+     "1980s": 1,
+     "1990s": 12,
+     "2000s": 12,
+     "2010s": 6,
+     "2020s": 13
+    },
+    "median_diff_c": -0.495,
+    "median_diff_ci95_c": [
+     -1.433,
+     0.513
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 32,
+    "removed_profile_coincident": {},
+    "mean_diff_c": -0.386,
+    "mae_c": 1.514,
+    "iqr_diff_c": [
+     -1.556,
+     0.665
+    ],
+    "share_days_ship_warmer": 0.386,
+    "median_distance_to_cell_km": 8.1
+   },
+   "research_vessels_dropped": {
+    "by_season": {
+     "DJF": {
+      "days": 7,
+      "median_diff_c": -1.576
+     },
+     "JJA": {
+      "days": 5,
+      "median_diff_c": 2.947
+     },
+     "MAM": {
+      "days": 7,
+      "median_diff_c": -1.432
+     },
+     "SON": {
+      "days": 10,
+      "median_diff_c": -1.508
+     }
+    },
+    "days": 29,
+    "reports": 33,
+    "platforms": 17,
+    "years": 14,
+    "first_day": "1991-05-17",
+    "last_day": "2025-05-28",
+    "days_by_decade": {
+     "1990s": 4,
+     "2000s": 6,
+     "2010s": 6,
+     "2020s": 13
+    },
+    "median_diff_c": -1.432,
+    "median_diff_ci95_c": [
+     -1.654,
+     -0.187
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 22,
+    "removed_profile_coincident": {
+     "days": 0,
+     "platforms": []
+    },
+    "mean_diff_c": -0.787,
+    "mae_c": 1.875,
+    "iqr_diff_c": [
+     -1.829,
+     0.513
+    ],
+    "share_days_ship_warmer": 0.276,
+    "median_distance_to_cell_km": 9.4
+   },
+   "through_2025_12_31": {
+    "by_season": {
+     "DJF": {
+      "days": 9,
+      "median_diff_c": -0.724
+     },
+     "JJA": {
+      "days": 8,
+      "median_diff_c": 1.657
+     },
+     "MAM": {
+      "days": 7,
+      "median_diff_c": -1.432
+     },
+     "SON": {
+      "days": 13,
+      "median_diff_c": -1.23
+     }
+    },
+    "days": 37,
+    "reports": 43,
+    "platforms": 19,
+    "years": 15,
+    "first_day": "1991-05-17",
+    "last_day": "2025-12-23",
+    "days_by_decade": {
+     "1990s": 8,
+     "2000s": 7,
+     "2010s": 6,
+     "2020s": 16
+    },
+    "median_diff_c": -0.702,
+    "median_diff_ci95_c": [
+     -1.542,
+     0.572
+    ],
+    "ci_method": "percentile bootstrap του διαμέσου, αναδειγματοληψία ομάδων πλοίο×μήνας",
+    "clusters": 27,
+    "removed_profile_coincident": {
+     "days": 10,
+     "platforms": [
+      "SXYY"
+     ]
+    },
+    "mean_diff_c": -0.491,
+    "mae_c": 1.719,
+    "iqr_diff_c": [
+     -1.59,
+     0.892
+    ],
+    "share_days_ship_warmer": 0.351,
+    "median_distance_to_cell_km": 8.8
+   },
+   "day_bootstrap": {
+    "days": 34,
+    "median_diff_c": -0.67,
+    "median_diff_ci95_c": [
+     -1.549,
+     0.536
+    ]
+   }
+  },
+  "median_range_c": [
+   -1.432,
+   -0.495
+  ],
+  "variants_with_ci": 5,
+  "variants_ci_excludes_zero": 1,
+  "seed_sweep_main": {
+   "seeds": 20,
+   "excludes_zero": 0,
+   "lower_bound_range_c": [
+    -1.576,
+    -1.57
+   ],
+   "upper_bound_range_c": [
+    0.714,
+    0.892
+   ]
+  }
+ },
+ "headline_group": "independent_ships",
+ "caveats": [
+  "ΟΧΙ ΤΑΣΗ: λίγες ημέρες, άνισα κατανεμημένες στις δεκαετίες (βλ. days_by_decade)· το artefact δεν έχει πεδίο τάσης",
+  "μέθοδος SST πλοίου άγνωστη ανά αναφορά: ο κουβάς ψύχεται, η εισαγωγή μηχανής θερμαίνει",
+  "στιγμιαία τιμή πλοίου έναντι ημερήσιου μέσου μοντέλου· βάθος πρόσληψης έναντι 1,02 m",
+  "θέση πλοίου στρογγυλεμένη σε 0,1° (~11 km)· η ζώνη 5 km είναι όριο κελιού, όχι ακρίβεια",
+  "η διαφορά ΔΕΝ είναι καθαρό σφάλμα μοντέλου — είναι διαφορά δύο διαφορετικών μετρήσεων",
+  "ο συνολικός διάμεσος μπορεί να κρύβει αντίθετα πρόσημα ανά εποχή (βλ. by_season)· με λίγες ημέρες ανά εποχή δεν ξεχωρίζει σφάλμα μοντέλου από μέθοδο πλοίου",
+  "η ζώνη 20 km φτάνει ως τον εσωτερικό κόλπο (το σημείο αναφοράς απέχει 19,5 km από το κελί): εκεί η διαφορά περιέχει και διαφορετικό νερό"
+ ],
+ "not_inferred": "καμία τάση, καμία διόρθωση του μοντέλου, καμία δημόσια «σωστή» θερμοκρασία"
+}

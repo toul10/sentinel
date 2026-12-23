@@ -1,0 +1,233 @@
+zone,restriction_start,restriction_end,status_during,decision_type,reason,organism,cells_per_l,source_document_start,source_document_end,pairing_method,confidence,duration_days
+Αγία Τριάδα,2016-10-18,2016-12-22,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1609,6ΦΩ77ΛΛ-ΞΑ3,6ΙΜΕ7ΛΛ-ΔΜΟ,chronological,medium,65
+Αγία Τριάδα,2017-01-13,2017-01-30,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΓ6Ω7ΛΛ-ΩΣΔ,ΩΥΗ57ΛΛ-ΜΘΔ,explicit,high,17
+Αγία Τριάδα,2017-06-16,2017-06-23,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,7ΑΘΒ7ΛΛ-44Α,ΩΓ157ΛΛ-7Η5,explicit,high,7
+Αγία Τριάδα,2017-10-18,2022-06-09,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),2696,Ω9ΨΙ7ΛΛ-ΠΑ2,ΩΖ107ΛΛ-ΠΧ8,chronological,medium,1695
+Αγία Τριάδα,2019-12-19,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ6=1044,ΩΖ097ΛΛ-Χ02,,open,high,
+Αγγελοχώρι,2016-10-27,2019-01-17,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Pseudo-nitzschia spp. (ASP),,ΩΖΠΚ7ΛΛ-ΛΗΟ,Ω7ΓΘ7ΛΛ-ΨΓ4,chronological,medium,812
+Αγγελοχώρι,2016-11-04,2016-12-22,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP) · Pseudo-nitzschia spp. (ASP),2131,ΨΚΨΥ7ΛΛ-ΔΓ2,ΨΠΤΣ7ΛΛ-ΘΥ8,explicit,high,48
+Αγγελοχώρι,2017-01-13,2017-01-27,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Ε817ΛΛ-Ζ20,ΩΝΦΤ7ΛΛ-ΑΩΣ,explicit,high,14
+Αγγελοχώρι,2017-02-10,2017-02-17,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΓΡ17ΛΛ-1ΡΣ,ΩΜ0Α7ΛΛ-0ΓΔ,explicit,high,7
+Αγγελοχώρι,2017-03-10,2017-03-24,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,7ΝΨΧ7ΛΛ-ΒΔ1,ΩΧΥΔ7ΛΛ-4ΣΑ,explicit,high,14
+Αγγελοχώρι,2017-03-31,2017-04-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Ζ2Ξ7ΛΛ-ΤΒΜ,6ΖΗΗ7ΛΛ-ΧΗΛ,explicit,high,7
+Αγγελοχώρι,2017-06-16,2017-06-23,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Φ507ΛΛ-ΚΚΘ,7ΚΞΘ7ΛΛ-ΕΕΘ,explicit,high,7
+Αγγελοχώρι,2017-09-27,2017-10-13,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,69Κ87ΛΛ-5ΔΧ,ΨΝΧΦ7ΛΛ-6ΗΟ,explicit,high,16
+Αγγελοχώρι,2017-10-18,2021-05-14,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1522,ΨΨΧΑ7ΛΛ-ΚΣΡ,6ΕΛ37ΛΛ-3ΝΟ,chronological,medium,1304
+Αγγελοχώρι,2017-11-13,2017-11-27,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,7ΗΕΥ7ΛΛ-1ΑΚ,660Λ7ΛΛ-ΕΜΩ,explicit,high,14
+Αγγελοχώρι,2017-12-08,2022-01-21,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΖΔΦ7ΛΛ-Ξ39,ΡΒΑ17ΛΛ-ΞΝΩ,chronological,medium,1505
+Αγγελοχώρι,2018-06-19,2018-06-29,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ω31Ξ7ΛΛ-ΑΧΙ,6ΤΣΨ7ΛΛ-6ΟΘ,explicit,high,10
+Αγγελοχώρι,2018-09-21,2018-10-10,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΔΕ47ΛΛ-ΘΤΔ,75857ΛΛ-50Η,explicit,high,19
+Αγγελοχώρι,2019-01-11,2023-07-28,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,60ΤΔ7ΛΛ-ΠΜΚ,Ψ9ΨΕ7ΛΛ-5ΨΖ,chronological,medium,1659
+Αγγελοχώρι,2019-12-24,2020-01-07,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Prorocentrum spp.,Θ3=4391,681Σ7ΛΛ-Π9Β,624Σ7ΛΛ-ΞΚΔ,explicit,high,14
+Αγγελοχώρι,2020-04-15,2020-05-14,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP) · Pseudo-nitzschia spp. (ASP),3953118 · 783,6ΙΓ07ΛΛ-37Σ,ΩΖ6Ν7ΛΛ-ΠΦΩ,explicit,high,29
+Αγγελοχώρι,2020-08-10,2020-08-14,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ψ3Τ87ΛΛ-Ε4Ρ,6Χ1Γ7ΛΛ-ΨΔ3,explicit,high,4
+Αγγελοχώρι,2022-01-11,2025-06-18,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ3=1304,ΩΑΝΩ7ΛΛ-ΚΩΙ,ΨΑ8Π7ΛΛ-Π11,chronological,medium,1254
+Αγγελοχώρι,2022-02-03,2022-02-11,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΟΖΙ7ΛΛ-Τ68,ΩΜ297ΛΛ-ΓΑΞ,explicit,high,8
+Αγγελοχώρι,2022-03-30,2022-05-16,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ3=1217,ΨΧΛΡ7ΛΛ-2Φ0,9ΤΕΣ7ΛΛ-4ΜΚ,explicit,high,47
+Αγγελοχώρι,2023-01-04,2023-03-31,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ3=1130,6ΡΣΧ7ΛΛ-633,6Σ1Υ7ΛΛ-ΝΟΨ,explicit,high,86
+Αγγελοχώρι,2023-01-20,2026-05-07,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,68Ν47ΛΛ-ΧΓΩ,6ΝΛΗ7ΛΛ-Λ3Ψ,chronological,medium,1203
+Αγγελοχώρι,2023-04-20,2023-05-26,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Protoceratium reticulatum (YTX),Θ3=1348,618Σ7ΛΛ-ΡΙΣ,ΡΒΠΙ7ΛΛ-7Ε3,explicit,high,36
+Αγγελοχώρι,2023-06-30,,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,62ΑΕ7ΛΛ-Ε49,,open,high,
+Αγγελοχώρι,2023-07-12,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ3=1304,68ΔΛ7ΛΛ-ΥΒΛ,,open,high,
+Αγγελοχώρι,2024-03-21,2024-03-29,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP) · Gonyaulax spp.,Θ03=2044 · Θ03=1783,622Λ7ΛΛ-1Ρ8,Ψ3ΔΒ7ΛΛ-ΖΧΒ,explicit,high,8
+Αγγελοχώρι,2024-09-12,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΒΔ57ΛΛ-162,,open,high,
+Αγγελοχώρι,2024-09-26,2024-10-04,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ03=1348,Ρ0ΚΑ7ΛΛ-72Σ,62Μ47ΛΛ-ΖΦΟ,explicit,high,8
+Αγγελοχώρι,2025-03-19,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΒΕΕ7ΛΛ-ΦΑ1,,open,high,
+Αγγελοχώρι,2025-05-14,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ03=1087,Ψ8ΛΑ7ΛΛ-ΣΟΜ,,open,high,
+Αγγελοχώρι,2025-09-26,2025-10-15,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΗΡΩ7ΛΛ-ΖΧΝ,ΡΗ0Ε7ΛΛ-ΖΙΖ,explicit,high,19
+Αγγελοχώρι,2026-03-11,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ3=1348,99ΞΕ7ΛΛ-Ι3Ω,,open,high,
+Αγγελοχώρι,2026-04-29,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ3=1478,ΡΥ5Η7ΛΛ-ΓΡ1,,open,high,
+Επανομή,2017-06-16,2017-06-21,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Η937ΛΛ-962,7Λ5Ξ7ΛΛ-Β74,explicit,high,5
+Επανομή,2017-09-27,2018-04-02,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΠΘΠ7ΛΛ-ΥΗ0,ΩΕΙ47ΛΛ-ΩΝΑ,explicit,high,187
+Επανομή,2017-10-18,2019-03-18,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),2609,ΩΛΕ07ΛΛ-ΝΡΗ,ΩΡΠΔ7ΛΛ-Μ4Α,chronological,medium,516
+Επανομή,2018-06-19,2018-06-29,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Χ6Π7ΛΛ-ΛΜΒ,6ΖΜ57ΛΛ-ΥΕΙ,explicit,high,10
+Επανομή,2018-09-21,2023-06-15,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΧΦΙ7ΛΛ-ΛΥ6,ΨΑ8Ι7ΛΛ-ΣΦΖ,chronological,medium,1728
+Επανομή,2019-09-17,2020-05-14,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ω2Ζ07ΛΛ-ΥΥ7,Ψ06Ω7ΛΛ-ΤΞΣ,explicit,high,240
+Επανομή,2020-08-10,2020-08-13,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Pseudo-nitzschia spp. (ASP),261697,ΩΥΡΩ7ΛΛ-63Ψ,Ω6ΠΖ7ΛΛ-ΜΝΚ,explicit,high,3
+Επανομή,2020-10-09,2021-04-02,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΛΣ97ΛΛ-5ΙΖ,Ω8Ν77ΛΛ-ΗΟΑ,explicit,high,175
+Επανομή,2021-09-09,2022-07-13,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Φ5Ν7ΛΛ-Α0Λ,69ΗΞ7ΛΛ-ΗΕ8,explicit,high,307
+Επανομή,2022-09-16,2023-07-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΠΙΙ7ΛΛ-ΩΔΚ,ΨΞΖΘ7ΛΛ-ΟΣΞ,chronological,medium,294
+Επανομή,2023-06-23,2025-11-28,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΨΦ1Θ7ΛΛ-Δ9Γ,9Β2Η7ΛΛ-6ΒΑ,chronological,medium,889
+Επανομή,2023-07-14,,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,Ψ1ΡΔ7ΛΛ-7ΝΔ,,open,high,
+Επανομή,2023-11-08,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΡΡΛ7ΛΛ-ΑΤΞ,,open,high,
+Επανομή,2024-09-12,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΝΞΦ7ΛΛ-ΣΗΦ,,open,high,
+Επανομή,2024-09-26,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΒΓΒ7ΛΛ-Α9Ε,,open,high,
+Επανομή,2025-09-26,2025-10-15,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΧΓ47ΛΛ-ΟΩΝ,ΨΑΒΥ7ΛΛ-Ω1Η,explicit,high,19
+Επανομή,2025-11-13,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,99ΩΠ7ΛΛ-Ο0Γ,,open,high,
+Επανομή,2026-03-11,2026-03-20,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ2=1348,9ΓΤΖ7ΛΛ-ΤΓΧ,ΡΥΨΘ7ΛΛ-ΧΘ5,explicit,high,9
+Κλειδί Ημαθίας,2025-05-02,2025-08-01,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Η10=5261 · Η40=10131 · Π48=10305,93807ΛΛ-ΙΘΝ,9ΝΜ17ΛΛ-ΨΞΟ,chronological,medium,91
+Κλειδί Ημαθίας,2025-09-08,2025-12-15,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,90Υ77ΛΛ-ΘΣΤ,9ΔΑ87ΛΛ-ΨΨΓ,chronological,medium,98
+Κλειδί Ημαθίας,2026-01-22,2026-01-30,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΜΕΜ7ΛΛ-ΨΚΝ,9Υ037ΛΛ-Ι7Ν,chronological,medium,8
+Κλειδί Ημαθίας,2026-03-12,2026-06-12,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Η10=1304 · Η40=1261 · Π48=2000,6ΝΕΥ7ΛΛ-ΤΙΧ,ΨΗ667ΛΛ-ΒΡΔ,chronological,medium,92
+Κλειδί Ημαθίας,2026-07-17,2026-08-21,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Π48=1044,ΡΑΣ77ΛΛ-Ω69,9ΛΘ37ΛΛ-ΠΧΝ,chronological,medium,35
+Κλειδί Ημαθίας,2026-10-19,2026-10-22,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΟΚ57ΛΛ-0ΘΩ,9ΣΟΕ7ΛΛ-Δ45,chronological,medium,3
+Κλειδί Ημαθίας,2026-12-17,,RESTRICTED,production_period_end,production_period_end,,,Ψ0Κ97ΛΛ-Ο3Γ,,open,high,
+Κύμινα,2017-06-16,2017-06-21,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,783Φ7ΛΛ-ΥΚΣ,64ΖΜ7ΛΛ-Ω5Μ,explicit,high,5
+Κύμινα,2017-09-28,2017-10-12,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΤΚΑ7ΛΛ-ΙΟΖ,ΩΨΑΕ7ΛΛ-ΟΚΓ,explicit,high,14
+Κύμινα,2017-10-19,2017-11-08,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),8739,6ΚΕ67ΛΛ-ΓΝ5,6Υ297ΛΛ-8Γ8,explicit,high,20
+Κύμινα,2017-11-08,2018-02-13,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΞΑ17ΛΛ-Δ3Μ,ΩΖΗΧ7ΛΛ-ΝΛΞ,chronological,medium,97
+Κύμινα,2018-02-16,2018-05-24,RESTRICTED,microbiological,microbiological,,,Ψ4ΜΨ7ΛΛ-1ΓΡ,6ΕΛΨ7ΛΛ-ΗΛΤ,chronological,medium,97
+Κύμινα,2018-06-19,2018-06-27,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,64827ΛΛ-3ΙΔ,6Υ287ΛΛ-4ΗΝ,explicit,high,8
+Κύμινα,2018-09-21,2018-10-10,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΚΠ67ΛΛ-ΓΡΛ,629Θ7ΛΛ-86Η,explicit,high,19
+Κύμινα,2018-11-15,2019-05-14,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΤΝΘ7ΛΛ-6ΙΡ,ΩΙΜΘ7ΛΛ-49Υ,explicit,high,180
+Κύμινα,2019-05-23,2019-06-05,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,Ψ8Ω27ΛΛ-Τ0Η,ΩΛ7Α7ΛΛ-Ψ5Ι,explicit,high,13
+Κύμινα,2019-06-27,2019-07-01,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΝΛΥ7ΛΛ-7ΤΡ,94ΝΚ7ΛΛ-Π5Μ,chronological,medium,4
+Κύμινα,2019-08-27,2019-09-16,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ17=1348,ΨΖ8Υ7ΛΛ-ΜΟ5,7Ζ737ΛΛ-ΑΝΒ,chronological,medium,20
+Κύμινα,2019-09-20,2019-09-27,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΚΞΙ7ΛΛ-ΑΗ5,7ΖΗΧ7ΛΛ-ΞΒ3,explicit,high,7
+Κύμινα,2019-10-02,2020-08-13,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Ω167ΛΛ-ΟΩΕ,ΩΦ3Ζ7ΛΛ-0Ψ1,chronological,medium,316
+Κύμινα,2020-05-14,2020-06-03,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,Ψ6Ν57ΛΛ-ΕΓΕ,Ψ8ΙΛ7ΛΛ-2ΩΛ,explicit,high,20
+Κύμινα,2020-06-05,2020-06-11,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9Η287ΛΛ-ΔΦΚ,673Χ7ΛΛ-ΚΔ2,explicit,high,6
+Κύμινα,2020-08-10,2020-10-23,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Pseudo-nitzschia spp. (ASP),202929,ΨΜΩΟ7ΛΛ-ΚΕΒ,68ΕΑ7ΛΛ-Ε76,chronological,medium,74
+Κύμινα,2020-10-08,2021-08-25,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Gonyaulax spp.,Θ17=1565,6ΗΧ07ΛΛ-67Τ,67Α77ΛΛ-ΑΜΟ,chronological,medium,321
+Κύμινα,2020-11-20,2022-06-02,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Κ057ΛΛ-Λ89,ΨΛΕΞ7ΛΛ-ΕΥ5,chronological,medium,559
+Κύμινα,2021-05-07,2021-06-03,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΦ1Χ7ΛΛ-4ΚΞ,99ΓΑ7ΛΛ-ΘΤΑ,explicit,high,27
+Κύμινα,2021-08-16,2023-06-08,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Gonyaulax spp.,,61ΕΔ7ΛΛ-7ΥΡ,ΡΟΨΧ7ΛΛ-ΟΗ6,chronological,medium,661
+Κύμινα,2021-09-09,2024-04-26,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΤ4Η7ΛΛ-ΗΩΣ,9ΚΖ37ΛΛ-ΘΚ9,chronological,medium,960
+Κύμινα,2022-08-31,2024-06-19,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΧΞΥ7ΛΛ-ΨΓ6,6Μ9Α7ΛΛ-7Β8,chronological,medium,658
+Κύμινα,2023-06-30,2025-02-21,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ17=3652,Ψ8ΥΑ7ΛΛ-Ρ36,6ΓΛ37ΛΛ-ΔΔΚ,chronological,medium,602
+Κύμινα,2023-07-11,2023-07-28,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΨΔΧΨ7ΛΛ-ΠΕΣ,638Σ7ΛΛ-11Μ,explicit,high,17
+Κύμινα,2024-03-06,2024-04-05,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ17=2435,ΨΥ4Γ7ΛΛ-Ξ4Ψ,9ΡΛΥ7ΛΛ-ΘΗΔ,explicit,high,30
+Κύμινα,2024-04-10,2026-06-22,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ17=1304,Ψ8197ΛΛ-ΝΚΠ,ΨΧ7Χ7ΛΛ-0ΗΓ,chronological,medium,803
+Κύμινα,2024-05-01,2024-05-23,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ17=1391,ΡΚ9Τ7ΛΛ-ΝΞΠ,6ΕΓΤ7ΛΛ-3ΩΛ,explicit,high,22
+Κύμινα,2024-06-11,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ17=1957,6ΘΑΨ7ΛΛ-ΙΝΖ,,open,high,
+Κύμινα,2024-09-03,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΤΜΚ7ΛΛ-ΟΑ0,,open,high,
+Κύμινα,2024-09-12,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΡΗΩ7ΛΛ-Ζ7Ω,,open,high,
+Κύμινα,2025-03-18,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ11=7087,ΡΥ0Υ7ΛΛ-ΑΒ6,,open,high,
+Κύμινα,2025-03-19,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΡΡΗΣ7ΛΛ-Υ9Κ,,open,high,
+Κύμινα,2025-04-14,2025-06-05,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ17=16522,9Θ8Ι7ΛΛ-3ΨΖ,6ΤΧΧ7ΛΛ-ΖΣ3,explicit,high,52
+Κύμινα,2025-09-03,2025-12-12,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9Κ2Ε7ΛΛ-9ΜΠ,9ΣΥΟ7ΛΛ-Δ3Ζ,explicit,high,100
+Κύμινα,2026-01-23,2026-01-30,RESTRICTED,biotoxin_flesh,biotoxin_flesh,Alexandrium sp. (PSP),,ΨΥΣΟ7ΛΛ-Η3Β,9ΒΖΒ7ΛΛ-ΧΕΗ,explicit,high,7
+Κύμινα,2026-04-23,2026-05-27,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ17=2609,9ΘΣ37ΛΛ-Χ84,9ΒΗΔ7ΛΛ-Φ5Κ,explicit,high,34
+Παλιομάνα,2016-10-04,2017-04-13,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),2826,ΨΜΖΧ7ΛΛ-Μ7Υ,Ω5Φ87ΛΛ-ΩΓΛ,chronological,medium,191
+Παλιομάνα,2016-11-11,2017-02-17,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΤ0Ν7ΛΛ-1ΝΗ,ΨΝΨΞ7ΛΛ-ΥΣΝ,explicit,high,98
+Παλιομάνα,2017-03-10,2020-03-04,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΒΟΕ7ΛΛ-9Ν7,63ΜΛ7ΛΛ-Σ6Κ,chronological,medium,1090
+Παλιομάνα,2017-05-05,2017-05-12,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Protoceratium reticulatum (YTX),1870,ΨΘΩΟ7ΛΛ-6ΤΖ,ΨΗΨ87ΛΛ-ΔΚΒ,explicit,high,7
+Παλιομάνα,2017-06-16,2017-06-30,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,64ΛΖ7ΛΛ-ΣΓΖ,7Δ627ΛΛ-ΩΔΤ,explicit,high,14
+Παλιομάνα,2017-07-07,2017-07-14,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1174,6ΨΗ77ΛΛ-ΣΗΓ,9Ω4Γ7ΛΛ-ΔΑ5,explicit,high,7
+Παλιομάνα,2017-07-21,2017-08-02,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),7261,67Τ87ΛΛ-ΧΧΙ,ΩΘΠΡ7ΛΛ-Φ6Ε,explicit,high,12
+Παλιομάνα,2017-10-11,2020-06-05,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),3565,Ψ6Ο37ΛΛ-ΣΕ8,ΨΕ927ΛΛ-96Χ,chronological,medium,968
+Παλιομάνα,2017-11-13,2018-01-05,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,7Δ6Λ7ΛΛ-ΧΔΒ,Ω4347ΛΛ-ΑΩΚ,explicit,high,53
+Παλιομάνα,2018-06-19,2018-06-29,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΗΨΓ7ΛΛ-Χ9Σ,6Ι4Ω7ΛΛ-ΩΕΦ,explicit,high,10
+Παλιομάνα,2018-08-31,2018-09-11,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,7ΔΤΣ7ΛΛ-ΡΓ6,6ΗΧΩ7ΛΛ-770,explicit,high,11
+Παλιομάνα,2018-09-21,2018-10-10,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΗ1Υ7ΛΛ-0ΔΞ,ΩΟΟ37ΛΛ-3ΨΕ,explicit,high,19
+Παλιομάνα,2019-01-11,2019-02-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ω9ΑΖ7ΛΛ-85Δ,6Ω8Σ7ΛΛ-ΤΧΥ,explicit,high,27
+Παλιομάνα,2019-12-02,2022-06-09,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1348,6ΔΧΡ7ΛΛ-ΖΨΦ,6ΨΝ77ΛΛ-ΤΦΩ,chronological,medium,920
+Παλιομάνα,2020-01-17,2020-02-07,RESTRICTED,microbiological,microbiological,,,6ΡΗΧ7ΛΛ-ΑΘ4,ΨΒΗΑ7ΛΛ-2Λ1,explicit,high,21
+Παλιομάνα,2020-02-20,2023-07-28,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1044,ΩΨΣΠ7ΛΛ-ΨΛΤ,6Λ0Δ7ΛΛ-Δ5Σ,chronological,medium,1254
+Παλιομάνα,2020-04-03,2020-05-14,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1174,ΩΘ0Δ7ΛΛ-6ΨΧ,ΩΖΩ27ΛΛ-ΙΥΙ,explicit,high,41
+Παλιομάνα,2020-05-28,2026-03-09,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΓΒΤ7ΛΛ-Δ1Ψ,6Ζ057ΛΛ-ΚΞ0,chronological,medium,2111
+Παλιομάνα,2020-08-10,2020-08-14,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Pseudo-nitzschia spp. (ASP),352747,ΩΦΖΤ7ΛΛ-Μ0Ν,Ω5ΛΦ7ΛΛ-315,explicit,high,4
+Παλιομάνα,2021-11-19,2021-12-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΧ1Δ7ΛΛ-ΒΝΨ,ΨΙ7Π7ΛΛ-ΕΘΧ,explicit,high,18
+Παλιομάνα,2022-02-16,2022-03-24,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ11=1044,6Ε8Λ7ΛΛ-ΗΗ5,9ΞΔΧ7ΛΛ-ΣΞ1,explicit,high,36
+Παλιομάνα,2022-03-30,2026-08-27,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Pseudo-nitzschia spp. (ASP),Θ11=1897248,Ψ6Λ37ΛΛ-ΥΘ7,ΨΑΞΙ7ΛΛ-3Α3,chronological,medium,1611
+Παλιομάνα,2022-03-31,,RESTRICTED,microbiological,microbiological,,,ΨΟΥΩ7ΛΛ-3Β0,,open,high,
+Παλιομάνα,2023-01-04,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ11=4565,687Θ7ΛΛ-ΦΙ9,,open,high,
+Παλιομάνα,2023-01-20,2023-06-06,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,98Ι27ΛΛ-Κ0Λ,6ΠΔ47ΛΛ-ΑΧΔ,explicit,high,137
+Παλιομάνα,2023-06-30,,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΨΚΦ47ΛΛ-1ΤΦ,,open,high,
+Παλιομάνα,2023-07-12,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ11=3565,Ω81Ε7ΛΛ-4ΩΡ,,open,high,
+Παλιομάνα,2023-11-22,2024-01-05,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ11=1000,9ΡΒΘ7ΛΛ-ΡΕΙ,Ψ25Α7ΛΛ-ΘΛΝ,explicit,high,44
+Παλιομάνα,2024-03-06,2024-03-29,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ11=3000,6ΩΔΤ7ΛΛ-Η76,ΨΤΥΞ7ΛΛ-ΨΧ8,explicit,high,23
+Παλιομάνα,2024-07-03,2024-07-12,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ11=1304,Ψ6ΩΡ7ΛΛ-ΒΩΧ,6ΦΡ47ΛΛ-8Σ4,explicit,high,9
+Παλιομάνα,2024-09-12,2024-10-04,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΑΛΜ7ΛΛ-ΠΤΘ,9ΧΗΡ7ΛΛ-ΡΨΘ,explicit,high,22
+Παλιομάνα,2026-03-11,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ11=2217,ΨΦΚΑ7ΛΛ-ΚΟΤ,,open,high,
+Παλιομάνα,2026-08-07,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ11=826,6ΧΛ77ΛΛ-Η53,,open,high,
+Περαία,2016-10-18,2017-02-24,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),3000,ΩΠΔΨ7ΛΛ-ΕΧΜ,7ΙΝΦ7ΛΛ-8ΞΦ,explicit,high,129
+Περαία,2016-10-20,2018-09-11,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΦΛΛ7ΛΛ-Ξ32,Ψ4ΒΚ7ΛΛ-Χ45,chronological,medium,691
+Περαία,2017-03-10,2017-03-24,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,64ΞΗ7ΛΛ-ΥΑΖ,6ΜΖΤ7ΛΛ-ΧΡΞ,explicit,high,14
+Περαία,2017-03-31,2017-04-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΗΠΖ7ΛΛ-Λ9Λ,6ΟΥ17ΛΛ-348,explicit,high,7
+Περαία,2017-05-12,2017-05-19,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,700Τ7ΛΛ-ΝΩΙ,7ΑΑΘ7ΛΛ-1Ε4,explicit,high,7
+Περαία,2017-06-16,2017-07-07,RESTRICTED,microbiological,microbiological,,,7ΙΠ67ΛΛ-8ΤΤ,ΨΨΚΜ7ΛΛ-ΨΨ0,explicit,high,21
+Περαία,2017-06-16,2018-12-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ω0ΤΝ7ΛΛ-Κ49,7ΤΗΗ7ΛΛ-ΖΧΠ,chronological,medium,539
+Περαία,2017-09-27,2020-08-14,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΙ7Ζ7ΛΛ-7ΦΕ,66ΡΑ7ΛΛ-ΒΜ0,chronological,medium,1052
+Περαία,2017-10-13,2022-01-28,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1913,ΩΒΔ47ΛΛ-ΝΟΛ,9ΨΩΔ7ΛΛ-ΨΟ8,chronological,medium,1568
+Περαία,2017-10-19,2018-01-05,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,610Ψ7ΛΛ-ΓΙ8,6ΑΒΑ7ΛΛ-ΩΔΔ,explicit,high,78
+Περαία,2018-06-19,2018-06-29,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,73207ΛΛ-ΘΙΚ,Ψ7Ψ77ΛΛ-Β7Η,explicit,high,10
+Περαία,2018-09-21,2018-10-10,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Υ597ΛΛ-Κ0Ο,7ΧΑ07ΛΛ-ΨΜΟ,explicit,high,19
+Περαία,2018-11-15,2022-06-09,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1217,ΨΝ1Β7ΛΛ-ΒΚΙ,6ΕΘΡ7ΛΛ-ΚΔ3,chronological,medium,1302
+Περαία,2019-01-11,2019-01-21,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ω8Ω07ΛΛ-2ΩΤ,6ΟΑΕ7ΛΛ-ΔΑΔ,explicit,high,10
+Περαία,2019-04-16,2019-04-19,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1261,6ΠΔΚ7ΛΛ-9Τ2,Ψ6ΦΗ7ΛΛ-Κ2Φ,explicit,high,3
+Περαία,2019-11-29,2019-12-06,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1739,6ΗΑ37ΛΛ-ΧΥ7,6ΟΦ87ΛΛ-ΕΤ3,explicit,high,7
+Περαία,2019-12-11,2019-12-23,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1609,6ΛΝ37ΛΛ-ΨΓΑ,ΩΡΝ97ΛΛ-2ΞΡ,explicit,high,12
+Περαία,2020-01-17,2020-02-07,RESTRICTED,microbiological,microbiological,,,ΨΧ1Ψ7ΛΛ-2Ν9,6ΥΕΑ7ΛΛ-Υ5Φ,explicit,high,21
+Περαία,2020-04-03,2020-05-14,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,99ΦΜ7ΛΛ-ΗΓΝ,ΨΛ0Η7ΛΛ-7ΧΜ,explicit,high,41
+Περαία,2020-05-28,2020-06-05,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Σ9Υ7ΛΛ-0ΛΣ,6ΗΦ57ΛΛ-ΩΙ8,explicit,high,8
+Περαία,2020-08-10,2023-04-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ψ3ΥΩ7ΛΛ-5ΚΘ,ΨΧΒ57ΛΛ-Ζ15,chronological,medium,970
+Περαία,2021-11-19,2021-12-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Λ507ΛΛ-Λ42,6Β9Μ7ΛΛ-Ν4Ο,explicit,high,18
+Περαία,2022-02-03,2023-12-13,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΥΟ37ΛΛ-Λ4Τ,9ΕΖΙ7ΛΛ-ΩΙΣ,chronological,medium,678
+Περαία,2022-02-23,2024-03-29,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ11=1087,ΩΥ7Ε7ΛΛ-ΟΣ8,6Σ1Ω7ΛΛ-ΞΗΞ,chronological,medium,765
+Περαία,2022-03-31,2024-05-17,RESTRICTED,microbiological,microbiological,,,6ΠΡΣ7ΛΛ-ΒΤΗ,9ΔΩΝ7ΛΛ-ΛΙΑ,chronological,medium,778
+Περαία,2022-12-30,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ07=1609,6ΝΥ77ΛΛ-ΜΜ5,,open,high,
+Περαία,2023-01-20,,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,6Ζ2Η7ΛΛ-5ΝΣ,,open,high,
+Περαία,2023-04-13,2023-05-26,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ7=1304,Ψ5ΒΡ7ΛΛ-2Θ6,9ΘΗΖ7ΛΛ-6ΝΩ,explicit,high,43
+Περαία,2023-06-30,2023-07-14,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,Ψ9157ΛΛ-ΝΩ7,9Λ8Ξ7ΛΛ-6ΑΨ,explicit,high,14
+Περαία,2023-11-16,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ07=1304,ΨΜΛΝ7ΛΛ-ΤΜ7,,open,high,
+Περαία,2024-03-07,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ07=1478,ΨΝΛΙ7ΛΛ-Ψ7Ι,,open,high,
+Περαία,2024-05-10,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ7=1217,9Ι8Κ7ΛΛ-Ν46,,open,high,
+Περαία,2024-05-22,2024-05-31,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ7=1044,6Ε827ΛΛ-4Ν3,9ΟΓΤ7ΛΛ-ΗΝ9,explicit,high,9
+Περαία,2024-07-04,2024-07-12,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ07=2783,ΨΩ3Ο7ΛΛ-ΘΥΧ,Ψ3ΥΖ7ΛΛ-ΛΝΒ,explicit,high,8
+Περαία,2024-08-02,2024-08-23,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,Ψ24Ρ7ΛΛ-Ζ1Ω,6ΜΘ87ΛΛ-9ΟΡ,explicit,high,21
+Περαία,2024-08-28,2024-10-04,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Protoceratium reticulatum (YTX),Θ7=2478,61ΦΛ7ΛΛ-ΤΞ2,9ΤΝΩ7ΛΛ-ΝΞ7,explicit,high,37
+Περαία,2025-03-19,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΡΞΧΜ7ΛΛ-811,,open,high,
+Περαία,2025-04-11,2025-04-30,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ7=2565,ΨΥΜ97ΛΛ-Φ7Ψ,9ΛΝΟ7ΛΛ-2ΣΑ,explicit,high,19
+Περαία,2025-09-26,2025-10-15,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,9ΘΛΡ7ΛΛ-5Γ4,ΨΕΙΣ7ΛΛ-Ρ4Γ,explicit,high,19
+Περαία,2026-01-22,2026-02-27,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ7=696,95ΤΑ7ΛΛ-85Ι,9ΔΛΥ7ΛΛ-1ΣΥ,explicit,high,36
+Περαία,2026-03-11,2026-04-03,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ7=2696,Ψ7Γ67ΛΛ-ΜΙΓ,Ψ59Π7ΛΛ-0ΦΣ,explicit,high,23
+Περαία,2026-04-24,2026-04-29,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ07=2522,ΨΧΔΥ7ΛΛ-ΠΥ3,98ΓΚ7ΛΛ-ΘΟΛ,explicit,high,5
+Περαία,2026-08-07,2026-08-31,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ07=783,9Θ7Χ7ΛΛ-8ΓΩ,6ΖΩ97ΛΛ-ΟΓΟ,explicit,high,24
+Χαλάστρα,2016-10-07,2017-02-17,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),,77ΑΡ7ΛΛ-3ΡΜ,ΨΧ2Ω7ΛΛ-Ρ7Ε,explicit,high,133
+Χαλάστρα,2016-10-12,2017-04-13,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1957 · 1565,6ΝΠΜ7ΛΛ-ΝΩ5,6ΠΥΘ7ΛΛ-7ΤΙ,chronological,medium,183
+Χαλάστρα,2016-10-21,2018-05-24,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΕ3Ψ7ΛΛ-ΦΡΦ,Ω6Ω27ΛΛ-ΡΘΡ,chronological,medium,580
+Χαλάστρα,2017-03-10,2017-03-16,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΡΛΣ7ΛΛ-Η4Δ,6ΓΒΕ7ΛΛ-ΟΑΜ,explicit,high,6
+Χαλάστρα,2017-03-23,2019-06-13,RESTRICTED,microbiological,microbiological,,,ΩΕΔΝ7ΛΛ-ΑΧΤ,ΩΓΙΧ7ΛΛ-ΠΔ4,chronological,medium,812
+Χαλάστρα,2017-04-20,2017-05-05,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,Ω0Δ47ΛΛ-ΞΞ1,ΩΞΜΒ7ΛΛ-10Υ,explicit,high,15
+Χαλάστρα,2017-04-20,2023-08-04,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),1130,ΩΜ7Β7ΛΛ-Ξ0Ι,ΨΤΞ37ΛΛ-Ο34,chronological,medium,2297
+Χαλάστρα,2017-06-16,2017-06-21,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΚΣ67ΛΛ-ΙΘ2,70387ΛΛ-Ε75,explicit,high,5
+Χαλάστρα,2017-07-21,2024-01-11,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1087,ΩΖΞΖ7ΛΛ-ΟΜΓ,9ΒΜΜ7ΛΛ-ΛΓΗ,chronological,medium,2365
+Χαλάστρα,2017-08-09,2017-08-31,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,6Η157ΛΛ-ΣΙΨ,7Ξ3Ε7ΛΛ-ΔΦΔ,explicit,high,22
+Χαλάστρα,2017-09-15,2024-05-17,RESTRICTED,microbiological,microbiological,,,ΨΥΧΗ7ΛΛ-ΗΗΧ,ΨΘ577ΛΛ-Ν7Β,chronological,medium,2436
+Χαλάστρα,2017-09-28,2025-08-01,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,7ΚΘΘ7ΛΛ-ΖΤΣ,9ΞΗΛ7ΛΛ-9Λ5,chronological,medium,2864
+Χαλάστρα,2017-10-11,2026-03-05,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1130,ΩΥΩ37ΛΛ-Τ18,907Ε7ΛΛ-8ΣΚ,chronological,medium,3067
+Χαλάστρα,2017-10-27,2018-01-12,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,7ΘΩΩ7ΛΛ-3Ρ8,6ΟΦΝ7ΛΛ-4ΡΥ,explicit,high,77
+Χαλάστρα,2018-03-23,2018-03-29,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΗ1Ζ7ΛΛ-ΡΗΙ,Ω7ΝΚ7ΛΛ-208,explicit,high,6
+Χαλάστρα,2018-04-13,2026-06-10,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),2000 · 1870 · 2087,6Φ8Ψ7ΛΛ-7Χ6,Ψ6Θ87ΛΛ-ΓΒΞ,chronological,medium,2980
+Χαλάστρα,2018-04-26,,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,Ω7ΚΔ7ΛΛ-9Λ8,,open,high,
+Χαλάστρα,2018-05-25,2018-05-31,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6Π937ΛΛ-Ξ2Γ,78ΚΝ7ΛΛ-ΡΙΞ,explicit,high,6
+Χαλάστρα,2018-06-19,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΛΨΒ7ΛΛ-Ω5Χ,,open,high,
+Χαλάστρα,2018-06-29,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),1870 · 2522 · 1565,7Δ8Κ7ΛΛ-ΧΞΙ,,open,high,
+Χαλάστρα,2018-07-06,2018-07-18,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,6ΣΜ17ΛΛ-ΠΓΧ,ΩΩΝ07ΛΛ-1ΩΝ,explicit,high,12
+Χαλάστρα,2018-08-14,2018-08-23,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΕΦΡ7ΛΛ-Ν6Ν,Ω8ΜΣ7ΛΛ-Λ7Α,explicit,high,9
+Χαλάστρα,2018-08-31,2018-10-05,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΨΤΜΟ7ΛΛ-ΙΧ5,6Λ7Ο7ΛΛ-1ΔΝ,explicit,high,35
+Χαλάστρα,2018-08-31,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ω10Ζ7ΛΛ-2ΧΛ,,open,high,
+Χαλάστρα,2018-12-20,2019-01-07,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΒΣ97ΛΛ-Ν9Α,ΩΛ767ΛΛ-ΦΘΛ,explicit,high,18
+Χαλάστρα,2019-04-25,2019-05-14,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=304 · Θ14=739 · Θ16=304,6ΠΚΧ7ΛΛ-0Γ5,7ΖΗ07ΛΛ-ΓΜ0,explicit,high,19
+Χαλάστρα,2019-05-23,2019-06-06,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΨΙ3Θ7ΛΛ-0ΗΠ,Ω7ΒΞ7ΛΛ-73Α,explicit,high,14
+Χαλάστρα,2019-06-07,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=1957 · Θ14=2391 · Θ16=2304,6Γ5Ψ7ΛΛ-ΑΤ7,,open,high,
+Χαλάστρα,2019-06-27,2019-07-03,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ14=1217,67Χ87ΛΛ-5ΓΝ,6ΧΖΓ7ΛΛ-62Ο,explicit,high,6
+Χαλάστρα,2019-12-18,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=1217 · Θ14=1304 · Θ16=2217,Ω6877ΛΛ-ΤΚΡ,,open,high,
+Χαλάστρα,2020-01-10,2020-06-18,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΨΘΨΓ7ΛΛ-ΕΩΡ,ΩΦΘΙ7ΛΛ-ΕΛ5,explicit,high,160
+Χαλάστρα,2020-08-10,2020-08-13,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Pseudo-nitzschia spp. (ASP),298909 · 219421 · 277916,6Τ9Ξ7ΛΛ-ΑΞΜ,6Ν197ΛΛ-218,explicit,high,3
+Χαλάστρα,2020-11-10,2020-11-26,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,Ψ1ΡΖ7ΛΛ-41Α,96ΞΠ7ΛΛ-7ΗΟ,explicit,high,16
+Χαλάστρα,2021-05-07,2021-07-01,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,ΩΚΨ17ΛΛ-Λ8Λ,6Δ2Γ7ΛΛ-Π2Μ,explicit,high,55
+Χαλάστρα,2021-09-16,2021-09-24,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΕ1Υ7ΛΛ-ΧΙ7,Ψ6ΖΠ7ΛΛ-ΗΨΜ,explicit,high,8
+Χαλάστρα,2021-09-30,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΨΕ4Ε7ΛΛ-ΣΡΣ,,open,high,
+Χαλάστρα,2021-10-18,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,ΩΑ5Α7ΛΛ-97Ψ,,open,high,
+Χαλάστρα,2022-03-03,2022-03-23,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ14=1130,ΨΒΔΟ7ΛΛ-ΣΛΩ,6ΑΔΗ7ΛΛ-Θ3Γ,explicit,high,20
+Χαλάστρα,2022-03-30,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ16=1130,ΨΧ1Χ7ΛΛ-ΕΦΘ,,open,high,
+Χαλάστρα,2022-04-08,2022-06-17,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,64ΦΔ7ΛΛ-9ΙΜ,ΨΟΡΩ7ΛΛ-7Τ1,explicit,high,70
+Χαλάστρα,2022-10-12,2022-11-04,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,6ΤΒΤ7ΛΛ-ΙΡ6,ΨΦΥΖ7ΛΛ-Γ0Ι,explicit,high,23
+Χαλάστρα,2023-01-04,2023-06-15,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,6Ι0Ν7ΛΛ-ΥΚΨ,Ψ9Η87ΛΛ-ΧΤ0,explicit,high,162
+Χαλάστρα,2023-01-04,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=2783 · Θ14=2783 · Θ16=1435,ΩΧ1Χ7ΛΛ-6ΤΚ,,open,high,
+Χαλάστρα,2023-06-30,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=2652 · Θ14=1174 · Θ16=1000,94ΗΝ7ΛΛ-6ΔΨ,,open,high,
+Χαλάστρα,2023-11-16,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=1000 · Θ14=348 · Θ16=1478,6ΛΧΩ7ΛΛ-ΧΟΦ,,open,high,
+Χαλάστρα,2024-03-06,2024-03-28,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ13=957 · Θ16=1565,6ΝΟΑ7ΛΛ-1Μ8,ΡΒΝΣ7ΛΛ-ΑΤΓ,explicit,high,22
+Χαλάστρα,2024-05-01,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=2000 · Θ14=1217 · Θ16=1522,ΨΕΕΓ7ΛΛ-75Ξ,,open,high,
+Χαλάστρα,2024-08-28,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Protoceratium reticulatum (YTX),Θ16=1087,9ΡΖ07ΛΛ-4Ω0,,open,high,
+Χαλάστρα,2024-09-03,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,65ΔΓ7ΛΛ-ΘΛΟ,,open,high,
+Χαλάστρα,2024-09-12,,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,681Δ7ΛΛ-ΚΗΦ,,open,high,
+Χαλάστρα,2025-04-14,2025-06-05,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ13=13044 · Θ14=11044 · Θ16=17131,ΡΡΘ27ΛΛ-ΓΓΘ,9ΡΥΕ7ΛΛ-ΧΗΜ,explicit,high,52
+Χαλάστρα,2025-06-13,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=1261,Ρ4ΚΞ7ΛΛ-ΓΙΜ,,open,high,
+Χαλάστρα,2025-09-26,2025-10-15,RESTRICTED,administrative_or_lab_failure,administrative_or_lab_failure,,,93ΕΘ7ΛΛ-ΣΔ0,9ΚΣ27ΛΛ-8ΔΡ,explicit,high,19
+Χαλάστρα,2025-11-11,2025-11-20,RESTRICTED,microbiological,microbiological,,,90Ψ27ΛΛ-5Ψ2,Ρ1ΘΨ7ΛΛ-3ΕΙ,explicit,high,9
+Χαλάστρα,2026-01-21,,RESTRICTED,biotoxin_flesh,biotoxin_flesh,,,9ΑΦΛ7ΛΛ-Π47,,open,high,
+Χαλάστρα,2026-03-12,2026-04-09,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Alexandrium sp. (PSP),Θ13=1696 · Θ14=3870 · Θ16=783,9ΩΦΚ7ΛΛ-ΓΧΟ,9Η1Ω7ΛΛ-Β0Ω,explicit,high,28
+Χαλάστρα,2026-04-29,,RESTRICTED,toxic_phytoplankton,toxic_phytoplankton,Dinophysis spp. (DSP),Θ13=1391 · Θ14=1522 · Θ16=826,ΡΣΕΩ7ΛΛ-ΡΧΑ,,open,high,

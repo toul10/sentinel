@@ -1,0 +1,407 @@
+{
+ "_meta": {
+  "generator": "tools/analysis/hr_latest_view.py",
+  "fetcher": "tools/copernicus/fetch_ocean_colour.py --recent",
+  "source_type": "satellite",
+  "product_id": "OCEANCOLOUR_MED_BGC_HR_L3_NRT_009_205",
+  "dataset_id": "cmems_obs_oc_med_bgc_tur-spm-chl_nrt_l3-hr-mosaic_P1D-m",
+  "doi": "10.48670/moi-00109",
+  "doi_url": "https://doi.org/10.48670/moi-00109",
+  "producer": "Brockmann Consult GmbH, RBINS, VITO for CMEMS, Mercator Ocean",
+  "creator": "BC, RBINS, and VITO for CMEMS",
+  "platform": "Sentinel-2",
+  "sensor": "MSI",
+  "source": "Sentinel-2 MSI L1C",
+  "product_version": "v01.0",
+  "processing_history": "Calvalus 2.21 mosaic generation; Acolite 20210203; C2RCC 8.0cv; Idepix 8.0cv; HROC L2W 20201223; Calvalus 2.21 aggregation",
+  "spatial_resolution": "100m",
+  "timestamp_semantics": "ΗΜΕΡΑ (UTC) — L3 συγχώνευση των διελεύσεων της ημέρας· το προϊόν δεν δίνει ώρα διέλευσης",
+  "qc": "μάσκες του παραγωγού (IdePix: σύννεφο, σκιά, glint, μικτά pixel ακτής, πυθμένας κ.ά.) ⇒ NaN· καμία δική μας μάσκα",
+  "latency": "«within 24 hours up to 3 days after end of the day» (περιγραφή προϊόντος, copernicusmarine describe)",
+  "fetched_at": "2026-12-23T10:56:14Z",
+  "generated_at": "2026-12-23T10:56:15Z",
+  "window": {
+   "first_day": "2026-12-02",
+   "delivered_last_day": "2026-12-21",
+   "days": [
+    {
+     "date": "2026-12-02",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-03",
+     "valid_pixels": 60169,
+     "valid_fraction": 0.9157,
+     "gate_passed": true,
+     "outside_water_mask": 11,
+     "sentinel2_datatakes": [
+      "GS2B_20261203T092259_050884_N05.13"
+     ]
+    },
+    {
+     "date": "2026-12-04",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-05",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-06",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-07",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-08",
+     "valid_pixels": 57711,
+     "valid_fraction": 0.8784,
+     "gate_passed": true,
+     "outside_water_mask": 6,
+     "sentinel2_datatakes": [
+      "GS2C_20261208T092401_011789_N05.13"
+     ]
+    },
+    {
+     "date": "2026-12-09",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-10",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": [
+      "GS2A_20261210T092311_059893_N05.13"
+     ]
+    },
+    {
+     "date": "2026-12-11",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-12",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-13",
+     "valid_pixels": 57726,
+     "valid_fraction": 0.8785,
+     "gate_passed": true,
+     "outside_water_mask": 11,
+     "sentinel2_datatakes": [
+      "GS2B_20261213T092319_051027_N05.13"
+     ]
+    },
+    {
+     "date": "2026-12-14",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-15",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-16",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-17",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-18",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": [
+      "GS2C_20261218T092411_011932_N05.13"
+     ]
+    },
+    {
+     "date": "2026-12-19",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-20",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": [
+      "GS2A_20261220T092311_060036_N05.13"
+     ]
+    },
+    {
+     "date": "2026-12-21",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    }
+   ],
+   "sentinel2_crosscheck": "Earth Search STAC sentinel-2-l2a"
+  },
+  "grid": {
+   "nlat": 432,
+   "nlon": 529,
+   "dlat": 0.0009259259259259375,
+   "dlon": 0.0013227513227513181,
+   "bounds": {
+    "south": 40.3,
+    "north": 40.7,
+    "west": 22.5,
+    "east": 23.1997354
+   },
+   "projection": "ισορθογώνια lon/lat του προϊόντος· στο Leaflet απλώνεται ανάμεσα στα όρια"
+  },
+  "water_mask": {
+   "pixels": 65696,
+   "source": "cmems_obs_oc_med_bgc_tur-spm-chl_nrt_l3-hr-mosaic_P1D-m_TUR-SPM-CHL_22.50E-23.20E_40.30N-40.70N_2023-01-01-2026-09-10.nc",
+   "days": 1349,
+   "first_day": "2023-01-01",
+   "last_day": "2026-09-10",
+   "definition": "pixel με έστω μία έγκυρη TUR στο μακρύ αρχείο (hr_coastal_fields.water_mask)",
+   "grid": {
+    "nlat": 432,
+    "nlon": 529,
+    "lat0": 40.300462963,
+    "lon0": 22.500661376
+   },
+   "file": "data/derived/hr_water_mask.png"
+  },
+  "gate": {
+   "threshold": 0.8,
+   "source": "C-5 · tools/analysis/hr_coastal_fields.py COVERAGE_GATE",
+   "applies_to": "ΑΡΙΘΜΟΥΣ (στατιστικά πεδίου) — όχι την εικόνα· κάτω από την πύλη η εικόνα λέγεται ΜΕΡΙΚΗ"
+  },
+  "image": {
+   "date": "2026-12-13",
+   "valid_pixels": 57726,
+   "valid_fraction": 0.8785,
+   "gate_passed": true,
+   "outside_water_mask": 11,
+   "sentinel2_datatakes": [
+    "GS2B_20261213T092319_051027_N05.13"
+   ],
+   "partial": false,
+   "carried_over": false
+  },
+  "latest_gated_day": "2026-12-13",
+  "reference_point": {
+   "lat": 40.616,
+   "lon": 22.936,
+   "from": "tools/analysis/hr_coastal_fields.py NODE",
+   "pixel": {
+    "lat": 40.616204,
+    "lon": 22.935847,
+    "distance_m": 26
+   },
+   "valid_on_image_day": true,
+   "nearest_valid_on_image_day_m": 26,
+   "last_valid_day_in_window": "2026-12-13",
+   "values": "ΔΕΝ ΑΠΟΘΗΚΕΥΟΝΤΑΙ — καμία τοπική επικύρωση για TUR/SPM/CHL 100 m· μία τιμή pixel θα διαβαζόταν ως μέτρηση στο σημείο"
+  },
+  "variables": {
+   "TUR": {
+    "key": "tur",
+    "units": "FNU",
+    "long_name": "Turbidity derived from MSI L2R using HR-OC L2W processor",
+    "standard_name": "sea_water_turbidity",
+    "scale": {
+     "lo": 0.2,
+     "hi": 20.0,
+     "log10": true,
+     "ticks": [
+      0.2,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      20
+     ],
+     "palette": "viridis",
+     "palette_stops": [
+      "#440154",
+      "#482878",
+      "#3E4A89",
+      "#31688E",
+      "#26828E",
+      "#1F9E89",
+      "#35B779",
+      "#6DCD59",
+      "#FDE725"
+     ]
+    },
+    "stats": {
+     "valid": 57726,
+     "transparent": 170802,
+     "below_scale": 0,
+     "above_scale": 532
+    },
+    "validation": "Δεν έχει επικυρωθεί τοπικά. FNU, όχι NTU — δεν μετατρέπεται. Ετοιμότητα θολότητας: DESCRIPTIVE ONLY.",
+    "file": {
+     "path": "/sat/oc100-tur-20261213.webp",
+     "width": 529,
+     "height": 432,
+     "bytes": 42082,
+     "sha256": "a99067b0e07152cd4b299c0f38ef163501dc3ca159d73fd83fec2fec2907c67e"
+    }
+   },
+   "SPM": {
+    "key": "spm",
+    "units": "g m-3",
+    "long_name": "Suspended Particulate Matter derived from MSI L2R using HR-OC L2W processor",
+    "standard_name": "mass_concentration_of_suspended_matter_in_sea_water",
+    "scale": {
+     "lo": 0.1,
+     "hi": 10.0,
+     "log10": true,
+     "ticks": [
+      0.1,
+      0.2,
+      0.5,
+      1,
+      2,
+      5,
+      10
+     ],
+     "palette": "viridis",
+     "palette_stops": [
+      "#440154",
+      "#482878",
+      "#3E4A89",
+      "#31688E",
+      "#26828E",
+      "#1F9E89",
+      "#35B779",
+      "#6DCD59",
+      "#FDE725"
+     ]
+    },
+    "stats": {
+     "valid": 57726,
+     "transparent": 170802,
+     "below_scale": 0,
+     "above_scale": 654
+    },
+    "validation": "Δεν έχει επικυρωθεί τοπικά.",
+    "file": {
+     "path": "/sat/oc100-spm-20261213.webp",
+     "width": 529,
+     "height": 432,
+     "bytes": 42662,
+     "sha256": "5108fddc65ef05b4632c542a4048467b135e359a92e3c964b1e846875d2aba13"
+    }
+   },
+   "CHL": {
+    "key": "chl",
+    "units": "mg m-3",
+    "long_name": "Chlorophyll-a concentration derived from MSI L2R using HR-OC L2W processor",
+    "standard_name": "mass_concentration_of_chlorophyll_a_in_sea_water",
+    "scale": {
+     "lo": 0.1,
+     "hi": 20.0,
+     "log10": true,
+     "ticks": [
+      0.1,
+      0.2,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      20
+     ],
+     "palette": "viridis",
+     "palette_stops": [
+      "#440154",
+      "#482878",
+      "#3E4A89",
+      "#31688E",
+      "#26828E",
+      "#1F9E89",
+      "#35B779",
+      "#6DCD59",
+      "#FDE725"
+     ]
+    },
+    "stats": {
+     "valid": 57613,
+     "transparent": 170915,
+     "below_scale": 0,
+     "above_scale": 260
+    },
+    "validation": "Δεν έχει επικυρωθεί τοπικά για τα 100 m. Η ετυμηγορία «VALIDATED SAME-DAY SPATIAL CONTEXT» αφορά το OLCI 300 m (GROUND-TRUTH-CLOSURE §2), όχι αυτό το προϊόν.",
+    "file": {
+     "path": "/sat/oc100-chl-20261213.webp",
+     "width": 529,
+     "height": 432,
+     "bytes": 43638,
+     "sha256": "645d774ddf1721c13de4081689218181d2e136035432b5b294cdfa1ce102b73e"
+    }
+   }
+  },
+  "licence": "Copernicus Marine Service — https://marine.copernicus.eu/user-corner/service-commitments-and-licence (παράγωγα έργα επιτρέπονται με αναφορά)",
+  "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00109",
+  "not_measuring": "Δορυφορική εκτίμηση επιφάνειας μιας ημέρας, όχι μέτρηση του σταθμού και όχι «τώρα». Δεν είναι δείκτης ποιότητας νερού και δεν προβλέπει πλούμιο (C-5)."
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "source": "NOAA/NCEI GHCNh v1.1.0",
+ "mode": "DAILY ARCHIVE SOURCE CHECK",
+ "note": "ΑΡΧΕΙΟ, όχι ζωντανή ροή. Μετρημένη καθυστέρηση παρατηρήσεων ~15 ημέρες (2026-09-16). Αυτός ο κύκλος ήταν ΜΟΝΟ έλεγχος πηγής (HEAD): το τοπικό αρχείο δεν άλλαξε και δεν ελέγχθηκε η ύπαρξή του.",
+ "last_check": "2026-12-23T16:50:54+00:00",
+ "last_success": "2026-12-23T16:50:54+00:00",
+ "source_status": "ok",
+ "error": null,
+ "last_success_means": "τελευταίος κύκλος όπου η πηγή απάντησε 200 χωρίς καμία αποτυχία· στον έλεγχο πηγής ΔΕΝ σημαίνει ότι το τοπικό αρχείο ενημερώθηκε",
+ "reconciliation": "HTTP HEAD ανά αρχείο-έτους: ETag + μέγεθος + Last-Modified (ΟΧΙ παράθυρο ημερών — βλ. update.py για τη μέτρηση)",
+ "citation_doi": "https://doi.org/10.25921/jp3d-3v19",
+ "stations": {
+  "GRM00016620": {
+   "checked_years": 22,
+   "new_records": 0,
+   "updated_records": 0,
+   "upstream_changed_not_yet_local": 0,
+   "unchanged": 19,
+   "absent_upstream": 3,
+   "failed_records": 0,
+   "latest_source_observation": "1970-05-20T06:00:00"
+  },
+  "GRMU0016622": {
+   "checked_years": 152,
+   "new_records": 0,
+   "updated_records": 0,
+   "upstream_changed_not_yet_local": 2,
+   "unchanged": 66,
+   "absent_upstream": 84,
+   "failed_records": 0,
+   "latest_source_observation": "2026-10-26T12:20:00"
+  },
+  "MKM00013597": {
+   "checked_years": 26,
+   "new_records": 0,
+   "updated_records": 0,
+   "upstream_changed_not_yet_local": 2,
+   "unchanged": 24,
+   "absent_upstream": 0,
+   "failed_records": 0,
+   "latest_source_observation": "2026-10-26T12:00:00"
+  },
+  "GRM00016606": {
+   "checked_years": 95,
+   "new_records": 0,
+   "updated_records": 0,
+   "upstream_changed_not_yet_local": 2,
+   "unchanged": 28,
+   "absent_upstream": 65,
+   "failed_records": 0,
+   "latest_source_observation": "2026-10-26T12:00:00"
+  },
+  "GRM00016618": {
+   "checked_years": 10,
+   "new_records": 0,
+   "updated_records": 0,
+   "upstream_changed_not_yet_local": 2,
+   "unchanged": 8,
+   "absent_upstream": 0,
+   "failed_records": 0,
+   "latest_source_observation": "2026-10-26T12:00:00"
+  }
+ },
+ "citation": "Menne, Matthew J.; Noone, Simon; Casey, Nancy W.; Dunn, Robert H.; McNeill, Shelley; Kantor, Diana; Thorne, Peter W.; Orcutt, Karen; Cunningham, Sam; Risavi, Nicholas. 2023. Global Historical Climatology Network-Hourly (GHCNh). [subset: GRMU0016622, GRM00016620, MKM00013597, GRM00016606, GRM00016618; by-year parquet]. NOAA National Centers for Environmental Information. https://doi.org/10.25921/jp3d-3v19. [accessed 2026-12-23]",
+ "licence": "CC0-1.0 (NOAA/NCEI, μεταδεδομένα C01688 «Use Constraints»)",
+ "window": "πλήρες: κάθε έτος από το πρώτο της απογραφής ως το τρέχον",
+ "year_files_checked": 305
+}

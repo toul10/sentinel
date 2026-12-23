@@ -1,0 +1,28 @@
+node_modules/
+dist/
+dist-regions/
+.astro/
+.DS_Store
+*.log
+__pycache__/
+*.pyc
+.venv/
+
+# Λήψεις και cache: τα ξαναγράφουν τα εργαλεία, δεν μπαίνουν σε git
+data/external/
+data/raw/
+data/derived/cache/
+data/derived/validation/
+
+# Κλειδιά: ποτέ σε git
+.env
+.env.*
+*.pem
+*.key
+secrets/
+*secrets.json
+.copernicusmarine/
+.ecmwfdatastoresrc
+
+# Το χτισμένο site μέσα στο container context
+tools/deploy/site/dist/

@@ -1,0 +1,2 @@
+cell,n,n_eff,bias,mae,rmse,insitu_median,model_median,ratio_of_medians,sd_insitu,sd_model,sd_ratio,rho
+r04c07,39,8,2.3058,2.3988,3.3951,2.7192,1.2742,2.134,2.4685,0.5161,4.7826,0.1076

@@ -1,0 +1,85 @@
+---
+/**
+ * ΘΑΛΑΣΣΑ & ΝΕΡΑ, ΓΙΑ ΚΑΘΕ ΠΕΡΙΟΧΗ (Φάση 3, D-63 · Φάση 4, D-64). Σκούρο: τι λέμε τώρα, με το γιατί. Φωτεινό: η θερμοκρασία δίπλα στα
+ * συνηθισμένα. Ό,τι άλλο έχει μια περιοχή μπαίνει από κάτω, από τη δική της σελίδα (`slot`).
+ *
+ * ΚΥΜΑ: ΜΟΝΟ η πρόταση «έως Χ m» (D-44, D-62). Καμία κάρτα, κανένα γράφημα, καμία τιμή.
+ * ΔΟΡΥΦΟΡΟΣ (docs/24 §5.6): η πρόταση skin γράφεται αυτούσια, μία φορά.
+ */
+import Base from '../../layouts/Base.astro';
+import Badge from '../Badge.astro';
+import Conclusions from '../ui/Conclusions.astro';
+import { num } from '../../lib/format';
+import { backtest, unproven } from '../../lib/reference/conclusions';
+import { seaSeason } from '../../lib/reference/seaSeason';
+import { SKIN_SENTENCE } from '../../lib/reference/skin';
+import { seasonChart } from '../../lib/charts/season';
+import { fmtDate } from '../../lib/ui/time';
+import type { Region, Topic } from '../../lib/regions';
+
+const { region: r } = Astro.props as { region: Region };
+const { to } = r;
+const at = new Date();
+const topics = (['sea', 'wave', 'shellfish'] as Topic[]).filter((x) => r.topics.includes(x));
+const seaNo = r.sea ? unproven(r, 'sea') : null;
+const days = r.sea && !seaNo ? seaSeason(r) : [];
+const chart = days.length ? seasonChart(days, r.sea!.near, { title: 'sea-t', desc: 'sea-d sea-tbl' }) : null;
+/* Η τελευταία ημέρα κάθε μήνα, και στο τέλος η νεότερη που έχουμε. */
+const monthEnds = days.filter((d, i) => i === days.length - 1 || d.date.slice(0, 7) !== days[i + 1].date.slice(0, 7)).reverse();
+/* Τον χειμώνα το προϊόν χωρίς κενά βγαίνει αλλού πιο ζεστό και αλλού όχι: το λέει η δοκιμή της περιοχής, όχι ο Θερμαϊκός. */
+const warmer = chart && backtest(r).sea.winter_l4_minus_l3_c >= 0.5;
+const d = (n: number, k = 2) => num(n, k);
+---
+<Base title="Θάλασσα & νερά" path="/sea" region={r} bare>
+  <section class="console topic" aria-labelledby="sea-h">
+    <div class="wrap">
+      <h1 id="sea-h">Θάλασσα & νερά</h1>
+      <Conclusions now={at} region={r} topics={topics} full />
+    </div>
+  </section>
+
+  {/* ═══ ΘΕΡΜΟΚΡΑΣΙΑ ═══ Μόνο όπου το σημείο πέρασε τη δοκιμή: αλλιώς το γράφημα θα έδειχνε άλλο νερό με αυτόν τον τίτλο. */}
+  {chart && (
+  <section class="sec sec--paper" aria-labelledby="temperature">
+    <div class="wrap">
+      <h2 id="temperature">Δώδεκα μήνες δίπλα στα συνηθισμένα</h2>
+      <p id="sea-d">Θερμοκρασία επιφάνειας {r.sea!.near}, σε °C. Χρώμα έχει μόνο ό,τι βγαίνει από το συνηθισμένο εύρος.
+        {' '}<Badge kind="source" value="satellite" product="L4" detail="Copernicus Marine" /></p>
+      <ul class="ckey" aria-hidden="true">
+        <li><i class="ck-line"></i>μέσος 7 ημερών</li>
+        <li><i class="ck-band"></i>εκεί έπεσαν 8 στα 10 έτη από το 2008</li>
+        <li><i class="ck-dash"></i>το μεσαίο έτος</li>
+        <li><i class="ck-cold"></i>πιο κρύα</li>
+        <li><i class="ck-warm"></i>πιο ζεστή</li>
+      </ul>
+      <div class="daily">
+      <Fragment set:html={chart} />
+      <details class="fold" id="sea-tbl">
+        <summary>Οι τιμές στο τέλος κάθε μήνα, και τι δεν βλέπει ο δορυφόρος (κείμενο)</summary>
+        <div class="in">
+          <div class="tw" tabindex="0" role="region" aria-labelledby="cap-sea"><table>
+            <caption id="cap-sea" class="sr-only">Θερμοκρασία επιφάνειας {r.sea!.near} στο τέλος κάθε μήνα, δίπλα στο συνηθισμένο — ΔΟΡΥΦΟΡΟΣ, ανάλυση L4 του Copernicus Marine</caption>
+            <thead><tr><th>Μέσος 7 ημερών ως</th><th class="num">°C</th><th class="num">συνήθως</th><th class="num">συνηθισμένο εύρος</th></tr></thead>
+            <tbody>{monthEnds.map((x) => <tr><td>{fmtDate(x.date)}</td><td class="num"><b>{d(x.value, 1)}</b></td><td class="num">{d(x.usual, 1)}</td><td class="num">{d(x.low, 1)}–{d(x.high, 1)}</td></tr>)}</tbody>
+          </table></div>
+          <p>Δεν είναι θερμόμετρο στο νερό: {SKIN_SENTENCE}. Το γράφημα δείχνει το προϊόν χωρίς κενά, που τις συννεφιασμένες ημέρες
+            υπολογίζει την τιμή. {warmer ? <>Τον χειμώνα βγαίνει πιο ζεστό από τις καθαρές λήψεις, γι' αυτό η</> : <>Η</>} πρόταση γράφει «ασυνήθιστα» μόνο όταν
+            συμφωνούν και τα δύο. <a href={to(r.rules)}>Ο κανόνας και η δοκιμή του</a></p>
+        </div>
+      </details>
+      </div>
+    </div>
+  </section>
+  )}
+  {r.sea && !chart && (
+  <section class="sec sec--paper" aria-labelledby="temperature">
+    <div class="wrap">
+      <h2 id="temperature">Δώδεκα μήνες δίπλα στα συνηθισμένα</h2>
+      <p>Δεν δείχνουμε θερμοκρασία εδώ: {seaNo ?? 'δεν έχουν έρθει ακόμη στοιχεία'}. <a href={to(r.rules)}>Ο κανόνας και η δοκιμή του</a></p>
+    </div>
+  </section>
+  )}
+
+  <slot />
+  <script is:inline src="/js/fresh.js" defer></script>
+</Base>

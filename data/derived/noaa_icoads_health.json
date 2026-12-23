@@ -1,0 +1,24 @@
+{
+ "source": "ICOADS global-marine (NCEI Access Data Service)",
+ "mode": "DAILY ARCHIVE SOURCE CHECK",
+ "last_check": "2026-12-23T16:50:56+00:00",
+ "last_success": "2026-12-23T16:50:56+00:00",
+ "last_success_means": "τελευταίος κύκλος όπου όλοι οι μήνες του παραθύρου απάντησαν",
+ "source_status": "ok",
+ "window_months": [
+  "2026-10",
+  "2026-11",
+  "2026-12"
+ ],
+ "changed_months": [
+  "2026-11",
+  "2026-12"
+ ],
+ "new_records": 0,
+ "updated_records": 0,
+ "unchanged": 1,
+ "upstream_changed_not_yet_local": 2,
+ "failed_records": 0,
+ "reconciliation": "sha256 ανά μήνα σε κυλιόμενο παράθυρο· το service δεν δίνει ETag. Αναδρομική νέα έκδοση ICOADS εκτός παραθύρου ΔΕΝ πιάνεται.",
+ "note": "Όταν δεν υπάρχει νέα παρατήρηση, αυτό είναι έγκυρο αποτέλεσμα («0 new relevant observations»), όχι σφάλμα."
+}

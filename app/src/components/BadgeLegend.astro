@@ -1,0 +1,27 @@
+---
+/**
+ * ΥΠΟΜΝΗΜΑ ΜΙΑΣ ΓΡΑΜΜΗΣ ΑΝΑ ΑΞΟΝΑ (ia_plan 02). Μπαίνει ΜΙΑ φορά σε κάθε σελίδα που δείχνει
+ * badge αυτού του άξονα:
+ *
+ *   <BadgeLegend axis="source" />
+ *   <BadgeLegend axis="availability" only={['CURRENT', 'STALE', 'UNAVAILABLE']} />
+ *   <BadgeLegend axis="readiness" />
+ *
+ * Ένας άξονας ανά υπόμνημα — ΠΟΤΕ διαθεσιμότητα και ετοιμότητα μαζί (το ένα θα ακύρωνε το άλλο).
+ * Αντικαθιστά τα `raillegend` ΜΟΝΟ για badges· οι ράγες κρατούν το δικό τους υπόμνημα.
+ * Κανένα ψηφίο στο κείμενο (ελέγχεται στο `badge.test.ts`) — δεν φέρνει νέο αριθμό οθόνης.
+ */
+import { legendItems, AXIS_EL } from '../lib/badge';
+
+type Axis = 'source' | 'availability' | 'readiness';
+const { axis, only } = Astro.props as { axis: Axis; only?: string[] };
+if (!(axis in AXIS_EL)) throw new Error(`BadgeLegend: άγνωστος άξονας «${axis}»`);
+const items = legendItems(axis).filter((i) => !only || only.includes(i.value));
+if (only && items.length !== only.length) throw new Error(`BadgeLegend ${axis}: άγνωστη τιμή σε only=${only.join(',')}`);
+---
+<p class="bdg-legend" data-axis={axis}>
+  <span class="bdg-legend-h">{AXIS_EL[axis]}:</span>
+  {items.map((i) => (
+    <span class="bdg-legend-i"><Fragment set:html={i.html} /> <span class="bdg-legend-g">{i.gloss}</span></span>
+  ))}
+</p>

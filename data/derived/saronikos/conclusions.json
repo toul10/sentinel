@@ -1,0 +1,94 @@
+{
+ "_meta": {
+  "generator": "tools/conclusions/build.py",
+  "rules": "tools/conclusions/rules.py",
+  "region": "saronikos",
+  "tested_in": "data/derived/saronikos/conclusions_backtest.json",
+  "generated_at": "2026-12-23T08:26:32Z",
+  "note": "Σταθεροί κανόνες, όχι κείμενο από γλωσσικό μοντέλο. Μετά το valid_until η πρόταση δεν ισχύει."
+ },
+ "items": [
+  {
+   "topic": "sea",
+   "silent": false,
+   "verdict": "unclear",
+   "sentence": "Χωρίς καθαρή απόκλιση από τα συνηθισμένα για την εποχή.",
+   "note": "",
+   "evidence": "Επιφάνεια κοντά στον Φαληρικό Όρμο, 16–22/12, έναντι των ίδιων ημερών από το 2008. Χάρτης χωρίς κενά: 17,2 °C, συνήθως 17,8. Μόνο καθαρές λήψεις: 17,1 °C, συνήθως 17,4.",
+   "base_time": "2026-12-22T12:00:00Z",
+   "valid_until": "2026-12-27T00:00:00Z",
+   "values": {
+    "last_day": "2026-12-22",
+    "last_clear_day": "2026-12-21",
+    "l4_value": 17.18,
+    "l4_usual": 17.8,
+    "l4_low": 17.27,
+    "l4_high": 18.67,
+    "l3_value": 17.08,
+    "l3_usual": 17.39,
+    "l3_low": 17.02,
+    "l3_high": 18.52,
+    "l4_years": 18,
+    "l3_years": 17,
+    "since": null
+   },
+   "source": {
+    "kind": "satellite",
+    "name": "Copernicus Marine",
+    "url": "https://doi.org/10.48670/moi-00172",
+    "catalog": "copernicus-sst"
+   }
+  },
+  {
+   "topic": "weather",
+   "silent": false,
+   "sentence": "Με βροχή στην Ελευσίνα, ως και την Πέμπτη 24/12.",
+   "verdict": "rain3",
+   "note": "",
+   "evidence": "Πρόγνωση ICON-EU. Για τον άνεμο δεν κρίνουμε: ο κανόνας του δεν πέρασε εδώ τη δοκιμή.",
+   "base_time": "2026-12-23T03:00:00Z",
+   "valid_until": "2026-12-24T21:00:00Z",
+   "values": {
+    "window_end": "2026-12-24T22:00:00Z",
+    "max_forecast_ms": 2.8,
+    "at": "2026-12-24T20:00:00Z",
+    "direction_deg": 327,
+    "beaufort_upto": null,
+    "rain_mm": 20.5,
+    "hours": 38
+   },
+   "source": {
+    "kind": "model",
+    "name": "ICON-EU μέσω Open-Meteo",
+    "url": "https://open-meteo.com/",
+    "catalog": "openmeteo-icon-eu"
+   }
+  },
+  {
+   "topic": "air",
+   "silent": true,
+   "reason": "ο κανόνας δεν πέρασε τη δοκιμή σε αυτή την περιοχή",
+   "base_time": null,
+   "valid_until": null,
+   "source": {
+    "kind": "model",
+    "name": "CAMS (Copernicus)",
+    "url": "https://doi.org/10.24381/a4005cee",
+    "catalog": "cams-europe-aq-forecast"
+   }
+  },
+  {
+   "topic": "wave",
+   "silent": true,
+   "reason": "δεν έχουμε ακόμη αρκετές παλιές προγνώσεις για να τη δοκιμάσουμε εδώ",
+   "base_time": null,
+   "valid_until": null,
+   "source": {
+    "kind": "model",
+    "name": "ΕΛΚΕΘΕ μέσω Copernicus Marine",
+    "url": "https://doi.org/10.48670/mds-00373",
+    "catalog": "copernicus-med-waves"
+   }
+  }
+ ]
+}

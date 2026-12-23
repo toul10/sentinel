@@ -1,0 +1,20 @@
+---
+/**
+ * MINI MAP — μικρογραφία του κόλπου για κάρτες εισόδου (design sprint 2026-09-14). Διακοσμητική
+ * προεπισκόπηση: το κείμενο της κάρτας λέει τι υπάρχει, άρα `aria-hidden`. Κουκκίδες μέσα στο SVG,
+ * γιατί η μικρογραφία έχει σταθερό πλάτος και δεν συρρικνώνεται κάτω από ~260 px.
+ */
+import { WIDE, landPath, xy, inBox, type Box } from '../../lib/ui/geo';
+
+interface Props {
+  b?: Box;
+  dots?: { lon: number; lat: number; tone?: 'obs' | 'official' | 'model' | 'sat' }[];
+}
+const { b = WIDE, dots = [] } = Astro.props;
+const ds = dots.filter((d) => inBox(b, d.lon, d.lat)).map((d) => ({ ...d, at: xy(b, d.lon, d.lat) }));
+---
+<svg class="mm" viewBox={`0 0 ${b.w} ${b.h}`} style={`aspect-ratio:${b.w}/${b.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect class="mm-sea" width={b.w} height={b.h} />
+  <path class="mm-land" d={landPath(b, 1.5)} />
+  {ds.map((d) => <circle class:list={['mm-dot', `mm-dot--${d.tone ?? 'obs'}`]} cx={d.at[0]} cy={d.at[1]} r={6} />)}
+</svg>

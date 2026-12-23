@@ -1,0 +1,33 @@
+---
+/**
+ * Ο ΧΑΡΤΗΣ ΤΗΣ ΑΡΧΙΚΗΣ ΓΙΑ ΚΑΘΕ ΠΕΡΙΟΧΗ (Φάση 4, D-64): η ακτή, και από ΠΟΥ είναι τα στοιχεία κάθε πρότασης. Μπαίνουν μόνο τα θέματα που
+ * μιλούν εδώ: σημείο για κάτι που δεν λέμε θα έμοιαζε με σταθμό μας. Το κύμα είναι έκταση, όχι σημείο, και το λέει η ίδια η πρόταση.
+ */
+import HeroMap from '../ui/HeroMap.astro';
+import { TOPIC_EL, unproven } from '../../lib/reference/conclusions';
+import { camsAirLatest } from '../../lib/reference/camsAir';
+import { forecastMeta } from '../../lib/reference/weather';
+import { basemapOf, boxIn, covers, townsIn } from '../../lib/ui/projection';
+import type { Region, Topic } from '../../lib/regions';
+
+const { region: r } = Astro.props as { region: Region };
+const base = basemapOf(r), k = r.map.box;
+const box = base && boxIn(base, k.west, k.east, k.south, k.north);
+
+const where: [Topic, { lat: number; lon: number } | undefined][] = [
+  ['sea', r.sea?.pixel], ['weather', forecastMeta(r)?.cell], ['air', camsAirLatest(r)?.cell],
+];
+/* Δύο θέματα στο ίδιο σημείο γράφονται με μία ετικέτα: χωριστές θα έπεφταν η μία πάνω στην άλλη. */
+const points: { name: string; lat: number; lon: number; mark: string }[] = [];
+for (const [topic, p] of where) {
+  if (!p || !r.topics.includes(topic) || unproven(r, topic)) continue;
+  const near = points.find((q) => Math.abs(q.lon - p.lon) < (k.east - k.west) * 0.12 && Math.abs(q.lat - p.lat) < (k.north - k.south) * 0.07);
+  if (near) near.name += `, ${TOPIC_EL[topic].toLowerCase()}`;
+  else points.push({ name: TOPIC_EL[topic], lat: p.lat, lon: p.lon, mark: 'is-src' });
+}
+const fold = base && box ? townsIn(base, box, r.map.towns).filter((t) => points.some((p) => covers(box, 390, t, p))).map((t) => t.name) : [];
+---
+{base && box
+  ? <HeroMap id="place" base={base} box={box} towns={r.map.towns} fold={fold} label={`Σχέδιο της ακτογραμμής ${r.gen}`} points={points}
+      caption={points.length ? 'Σημεία: από πού είναι τα στοιχεία κάθε πρότασης.' : ''} />
+  : <p class="hm-cap">Η ακτογραμμή {r.gen} δεν έχει σχεδιαστεί ακόμη.</p>}

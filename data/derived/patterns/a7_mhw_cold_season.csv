@@ -1,0 +1,5 @@
+scope,n_events,n_cold_start,pct_cold_start,median_peak_thetao_cold,median_peak_thetao_warm,n_peak_below_20C,n_peak_below_26C
+"όλα τα κελιά, 1987–2025",2709,885,32.669,14.301,27.203,1038,1551
+cat III/IV,57,37,64.912,19.019,29.941,37,37
+cat III/IV 2024,48,28,58.333,18.977,29.941,28,28
+inner_nearest,83,26,31.325,14.455,27.639,31,46

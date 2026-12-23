@@ -1,0 +1,9 @@
+station_id,station_label,label_norm,campaigns,first,n_campaigns_labelled,n_campaigns_total,identity_conflict
+olth-1,Between 1st and 2nd Pier,between 1st and 2nd pier,1,2015-05-21,2,21,False
+olth-1,Thessaloniki - Between 1st and 2nd Pier,between 1st and 2nd pier,1,2014-11-26,2,21,False
+olth-2,13th Pier - In front of 3rd Dock,13th pier - in front of 3rd dock,1,2015-05-21,2,21,True
+olth-2,Thessaloniki - Inside Harbor Basin,inside harbor basin,1,2014-11-26,2,21,True
+olth-3,Between 5th and 6th Pier,between 5th and 6th pier,1,2015-05-21,2,21,False
+olth-3,Thessaloniki - Between 5th and 6th Pier,between 5th and 6th pier,1,2014-11-26,2,21,False
+olth-4,Outside Port Basin - Near Central Breakwater,outside port basin - near central breakwater,1,2015-05-21,2,21,True
+olth-4,"Thessaloniki - 3rd Pier, In front of Crane 13","3rd pier, in front of crane 13",1,2014-11-26,2,21,True

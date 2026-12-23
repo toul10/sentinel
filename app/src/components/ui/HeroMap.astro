@@ -1,0 +1,58 @@
+---
+/**
+ * Η ΘΑΛΑΣΣΑ ΤΗΣ ΠΕΡΙΟΧΗΣ ΩΣ ΕΙΚΟΝΑ, ΚΑΙ ΕΙΣΟΔΟΣ ΣΤΟΝ ΧΑΡΤΗ ΟΠΟΥ ΥΠΑΡΧΕΙ. Μηδέν JS, χτίζεται στο build.
+ *
+ * Βάση: δορυφορική εικόνα αν δοθεί (στον Θερμαϊκό η τελευταία καθαρή λήψη Sentinel-2, D-57)· αλλιώς το σχέδιο ακτογραμμής του
+ * OpenStreetMap. Οι ΣΗΜΑΝΣΕΙΣ είναι HTML σε ποσοστά πάνω από την εικόνα, ώστε κουκκίδες και κείμενο να μένουν σε σταθερά px σε κάθε
+ * οθόνη. Κάθε ετικέτα έχει συμπαγές φόντο: η εικόνα αλλάζει με κάθε λήψη και η αντίθεση δεν μπορεί να εξαρτάται από αυτήν.
+ *
+ * Τι σημαίνει κάθε σημείο το λέει όποιος καλεί (`points`, `legend`, `caption`): εδώ δεν γράφεται καμία περιοχή και κανένα θέμα.
+ */
+import { inBox, landIn, townsIn, xy, type Basemap, type Box } from '../../lib/ui/projection';
+
+interface Props {
+  id: string;
+  base: Basemap;
+  box: Box;
+  towns: string[];
+  /** Όσοι οικισμοί κρύβονται σε στενή οθόνη, γιατί θα έπεφταν πάνω σε σημείο. */
+  fold?: string[];
+  /** Η εκφώνηση του σχεδίου, όταν δεν υπάρχει φωτογραφία. */
+  label: string;
+  points: { name: string; lon: number; lat: number; mark: string }[];
+  /** Τι δείχνουν τα σημεία, σε μία πρόταση. */
+  caption: string;
+  legend?: { mark: string; text: string }[];
+  note?: string;
+  href?: string;
+  photo?: { src: string; srcset: string; width: number; height: number; alt: string; when: string; attribution: string } | null;
+}
+const { id, base, box: b, towns, fold = [], label, points, caption, legend = [], note, href, photo } = Astro.props;
+const pct = (p: [number, number]) => `left:${((p[0] / b.w) * 100).toFixed(2)}%;top:${((p[1] / b.h) * 100).toFixed(2)}%`;
+const right = (p: [number, number]) => p[0] / b.w > 0.62;
+const shown = points.filter((p) => inBox(b, p.lon, p.lat)).map((p) => ({ ...p, at: xy(b, p.lon, p.lat) }));
+const Canvas = href ? 'a' : 'div';
+---
+<figure class="hm" id={id}>
+  <Canvas class="hm-canvas" href={href} style={`aspect-ratio:${photo ? `${photo.width}/${photo.height}` : `${b.w}/${b.h}`}`}>
+    {photo
+      ? <img src={photo.src} srcset={photo.srcset} sizes="(min-width:980px) 50vw, 100vw" width={photo.width} height={photo.height} decoding="async" alt={photo.alt} />
+      : (
+        <svg class="hm-svg" viewBox={`0 0 ${b.w} ${b.h}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
+          <rect class="hm-sea" width={b.w} height={b.h} />
+          <path class="hm-land" d={landIn(base, b)} />
+        </svg>
+      )}
+    <span class="hm-marks" aria-hidden="true">
+      {townsIn(base, b, towns).map((t) => <span class:list={['hm-town', fold.includes(t.name) && 'is-wide']} style={pct(t.at)}>{t.name}</span>)}
+      {shown.map((p) => <span class:list={['hm-zone', right(p.at) && 'hm-flip']} style={pct(p.at)}><i class={`mk-ring ${p.mark}`}></i><em>{p.name}</em></span>)}
+    </span>
+    {href && <span class="hm-go">Ανοίξτε τον χάρτη</span>}
+  </Canvas>
+  <figcaption class="hm-cap">
+    <span>{photo ? `Δορυφόρος Sentinel-2, λήψη ${photo.when}.` : `Ακτογραμμή ${base.meta.attribution}.`} {caption}</span>
+    {legend.length > 0 && <span class="hm-key">{legend.map((k) => <span class="hm-zone"><i class={`mk-ring ${k.mark}`}></i>{k.text}</span>)}</span>}
+    {note && <span>{note}</span>}
+    {photo && <span class="hm-attr">{photo.attribution}</span>}
+  </figcaption>
+</figure>

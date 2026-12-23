@@ -1,0 +1,391 @@
+{
+ "script": "tools/analysis/regional_context.py",
+ "command": "tools/copernicus/.venv/bin/python tools/analysis/regional_context.py",
+ "fetch_command": "tools/copernicus/.venv/bin/python tools/analysis/regional_context.py --fetch",
+ "inputs": {
+  "data/external/copernicus/insitu/MO_TS_MO_ATHOS.nc": "5fa93a40b3400363ea2eda7380caca329710133ae25a87d5c12f9186172d431f",
+  "data/derived/sst_target_history.csv": "8d134bd28ddd13b3a46fd502d8896ecbcfa284fe167d08b24c332e5f6d73f0f3",
+  "data/curated/ekby_measurements.csv": "eb097b950680ae787c920c5f8059410e8d3f3ddbc7abb2538969b982e4a3872f",
+  "data/derived/patterns/s9_summary.csv": "4ec99f72af734d73d395001555a79efadc0e4c73d06fc2d015ae3d026e9ceab3",
+  "data/external/argo/6903298/6903298_meta.nc": "aa3ccc9c4852f93846b1e462f55a22718b601ab952b468bc38ceeb8c56d19d6c",
+  "data/external/argo/6903298/6903298_prof.nc": "67162a3914a57a75da4abfd2ba3a5f0a0ffacd7126ac31fd24937fc8e64cd7b4"
+ },
+ "external_manifests": [
+  "data/external/copernicus/insitu/MANIFEST.csv",
+  "data/external/argo/6903298/MANIFEST.csv"
+ ],
+ "reference_point": {
+  "lat": 40.616,
+  "lon": 22.936,
+  "name": "Νέα Παραλία / μυχός (common.TARGETS['inner'])"
+ },
+ "athos": {
+  "platform_code": "ATHOS",
+  "wmo_platform_code": "6101003",
+  "institution": "Hellenic Centre for Marine Research - Institute of Oceanography",
+  "source": "moored surface buoy",
+  "lat": 39.974998474121094,
+  "lon": 24.729400634765625,
+  "distance_km_from_reference": 167.96696167028568,
+  "time_coverage_start": "2000-05-25T15:00:00Z",
+  "time_coverage_end": "2022-11-26T09:00:00Z",
+  "date_modified": "2025-04-23T13:22:27Z",
+  "dataset_id": "cmems_obs-ins_med_phybgcwav_mynrt_na_irr",
+  "dataset_part": "history",
+  "file_filter": "*MO_TS_MO_ATHOS.nc",
+  "licence": "https://marine.copernicus.eu/user-corner/service-commitments-and-licence",
+  "citation": "These data were collated within the Copernicus Marine Service (In Situ) and EMODnet collaboration framework. Data is made freely available by the Copernicus Marine Service and the programs that contribute to it.",
+  "source_label": "IN-SITU ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ (ΕΛΚΕΘΕ) μέσω Copernicus Marine"
+ },
+ "heat_regional": {
+  "definition": {
+   "gulf": "data/derived/sst_target_history.csv · sst_c · source ['cmems_obs-sst_med_phy_nrt_l3s-0.01deg_P1D-m'] (L3S 1 km, skin) · μόνο pixel_km ≤ 2, ως 2026-08-31",
+   "gulf_days": {
+    "within_max_km": 2525,
+    "in_series": 4721
+   },
+   "athos": "TEMP, DEPH = 1 m, QC ∈ [1, 2], ημερήσιος μέσος σε ημερομηνία UTC",
+   "seasonal_cycle": "2 ετήσιες αρμονικές (OLS) στο δικό της ρεκόρ κάθε σειράς, συνεχής χρόνος, ω = 2π/365,25 ημέρες",
+   "statistics": "στις κοινές ημέρες· μηνιαίοι μέσοι ανωμαλίας μόνο σε μήνες με ≥ 8 κοινές ημέρες· p90 κάθε σειράς στις κοινές ημέρες",
+   "median_difference": "μυχός − Άθως, ωμές θερμοκρασίες, διάμεσος των ημερήσιων διαφορών ανά ημερολογιακό μήνα"
+  },
+  "athos_1m": {
+   "n_records_qc_ok": 30762,
+   "n_days": 4058,
+   "first": "2008-03-03",
+   "last": "2022-10-29"
+  },
+  "gulf_fit": {
+   "mean_c": 19.009321252627696,
+   "amplitude_h1_c": 8.405500499617704,
+   "amplitude_h2_c": 0.502268932870105,
+   "n_days_fit": 2525,
+   "first": "2008-02-23",
+   "last": "2026-08-31"
+  },
+  "athos_fit": {
+   "mean_c": 18.935657867406135,
+   "amplitude_h1_c": 5.960390950051888,
+   "amplitude_h2_c": 1.423495212675722,
+   "n_days_fit": 4058,
+   "first": "2008-03-03",
+   "last": "2022-10-29"
+  },
+  "common": {
+   "n_days": 1265,
+   "first": "2008-03-04",
+   "last": "2022-10-29"
+  },
+  "daily_anomaly_r": 0.4487081682559037,
+  "monthly": {
+   "min_common_days": 8,
+   "n_months": 78,
+   "anomaly_r": 0.3903399705660111
+  },
+  "extremes": {
+   "percentile": 90,
+   "basis": "κοινές ημέρες",
+   "gulf_p90_anomaly_c": 1.3677027542538753,
+   "athos_p90_anomaly_c": 1.4603513854091106,
+   "n_days_gulf_above_p90": 127,
+   "share_athos_anomaly_positive_given_gulf_above_p90": 0.84251968503937,
+   "share_athos_above_own_p90_given_gulf_above_p90": 0.36220472440944884,
+   "n_days_athos_positive_given_gulf_above_p90": 107,
+   "n_days_athos_above_own_p90_given_gulf_above_p90": 46
+  },
+  "median_diff_gulf_minus_athos_by_month": [
+   {
+    "month": 1,
+    "n_days": 7,
+    "median_c": -2.778572115216937
+   },
+   {
+    "month": 2,
+    "n_days": 36,
+    "median_c": -3.9009293024880556
+   },
+   {
+    "month": 3,
+    "n_days": 82,
+    "median_c": -0.9491880583763121
+   },
+   {
+    "month": 4,
+    "n_days": 103,
+    "median_c": 0.5444992971420284
+   },
+   {
+    "month": 5,
+    "n_days": 88,
+    "median_c": 0.9463114643096926
+   },
+   {
+    "month": 6,
+    "n_days": 112,
+    "median_c": 1.2250616788864122
+   },
+   {
+    "month": 7,
+    "n_days": 204,
+    "median_c": 1.492561316490173
+   },
+   {
+    "month": 8,
+    "n_days": 202,
+    "median_c": 1.709302366801671
+   },
+   {
+    "month": 9,
+    "n_days": 156,
+    "median_c": 1.640757824352809
+   },
+   {
+    "month": 10,
+    "n_days": 138,
+    "median_c": 0.8265972450801318
+   },
+   {
+    "month": 11,
+    "n_days": 89,
+    "median_c": -0.6246256732940658
+   },
+   {
+    "month": 12,
+    "n_days": 48,
+    "median_c": -1.9810010000637588
+   }
+  ],
+  "median_diff_coldest_month": {
+   "month": 2,
+   "n_days": 36,
+   "median_c": -3.9009293024880556
+  },
+  "median_diff_warmest_month": {
+   "month": 8,
+   "n_days": 202,
+   "median_c": 1.709302366801671
+  },
+  "sensitivity_day_of_year_phase": {
+   "daily_anomaly_r": 0.4513494059740504,
+   "monthly": {
+    "min_common_days": 8,
+    "n_months": 78,
+    "anomaly_r": 0.39440444743975517
+   },
+   "extremes": {
+    "percentile": 90,
+    "basis": "κοινές ημέρες",
+    "gulf_p90_anomaly_c": 1.3903693346466586,
+    "athos_p90_anomaly_c": 1.4632814506642804,
+    "n_days_gulf_above_p90": 127,
+    "share_athos_anomaly_positive_given_gulf_above_p90": 0.8503937007874016,
+    "share_athos_above_own_p90_given_gulf_above_p90": 0.3543307086614173,
+    "n_days_athos_positive_given_gulf_above_p90": 108,
+    "n_days_athos_above_own_p90_given_gulf_above_p90": 45
+   }
+  },
+  "caveats": [
+   "δορυφόρος skin (~10 µm) στον μυχό έναντι θερμομέτρου 1 m στη σημαδούρα — άλλο μέγεθος",
+   "168 km απόσταση, ανοιχτός Βόρειος Αιγαίος έναντι κλειστού μυχού",
+   "η σειρά 1 m της Άθως τελειώνει 2022-10-29 (το αρχείο 2022-11-26)· δεν λέει τίποτα για μετά",
+   "συσχέτιση, όχι αιτιότητα: κοινός καιρός/εποχή μπορεί να οδηγεί και τις δύο"
+  ]
+ },
+ "oxygen_offshore": {
+  "ekby_bottom": {
+   "definition": "data/curated/ekby_measurements.csv · dataset ctd · do_mg_l · dup_of και qc_flag κενά · βαθύτερο δείγμα ανά (station, date) — ίδιο με το s9_ekby.py, ελεγμένο απέναντι στο s9_summary.csv",
+   "n_profiles": 214,
+   "first": "2016-01-01",
+   "last": "2023-12-01",
+   "years": [
+    2016,
+    2023
+   ],
+   "max_depth_m": 22.005,
+   "median_depth_m": 13.8585,
+   "min_mg_l": 1.04,
+   "min_station": "SP4",
+   "min_date": "2021-07-20",
+   "min_month": 7,
+   "min_depth_m": 15.0,
+   "n_profiles_below_4_mg_l": 7,
+   "n_profiles_below_2_mg_l": 1,
+   "profiles_below_4_mg_l": [
+    {
+     "station": "SP4",
+     "date": "2021-07-20",
+     "depth_m": 15.0,
+     "do_mg_l": 1.04
+    },
+    {
+     "station": "SP5",
+     "date": "2021-07-20",
+     "depth_m": 17.969,
+     "do_mg_l": 3.31
+    },
+    {
+     "station": "SP3",
+     "date": "2021-07-20",
+     "depth_m": 2.263,
+     "do_mg_l": 3.53
+    },
+    {
+     "station": "SP5",
+     "date": "2022-08-26",
+     "depth_m": 18.041,
+     "do_mg_l": 3.74
+    },
+    {
+     "station": "SP4",
+     "date": "2023-07-28",
+     "depth_m": 12.0,
+     "do_mg_l": 3.84
+    },
+    {
+     "station": "SP1",
+     "date": "2023-10-25",
+     "depth_m": 21.651,
+     "do_mg_l": 3.93
+    },
+    {
+     "station": "SP4",
+     "date": "2016-06-01",
+     "depth_m": 14.042,
+     "do_mg_l": 3.99
+    }
+   ],
+   "note": "«βαθύτερο δείγμα» δεν είναι πάντα κοντά στον πυθμένα: ένα από τα προφίλ < 4 mg/L τελειώνει στα ~2 m",
+   "s9_crosscheck": "ok"
+  },
+  "athos_dox1": {
+   "definition": "DOX1 (ml/l) × 1.429 → mg/L, DEPH ∈ ['20', '50', '75', '100'] m, QC ∈ [1, 2], κάθε εγγραφή (όχι ημερήσιος μέσος)",
+   "conversion_ml_l_to_mg_l": 1.429,
+   "by_depth": [
+    {
+     "depth_m": 20.0,
+     "n_records": 8866,
+     "first": "2008-03-03T09:00:00",
+     "last": "2022-02-27T12:00:00",
+     "min_mg_l": 6.429071103572846,
+     "min_time": "2018-08-08",
+     "p01_mg_l": 6.777246929860116,
+     "median_mg_l": 7.5508365669250495,
+     "n_below_4_mg_l": 0,
+     "n_below_2_mg_l": 0
+    },
+    {
+     "depth_m": 50.0,
+     "n_records": 10300,
+     "first": "2008-03-03T09:00:00",
+     "last": "2021-12-31T15:00:00",
+     "min_mg_l": 6.710584141731262,
+     "min_time": "2008-09-15T12:00:00",
+     "p01_mg_l": 7.060689659595489,
+     "median_mg_l": 7.783763038158417,
+     "n_below_4_mg_l": 0,
+     "n_below_2_mg_l": 0
+    },
+    {
+     "depth_m": 75.0,
+     "n_records": 11574,
+     "first": "2008-03-03T09:00:00",
+     "last": "2022-02-27T12:00:00",
+     "min_mg_l": 5.288729305267334,
+     "min_time": "2019-02-07T18:00:00",
+     "p01_mg_l": 5.613112302541733,
+     "median_mg_l": 7.482244087219239,
+     "n_below_4_mg_l": 0,
+     "n_below_2_mg_l": 0
+    },
+    {
+     "depth_m": 100.0,
+     "n_records": 7656,
+     "first": "2017-04-03T18:00:00",
+     "last": "2021-12-18T21:00:00",
+     "min_mg_l": 6.494805109024048,
+     "min_time": "2021-12-18T09:00:00",
+     "p01_mg_l": 6.903499468803406,
+     "median_mg_l": 7.3450604906082155,
+     "n_below_4_mg_l": 0,
+     "n_below_2_mg_l": 0
+    }
+   ],
+   "overall": {
+    "n_records": 38396,
+    "first": "2008-03-03T09:00:00",
+    "last": "2022-02-27T12:00:00",
+    "min_mg_l": 5.288729305267334,
+    "min_depth_m": 75.0,
+    "min_time": "2019-02-07T18:00:00",
+    "n_below_4_mg_l": 0,
+    "n_below_2_mg_l": 0
+   }
+  },
+  "caveats": [
+   "βάθη 20–100 m σε ανοιχτή θάλασσα έναντι πυθμένα ≤ 22 m στον κόλπο",
+   "διαφορετικές περίοδοι (ΕΚΒΥ 2016–2023 μηνιαία · Άθως 2008 – αρχές 2022 ωριαία/τριωριαία)",
+   "όχι σύγκριση ίδιου βάθους: δείχνει ότι ο ανοιχτός Β. Αιγαίος δεν έδειξε χαμηλό οξυγόνο, όχι γιατί το δείχνει ο κόλπος",
+   "η Άθως απέχει 168 km από το σημείο αναφοράς"
+  ]
+ },
+ "exploratory_not_on_site": {
+  "status": "ΔΙΕΡΕΥΝΗΤΙΚΟ — δεν εμφανίζεται στο site, δεν έχει γραμμή στο docs/24 §2, δεν χρησιμοποιείται στα Α/Β",
+  "argo_6903298": {
+   "source": "https://data-argo.ifremer.fr/dac/coriolis/6903298/",
+   "platform_type": "ARVOR",
+   "institution": "HCMR-IO",
+   "launch": "20211113121200",
+   "n_profiles": 363,
+   "first": "2021-11-13T13:17:59",
+   "last": "2026-09-14T02:03:20",
+   "lat_range": [
+    38.15600166666667,
+    40.48884
+   ],
+   "lon_range": [
+    23.363703333333333,
+    26.310536666666668
+   ],
+   "temp_near_400dbar_by_year": [
+    {
+     "year": 2021,
+     "mean_c": 15.502545530145818,
+     "n_profiles": 11
+    },
+    {
+     "year": 2022,
+     "mean_c": 14.71152827424823,
+     "n_profiles": 53
+    },
+    {
+     "year": 2023,
+     "mean_c": 14.505500030517577,
+     "n_profiles": 30
+    },
+    {
+     "year": 2024,
+     "mean_c": 14.53820832570394,
+     "n_profiles": 72
+    },
+    {
+     "year": 2025,
+     "mean_c": 14.746971019800158,
+     "n_profiles": 69
+    },
+    {
+     "year": 2026,
+     "mean_c": 14.965471699552715,
+     "n_profiles": 53
+    }
+   ],
+   "min_surface_psal": {
+    "value": 34.51499938964844,
+    "time": "2024-05-23T18:00:20",
+    "lat": 39.84157666666667,
+    "lon": 24.241783333333334,
+    "max_pres_dbar": 10.0
+   },
+   "caveat": "ένας πλωτήρας που μετακινείται· καμία τάση ή υδάτινη μάζα δεν ισχυρίζεται από αυτά"
+  }
+ }
+}

@@ -1,0 +1,185 @@
+---
+/**
+ * ΑΔΕΙΕΣ — με ποιους όρους έρχεται κάθε δεδομένο, τι είναι δικό μας, πώς αναφέρεται ένας αριθμός. Ήταν η σελίδα
+ * `/open-data` ως τις 2026-12-23 (D-63). Λέει ΜΟΝΟ ό,τι ισχύει σήμερα (D-60, κανόνας 3): κώδικας MIT σε ανοιχτό repository,
+ * δεδομένα με την άδεια της πηγής τους (D-65).
+ *
+ * Ο ΠΙΝΑΚΑΣ ΤΩΝ ΟΡΩΝ ΒΓΑΙΝΕΙ ΑΠΟ ΤΟ ΜΗΤΡΩΟ: μία γραμμή για κάθε πηγή που φαίνεται στο site, με ΟΛΟΚΛΗΡΗ τη διατύπωση
+ * του `data/catalog/sources.json`. Ο παλιός πίνακας ήταν γραμμένος με το χέρι και του έλειπαν οκτώ πηγές.
+ *
+ * ΤΟ ΔΟΡΥΦΟΡΙΚΟ SST (docs/24 §2.19–§2.21 · docs/70 §3.4): η άδεια του Copernicus Marine ζητά τη φράση ΚΑΙ το DOI κάθε
+ * προϊόντος. Και τα δύο έρχονται από το `sat.CREDIT`. Δεν είναι CC BY και δεν λέγεται έτσι.
+ */
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { columns } from '../../lib/reference/patterns';
+import * as sat from '../../lib/reference/sat';
+import { SOURCES, BASEMAP } from '../../lib/reference/provenance';
+import { fmtAsOf } from '../../lib/badge';
+import { REPO } from '../../lib/config';
+
+const int = (n: number) => new Intl.NumberFormat('el-GR').format(n);
+
+// Τι είναι δικό μας, με την άδειά του ΟΠΩΣ ΕΙΝΑΙ ΣΗΜΕΡΑ (docs/50 O-26 για τον κώδικα). Καμία γραμμή για κάτι που δεν
+// υπάρχει: μια γραμμή άδειας δηλώνει ότι υπάρχει κάτι προς αδειοδότηση (semantics.test.ts §9).
+const ours = [
+  { what: 'Κώδικας της πλατφόρμας', licence: 'MIT', note: 'Αρχείο LICENSE στη ρίζα του repository.' },
+  { what: 'Συμπεράσματα, κείμενα και πίνακες που υπολογίζουμε', licence: 'CC BY 4.0', note: 'Με αναφορά στο Thermaikos Sentinel και στην πηγή κάθε αριθμού. Όσα βγαίνουν από μετρήσεις του ΟΛΘ ή του ΕΚΒΥ κρατούν τη share-alike άδεια εκείνων.' },
+];
+
+/* ── ΟΡΟΙ ΑΝΑ ΠΗΓΗ ── Το μητρώο δίνει τη διατύπωση· εδώ ζει μόνο ό,τι σημαίνει για εμάς, όπου χρειάζεται. */
+type Reg = { id: string; licence: string };
+const REGISTER = new Map((JSON.parse(readFileSync(join(process.cwd(), '..', 'data', 'catalog', 'sources.json'), 'utf8'))
+  .sources as Reg[]).map((r) => [r.id, r.licence]));
+const NOTE: Record<string, string> = {
+  'olth-water': 'Share-alike: όποιος το αναδημοσιεύει κρατά την ίδια άδεια.',
+  // Η προέλευση των PM είναι ΟΛΘ Α.Ε., Πύλη 10Α, όχι «Δήμος Θεσσαλονίκης» (docs/24 §8 E-02).
+  'olth-pm': 'Share-alike, όπως παραπάνω. Ιδιόκτητος σταθμός του ΟΛΘ, όχι σημείο του εθνικού δικτύου: καμία δήλωση συμμόρφωσης.',
+  ekby: 'Αναφορά της πηγής, και share-alike για βάση δεδομένων που βγαίνει από αυτήν.',
+  sst: 'Τα product IDs, τα DOI και το κείμενο της αναφοράς είναι στον επόμενο πίνακα.',
+  medsea: 'Προϊόντα MEDSEA_MULTIYEAR PHY_006_004 και BGC_006_008. Το DOI κάθε προϊόντος μπαίνει στην αναφορά.',
+  'icon-eu': 'Αναφορά με σύνδεσμο σε κάθε σελίδα που το δείχνει.',
+  era5: 'Αναφορά με σύνδεσμο σε κάθε σελίδα που το δείχνει.',
+};
+const unknown = Object.keys(NOTE).filter((k) => !SOURCES.some((s) => s.key === k));
+if (unknown.length) throw new Error(`Licences: σημείωση για πηγή που δεν υπάρχει — ${unknown.join(', ')}`);
+const terms = SOURCES.map((s) => {
+  const licence = [...new Set(s.registry.map((id) => REGISTER.get(id)))].join(' ');
+  if (!licence) throw new Error(`Licences: η πηγή «${s.key}» δεν έχει άδεια στο μητρώο`);
+  return { title: s.title, who: s.who, licence, note: NOTE[s.key] ?? '' };
+});
+
+/**
+ * Τι είναι το κάθε δορυφορικό dataset, σε λέξεις. Τα IDs, οι περίοδοι και το κείμενο attribution ΔΕΝ γράφονται εδώ —
+ * έρχονται από το `sat.PRODUCTS`. Αν το `sat.ts` προσθέσει τέταρτο προϊόν, ο πίνακας **σπάει** αντί να το τυπώσει χωρίς
+ * να λέει τι είναι. Η διάκριση των δύο πρώτων είναι ο σκληρός κανόνας του §5.6: το ένα είναι παρατήρηση με κενά, το
+ * άλλο **παρεμβολή** — και δεν λέγεται ποτέ σκέτο «μέτρηση».
+ */
+const satRole = (id: string): { res: string; days: number; what: string } => {
+  if (id.includes('L3S')) {
+    return { res: '1 km', days: sat.SPAN.uhr.days, what: 'ΠΑΡΑΤΗΡΗΣΗ — ωμή ανάκτηση ραδιομέτρου, με κενά όπου υπάρχουν σύννεφα.' };
+  }
+  if (id.includes('REP')) {
+    return { res: '5 km', days: sat.SPAN.rep.days, what: 'ΑΝΑΛΥΣΗ, επανεπεξεργασμένη — το μακρύ αρχείο, με το οποίο διασταυρώνονται τα ευρήματα των άλλων δύο.' };
+  }
+  if (id.includes('L4')) {
+    return { res: '1 km', days: sat.SPAN.uhr.days, what: 'ΑΝΑΛΥΣΗ — παρεμβολή των ίδιων ανακτήσεων, χωρίς κενά. Το 100 % της κάλυψής της είναι εξ ορισμού, όχι εύρημα.' };
+  }
+  throw new Error(`Licences: άγνωστο δορυφορικό dataset «${id}» — γράψε τι είναι πριν τυπωθεί σε σελίδα αναφοράς`);
+};
+
+/**
+ * ΟΙ ΔΙΚΟΙ ΜΑΣ ΠΙΝΑΚΕΣ — ΠΛΗΡΗΣ ΛΙΣΤΑ ΑΠΟ ΤΟΝ ΚΩΔΙΚΑ, ΟΧΙ ΑΠΟ ΤΟ ΧΕΡΙ. Κάθε CSV του `data/derived/patterns/` που
+ * ονομάζει κάποιο αρχείο του site μπαίνει εδώ· ό,τι σταμάτησε να διαβάζεται, φεύγει μόνο του. Η παλιά χειρόγραφη λίστα
+ * είχε ξεχάσει δεκαοκτώ. Η κλήση στο `columns()` ανοίγει το αρχείο: ένα όνομα χωρίς αρχείο σπάει το build.
+ */
+const PATTERNS = join(process.cwd(), '..', 'data', 'derived', 'patterns');
+const walk = (d: string): string[] => readdirSync(d).flatMap((n) => {
+  const p = join(d, n);
+  return statSync(p).isDirectory() ? walk(p) : [p];
+});
+const code = walk(join(process.cwd(), 'src'))
+  .filter((f) => /\.(ts|astro)$/.test(f) && !f.endsWith('.test.ts')).map((f) => readFileSync(f, 'utf8')).join('\n');
+const read = readdirSync(PATTERNS).filter((f) => f.endsWith('.csv')).map((f) => f.slice(0, -4))
+  .filter((n) => new RegExp(`['"\`]${n}(?:\\.csv)?['"\`]`).test(code));
+const TOPIC: [RegExp, string][] = [
+  [/^a[35]_/, 'Λιμάνι (ΟΛΘ)'],
+  [/^s(5|6|9|20)_/, 'Όρμος Θεσσαλονίκης (ΕΚΒΥ)'],
+  [/^a[147]_/, 'Κλίμα και θερμές περίοδοι'],
+  [/^s(1|2|3|4|22)_/, 'Δορυφορική θερμοκρασία'],
+  [/^[fm]\d_/, 'Πρόγνωση θερμοκρασίας'],
+  [/^a6_/, 'Σωματίδια στον αέρα'],
+];
+const topicOf = (n: string) => {
+  const t = TOPIC.find(([re]) => re.test(n));
+  if (!t) throw new Error(`Licences: ο πίνακας «${n}» δεν ανήκει σε κανένα θέμα — πρόσθεσέ το στο TOPIC`);
+  return t[1];
+};
+const derived = TOPIC.map(([, topic]) => ({ topic, files: read.filter((n) => topicOf(n) === topic).map((n) => ({ name: n, cols: columns(n).length })) }))
+  .filter((g) => g.files.length > 0);
+if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${read.length} πίνακες — η σάρωση του κώδικα τυφλώθηκε`);
+---
+<p>
+  Ο κώδικας είναι <a href={REPO} rel="noopener">ανοιχτός στο GitHub</a> με άδεια <b>MIT</b>, μαζί με τα δεδομένα που χρειάζεται για να
+  χτιστεί το site. Κάθε αρχείο δεδομένων κρατά την άδεια της πηγής του, γραμμένη στο{' '}
+  <a href={`${REPO}/blob/main/DATA-LICENSES.md`} rel="noopener">DATA-LICENSES.md</a>.
+</p>
+
+<h3 id="cite">Πώς αναφέρεται ένας αριθμός του site</h3>
+<p>
+  Πρώτα η <b>πηγή</b> που γράφει δίπλα του, με την άδειά της. Μετά η <b>σελίδα</b> και η <b>ημερομηνία</b> που τη διαβάσατε, γιατί οι
+  τιμές ανανεώνονται. Οι τιμές δεν υποκαθιστούν τις αρμόδιες αρχές και δεν χρησιμοποιούνται για κανέναν κανονιστικό έλεγχο.
+</p>
+
+<details class="fold">
+  <summary>Τι είναι δικό μας, και με ποια άδεια</summary>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-publish"><table>
+    <caption id="cap-publish" class="sr-only">Τι είναι δικό μας: αντικείμενο, άδεια και σημείωση</caption>
+    <thead><tr><th style="width:34%">Τι</th><th style="width:18%">Άδεια</th><th>Σημείωση</th></tr></thead>
+    <tbody>{ours.map((o) => <tr><td>{o.what}</td><td><b>{o.licence}</b></td><td>{o.note}</td></tr>)}</tbody>
+  </table></div>
+</details>
+
+<details class="fold">
+  <summary>Οι όροι κάθε πηγής, όπως τους γράφει το μητρώο μας</summary>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-reference"><table>
+    <caption id="cap-reference" class="sr-only">Οι όροι χρήσης κάθε πηγής: πηγή, άδεια και σημείωση</caption>
+    <thead><tr><th style="width:34%">Πηγή</th><th style="width:36%">Άδεια</th><th>Σημείωση</th></tr></thead>
+    <tbody>
+      {terms.map((r) => <tr><td><b>{r.title}</b><br /><span class="na">{r.who}</span></td><td>{r.licence}</td><td>{r.note}</td></tr>)}
+      <tr><td><b>Υπόβαθρο του χάρτη</b><br /><span class="na">{BASEMAP.label}</span></td><td>{BASEMAP.licence}</td><td></td></tr>
+      {/* docs/24 §5.4 / A6: παραπομπή, ποτέ τιμή. */}
+      <tr><td><b>Ύδατα κολύμβησης</b><br /><span class="na">bathingwaterprofiles.gr, ΥΠΕΝ</span></td><td>Χωρίς δηλωμένη άδεια</td>
+        <td>Μόνο παραπομπή: είναι η μόνη αρμόδια αξιολόγηση ανά ακτή. Καμία τιμή σε καμία σελίδα.</td></tr>
+    </tbody>
+  </table></div>
+</details>
+
+<details class="fold">
+  <summary>Το δορυφορικό SST: τα datasets, και το κείμενο που ζητά η άδειά τους</summary>
+  <p>
+    Μετρημένη ακτινοβολία από ραδιόμετρο σε τροχιά: ούτε μέτρηση στο νερό, ούτε μοντέλο. Η άδεια του Copernicus Marine επιτρέπει
+    χρήση, παράγωγα και αναδιανομή, και ζητά αυτή την αναφορά σε ό,τι βγαίνει από τα αρχεία του:
+  </p>
+  <pre class="lic-pre">{sat.CREDIT}</pre>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-sat"><table>
+    <caption id="cap-sat" class="sr-only">Τα τρία δορυφορικά datasets: product ID, τι είναι το καθένα, ανάλυση πλέγματος και η περίοδος όπως κατέβηκε</caption>
+    <thead><tr><th style="width:32%">Dataset ID</th><th>Τι είναι</th><th style="width:11%">Ανάλυση</th><th style="width:26%">Περίοδος όπως κατέβηκε</th></tr></thead>
+    <tbody>
+      {sat.PRODUCTS.datasets.map((x) => {
+        const r = satRole(x.id);
+        return <tr><td><code>{x.id}</code></td><td>{r.what}</td><td>{r.res}</td><td>{x.span} <span class="na">({int(r.days)} ημέρες)</span></td></tr>;
+      })}
+    </tbody>
+  </table></div>
+  <p>
+    <b>Τα δύο προϊόντα του 1 km αποσύρονται</b> από το Copernicus στις <time datetime={sat.PRODUCTS.current.retired}>{fmtAsOf(sat.PRODUCTS.current.retired)}</time>.
+    Η ημερήσια σειρά του site διαβάζει ήδη τον διάδοχο του L3S, <code>{sat.PRODUCTS.current.id}</code>. Σε όλη την περίοδο του πίνακα οι
+    τιμές των διαδόχων είναι ίδιες με των παλιών.
+  </p>
+  <p>
+    <b>Το επανεπεξεργασμένο προϊόν τελειώνει νωρίτερα</b> από τα άλλα δύο: ζητήθηκε ως τις {sat.SPAN.uhr.last}, το προϊόν σταματά στις
+    {' '}{sat.SPAN.rep.last}, και κάθε σύγκριση πρέπει να το ξέρει.
+  </p>
+</details>
+
+<details class="fold">
+  <summary>Οι πίνακες που υπολογίζουμε εμείς και διαβάζει το site</summary>
+  <p>
+    {read.length} πίνακες του <code>data/derived/patterns/</code>: δικά μας διαγνωστικά πάνω σε δεδομένα τρίτων, όχι αντίγραφο των
+    πρωτογενών. Ο κατάλογος βγαίνει από τον ίδιο τον κώδικα, κάθε φορά που χτίζεται το site.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-derived"><table>
+    <caption id="cap-derived" class="sr-only">Οι πίνακες που διαβάζει το site ανά θέμα, με το πλήθος των στηλών τους</caption>
+    <thead><tr><th style="width:24%">Θέμα</th><th>Πίνακες (στήλες)</th></tr></thead>
+    <tbody>
+      {derived.map((g) => (
+        <tr><td>{g.topic}</td><td class="lic-files">{g.files.map((fl) => <span><code>{fl.name}.csv</code> <span class="na">({fl.cols})</span></span>)}</td></tr>
+      ))}
+    </tbody>
+  </table></div>
+  <p>
+    Τους παράγουν τα scripts του <code>tools/analysis/</code> και του <code>tools/model/</code>. Διαβάζουν τα ωμά αρχεία και δεν γράφουν ποτέ σε
+    αυτά. Εντολή, από τη ρίζα του repo: <code>tools/copernicus/.venv/bin/python &lt;script&gt;</code>.
+  </p>
+</details>

@@ -1,0 +1,83 @@
+{
+ "what": "παλιό έναντι νέου προϊόντος SST, κατεβασμένα την ίδια ημέρα",
+ "downloaded": "2026-12-22",
+ "retired": "2027-01-12",
+ "l3s": {
+  "old": {
+   "dataset_id": "SST_MED_SST_L3S_NRT_OBSERVATIONS_010_012_b",
+   "file": "sst-l3s-1km/last-copy-2026-12-22/sst-l3s-1km.nc",
+   "sha256": "2179a30edef1b67a3735aab518a7b911bd703a10de1f47279594cbc6ba45a253"
+  },
+  "new": {
+   "dataset_id": "cmems_obs-sst_med_phy_nrt_l3s-0.01deg_P1D-m",
+   "file": "sst-med-l3s-nrt/sst-med-l3s-nrt.nc"
+  },
+  "variable": "sea_surface_temperature",
+  "days": 6930,
+  "first": "2008-01-01",
+  "last": "2026-12-21",
+  "values_in_both": 2774472,
+  "only_old": 4,
+  "only_new": 3,
+  "identical_pct": 99.958,
+  "differ_by_more_than_0_01": 618,
+  "max_abs_diff_c": 0.68,
+  "days_with_any_difference": [
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-24"
+  ]
+ },
+ "l4": {
+  "old": {
+   "dataset_id": "SST_MED_SST_L4_NRT_OBSERVATIONS_010_004_c_V2",
+   "file": "sst-l4-1km/last-copy-2026-12-22/sst-l4-1km.nc",
+   "sha256": "69ad2f1b0881ec75d8b903f71d05ab521357ff24935bd03a5cd2229723cb5729"
+  },
+  "new": {
+   "dataset_id": "cmems_obs-sst_med_phy_nrt_l4-0.01deg_P1D-m",
+   "file": "sst-med-l4-nrt/sst-med-l4-nrt.nc"
+  },
+  "variable": "analysed_sst",
+  "days": 6930,
+  "first": "2008-01-01",
+  "last": "2026-12-21",
+  "values_in_both": 7040880,
+  "only_old": 0,
+  "only_new": 0,
+  "identical_pct": 99.938,
+  "differ_by_more_than_0_01": 3342,
+  "max_abs_diff_c": 0.68,
+  "days_with_any_difference": [
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-24"
+  ]
+ },
+ "series_pixel_distance": {
+  "days": 4809,
+  "at_nearest_pixel_0_409_km": {
+   "days": 1903,
+   "pct": 39.6
+  },
+  "within_2_km": {
+   "days": 2593,
+   "pct": 53.9
+  },
+  "beyond_5_km": {
+   "days": 1720,
+   "pct": 35.8
+  },
+  "beyond_20_km": {
+   "days": 716,
+   "pct": 14.9
+  },
+  "max_km": 41.717
+ }
+}

@@ -1,0 +1,3 @@
+parameter,method,n,min_detectable_trend_per_decade,resid_sd,clim_range_inside_warm_block_C,ratio_to_model_trend,mdt_mc_lo,mdt_mc_hi,mdt_mc_reps,note
+temp_c,seasonal_blocks_median,21,7.246,3.275,12.63,14.8,7.19,7.387,9,η μέθοδος του a5_trends.csv: residual = τιμή − διάμεσος εποχής (2 blocks)· η κλίση της κλιματολογίας ΜΕΣΑ στο block μετρά ως θόρυβος
+temp_c,doy_climatology_model_2019_2025,21,5.778,3.457,12.63,11.8,5.71,5.87,9,"ΜΟΝΤ για την αποεποχικοποίηση: residual = τιμή − doy-κλιματολογία Copernicus inner_nearest (2019–2025, παράθυρο ±5 ημ.)· ίδιο Monte Carlo, ίδιο seasonal MK, ίδια blocks"

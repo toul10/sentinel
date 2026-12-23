@@ -1,0 +1,341 @@
+{
+ "_meta": {
+  "generator": "tools/conclusions/backtest.py",
+  "rules": "tools/conclusions/rules.py",
+  "region": "saronikos",
+  "generated_on": "2026-12-23",
+  "weather_model": "icon_eu",
+  "note": "Τα παράθυρα επικαλύπτονται: οι περιπτώσεις δεν είναι ανεξάρτητες.",
+  "need_held_pct": 90,
+  "unproven": {
+   "sea": null,
+   "weather": null,
+   "wind": "ο κανόνας δεν πέρασε τη δοκιμή σε αυτή την περιοχή",
+   "rain": null,
+   "air": "ο κανόνας δεν πέρασε τη δοκιμή σε αυτή την περιοχή",
+   "wave": "δεν έχουμε ακόμη αρκετές παλιές προγνώσεις για να τη δοκιμάσουμε εδώ"
+  }
+ },
+ "sea": {
+  "place": {
+   "km": 0.59,
+   "over_land_km": 0.0,
+   "ok": true
+  },
+  "winter_l4_minus_l3_c": 0.2,
+  "winter_n": 502,
+  "days": 4009,
+  "from": "2016-01-01",
+  "to": "2026-12-22",
+  "spoke_pct": 96,
+  "spoke_by_month_pct": {
+   "1": 85,
+   "2": 95,
+   "3": 96,
+   "4": 99,
+   "5": 99,
+   "6": 100,
+   "7": 100,
+   "8": 100,
+   "9": 100,
+   "10": 98,
+   "11": 95,
+   "12": 87
+  },
+  "verdict_pct": {
+   "cold": 6,
+   "usual": 61,
+   "unclear": 12,
+   "warm": 22
+  },
+  "compared": 3855,
+  "same_side_pct": 88,
+  "opposite": 0,
+  "after_cloudy_gap": {
+   "n": 46,
+   "same_side_pct": 85
+  },
+  "changes_next_day_pct": 11
+ },
+ "weather": {
+  "cell": [
+   38.067,
+   23.602
+  ],
+  "wind": {
+   "fit_q80": [
+    3.112,
+    0.864
+   ],
+   "train": 665,
+   "test": 725,
+   "test_from": "2025-01-01",
+   "test_to": "2025-12-29",
+   "held": 652,
+   "held_pct": 90,
+   "held_one_day_older_pct": 89,
+   "raw_forecast_held_pct": 23,
+   "spare_bft": 0.15,
+   "missed_by_two_or_more_pct": 0.4,
+   "held_by_season_pct": {
+    "χειμώνας": 89,
+    "άνοιξη": 93,
+    "καλοκαίρι": 84,
+    "φθινόπωρο": 95
+   },
+   "always_same": {
+    "upto_bft": 5,
+    "held": 699,
+    "held_pct": 96,
+    "spare_bft": 0.96
+   },
+   "six_or_more": {
+    "happened": 26,
+    "said": 16,
+    "both": 8
+   },
+   "direction_within_45_pct": 100,
+   "direction_n": 16
+  },
+  "rain": {
+   "same": {
+    "n": 677,
+    "rained_pct": 23,
+    "by_class": {
+     "0": {
+      "n": 474,
+      "rained": 21,
+      "rained_pct": 4
+     },
+     "1": {
+      "n": 77,
+      "rained": 29,
+      "rained_pct": 38
+     },
+     "2": {
+      "n": 76,
+      "rained": 58,
+      "rained_pct": 76
+     },
+     "3": {
+      "n": 50,
+      "rained": 47,
+      "rained_pct": 94
+     }
+    }
+   },
+   "one_day_older": {
+    "n": 677,
+    "rained_pct": 23,
+    "by_class": {
+     "0": {
+      "n": 462,
+      "rained": 20,
+      "rained_pct": 4
+     },
+     "1": {
+      "n": 80,
+      "rained": 26,
+      "rained_pct": 32
+     },
+     "2": {
+      "n": 76,
+      "rained": 58,
+      "rained_pct": 76
+     },
+     "3": {
+      "n": 59,
+      "rained": 51,
+      "rained_pct": 86
+     }
+    }
+   }
+  }
+ },
+ "air": {
+  "windows": 2346,
+  "from": "2023-10-02",
+  "to": "2026-12-17",
+  "model_band_share_pct": {
+   "αρκετά καλή": 1,
+   "μέτρια": 27,
+   "κακή": 67,
+   "πολύ κακή": 5
+  },
+  "stations": {
+   "GR0030A": {
+    "name": "Πειραιάς-1",
+    "n": 2250,
+    "same_pct": 34,
+    "one_worse_pct": 50,
+    "two_or_more_worse_pct": 15,
+    "better_pct": 1,
+    "worse_pct": 65,
+    "same_or_worse": 2219,
+    "same_or_worse_pct": 99,
+    "main_is_no2_when_model_says_pct": {
+     "no2": {
+      "n": 1925,
+      "pct": 96
+     },
+     "o3": {
+      "n": 313,
+      "pct": 100
+     },
+     "pm10": {
+      "n": 11,
+      "pct": 55
+     },
+     "pm2_5": {
+      "n": 1,
+      "pct": 100
+     }
+    },
+    "main_same_pct": 83,
+    "bad_or_worse_when_model_says_pct": {
+     "αρκετά καλή": {
+      "n": 35,
+      "pct": 46
+     },
+     "μέτρια": {
+      "n": 607,
+      "pct": 93
+     },
+     "κακή": {
+      "n": 1502,
+      "pct": 100
+     },
+     "πολύ κακή": {
+      "n": 106,
+      "pct": 100
+     }
+    },
+    "always_moderate_same_pct": 3
+   },
+   "GR0031A": {
+    "name": "Νέα Σμύρνη",
+    "n": 2310,
+    "same_pct": 70,
+    "one_worse_pct": 16,
+    "two_or_more_worse_pct": 0,
+    "better_pct": 13,
+    "worse_pct": 16,
+    "same_or_worse": 2007,
+    "same_or_worse_pct": 87,
+    "main_is_no2_when_model_says_pct": {
+     "no2": {
+      "n": 1982,
+      "pct": 88
+     },
+     "o3": {
+      "n": 316,
+      "pct": 32
+     },
+     "pm10": {
+      "n": 11,
+      "pct": 64
+     },
+     "pm2_5": {
+      "n": 1,
+      "pct": 0
+     }
+    },
+    "main_same_pct": 85,
+    "bad_or_worse_when_model_says_pct": {
+     "αρκετά καλή": {
+      "n": 34,
+      "pct": 0
+     },
+     "μέτρια": {
+      "n": 606,
+      "pct": 38
+     },
+     "κακή": {
+      "n": 1556,
+      "pct": 89
+     },
+     "πολύ κακή": {
+      "n": 114,
+      "pct": 98
+     }
+    },
+    "always_moderate_same_pct": 23
+   },
+   "GR0028A": {
+    "name": "Περιστέρι",
+    "n": 2346,
+    "same_pct": 67,
+    "one_worse_pct": 18,
+    "two_or_more_worse_pct": 1,
+    "better_pct": 14,
+    "worse_pct": 20,
+    "same_or_worse": 2029,
+    "same_or_worse_pct": 86,
+    "main_is_no2_when_model_says_pct": {
+     "no2": {
+      "n": 2011,
+      "pct": 78
+     },
+     "o3": {
+      "n": 323,
+      "pct": 23
+     },
+     "pm10": {
+      "n": 11,
+      "pct": 55
+     },
+     "pm2_5": {
+      "n": 1,
+      "pct": 0
+     }
+    },
+    "main_same_pct": 78,
+    "bad_or_worse_when_model_says_pct": {
+     "αρκετά καλή": {
+      "n": 35,
+      "pct": 6
+     },
+     "μέτρια": {
+      "n": 627,
+      "pct": 41
+     },
+     "κακή": {
+      "n": 1570,
+      "pct": 87
+     },
+     "πολύ κακή": {
+      "n": 114,
+      "pct": 98
+     }
+    },
+    "always_moderate_same_pct": 24
+   }
+  },
+  "dust": {
+   "days": 71,
+   "of": 1178,
+   "station_pm10_median": 48,
+   "other_days_median": 25,
+   "over_45_pct": 56,
+   "other_days_over_45_pct": 7
+  },
+  "smoke": null,
+  "real_forecasts": null
+ },
+ "wave": {
+  "place": {
+   "cells": 139,
+   "cells_in_other_water": 0,
+   "ok": true
+  },
+  "forecasts_24h": null,
+  "windows": {
+   "n": 1546,
+   "from": "2024-11-06",
+   "to": "2026-12-21",
+   "median_m": 0.91,
+   "p90_m": 1.92,
+   "over_high_pct": 10
+  }
+ }
+}

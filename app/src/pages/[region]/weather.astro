@@ -1,0 +1,8 @@
+---
+/** Κάθε περιοχή του `config/regions` εκτός από τον Θερμαϊκό, που έχει τη δική του σελίδα (`pages/thermaikos/weather.astro`) με τα ίδια από κάτω. */
+import Weather from '../../components/region/Weather.astro';
+import { BUILT, region } from '../../lib/regions';
+
+export const getStaticPaths = () => BUILT.filter((r) => !r.home && r.pages.some((p) => p.path === '/weather')).map((r) => ({ params: { region: r.slug } }));
+---
+<Weather region={region(Astro.params.region!)} />

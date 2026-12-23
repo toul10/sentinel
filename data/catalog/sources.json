@@ -1,0 +1,1972 @@
+{
+ "$schema_version": "1.0.0",
+ "generated": "2026-12-23",
+ "note": "ΜΗΤΡΩΟ ΠΗΓΩΝ — τι έχουμε, τι μπορούμε να πάρουμε, τι είναι φραγμένο και τι απορρίφθηκε. Παράγεται από τη φάση επέκτασης δεδομένων· δεν είναι ο κατάλογος οθόνης (app/public/data/catalog.json).",
+ "rules": {
+  "spatial_support": "ΔΕΝ κατασκευάζεται ανάλυση για όργανο. Μια δειγματοληψία έχει ΣΗΜΕΙΟ, όχι ακτίνα.",
+  "unknown": "Άγνωστη τιμή μένει κενή (null). Δεν εφευρίσκεται.",
+  "status": [
+   "held",
+   "candidate",
+   "blocked",
+   "rejected"
+  ],
+  "origin_type": [
+   "in_situ",
+   "lab",
+   "model",
+   "reanalysis",
+   "satellite",
+   "official",
+   "derived",
+   "citizen"
+  ],
+  "geometry_type": [
+   "POINT",
+   "PROFILE",
+   "GRID_CELL",
+   "POLYGON/ZONE",
+   "TRAJECTORY"
+  ],
+  "local": "Μονοπάτια κάτω από data/external/ και data/raw/ δεν είναι στο δημόσιο repo: τα γράφουν τα scripts λήψης. Το ίδιο κάθε αρχείο με published: false."
+ },
+ "sources": [
+  {
+   "id": "olth-water",
+   "name": "ΟΛΘ Α.Ε. — φυσικοχημικές παράμετροι Θερμαϊκού",
+   "operator": "ΟΛΘ Α.Ε.",
+   "channel": "Thessaloniki Data Space",
+   "status": "held",
+   "origin_type": "lab",
+   "domain": "marine",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    1.55,
+    2.53
+   ],
+   "temporal": {
+    "start": "2014-06-25",
+    "end": "2024-07-08",
+    "resolution": "21 δειγματοληψίες / 10 έτη",
+    "timestamp_semantics": "LOCAL_DATE_NO_TIME"
+   },
+   "variables": [
+    "temp_c",
+    "ph",
+    "do_mg_l",
+    "do_pct",
+    "tss_mg_l",
+    "tph_ug_l",
+    "10 βαρέα μέταλλα"
+   ],
+   "licence": "CC BY-SA 4.0",
+   "local": {
+    "path": "data/curated/observations.csv",
+    "rows": 1344
+   },
+   "caveats": [
+    "110 censored τιμές χωρίς detection_limit· το DL αλλάζει 200×",
+    "sampled_at από report_meta σε όλες τις γραμμές (−16, −29 ημέρες σε δύο campaigns)",
+    "οι 4 σταθμοί είναι mask στεριάς ακόμη και στο πλέγμα 1 km"
+   ]
+  },
+  {
+   "id": "ekby-ctd",
+   "name": "ΕΚΒΥ / Δήμος Θεσσαλονίκης — CTD, θρεπτικά, χλωροφύλλη",
+   "operator": "ΕΚΒΥ",
+   "channel": "Thessaloniki Data Space",
+   "status": "held",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "PROFILE",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    1.29,
+    6.1
+   ],
+   "temporal": {
+    "start": "2014",
+    "end": "2024",
+    "resolution": "~μηνιαίες επισκέψεις, 7–20 βάθη ανά επίσκεψη",
+    "timestamp_semantics": "MONTH_LABEL (2016–2019, 16.178 γραμμές) · LOCAL_DATE (2022–2023)"
+   },
+   "variables": [
+    "temp_c",
+    "cond_s_m",
+    "salinity_psu",
+    "do_mg_l",
+    "do_pct",
+    "secchi_m",
+    "chl_a",
+    "no3",
+    "no2",
+    "nh4",
+    "po4",
+    "sio4"
+   ],
+   "licence": "ODbL",
+   "local": {
+    "path": "data/curated/ekby_measurements.csv",
+    "rows": 31467
+   },
+   "caveats": [
+    "λείπει ΟΛΟ το 2020",
+    "η μονάδα των θρεπτικών είναι hardcoded και ατεκμηρίωτη (24 §2.44)",
+    "2022-04-15 και 2022-05-13 δεν είναι CTD casts αλλά χειρόγραφοι πίνακες",
+    "do_mg_l/ph/secchi υπάρχουν μόνο στα SP1–SP5"
+   ]
+  },
+  {
+   "id": "olth-pm",
+   "name": "ΟΛΘ Α.Ε. — PM10/PM2.5, Πύλη 10Α",
+   "operator": "ΟΛΘ Α.Ε.",
+   "channel": "Thessaloniki Data Space",
+   "status": "held",
+   "origin_type": "in_situ",
+   "domain": "atmosphere",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    2.0,
+    2.6
+   ],
+   "temporal": {
+    "start": "2014-02-01",
+    "end": "2024-06-30",
+    "resolution": "ημερήσιο",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "pm10_ug_m3",
+    "pm25_ug_m3"
+   ],
+   "licence": "CC BY-SA 4.0",
+   "local": {
+    "path": "data/curated/air_pm_measurements.csv",
+    "rows": 6510
+   },
+   "caveats": [
+    "λείπει ΟΛΟ το 2015"
+   ]
+  },
+  {
+   "id": "diavgeia-shellfish",
+   "name": "Διαύγεια — αποφάσεις ΔΑΟΚ διάθεσης οστράκων",
+   "operator": "ΔΑΟΚ Θεσσαλονίκης",
+   "channel": "Διαύγεια",
+   "status": "held",
+   "origin_type": "official",
+   "domain": "administrative",
+   "geometry_type": "POLYGON/ZONE",
+   "spatial_support": "ZONE",
+   "distance_km_ref": [
+    3.6,
+    null
+   ],
+   "temporal": {
+    "start": "2016",
+    "end": "2026",
+    "resolution": "κατά συμβάν",
+    "timestamp_semantics": "CALENDAR_DATE_AS_UTC_MIDNIGHT — διοικητική, ΟΧΙ δειγματοληψίας"
+   },
+   "variables": [
+    "reason_class",
+    "species",
+    "cells_per_l",
+    "toxin_value"
+   ],
+   "licence": "Έγγραφα του δημόσιου τομέα: ελεύθερη περαιτέρω χρήση (ν. 4727/2020, άρθρο 61)",
+   "local": {
+    "path": "data/curated/shellfish_closures.csv"
+   },
+   "caveats": [
+    "δύο σημεία του μητρώου (Θ9 3,6 km, Θ10 4,0 km) δεν έχουν καμία πράξη στη Διαύγεια· αυτό δεν σημαίνει καθαρό νερό, μόνο ότι δεν εκδόθηκε πράξη",
+    "toxin_unit σε 4 γραφές για 2 μονάδες, μg/kg και mg/kg: διαφορά 1000×"
+   ]
+  },
+  {
+   "id": "bathing-water",
+   "name": "Ύδατα κολύμβησης ΥΠΕΝ — περιοχή Θερμαϊκού",
+   "operator": "ΥΠΕΝ",
+   "channel": "χειροκίνητη εισαγωγή",
+   "status": "held",
+   "origin_type": "official",
+   "domain": "marine",
+   "geometry_type": "POLYGON/ZONE",
+   "spatial_support": "ZONE (μήκος ακτής)",
+   "distance_km_ref": [
+    0.0,
+    40.0
+   ],
+   "temporal": {
+    "start": "2021-06",
+    "end": "2026",
+    "resolution": "~δεκαπενθήμερο, σεζόν Μάι–Οκτ",
+    "timestamp_semantics": "LOCAL_CLOCK_NO_OFFSET"
+   },
+   "variables": [
+    "ecoli",
+    "enterococci"
+   ],
+   "licence": "χωρίς δηλωμένη άδεια: δεν αναδημοσιεύεται, μόνο παραπομπή στο bathingwaterprofiles.gr",
+   "local": {
+    "path": "data/curated/bathing_water_thermaikos.csv",
+    "rows": 518,
+    "published": false
+   },
+   "caveats": [
+    "Ν16: δεν δημοσιεύεται ονομαστική ακτή με μικροβιολογικό αριθμό — κανόνας ΔΗΜΟΣΙΕΥΣΗΣ, όχι απόκτησης",
+    "sample_date='252-09-15', year=252, analysis_date='1900-01-08' σε 2–3 γραμμές"
+   ]
+  },
+  {
+   "id": "copernicus-medsea-phy",
+   "name": "Copernicus MEDSEA — φυσική",
+   "operator": "CMEMS",
+   "channel": "copernicusmarine",
+   "status": "held",
+   "origin_type": "model",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 4,633 km N–S × 3,523 km E–W",
+   "distance_km_ref": [
+    19.5,
+    null
+   ],
+   "temporal": {
+    "start": "1987-01-01",
+    "end": "2026-07-31",
+    "resolution": "ημερήσιο",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "thetao",
+    "so",
+    "mlotst",
+    "friver",
+    "pr",
+    "evs"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "local": {
+    "path": "data/external/copernicus/{temperature,salinity,mixedlayer,waterflux,*-history}",
+    "bytes": 400000000
+   },
+   "caveats": [
+    "ΔΕΝ υπάρχουν uo, vo, zos, bottomT, κύματα",
+    "friver = ημερολόγιο (ανακατασκευή day-of-year R²=0,99990), >0 σε 1 από 37 κελιά",
+    "wflux σταματά 2025-07-31 χωρίς interim",
+    "history 2 επίπεδα vs pilot 1 — αφελές join διπλασιάζει",
+    "climatology ref 1993–2020 έναντι σειράς 2019–2026"
+   ]
+  },
+  {
+   "id": "copernicus-medsea-bgc",
+   "name": "Copernicus MEDSEA — βιογεωχημεία",
+   "operator": "CMEMS",
+   "channel": "copernicusmarine",
+   "status": "held",
+   "origin_type": "model",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL ~4,2 km",
+   "distance_km_ref": [
+    19.5,
+    null
+   ],
+   "temporal": {
+    "start": "2019-01-01",
+    "end": "2026-07-31",
+    "resolution": "ημερήσιο, 1 επίπεδο 1,018 m (bottom-o2: 17 επίπεδα)",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "o2",
+    "no3",
+    "po4",
+    "nh4",
+    "chl",
+    "phyc",
+    "ph"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "local": {
+    "path": "data/external/copernicus/{oxygen,nutrients,chlorophyll,ph,bottom-o2}",
+    "bytes": 408000000
+   },
+   "caveats": [
+    "ΕΧΕΙ interim (σε αντίθεση με το wflux)",
+    "ΔΕΝ υπάρχουν nppv, si, dissic, talk, spco2",
+    "o2 πυθμένα: 0 υποξικά σε 102.453 κελιά-ημέρες ενώ το όργανο έδειξε 1,04 mg/L — SHADOW ONLY",
+    "ph: καμία χωρική πληροφορία (λόγος εσωτ./εξωτ. 1,000 ± 0,000)"
+   ]
+  },
+  {
+   "id": "copernicus-sst",
+   "name": "Copernicus — δορυφορικό SST L3S/L4",
+   "operator": "CMEMS",
+   "channel": "copernicusmarine",
+   "status": "held",
+   "origin_type": "satellite",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 1 km (L4 REP: 5 km)",
+   "distance_km_ref": [
+    0.409,
+    null
+   ],
+   "temporal": {
+    "start": "2008-01-01",
+    "end": "2026-08-31",
+    "resolution": "ημερήσιο",
+    "timestamp_semantics": "INSTANT (διέλευση)"
+   },
+   "variables": [
+    "sst_c",
+    "sst_adj_c",
+    "analysis_error",
+    "quality_level"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "local": {
+    "path": "data/external/copernicus/{sst-l3s-1km,sst-l4-1km,sst-med-l3s-nrt,sst-med-l4-nrt}",
+    "bytes": 2300000000
+   },
+   "caveats": [
+    "ανάκτηση 27,06 % των ημερών (Ιαν 17,9 % → Αύγ 58,1 %)· depth = skin ~10 µm",
+    "L4 = ΑΝΑΛΥΣΗ (optimal interpolation) — 72,9 % παρεμβολή στον μυχό· κυκλικό ως predictor του L3S",
+    "bias έναντι οργάνου: L3S skin −0,335 °C, L3S adjusted +0,083 °C (n=70)",
+    "2026-12-22: η καθημερινή ανανέωση πέρασε στους διαδόχους cmems_obs-sst_med_phy_nrt_{l3s,l4}-0.01deg_P1D-m (docs/50 D-61)· τα παλιά αποσύρονται 2027-01-12, άρα τα sst-l3s-1km και sst-l4-1km ΔΕΝ ξανακατεβαίνουν",
+    "sst_target_history.csv: το κοντινότερο καθαρό pixel κάθε ημέρας, όχι πάντα ο μυχός — η απόσταση στη στήλη pixel_km",
+    "sea_daily.csv (D-62): σταθερό σημείο για το συμπέρασμα της θάλασσας — L4 στο pixel των 0,4 km, L3S μέσος καθαρών pixel ως 5 km"
+   ]
+  },
+  {
+   "id": "copernicus-oc",
+   "name": "Copernicus — ocean colour (HR 100 m, OLCI 300 m, multi 1 km)",
+   "operator": "CMEMS",
+   "channel": "copernicusmarine",
+   "status": "held",
+   "origin_type": "satellite",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 103 m / 300 m / 1 km",
+   "distance_km_ref": [
+    0.111,
+    null
+   ],
+   "temporal": {
+    "start": "1997-09-16",
+    "end": "2026-09-10",
+    "resolution": "ημερήσιο",
+    "timestamp_semantics": "INSTANT (διέλευση)"
+   },
+   "variables": [
+    "TUR (FNU)",
+    "SPM",
+    "CHL",
+    "KD490"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "local": {
+    "path": "data/external/copernicus/{oc-hr-turspmchl,oc-300m-plankton,oc-300m-transp,oc-1km-plankton}",
+    "bytes": 4500000000
+   },
+   "caveats": [
+    "διαθεσιμότητα στο pixel του σημείου αναφοράς: OLCI 300 m 23,21 % · HR 100 m 11,05 % · 1 km 4,70 %",
+    "HR: φράγμα τροχιάς Sentinel-2 (17,35 % ημερών με έστω ένα έγκυρο pixel στο bbox) — η γειτονιά δεν αγοράζει τίποτα",
+    "ΔΕΝ κατεβάσαμε τους δείκτες ποιότητας QI_KD490 / QI_RRS / SENSORMASK — μόνο τιμές",
+    "κάλυψη συσχετισμένη με τον καιρό: P(έγκυρο|ξηρή) 30,57 % vs P(έγκυρο|βροχή P90) 8,97 %"
+   ]
+  },
+  {
+   "id": "openmeteo-era5",
+   "name": "ERA5 μέσω Open-Meteo archive — μυχός",
+   "operator": "ECMWF / Open-Meteo",
+   "channel": "Open-Meteo API",
+   "status": "held",
+   "origin_type": "reanalysis",
+   "domain": "atmosphere",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL ~31 km (archive)· το forecast API δίνει ΑΛΛΟ κελί ~12 km μακριά",
+   "distance_km_ref": [
+    8.0,
+    12.56
+   ],
+   "temporal": {
+    "start": "2016-01-01",
+    "end": "2026-09-03",
+    "resolution": "ωριαίο, 93.576 γραμμές, ΜΗΔΕΝ κενά",
+    "timestamp_semantics": "LOCAL_CLOCK_NO_OFFSET — χωρίς δείκτη ζώνης στο αρχείο"
+   },
+   "variables": [
+    "temperature_2m",
+    "wind_speed_10m",
+    "precipitation",
+    "pmsl",
+    "swr"
+   ],
+   "licence": "CC BY 4.0 για τα δεδομένα, αναφορά με link· το δωρεάν API μόνο για μη εμπορική χρήση",
+   "local": {
+    "path": "data/external/openmeteo/mychos_hourly.csv",
+    "bytes": 4403612
+   },
+   "caveats": [
+    "gitignored: ο κατάλογος του Data Explorer το χρησιμοποιεί ως ΠΑΡΑΓΩΓΟ (ημερήσια συνάθροιση)"
+   ]
+  },
+  {
+   "id": "openmeteo-icon-eu",
+   "name": "ICON-EU μέσω Open-Meteo — πρόγνωση ανέμου και βροχής στο σημείο αναφοράς",
+   "operator": "DWD / Open-Meteo",
+   "channel": "Open-Meteo API, models=icon_eu — tools/conclusions/fetch_weather.py",
+   "status": "held",
+   "origin_type": "model",
+   "domain": "atmosphere",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 0,0625° ≈ 7 km — κελί 40,666 N 22,890 E",
+   "distance_km_ref": [
+    6.8,
+    null
+   ],
+   "temporal": {
+    "start": "2024-01-25",
+    "end": "πρόγνωση +4 ημέρες",
+    "resolution": "ωριαίο, νέο run κάθε 3 ώρες",
+    "timestamp_semantics": "FORECAST_VALID_TIME (UTC)· η ώρα του run από το meta.json του μοντέλου"
+   },
+   "variables": [
+    "wind_speed_10m (m/s)",
+    "wind_direction_10m (°)",
+    "precipitation (mm)"
+   ],
+   "licence": "CC BY 4.0 για τα δεδομένα, αναφορά με link· το δωρεάν API μόνο για μη εμπορική χρήση",
+   "local": {
+    "path": "data/derived/weather_forecast.json"
+   },
+   "caveats": [
+    "ΜΟΝΤΕΛΟ, όχι μέτρηση· τροφοδοτεί μόνο το συμπέρασμα του καιρού (D-62)",
+    "υποτιμά τον άνεμο του αεροδρομίου: το «έως» διορθώνεται με βαθμονόμηση που ισχύει ΜΟΝΟ για αυτό το κελί — άλλο κελί ⇒ σιωπή",
+    "οι παλιές προγνώσεις της δοκιμής (Previous Runs API, από 2024-01-25) ζουν στο data/external/conclusions/weather και ξανακατεβαίνουν"
+   ]
+  },
+  {
+   "id": "eea-aq-stations",
+   "name": "ΕΟΠ — ωριαίες μετρήσεις αέρα σε τρεις σταθμούς της Θεσσαλονίκης (Αγία Σοφία, Καλαμαριά, Κορδελιό)",
+   "operator": "ΥΠΕΝ (Εθνικό Δίκτυο) — διάθεση από τον Ευρωπαϊκό Οργανισμό Περιβάλλοντος",
+   "channel": "EEA Air Quality Download Service (parquet) — tools/conclusions/fetch_history.py",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "atmosphere",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample (GR0018A κυκλοφορίας, GR0019A αστικός υποβάθρου, GR0020A βιομηχανικός)",
+   "distance_km_ref": null,
+   "temporal": {
+    "start": "2023-10-01",
+    "end": null,
+    "resolution": "ωριαίο· ανεπίσημα (e2a) για το τρέχον έτος, ελεγμένα (e1a) για τα προηγούμενα",
+    "timestamp_semantics": "ώρα έναρξης σε UTC+1"
+   },
+   "variables": [
+    "PM2,5",
+    "PM10",
+    "NO₂",
+    "O₃",
+    "SO₂"
+   ],
+   "licence": "CC BY 4.0 — European Environment Agency (EEA)",
+   "local": {
+    "path": "data/external/conclusions/stations"
+   },
+   "value": "Η μοναδική επιτόπια σύγκριση για το συμπέρασμα του αέρα (D-62). Δημοσιεύουμε μόνο ποσοστά της δοκιμής, καμία τιμή σταθμού.",
+   "caveats": [
+    "χρήση ΜΟΝΟ στη δοκιμή των κανόνων, όχι στην καθημερινή ανανέωση",
+    "η άδεια είναι της εγγραφής fe809728-9cec-41c0-a9be-3a8f04600974 στον κατάλογο του ΕΟΠ («Air Quality download service for verified and Up To Date data, 2013-now»)"
+   ]
+  },
+  {
+   "id": "emodnet-insitu",
+   "name": "EMODnet — in-situ (eutrophication, contaminants, sea level)",
+   "operator": "EMODnet",
+   "channel": "EMODnet",
+   "status": "held",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "PROFILE",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    1.2,
+    20.0
+   ],
+   "temporal": {
+    "start": "1975",
+    "end": "2024",
+    "resolution": "καμπάνιες· ο μαρεγράφος ωριαίος",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "TEMP",
+    "PSAL",
+    "SLEV",
+    "θρεπτικά",
+    "ρύποι"
+   ],
+   "licence": "EMODnet",
+   "local": {
+    "path": "data/external/emodnet/*.csv",
+    "bytes": 2300000
+   },
+   "caveats": [
+    "SLEV=99.999 σε 2.160/12.066 γραμμές, ΟΛΕΣ με SLEV_QC=1 (good)",
+    "τρία PLATFORMCODE για ΕΝΑ όργανο — απλή συνένωση τριπλασιάζει το n",
+    "125/149 station ids σε >1 συντεταγμένη· μέγιστη μετακίνηση 36,0 km κάτω από ένα id",
+    "164 γραμμές contaminants χωρίς καμία στήλη μέτρησης"
+   ]
+  },
+  {
+   "id": "seadatanet-wfd",
+   "name": "SeaDataNet — order 78108 (WFD)",
+   "operator": "SeaDataNet",
+   "channel": "παραγγελία",
+   "status": "held",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "PROFILE",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    2.89,
+    null
+   ],
+   "temporal": {
+    "start": "2012",
+    "end": "2015",
+    "resolution": "κρουαζιέρες, τυποποιημένα βάθη 2/10/20 m + πυθμένας",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "temp",
+    "psal",
+    "do",
+    "θρεπτικά"
+   ],
+   "licence": "περιορισμένη· δεν αναδιανέμεται, ούτε παράγωγό της",
+   "local": {
+    "path": "data/external/seadatanet/",
+    "bytes": 364000
+   },
+   "caveats": [
+    "ΔΟΜΙΚΑ Η ΚΑΘΑΡΟΤΕΡΗ ΠΗΓΗ: κρατά depth_m, depth_qc ΚΑΙ bottom_depth_m ανά cast",
+    "qc=6 δεν είναι μέτρηση (40/748)",
+    "δεν ξαναφτιάχνεται με script"
+   ]
+  },
+  {
+   "id": "medobis-strategy",
+   "name": "MedOBIS STRATEGY — T/S/O₂/chl-a/θρεπτικά μαζί",
+   "operator": "ΕΛΚΕΘΕ / MedOBIS",
+   "channel": "MedOBIS",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "PROFILE",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    0.539,
+    null
+   ],
+   "temporal": {
+    "start": "2002",
+    "end": "2003",
+    "resolution": "11 ημερομηνίες, 50 παρατηρήσεις",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "temp",
+    "psal",
+    "o2",
+    "chl_a",
+    "θρεπτικά"
+   ],
+   "licence": "CC0",
+   "access": {
+    "state": "open",
+    "note": "χωρίς εγγραφή"
+   },
+   "estimated_bytes": 2000000,
+   "value": "Η κοντινότερη πολυπαραμετρική in-situ μέτρηση που υπάρχει — 539 m από το σημείο"
+  },
+  {
+   "id": "pangaea-thesyp",
+   "name": "PANGAEA THESYP1-6 (MEDAR)",
+   "operator": "PANGAEA",
+   "channel": "PANGAEA",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "PROFILE",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    0.14,
+    null
+   ],
+   "temporal": {
+    "start": "1975",
+    "end": "1976",
+    "resolution": "28 ημερομηνίες",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "temp",
+    "psal"
+   ],
+   "licence": "CC BY 3.0",
+   "access": {
+    "state": "open"
+   },
+   "estimated_bytes": 150000,
+   "value": "140 m από το σημείο — το κοντινότερο ιστορικό προφίλ που υπάρχει"
+  },
+  {
+   "id": "eea-wise-bwd",
+   "name": "EEA WISE_BWD — ύδατα κολύμβησης 2008–2024",
+   "operator": "EEA",
+   "channel": "DISCODATA",
+   "status": "candidate",
+   "origin_type": "official",
+   "domain": "marine",
+   "geometry_type": "POLYGON/ZONE",
+   "spatial_support": "ZONE",
+   "distance_km_ref": [
+    4.4,
+    null
+   ],
+   "temporal": {
+    "start": "2008",
+    "end": "2024",
+    "resolution": "~δεκαπενθήμερο",
+    "timestamp_semantics": "LOCAL_DATE_NO_TIME"
+   },
+   "variables": [
+    "escherichiaColiValue",
+    "intestinalEnterococciValue"
+   ],
+   "licence": "CC BY 4.0",
+   "access": {
+    "state": "open"
+   },
+   "estimated_bytes": 500000,
+   "value": "2.582 δείγματα / 31 sites — επεκτείνει τα δικά μας 13 χρόνια πίσω (2008–2020 λείπει εντελώς)"
+  },
+  {
+   "id": "noaa-ghcnh-lgts",
+   "name": "NOAA GHCNh — σταθμός Μακεδονία / Μίκρα (GRMU0016622, ICAO LGTS)",
+   "operator": "NOAA NCEI",
+   "channel": "GHCNh by-year parquet (bucket datapub-global-historical-climatology-network)",
+   "status": "held",
+   "origin_type": "in_situ",
+   "domain": "atmosphere",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    11.05,
+    null
+   ],
+   "temporal": {
+    "start": "1960-01-01",
+    "end": "2026-09-01",
+    "resolution": "υπο-ωριαίο, μεταβλητό: 1/ημέρα το 1960 → ~55/ημέρα σήμερα (FM15/FM16/FM12/FM94_1)",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "altimeter",
+    "dew_point_temperature",
+    "precipitation",
+    "precipitation_12_hour",
+    "precipitation_15_hour",
+    "precipitation_18_hour",
+    "precipitation_24_hour",
+    "precipitation_3_hour",
+    "precipitation_6_hour",
+    "pressure_3hr_change",
+    "relative_humidity",
+    "sea_level_pressure",
+    "snow_depth",
+    "station_level_pressure",
+    "temperature",
+    "visibility",
+    "wet_bulb_temperature",
+    "wind_direction",
+    "wind_gust",
+    "wind_speed"
+   ],
+   "licence": "CC0-1.0 (NOAA/NCEI, μεταδεδομένα C01688 «Use Constraints»)",
+   "access": {
+    "state": "open",
+    "note": "χωρίς κλειδί· HTTP HEAD ανά αρχείο-έτους (ETag + μέγεθος + Last-Modified). DOI 10.25921/jp3d-3v19 (gov.noaa.ncdc:C01688)· citation αυτολεξεί στο data/derived/noaa_ghcnh_summary.json"
+   },
+   "local": {
+    "path": "data/external/noaa/ghcnh/archive/GRMU0016622",
+    "raw": "data/external/noaa/ghcnh/raw/GRMU0016622",
+    "manifest": "data/catalog/noaa_ghcnh_manifest.csv",
+    "history": "data/catalog/noaa_ghcnh_manifest_history.csv"
+   },
+   "estimated_bytes": 55000000,
+   "value": "Η ΜΟΝΗ μακρά σειρά ΠΑΡΑΤΗΡΗΣΗΣ (όχι μοντέλου) μετεωρολογίας του έργου: 67 έτη οργάνου στα 11 km, με ρητή ανοιχτή άδεια. Αντικαθιστά το παλιό candidate `noaa-isd-lgts` — ΙΔΙΟ ΟΡΓΑΝΟ, νέο κανάλι (D-55)",
+   "caveats": [
+    "ΑΡΧΕΙΟ, ΟΧΙ ΖΩΝΤΑΝΗ ΡΟΗ: μετρημένη καθυστέρηση ~15 ημέρες (2026-09-16: τελευταία παρατήρηση 2026-09-01T15:20Z σε αρχείο που ξαναγράφτηκε την ίδια ημέρα 08:03Z)",
+    "ΙΔΙΟ ΟΡΓΑΝΟ με το meteogate-esoh-lgts (σχεδόν πραγματικός χρόνος) — ένα όργανο, δύο κανάλια· ποτέ ως δύο ανεξάρτητες μετρήσεις",
+    "wind_direction = 999 ΔΕΝ είναι μοίρες: 29,8 % των τιμών του 2025, με Measurement_Code V (μεταβλητή) ή C (άπνοια)",
+    "βροχή: ως το 2025 ΜΟΝΟ αθροίσματα 6/12/24 h (ίδιο όριο με το E-SOH)· από 2026-04-01 νέο ρεύμα FM94_1 δίνει ΩΡΙΑΙΑ βροχή — αλλαγή δυνατότητας μέσα στη σειρά",
+    "τέσσερα ρεύματα αναφοράς με ΔΙΑΦΟΡΕΤΙΚΕΣ μεταβλητές (η πίεση θάλασσας μόνο σε FM12, ~7,9/ημέρα): μέσος όρος που τα αναμειγνύει αλλάζει νόημα με τον χρόνο",
+    "το QC δεν είναι ένα λεξιλόγιο («code varies by source»)· ο κωδικός κρατιέται αυτούσιος, δεν ερμηνεύεται",
+    "ΣΤΑΘΜΟΣ ΞΗΡΑΣ στο αεροδρόμιο — ΠΟΤΕ ως παρατήρηση νερού του Θερμαϊκού",
+    "59 τιμές ακριβώς 555,0 mm στο αρχείο: 58 στο πεδίο precipitation (18 Μίκρα 2026, 40 Σέρρες) με quality_code='3' της NOAA, και 1 στο precipitation_12_hour (Σέρρες, 2009-09-17T18:00) ΧΩΡΙΣ σημαία — η σημαία μόνη της δεν πιάνει κάθε αδύνατη τιμή",
+    "wind_direction = 0 είναι ΑΠΝΟΙΑ κατά την τεκμηρίωση («000 is given for calm winds»· βορράς = 360): 1.849 τιμές, αποθηκεύονται ως κωδικός, όχι ως μοίρες",
+    "η NOAA ΠΙΣΩΓΥΡΙΖΕΙ: 2026-09-16 δημοσίευσε το 2026 τρεις φορές (08:03, 09:00, ~10:00 UTC) και η δεύτερη έχανε την ουρά Ιουλίου–Σεπτεμβρίου· το αρχείο κρατά την ένωση και καταγράφει την απόκλιση (retained_but_absent_upstream)",
+    "το GHCNh σφραγίζει τα ΤΡΕΧΟΝΤΑ μεταδεδομένα σταθμού σε όλη την ιστορία — μετακίνηση σταθμού δεν ανιχνεύεται από αυτά τα δεδομένα",
+    "το 1875–1876 του καταλόγου είναι ΚΕΛΥΦΟΣ: 119 στιγμές, ΜΙΑ μετρημένη τιμή συνολικά· η χρήσιμη σειρά αρχίζει το 1960"
+   ]
+  },
+  {
+   "id": "noaa-ghcnh-context",
+   "name": "NOAA GHCNh — τέσσερις σταθμοί πλαισίου (Σέδες, Γευγελή, Σέρρες, Έδεσσα)",
+   "operator": "NOAA NCEI",
+   "channel": "GHCNh by-year parquet",
+   "status": "held",
+   "origin_type": "in_situ",
+   "domain": "atmosphere",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    10.03,
+    78.2
+   ],
+   "temporal": {
+    "start": "1932-01-01",
+    "end": "2026-09-01",
+    "resolution": "συνοπτικό 3–8/ημέρα, μεταβλητό ανά σταθμό και εποχή",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "dew_point_temperature",
+    "precipitation",
+    "precipitation_12_hour",
+    "precipitation_15_hour",
+    "precipitation_18_hour",
+    "precipitation_24_hour",
+    "precipitation_6_hour",
+    "precipitation_9_hour",
+    "pressure_3hr_change",
+    "relative_humidity",
+    "sea_level_pressure",
+    "snow_depth",
+    "station_level_pressure",
+    "temperature",
+    "visibility",
+    "wet_bulb_temperature",
+    "wind_direction",
+    "wind_gust",
+    "wind_speed"
+   ],
+   "licence": "CC0-1.0 (NOAA/NCEI, μεταδεδομένα C01688 «Use Constraints»)",
+   "access": {
+    "state": "open",
+    "note": "χωρίς κλειδί· 1.267.165 παρατηρήσεις σε 85 έτη-σταθμού (2026-09-16)"
+   },
+   "local": {
+    "path": "data/external/noaa/ghcnh/archive",
+    "manifest": "data/catalog/noaa_ghcnh_manifest.csv",
+    "history": "data/catalog/noaa_ghcnh_manifest_history.csv"
+   },
+   "estimated_bytes": 24000000,
+   "value": "Πλαίσιο λεκάνης που ΔΕΝ υπήρχε: η Γευγελή (69,8 km) είναι στον ΑΝΩ ΡΟΥ ΤΟΥ ΑΞΙΟΥ/Vardar, δηλαδή παρατηρημένος καιρός πάνω από τη λεκάνη που τροφοδοτεί τη φόρτιση EFAS του D-49",
+   "caveats": [
+    "Ο ΣΕΔΕΣ (GRM00016620) είναι ΝΕΚΡΟΣ: 1949–1970. Είναι ο ΚΟΝΤΙΝΟΤΕΡΟΣ σταθμός GHCNh (10,03 km) και ταυτόχρονα άχρηστος για τρέχουσα κατάσταση — μόνο ιστορικό",
+    "καμία δήλωση μεταφοράς: καιρός στη Γευγελή ΔΕΝ είναι παροχή Αξιού και ΔΕΝ είναι κατάσταση του μυχού",
+    "ίδιες παγίδες με το noaa-ghcnh-lgts (999 ανέμου, QC ανά πηγή, ρεύματα αναφοράς)",
+    "σταθμοί ξηράς, τρεις από τους τέσσερις σε άλλη λεκάνη από τον εσωτερικό κόλπο"
+   ]
+  },
+  {
+   "id": "noaa-icoads-thermaikos",
+   "name": "NOAA ICOADS / Global Marine — παρατηρήσεις πλοίων μέσα στο κουτί του κόλπου",
+   "operator": "NOAA NCEI",
+   "channel": "NCEI Access Data Service v1, dataset global-marine",
+   "status": "held",
+   "origin_type": "in_situ",
+   "domain": "ocean",
+   "geometry_type": "TRAJECTORY",
+   "spatial_support": "POINT / local sample (συντεταγμένες στρογγυλεμένες σε 0,1°)",
+   "distance_km_ref": [
+    0.56,
+    null
+   ],
+   "temporal": {
+    "start": "1952-01-01",
+    "end": "2026-08",
+    "resolution": "ευκαιριακή, ανά διέλευση πλοίου",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "SEA_SURF_TEMP",
+    "AIR_TEMP",
+    "DEW_PT_TEMP",
+    "WET_BULB_TEMP",
+    "SEA_LVL_PRES",
+    "AMT_PRES_TEND",
+    "WIND_SPEED",
+    "WIND_DIR",
+    "RH",
+    "VISIBILITY",
+    "WAVE_HGT",
+    "WAVE_PERIOD",
+    "SWELL_HGT",
+    "SWELL_PERIOD",
+    "SWELL_DIR"
+   ],
+   "licence": "καμία δηλωμένη άδεια: η NCEI (C00606) δίνει μόνο αποποίηση ευθύνης και τρόπο αναφοράς (DSI 1173/1178). Δημοσιεύονται μόνο συγκεντρωτικά, καμία αναφορά πλοίου",
+   "access": {
+    "state": "open",
+    "note": "χωρίς κλειδί· Access Data Service, όριο ΕΝΑΣ μήνας ανά αίτημα· ΚΑΝΕΝΑ DOI (gov.noaa.ncdc:C00606)· citation NCEI DSI 1173/1178"
+   },
+   "estimated_bytes": 10600000,
+   "value": "Η ΚΟΝΤΙΝΟΤΕΡΗ in-situ θερμοκρασία ΕΠΙΦΑΝΕΙΑΣ ΘΑΛΑΣΣΑΣ του έργου: 1.268 τιμές SST μέσα σε 5 km, 1954–2026 (33.131 παρατηρήσεις, 921 μήνες). Αρχειοθετήθηκε (D-55)· χρησιμοποιείται ΜΟΝΟ ως ανεξάρτητος έλεγχος στάθμης του reanalysis στο /climate (D-56, docs/24 §2.113) — ΟΧΙ τρέχουσα τιμή, ΟΧΙ τάση",
+   "caveats": [
+    "ΠΛΟΙΑ ΕΝ ΠΛΩ, όχι σταθερός σταθμός: δεν γίνεται χρονοσειρά σημείου και δεν μεταφέρεται ποτέ στο σημείο αναφοράς",
+    "συντεταγμένες στρογγυλεμένες σε 0,1° (~11 km): το «0,56 km» είναι κελί, όχι θέση",
+    "χωρίς units=metric οι τιμές είναι ΑΚΛΙΜΑΚΩΤΟΙ ακέραιοι σε ΚΑΘΕ format· την κλιμάκωση την ελέγχει το units, όχι το format",
+    "ακόμη και με units=metric ΔΕΝ κλιμακώνονται: WAVE_HGT/SWELL_HGT σε ΜΙΣΑ ΜΕΤΡΑ (12 = 6,0 m), VISIBILITY κωδικός WMO 4377, WIND_DIR 361/362 = άπνοια/μεταβλητή (marinedoc.pdf)",
+    "DUP_STATUS: κατά τον πίνακα D8 του IMMA: 0 = μοναδική, 1 = η ΚΑΛΥΤΕΡΗ διπλότυπη (αυτή που κράτησε το ICOADS), 2 = καλύτερη με υποκατάσταση· οι χειρότερες (≥3) δεν βγαίνουν στο προϊόν — οι 2.499 γραμμές με τιμή 1 είναι εγγραφές που ΚΡΑΤΗΘΗΚΑΝ, όχι ύποπτα διπλότυπα (διόρθωση D-56)",
+    "έλεγχος διπλοτύπων ΜΟΝΟ κατά αναγνωριστικό (24 γνωστοί κωδικοί EMODnet/GHCNh/E-SOH): καμία ταύτιση· πλοίο με άλλο κωδικό δεν πιάνεται",
+    "μέθοδος μέτρησης SST πλοίου (κουβάς / εισαγωγή μηχανής / αισθητήρας γάστρας) άγνωστη ανά παρατήρηση: γνωστή πηγή συστηματικού σφάλματος",
+    "PLATFORM_ID είναι ΤΥΠΟΣ πλατφόρμας, όχι αναγνωριστικό· αναγνωριστικό είναι το STATION"
+   ],
+   "local": {
+    "path": "data/external/noaa/icoads/archive",
+    "raw": "data/external/noaa/icoads/raw",
+    "manifest": "data/catalog/noaa_icoads_manifest.csv"
+   }
+  },
+  {
+   "id": "noa-meteo-coastal",
+   "name": "ΕΑΑ / meteo.gr — 7 σταθμοί οργάνου γύρω από τον κόλπο",
+   "operator": "Εθνικό Αστεροσκοπείο Αθηνών",
+   "channel": "penteli.meteo.gr",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "atmosphere",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    2.2,
+    24.68
+   ],
+   "temporal": {
+    "start": "rolling ~2 έτη",
+    "end": "ζωντανό",
+    "resolution": "10 λεπτά",
+    "timestamp_semantics": "LOCAL_CLOCK_NO_OFFSET"
+   },
+   "variables": [
+    "temp",
+    "rh",
+    "dewpoint",
+    "wind",
+    "gust",
+    "direction",
+    "pressure",
+    "precip"
+   ],
+   "licence": "καμία δηλωμένη",
+   "access": {
+    "state": "requestable",
+    "note": "χωρίς δηλωμένη άδεια· καμία αυτόματη λήψη χωρίς συμφωνία με το ΕΑΑ"
+   },
+   "estimated_bytes": 210000,
+   "value": "Όργανο στα 2,2 km και ΣΤΙΣ ΕΚΒΟΛΕΣ ΤΟΥ ΑΞΙΟΥ — σήμερα ο καιρός μας είναι μοντέλο 6–12 km"
+  },
+  {
+   "id": "eea-airquality-nrt",
+   "name": "EEA Air Quality NRT — parquet",
+   "operator": "EEA",
+   "channel": "Azure blob API",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "atmosphere",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    2.12,
+    14.68
+   ],
+   "temporal": {
+    "start": "year-to-date",
+    "end": "ζωντανό",
+    "resolution": "ωριαίο, latency 45–60΄",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "NO2",
+    "PM10",
+    "PM2.5",
+    "O3",
+    "SO2"
+   ],
+   "licence": "CC BY 4.0 — European Environment Agency (EEA)",
+   "access": {
+    "state": "open",
+    "note": "χωρίς key"
+   },
+   "estimated_bytes": 1600000,
+   "value": "Ωριαίο όργανο αναφοράς στα 2,12 km",
+   "caveats": [
+    "«ο σταθμός είναι live» είναι ψέμα σε επίπεδο sampling point — Validity>=1 υποχρεωτικό"
+   ]
+  },
+  {
+   "id": "waterbase-icm-mk",
+   "name": "EEA Waterbase ICM — Βαρδάρης (MK) + ελληνικοί σταθμοί λεκάνης",
+   "operator": "EEA",
+   "channel": "SDI datashare",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "river",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    0.6,
+    181.0
+   ],
+   "temporal": {
+    "start": "2002",
+    "end": "2024 (MK) / 2021 (EL)",
+    "resolution": "222–265 ημερομηνίες (MK)· 5–16/δεκαετία (EL)",
+    "timestamp_semantics": "LOCAL_DATE_NO_TIME"
+   },
+   "variables": [
+    "NO3",
+    "NO2",
+    "NH4",
+    "PO4",
+    "TP",
+    "TN",
+    "Si",
+    "DO",
+    "EC",
+    "T",
+    "TSS",
+    "BOD5"
+   ],
+   "licence": "EEA — αναφορά",
+   "access": {
+    "state": "open",
+    "note": "γεωμετρική εξαγωγή υποχρεωτική: οι σταθμοί MK έχουν waterBodyName=NULL"
+   },
+   "estimated_bytes": 3000000,
+   "value": "CATCHMENT DRIVER — και το μοναδικό observed hydrograph (Gevgelija)"
+  },
+  {
+   "id": "waterbase-quantity-vardar",
+   "name": "EEA Waterbase Water Quantity — ημερήσια παροχή Βαρδάρη",
+   "operator": "EEA",
+   "channel": "SDI datashare",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "river",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    74.0,
+    null
+   ],
+   "temporal": {
+    "start": "2005",
+    "end": "2009",
+    "resolution": "1.096 ημερήσιες τιμές (2005, 2008, 2009)",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "river discharge m³/s"
+   ],
+   "licence": "EEA — αναφορά",
+   "access": {
+    "state": "open"
+   },
+   "estimated_bytes": 1000000,
+   "value": "ΤΟ ΜΟΝΑΔΙΚΟ OBSERVED HYDROGRAPH ΕΙΣΡΟΗΣ. 117,7–161,0 m³/s έναντι 96,4 του friver ΓΙΑ ΤΡΕΙΣ ΠΟΤΑΜΟΥΣ",
+   "caveats": [
+    "σύγκρουση ονομασίας MK63080/MK63090 — επιβεβαίωση ταυτότητας πριν από ingest"
+   ]
+  },
+  {
+   "id": "waterbase-biology",
+   "name": "EEA Waterbase Biology — EQR",
+   "operator": "EEA",
+   "channel": "SDI datashare",
+   "status": "candidate",
+   "origin_type": "official",
+   "domain": "marine",
+   "geometry_type": "POLYGON/ZONE",
+   "spatial_support": "ZONE (υδατικό σύστημα)",
+   "distance_km_ref": [
+    2.7,
+    null
+   ],
+   "temporal": {
+    "start": "2018",
+    "end": "2020",
+    "resolution": "2 έτη για τα παράκτια",
+    "timestamp_semantics": "CALENDAR_YEAR"
+   },
+   "variables": [
+    "InvertebrateEQR",
+    "MacroalgaeEQR",
+    "AngiospermsEQR",
+    "PhytobenthosEQR",
+    "FishEQR"
+   ],
+   "licence": "EEA — αναφορά",
+   "access": {
+    "state": "open"
+   },
+   "estimated_bytes": 50000,
+   "value": "OFFICIAL_BIOLOGICAL_STATUS — ανεξάρτητο βιολογικό/ευτροφικό validation layer",
+   "caveats": [
+    "Η Ελλάδα ΔΕΝ αναφέρει phytoplankton EQR για CW/TW — μόνο για λίμνες",
+    "resultEQRValue και resultNormalisedEQRValue NULL σε ΚΑΘΕ ελληνική γραμμή — μόνο κλάση 1–5",
+    "ΟΧΙ HAB ground truth, ΟΧΙ sample-level παρατηρήσεις"
+   ]
+  },
+  {
+   "id": "admie-reservoirs",
+   "name": "ΑΔΜΗΕ ReservoirFillingRate — ταμιευτήρες Αλιάκμονα",
+   "operator": "ΑΔΜΗΕ",
+   "channel": "admie.gr API",
+   "status": "candidate",
+   "origin_type": "official",
+   "domain": "river",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    60.0,
+    140.0
+   ],
+   "temporal": {
+    "start": "~2019",
+    "end": "ζωντανό",
+    "resolution": "ημερήσιο (01:00)",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "ποσοστό πλήρωσης: POLYFYTO, ILARIONAS, SFIKIA, ASOMATA"
+   ],
+   "licence": "ΑΔΜΗΕ",
+   "access": {
+    "state": "open"
+   },
+   "estimated_bytes": 200000,
+   "value": "Η ΜΟΝΗ πηγή λεκάνης με ημερήσιο βήμα που φτάνει στο σήμερα· η μεταβολή × όγκος = discharge proxy"
+  },
+  {
+   "id": "ekby-nutrients-backfill",
+   "name": "Copernicus BGC — backfill 1999–2018 + nppv/si/carbonate",
+   "operator": "CMEMS",
+   "channel": "copernicusmarine",
+   "status": "candidate",
+   "origin_type": "model",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL ~4,2 km",
+   "distance_km_ref": [
+    19.5,
+    null
+   ],
+   "temporal": {
+    "start": "1999-01-01",
+    "end": "2026",
+    "resolution": "ημερήσιο",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "no3",
+    "po4",
+    "nh4",
+    "chl",
+    "phyc",
+    "o2",
+    "nppv",
+    "ph",
+    "dissic",
+    "talk",
+    "spco2"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "access": {
+    "state": "open",
+    "note": "δωρεάν λογαριασμός Copernicus Marine"
+   },
+   "estimated_bytes": 353000000,
+   "value": "27,6 έτη αντί 7,6 (288 MB CSV / ~60 MB netCDF) + οι μεταβλητές που λείπουν (65 MB) + climatology 25 μεταβλητών (1 MB)"
+  },
+  {
+   "id": "copernicus-phy-currents",
+   "name": "Copernicus MEDSEA — uo/vo/zos/bottomT/κύματα",
+   "operator": "CMEMS",
+   "channel": "copernicusmarine",
+   "status": "candidate",
+   "origin_type": "model",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL ~4,2 km",
+   "distance_km_ref": [
+    19.5,
+    null
+   ],
+   "temporal": {
+    "start": "1987-01-01",
+    "end": "2026-08-31",
+    "resolution": "ημερήσιο (cur/ssh και ωριαίο)",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "uo",
+    "vo",
+    "zos",
+    "bottomT"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "access": {
+    "state": "open"
+   },
+   "estimated_bytes": 330000000,
+   "value": "ΟΛΟ το τετράδιο του plume 1987→2026 < 0,5 GB· το bottomT είναι ΗΔΗ μέσα στο dataset που κατεβάζουμε",
+   "caveats": [
+    "ΕΛΕΓΧΟΣ 2026-09-14 (docs/50 D-45): και το analysis-forecast cmems_mod_med_phy-cur_anfc_4.2km_P1D-m έχει τον μυχό mask (75/75 σημεία βόρεια του 40,479 Β NaN), κοντινότερο κελί 19,5 km — Phase 3 σε αναβολή"
+   ]
+  },
+  {
+   "id": "openmeteo-marine-waves",
+   "name": "Open-Meteo marine — μοντέλα κυμάτων (DWD EWAM, Météo-France MFWAM, NCEP GFS-Wave, ECMWF WAM, DWD GWAM)",
+   "operator": "Open-Meteo · DWD, Météo-France, NOAA/NCEP, ECMWF",
+   "channel": "Open-Meteo marine API",
+   "status": "candidate",
+   "origin_type": "model",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL — κελί ανά μοντέλο, 3,5 km (DWD EWAM) ως 20,3 km (ECMWF WAM, DWD GWAM)",
+   "distance_km_ref": [
+    3.5,
+    20.3
+   ],
+   "temporal": {
+    "start": "2026-09-13",
+    "end": "2026-09-16",
+    "resolution": "ωριαίο· κλήση στο build (1 ημέρα πίσω, 2 μπροστά), δεν αποθηκεύεται",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "wave_height",
+    "wave_direction",
+    "wave_period"
+   ],
+   "licence": "CC BY 4.0 για τα δεδομένα, αναφορά με link· το δωρεάν API μόνο για μη εμπορική χρήση· οι όροι κάθε μοντέλου δεν έχουν επαληθευτεί",
+   "caveats": [
+    "ΑΠΟΦΑΣΗ 2026-09-14 (docs/50 D-44): ΤΕΧΝΙΚΑ ΔΙΑΘΕΣΙΜΗ, ΜΗ ΑΞΙΟΠΟΙΗΣΙΜΗ για τον εσωτερικό Θερμαϊκό — μόνο περιφερειακό πλαίσιο μοντέλων, δεν δημοσιεύεται· κανένας scheduler, κανένα caching",
+    "candidate, όχι held: κλήση στο build χωρίς αρχείο στο repo — γίνεται held μόνο όταν υπάρξει cached artefact",
+    "ΜΟΝΤΕΛΟ, όχι μέτρηση",
+    "τα μοντέλα διαφωνούν για τον μυχό (μετρημένο 2026-09-14: ύψη 0,02–0,38 m την ίδια ώρα)",
+    "το best_match δεν χρησιμοποιείται — ίδιο κελί και τιμές με το Météo-France MFWAM (2026-09-14)"
+   ]
+  },
+  {
+   "id": "copernicus-med-waves",
+   "name": "Copernicus Marine MEDSEA — κύματα (MEDWAM4, ανάλυση και πρόγνωση)",
+   "operator": "CMEMS · παραγωγή ΕΛΚΕΘΕ/HCMR",
+   "channel": "copernicusmarine",
+   "status": "held",
+   "origin_type": "model",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL ~4,2 km — ο μυχός εκτός πλέγματος (κανένα κελί με τιμή βόρεια του 40,48 Β)",
+   "distance_km_ref": [
+    19.5,
+    null
+   ],
+   "temporal": {
+    "start": "2026-09-14",
+    "end": "2026-09-15",
+    "resolution": "ωριαίο, στιγμιαίες τιμές· 3 ώρες πίσω ως 24 μπροστά ανά κελί, ως 66 για το μέγιστο του έξω κόλπου",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "VHM0",
+    "VMDR",
+    "VTM10",
+    "VTPK"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "local": {
+    "path": "data/derived/waves_copernicus.json"
+   },
+   "caveats": [
+    "ΑΠΟΦΑΣΗ 2026-09-14 (docs/50 D-44): ΑΚΑΤΑΛΛΗΛΗ για τον εσωτερικό Θερμαϊκό, καμία κάρτα και κανένα στρώμα χάρτη. Από το D-62: μόνο μία πρόταση «έως Χ m» για τον ΕΞΩ κόλπο",
+    "ΜΟΝΤΕΛΟ, όχι μέτρηση κύματος",
+    "κοντινότερο κελί με τιμή ~19,5 km ΝΔ — ίδιος περιορισμός με το MEDSEA φυσικής",
+    "λήψη με tools/copernicus/fetch_waves.py, στην αυτόματη ανανέωση (docs/50 D-58)· `outer_gulf_max`: ανά ώρα η ψηλότερη τιμή των 64 κελιών 40,2–40,5 Β, ως +66 h",
+    "dataset cmems_mod_med_wav_anfc_4.2km_PT1H-i (προϊόν MEDSEA_ANALYSISFORECAST_WAV_006_017)"
+   ]
+  },
+  {
+   "id": "oc-qi-layers",
+   "name": "Copernicus ocean colour — QI_KD490 + KD490 1 km 1997→",
+   "operator": "CMEMS",
+   "channel": "copernicusmarine",
+   "status": "candidate",
+   "origin_type": "satellite",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 300 m / 1 km",
+   "distance_km_ref": [
+    0.111,
+    null
+   ],
+   "temporal": {
+    "start": "1997",
+    "end": "2026",
+    "resolution": "ημερήσιο",
+    "timestamp_semantics": "INSTANT"
+   },
+   "variables": [
+    "QI_KD490",
+    "KD490",
+    "CHL L4 gap-free"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "access": {
+    "state": "open"
+   },
+   "estimated_bytes": 240000000,
+   "value": "Κλείνει το κενό per-pixel flagging + 29 χρόνια διαφάνειας"
+  },
+  {
+   "id": "cmems-insitu-nrt",
+   "name": "CMEMS INSITU MED NRT — δημόσιο S3",
+   "operator": "CMEMS",
+   "channel": "S3 / STAC",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "TRAJECTORY",
+   "spatial_support": "POINT / local sample (θέση στρογγυλεμένη στο 0,1° ≈ 8–11 km)",
+   "distance_km_ref": [
+    3.5,
+    115.0
+   ],
+   "temporal": {
+    "start": "2020",
+    "end": "ζωντανό",
+    "resolution": "ευκαιριακό — 4 αρχεία / 30 ημέρες στο bbox",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "TEMP",
+    "PSAL",
+    "SLEV"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
+   "access": {
+    "state": "open",
+    "note": "χωρίς credentials"
+   },
+   "estimated_bytes": 5000000,
+   "value": "Ευκαιριακό cross-check του δορυφορικού SST — ΟΧΙ σειρά",
+   "caveats": [
+    "platform_name='GENERIC MANUAL' (κουβάς)",
+    "3,3 °C πτώση σε 5 ώρες με TEMP_QC=1 και στις δύο"
+   ]
+  },
+  {
+   "id": "argo-6903298",
+   "name": "Argo float 6903298 — προφίλ T/S Βόρειου Αιγαίου (ΕΛΚΕΘΕ, ARVOR)",
+   "operator": "ΕΛΚΕΘΕ (HCMR-IO · PI D. Kassis · project HIMIOFOTS)",
+   "channel": "Argo GDAC — Ifremer/Coriolis DAC (data-argo.ifremer.fr/dac/coriolis/6903298/)",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "TRAJECTORY",
+   "spatial_support": "POINT / local sample (drifting float — κάθε κατακόρυφο προφίλ σε άλλη θέση)",
+   "distance_km_ref": [
+    106.49,
+    345.18
+   ],
+   "temporal": {
+    "start": "2021-11-13",
+    "end": "ζωντανό",
+    "resolution": "363 προφίλ σε 1.766 ημέρες (μέσο βήμα ~4,9 ημέρες) ως 2026-09-14",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "TEMP",
+    "PSAL",
+    "PRES"
+   ],
+   "licence": "«Argo data are freely available without restriction.» Αναφορά κατά την πολιτική Argo (https://argo.ucsd.edu/data/acknowledging-argo/, επαληθεύτηκε 2026-09-14): «These data were collected and made freely available by the International Argo Program and the national programs that contribute to it. (https://argo.ucsd.edu, https://www.ocean-ops.org). The Argo Program is part of the Global Ocean Observing System.» + «Argo (2000). Argo float data and metadata from Global Data Assembly Centre (Argo GDAC). SEANOE. https://doi.org/10.17882/42182»",
+   "access": {
+    "state": "open",
+    "note": "χωρίς credentials"
+   },
+   "estimated_bytes": 2700000,
+   "value": "EXPLORATORY — ΔΕΝ ΔΗΜΟΣΙΕΥΕΤΑΙ. Κατακόρυφη δομή T/S Βόρειου Αιγαίου από όργανο του ΕΛΚΕΘΕ, χωρίς POSEIDON και χωρίς OAuth2· μόνο περιφερειακό πλαίσιο",
+   "caveats": [
+    "DRIFTING float: τα 106 km είναι η ΚΟΝΤΙΝΟΤΕΡΗ προσέγγιση (προφίλ 2024-03-17), όχι απόσταση σταθμού· εύρος 106–345 km σε όλα τα 363 προφίλ",
+    "κανένα προφίλ μέσα στον Θερμαϊκό — δεν μετρά τον κόλπο",
+    "αυτό είναι το «115 km» που το research της 2026-09-05 κατέγραψε ως κοντινότερη πλατφόρμα ΕΛΚΕΘΕ· δεν είναι πλατφόρμα POSEIDON",
+    "DATA_MODE και *_QC ανά προφίλ δεν έχουν ελεγχθεί"
+   ]
+  },
+  {
+   "id": "cmems-insitu-athos",
+   "name": "Copernicus Marine In Situ TAC — mooring Athos ΕΛΚΕΘΕ (WMO 6101003)",
+   "operator": "ΕΛΚΕΘΕ (Hellenic Centre for Marine Research - Institute of Oceanography)",
+   "channel": "copernicusmarine — cmems_obs-ins_med_phybgcwav_mynrt_na_irr (part history, MO_TS_MO_ATHOS.nc)",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    167.97,
+    null
+   ],
+   "temporal": {
+    "start": "2000-05-25",
+    "end": "2022-11-26",
+    "resolution": "58.846 χρονικά βήματα σε 17 επίπεδα βάθους (−3 → 100 m· το −3 είναι πάνω από την επιφάνεια)· βήμα όχι σταθερό — δεν μετρήθηκε",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "TEMP",
+    "PSAL",
+    "DOX1",
+    "FLU2",
+    "TUR4",
+    "HCSP",
+    "HCDT",
+    "VHM0",
+    "VTPK",
+    "VTM02",
+    "VMDR",
+    "VZMX",
+    "WSPD",
+    "WDIR",
+    "GSPD",
+    "ATMS",
+    "DRYT",
+    "PRES"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information» · citation του αρχείου: «These data were collated within the Copernicus Marine Service (In Situ) and EMODnet collaboration framework. Data is made freely available by the Copernicus Marine Service and the programs that contribute to it.»",
+   "access": {
+    "state": "open",
+    "note": "δωρεάν λογαριασμός Copernicus Marine"
+   },
+   "estimated_bytes": 6300000,
+   "value": "ΜΟΝΟ ΓΙΑ ΕΥΡΗΜΑΤΑ ΠΕΡΙΦΕΡΕΙΑΚΟΥ ΠΛΑΙΣΙΟΥ — ποτέ ως τιμή, baseline ή validation του κόλπου. Η κοντινότερη μόνιμη πλατφόρμα ΕΛΚΕΘΕ, διαθέσιμη χωρίς POSEIDON",
+   "caveats": [
+    "168 km από το σημείο αναφοράς, στο ανοιχτό Βόρειο Αιγαίο (39,975N 24,7294E) — όχι στον Θερμαϊκό",
+    "η σειρά του αρχείου history σταματά 2022-11-26",
+    "data_mode M· τα *_QC ανά μεταβλητή δεν έχουν ελεγχθεί εδώ",
+    "ίδιο mooring με το «κοντινότερο» της γραμμής `poseidon`: ίδιος κάτοχος, άλλο κανάλι"
+   ]
+  },
+  {
+   "id": "pkm-buoys",
+   "name": "Πλωτοί τηλεμετρικοί σταθμοί ΠΚΜ (Μακρύγιαλος, Ν. Μηχανιώνα)",
+   "operator": "Περιφέρεια Κεντρικής Μακεδονίας",
+   "channel": "envmonitor.pkm.gov.gr",
+   "status": "blocked",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    null,
+    null
+   ],
+   "temporal": {
+    "start": "2019-09",
+    "end": "ζωντανό",
+    "resolution": "15 λεπτά",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "temp",
+    "cond",
+    "salinity",
+    "turbidity NTU",
+    "DO",
+    "chl",
+    "phycoerythrin",
+    "κύμα",
+    "ρεύματα 20 βάθη",
+    "meteo"
+   ],
+   "licence": "καμία δηλωμένη",
+   "access": {
+    "state": "closed",
+    "note": "δεν δίνονται δημόσια· το API θέλει λογαριασμό του φορέα"
+   },
+   "value": "Η ΜΟΝΗ συνεχής in-situ πηγή μέσα στον κόλπο — και το μόνο πιθανό ground truth θολότητας",
+   "caveats": [
+    "Κανένα δημόσιο αρχείο τιμών δεν βρέθηκε, ούτε παλιό στιγμιότυπο"
+   ]
+  },
+  {
+   "id": "poseidon",
+   "name": "POSEIDON (ΕΛΚΕΘΕ)",
+   "operator": "ΕΛΚΕΘΕ",
+   "channel": "webapp apps.poseidon.hcmr.gr με λογαριασμό · OAuth2 API",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    168.0,
+    null
+   ],
+   "temporal": {
+    "start": null,
+    "end": null,
+    "resolution": null,
+    "timestamp_semantics": null
+   },
+   "variables": [],
+   "licence": "με άδεια του ΕΛΚΕΘΕ· οι όροι αναδιανομής δεν έχουν καταγραφεί",
+   "access": {
+    "state": "login",
+    "note": "λογαριασμός για το webapp, client credentials για το API"
+   },
+   "value": "ΜΕΤΡΗΜΕΝΟ ΑΡΝΗΤΙΚΟ: από τις 55 πλατφόρμες του Download DB καμία στον Θερμαϊκό· κοντινότερο mooring ΕΛΚΕΘΕ το Athos (39,975N 24,729E), 168 km",
+   "caveats": [
+    "Καμία τιμή POSEIDON δεν έχει ανακτηθεί· το αρχείο Athos που χρησιμοποιούμε έρχεται από Copernicus Marine — βλ. `cmems-insitu-athos`"
+   ]
+  },
+  {
+   "id": "tds-okfn",
+   "name": "Thessaloniki Data Space — ΕΛΣΤΑΤ Αξιός, σταθμοί Δέλτα",
+   "operator": "okfn.gr",
+   "channel": "tds.okfn.gr",
+   "status": "blocked",
+   "origin_type": "in_situ",
+   "domain": "river",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    null,
+    null
+   ],
+   "temporal": {
+    "start": "1980",
+    "end": "2024",
+    "resolution": null,
+    "timestamp_semantics": null
+   },
+   "variables": [
+    "φυσικοχημικές Αξιού 1980–2011",
+    "ρύποι + μετεωρολογικά Δέλτα 2019–2024"
+   ],
+   "licence": "PUBLIC OPEN DATA / ODbL",
+   "access": {
+    "state": "login",
+    "note": "τα δεδομένα είναι ανοιχτά, η λήψη θέλει δωρεάν λογαριασμό (2026-09-09, 12 datasets)"
+   },
+   "value": "Η παροχή του Αξιού 1980–2011 και οι σταθμοί του Δέλτα· δεν έχουν ληφθεί"
+  },
+  {
+   "id": "elkethe-eyath",
+   "name": "ΕΛΚΕΘΕ × ΕΥΑΘ — νερό, ίζημα, ρευματογραφήσεις",
+   "operator": "ΕΛΚΕΘΕ",
+   "channel": "σύμβαση ΕΥΑΘ",
+   "status": "blocked",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "PROFILE",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    null,
+    null
+   ],
+   "temporal": {
+    "start": "2014",
+    "end": null,
+    "resolution": null,
+    "timestamp_semantics": null
+   },
+   "variables": [
+    "φυσικοχημικές",
+    "γεωχημικές",
+    "μικροβιολογικές",
+    "βιολογικές",
+    "ρευματογραφήσεις"
+   ],
+   "licence": "άγνωστη",
+   "access": {
+    "state": "requestable",
+    "note": "ΑΔΑ 7Ω5Γ46ΨΧΨ4-ΧΟΕ"
+   },
+   "value": "Μετρήσεις νερού, ιζήματος και ρευμάτων στον κόλπο· δεν είναι δημόσιες"
+  },
+  {
+   "id": "waterbase-emissions",
+   "name": "EEA Waterbase Emissions — riverine input loads",
+   "operator": "EEA",
+   "channel": "SDI datashare",
+   "status": "rejected",
+   "origin_type": "official",
+   "domain": "river",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    null,
+    null
+   ],
+   "temporal": {
+    "start": "1977",
+    "end": "2025",
+    "resolution": "ετήσιο",
+    "timestamp_semantics": "CALENDAR_YEAR"
+   },
+   "variables": [
+    "riverine input loads"
+   ],
+   "licence": "EEA — αναφορά",
+   "access": {
+    "state": "open"
+   },
+   "value": "ΜΗΔΕΝ ελληνικές γραμμές — VERIFIED NEGATIVE, όχι timeout",
+   "caveats": [
+    "Το feature NUTRIENT_LOAD_PRESSURE ΔΕΝ μπορεί να χτιστεί από εδώ",
+    "Αν χρειαστεί load, υπολογίζεται C×Q — και Q υπάρχει μόνο στο Gevgelija, 3 έτη"
+   ]
+  },
+  {
+   "id": "glofas",
+   "name": "GloFAS v5 — modelled river discharge",
+   "operator": "Copernicus EMS",
+   "channel": "EWDS API",
+   "status": "rejected",
+   "origin_type": "model",
+   "domain": "river",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 0,05° = 5,56 km",
+   "distance_km_ref": [
+    null,
+    null
+   ],
+   "temporal": {
+    "start": "1979",
+    "end": "NRT",
+    "resolution": "ημερήσιο",
+    "timestamp_semantics": "DAILY_AGGREGATE"
+   },
+   "variables": [
+    "river_discharge_in_the_last_24_hours"
+   ],
+   "licence": "CEMS-FLOODS (open)",
+   "access": {
+    "state": "credentials_required",
+    "note": "λογαριασμός EWDS· το cds.climate.copernicus.eu είναι 404"
+   },
+   "value": "ΑΝΑΒΑΛΛΕΤΑΙ: Αξιός και Λουδίας απέχουν 2,8 km → ΔΕΝ διαχωρίζονται από το πλέγμα. Το EFAS (1 arcmin = 1,85 km) τους διαχωρίζει"
+  },
+  {
+   "id": "thessaloniki-tide-gauge",
+   "name": "Μαρεγράφος Θεσσαλονίκης (ΕΑΑ, radar 1΄)",
+   "operator": "Εθνικό Αστεροσκοπείο Αθηνών",
+   "channel": "IOC / EMODnet",
+   "status": "rejected",
+   "origin_type": "in_situ",
+   "domain": "marine",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "distance_km_ref": [
+    2.69,
+    null
+   ],
+   "temporal": {
+    "start": "2022-08",
+    "end": "2024-02-05",
+    "resolution": "1 λεπτό (ιστορικά ωριαίο QC=1)",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "SLEV"
+   ],
+   "licence": "ΕΑΑ / IOC",
+   "access": {
+    "state": "dead",
+    "note": "Status: Down· έσβησε 2024-02-05"
+   },
+   "value": "ΙΣΤΟΡΙΚΑ ΑΚΟΜΗ ΧΡΗΣΙΜΟ: 5.709 ωριαία QC=1 — η μόνη γνήσια τοπική θαλάσσια ωριαία σειρά (41 % της διακύμανσης είναι εντός ημέρας)"
+  },
+  {
+   "id": "diversity2019-table2",
+   "name": "Diversity 2019, 11, 136 — Table 2: φυσικοχημικά αστικού όρμου Θεσσαλονίκης",
+   "operator": "ΑΠΘ / GEOMAR (Genitsaris, Stefanidou, Sommer, Moustaka-Gouni)",
+   "channel": "MDPI open access (PDF, Table 2)",
+   "status": "held",
+   "origin_type": "lab",
+   "domain": "marine",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample",
+   "evidence_class": "IN_SITU / EXACT_DATE / URBAN_BAY",
+   "distance_km_ref": [
+    1.49,
+    4.65
+   ],
+   "temporal": {
+    "start": "2017-03-15",
+    "end": "2018-02-06",
+    "resolution": "εβδομαδιαία στον Λευκό Πύργο (47)· τετραεβδομαδιαία στους άλλους τρεις (12 έκαστος)",
+    "timestamp_semantics": "LOCAL_DATE_NO_TIME"
+   },
+   "variables": [
+    "temp_c",
+    "salinity",
+    "sio4",
+    "po4",
+    "no2",
+    "no3_no2",
+    "nh4",
+    "pop",
+    "chl_a"
+   ],
+   "licence": "CC BY 4.0",
+   "local": {
+    "path": "data/curated/diversity2019_table2.csv",
+    "rows": 83
+   },
+   "caveats": [
+    "ΟΧΙ ground truth ολόκληρου του Θερμαϊκού: τέσσερις σταθμοί ΜΟΝΟ στον αστικό όρμο Θεσσαλονίκης",
+    "ΕΝΑ έτος (2017-03 → 2018-02) — δεν είναι πολυετής κλιματολογία και δεν στηρίζει year holdout",
+    "επιφάνεια ~1 m (max 4 m) — καμία πληροφορία βάθους, καμία κατακόρυφη δομή",
+    "`no3_no2` είναι ΑΘΡΟΙΣΜΑ NO3+NO2, ΟΧΙ νιτρικά· δεν συγκρίνεται με σειρά `no3`",
+    "κανένα διαλυμένο οξυγόνο, κανένα Secchi",
+    "σειρά 56: ο κωδικός `18OctWT` διαφωνεί με την τυπωμένη ημερομηνία «25 October 2017» — νικά η τυπωμένη",
+    "23/08 HB: πέντε θρεπτικά N/A και temp+salinity+chl ταυτόσημα με 23/08 WT — πιθανό copy-forward της δημοσίευσης",
+    "ο δηλωμένος ετήσιος μέσος Chl a του WT (2,62 µg/L) ΔΕΝ αναπαράγεται από τον πίνακα (2,42)· AR/MH/HB αναπαράγονται ακριβώς"
+   ]
+  },
+  {
+   "id": "sentinel2-l2a-tci",
+   "name": "Copernicus Sentinel-2 Level-2A — εικόνα φυσικών χρωμάτων (TCI), τελευταία καθαρή λήψη του κόλπου",
+   "operator": "ESA / Ευρωπαϊκή Επιτροπή (Copernicus) · COG μέσω Element 84 Earth Search, AWS Open Data",
+   "channel": "STAC + Cloud-Optimized GeoTIFF (HTTPS range), χωρίς credentials",
+   "status": "held",
+   "origin_type": "satellite",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 10 m (TCI) — δημοσιεύεται αναδειγματοληπτημένο σε ~24 m στο κουτί GULF· το pixel του σημείου αναφοράς είναι νερό (κέντρο του στα 9 m)",
+   "distance_km_ref": [
+    0.009,
+    null
+   ],
+   "temporal": {
+    "start": "2026-09-11",
+    "end": "2026-09-11",
+    "resolution": "μία λήψη — η τελευταία δεκτή· datatakes που καλύπτουν όλο τον κόλπο κάθε λίγες ημέρες",
+    "timestamp_semantics": "UTC_INSTANT"
+   },
+   "variables": [
+    "TCI (B04/B03/B02)",
+    "SCL (σκηνή ταξινόμησης, μόνο για την επιλογή)"
+   ],
+   "licence": "Copernicus Sentinel data — Sentinel Data Legal Notice: ελεύθερη αναπαραγωγή, διανομή και τροποποίηση με αναφορά «Contains modified Copernicus Sentinel data [έτος]»",
+   "local": {
+    "path": "data/derived/sentinel2_latest.json"
+   },
+   "caveats": [
+    "ΠΑΡΑΤΗΡΗΣΗ μιας στιγμής — όχι μέτρηση θολότητας, χλωροφύλλης, άνθισης ή ποιότητας νερού· καμία ερμηνεία χρώματος",
+    "mosaic ΜΟΝΟ από tiles του ίδιου datatake (34TFK + 34TFL)· ορατή λεπτή ραφή τόνου στο νερό στο όριο των tiles (~40,64 Β) — η ατμοσφαιρική διόρθωση του ESA γίνεται ανά tile",
+    "σύννεφο μετρημένο από το SCL μέσα στο κουτί, όχι από το eo:cloud_cover του tile",
+    "στην αυτόματη ανανέωση (docs/50 D-58) — λήψη με tools/sentinel2/fetch_s2_latest.py· κάδρο που απορρίπτεται δεν αντικαθιστά το προηγούμενο· οι εικόνες ζουν στο app/public/sat/",
+    "το CDSE (επίσημη διανομή) θέλει λογαριασμό για κατέβασμα· το STAC του ρωτιέται μόνο για διασταύρωση ταυτότητας της λήψης"
+   ]
+  },
+  {
+   "id": "copernicus-hr-oc-latest",
+   "name": "Copernicus Marine — χρώμα νερού 100 m (θολότητα, αιωρούμενα, χλωροφύλλη από Sentinel-2), τελευταία έγκυρη παρατήρηση στον χάρτη",
+   "operator": "CMEMS · παραγωγός HR-OC: Brockmann Consult, RBINS, VITO",
+   "channel": "copernicusmarine subset (λογαριασμός Copernicus Marine) — tools/copernicus/fetch_ocean_colour.py --recent → tools/analysis/hr_latest_view.py",
+   "status": "held",
+   "origin_type": "satellite",
+   "domain": "marine",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL ~103 m (0,000926° × 0,001323°) — το κέντρο του pixel του σημείου αναφοράς απέχει 26 m",
+   "distance_km_ref": [
+    0.026,
+    null
+   ],
+   "temporal": {
+    "start": "2026-08-24",
+    "end": "2026-09-12",
+    "resolution": "ημερήσιο L3 NRT — παράθυρο 21 ημερών· έγκυρα pixel μόνο σε ημέρες διέλευσης Sentinel-2",
+    "timestamp_semantics": "DAY_UTC (συγχώνευση των διελεύσεων της ημέρας· χωρίς ώρα)"
+   },
+   "variables": [
+    "TUR (FNU)",
+    "SPM (g m-3)",
+    "CHL (mg m-3)"
+   ],
+   "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»· https://doi.org/10.48670/moi-00109",
+   "local": {
+    "path": "data/derived/hr_ocean_colour_latest.json"
+   },
+   "caveats": [
+    "ΙΔΙΟ dataset με το HR μέρος του copernicus-oc — εδώ μόνο το παράθυρο NRT και το artefact του site, όχι δεύτερη πηγή· KD490 και τα άλλα οπτικά προϊόντα εκτός",
+    "ίδιες διελεύσεις με το sentinel2-l2a-tci αλλά άλλο προϊόν (ανακτήσεις νερού HR-OC από L1C, όχι η εικόνα TCI του ESA) — όχι διπλή προέλευση",
+    "καμία τοπική επικύρωση για TUR/SPM/CHL 100 m· η επικύρωση χλωροφύλλης του έργου είναι του OLCI 300 m· FNU ≠ NTU",
+    "εικόνα = νεότερη ημέρα με έγκυρο pixel· πύλη κάλυψης 0,80 (C-5) μόνο για αριθμούς πεδίου· τιμές του pixel του σημείου δεν αποθηκεύονται",
+    "στην αυτόματη ανανέωση (docs/50 D-58) — οι εικόνες ζουν στο app/public/sat/oc100-*.webp"
+   ]
+  },
+  {
+   "id": "noa-atmohub",
+   "name": "ΕΑΑ / NOA-ReACT — AtmoHub (CAMS NCP Ελλάδας): προγνώσεις σκόνης ερήμου, καπνού πυρκαγιάς, PM10",
+   "operator": "Εθνικό Αστεροσκοπείο Αθηνών — ομάδα ReACT (CAMS National Collaboration Programme Greece)",
+   "channel": "κανένα δημόσιο, τεκμηριωμένο API",
+   "status": "blocked",
+   "origin_type": "model",
+   "domain": "atmosphere",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 10 km (σκόνη, καπνός, cams:pm10) / 5 km (cams:5kmpm10, downscaling WRF-Chem) — από τη ρύθμιση layers του portal και την περιγραφή του CAMS («5 km resolution»), μη επαληθευμένο στην ίδια την πηγή",
+   "distance_km_ref": [
+    null,
+    null
+   ],
+   "temporal": {
+    "start": "πρόγνωση",
+    "end": "πρόγνωση",
+    "resolution": "ωριαίο βήμα κατά τη ρύθμιση του portal — ώρα έκδοσης και ορίζοντας άγνωστα",
+    "timestamp_semantics": "FORECAST_VALID_TIME"
+   },
+   "variables": [
+    "σκόνη ερήμου (layers atmohub:dust, atmohub:dusttotalcolumn)",
+    "καπνός πυρκαγιάς (layers atmohub:wildfireocsurface, atmohub:wildfireoc)",
+    "PM10 (layers cams:pm10, cams:5kmpm10)"
+   ],
+   "licence": "ΑΓΝΩΣΤΗ — δεν δημοσιεύονται όροι χρήσης ή άδεια δεδομένων",
+   "access": {
+    "state": "blocked",
+    "note": "χωρίς δημοσιευμένους όρους και API (έλεγχος 2026-09-14)"
+   },
+   "caveats": [
+    "το CAMS γράφει «open API» (atmosphere.copernicus.eu/greece), τεκμηρίωση δεν βρέθηκε",
+    "κανένα scraping της σελίδας",
+    "ΠΡΟΓΝΩΣΗ ΜΟΝΤΕΛΟΥ, όχι μέτρηση· καμία σύνδεση σκόνης με χλωροφύλλη ή θρεπτικά του Θερμαϊκού (docs/24 §2.15)",
+    "τα layers cams:pm10 / cams:5kmpm10 του portal προέρχονται από το CAMS — ο αρχικός πάροχος είναι κατεχόμενος ως cams-europe-aq-forecast (D-50)· αυτή η εγγραφή μένει blocked μόνο για τα δικά της στρώματα σκόνης/καπνού και το downscaling 5 km"
+   ]
+  },
+  {
+   "id": "efas-historical-forcing",
+   "name": "EFAS historical v5.0 — τελευταία διαθέσιμη υδρολογική φόρτιση του Αξιού (κατάσταση ως προς τη βάση του ίδιου του EFAS)",
+   "operator": "Copernicus Emergency Management Service (CEMS) — EFAS, ECMWF",
+   "channel": "EWDS API (efas-historical, δωρεάν λογαριασμός ECMWF) — tools/efas/fetch_efas.py --recent 45 → tools/efas/efas_forcing_latest.py",
+   "status": "held",
+   "origin_type": "model",
+   "domain": "river",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 1′ × 1′ (0,016667°): ~1,85 km Β–Ν × ~1,41 km Α–Δ στις εκβολές — κελί εκβολής Αξιού 40,5250 N 22,7083 E, λεκάνη 24.398 km², 0,57 km από τις εκβολές",
+   "distance_km_ref": [
+    21.73,
+    null
+   ],
+   "temporal": {
+    "start": "1992-01-01",
+    "end": "2026-09-10",
+    "resolution": "εξάωρο dis06 → ημερήσιος μέσος, μόνο πλήρεις ημέρες· καθυστέρηση 6 ημερών κατά την περιγραφή του dataset",
+    "timestamp_semantics": "DAILY_AGGREGATE (UTC· η τιμή στο T καλύπτει (T−6h, T])"
+   },
+   "variables": [
+    "river_discharge_in_the_last_6_hours (dis06, m3 s-1) — στην οθόνη ΜΟΝΟ κατάσταση ως προς τη βάση του EFAS, καμία παροχή"
+   ],
+   "licence": "CEMS-FLOODS datasets licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Contains modified Copernicus Emergency Management Service information <έτος>»· όχι προειδοποίηση πλημμύρας",
+   "local": {
+    "path": "data/derived/efas_forcing_latest.json"
+   },
+   "caveats": [
+    "ΙΔΙΟ dataset με τα ετήσια αρχεία του River Response — εδώ μόνο το πρόσφατο παράθυρο (data/external/efas/recent/) και η κατάσταση· τα παγωμένα αρχεία, το efas_daily.csv και το series_manifest.json δεν αγγίζονται",
+    "DYNAMIC HYDROLOGICAL FORCING / ANOMALY FEATURE — όχι παροχή (bias +70,9 m³/s), όχι εποχή, όχι φορτίο θρεπτικών, όχι απόκριση του κόλπου (River Response BLOCKED)",
+    "κατάσταση = ημέρα ≥ p90 του ίδιου κελιού 1992–2025 (quantile matching της επικύρωσης, docs/24 §2.103/§2.110)· κανένα m³/s και κανένα ποσοστημόριο στην οθόνη",
+    "επικύρωση στο κελί κορμού ~74 km ανάντη (MK63090)· δημοσιεύεται η εκβολή — 93 % των ημερών της εκβολής πάνω από τη βάση είναι και στον κορμό",
+    "στην αυτόματη ανανέωση (docs/50 D-58)· ποτέ «live» — LATEST AVAILABLE EFAS FORCING"
+   ]
+  },
+  {
+   "id": "cams-europe-aq-forecast",
+   "name": "CAMS European air quality forecasts (ENSEMBLE) — πρόγνωση ρύπων, σκόνης και καπνού πυρκαγιάς στο κελί του σημείου αναφοράς",
+   "operator": "Copernicus Atmosphere Monitoring Service (CAMS), ECMWF — ENSEMBLE έντεκα συστημάτων, αρχείο παραγωγής Meteo France",
+   "channel": "ADS API (cams-europe-air-quality-forecasts, δωρεάν λογαριασμός ECMWF, κοινός με το EWDS) — tools/cams/cams_air_forecast.py",
+   "status": "held",
+   "origin_type": "model",
+   "domain": "atmosphere",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 0,1° ≈ 11,1 km Β–Ν × 8,4 km Α–Δ στο 40,65°N — κελί 40,65 N 22,95 E, επίπεδο 0 (πρώτο στρώμα μοντέλου 20–45 m)",
+   "distance_km_ref": [
+    3.97,
+    null
+   ],
+   "temporal": {
+    "start": "2023-09-10",
+    "end": "πρόγνωση +96 h",
+    "resolution": "ωριαίο, ένας κύκλος την ημέρα (βάση 00:00 UTC)· εγγυημένα διαθέσιμο ως 10:00 UTC",
+    "timestamp_semantics": "FORECAST_VALID_TIME (βάση από το global FORECAST + ώρες· στιγμιαία ή ωριαίος μέσος δεν δηλώνεται)"
+   },
+   "variables": [
+    "dust (µg/m³) — ΠΕΙΡΑΜΑΤΙΚΟ",
+    "pm10_wildfires / pmwf_conc (µg/m³) — ΠΕΙΡΑΜΑΤΙΚΟ",
+    "PM10, PM2,5, NO₂, O₃, SO₂ (µg/m³) — βγαίνουν ΜΟΝΟ ως ζώνη του European AQI μέσα στο συμπέρασμα του αέρα (D-62), ποτέ ως σειρά τιμών"
+   ],
+   "licence": "CC BY 4.0 — ορατή αναφορά στο Copernicus + citation «METEO FRANCE … (2022): CAMS European air quality forecasts, ENSEMBLE data … (Accessed on …)»",
+   "local": {
+    "path": "data/derived/cams_air_forecast.json"
+   },
+   "caveats": [
+    "ΑΡΧΙΚΟΣ ΠΑΡΟΧΟΣ των layers cams:pm10 / cams:5kmpm10 του AtmoHub — όχι διπλή προέλευση· το noa-atmohub μένει blocked μόνο για τα δικά του στρώματα σκόνης/καπνού και το downscaling WRF-Chem 5 km",
+    "σκόνη ΚΑΙ καπνός πειραματικά: η τεκμηρίωση CAMS Regional (2026-03-16) τα γράφει «experimental and without evaluation», η περιγραφή του ADS βάζει τη σκόνη στα επικυρωμένα — συντηρητική ανάγνωση (docs/24 §2.111)",
+    "PM10 και αέριοι ρύποι δεν δημοσιεύονται ως τιμές: ίδια μονάδα με τον σταθμό του ΟΛΘ στο /air (§2.10)",
+    "δοκιμή με τους σταθμούς του ΕΟΠ (D-62, docs/24 §2.114): η ζώνη του μοντέλου είναι κάτω όριο, σπάνια βγαίνει καλύτερα· σκόνη και καπνός: μόνο 5 ημέρες του ανιχνευτή του ΟΛΘ πέφτουν στο αρχείο του CAMS",
+    "καμία σύνδεση σκόνης με χλωροφύλλη ή θρεπτικά του κόλπου (docs/24 §2.15)· στην αυτόματη ανανέωση (docs/50 D-58)"
+   ]
+  },
+  {
+   "id": "hcmr-hydrostations-pineios-tempi",
+   "name": "Σταθμός Πηνειού στα Τέμπη — παροχή, στάθμη και θερμοκρασία νερού (ΕΛΚΕΘΕ-ΙΘΑΒΙΠΕΥ, Hydro-Stations)",
+   "operator": "ΕΛΚΕΘΕ — Ινστιτούτο Θαλάσσιων Βιολογικών Πόρων και Εσωτερικών Υδάτων (ΙΘΑΒΙΠΕΥ, EDMO 3320)",
+   "channel": "Αρχικός πάροχος: hydro-stations.hcmr.gr (λήψη με εγγραφή, από 2026-09-01). Καθρέφτης: EMODnet Physics — integrator eurivernode, DAC +ATLANTIC CoLAB, αρχεία μηνός NetCDF (EP_PLATFORMS_FILES)",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "river",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample (39,8968 N 22,6152 E, στην κοίτη ανάντη των εκβολών)",
+   "distance_km_ref": [
+    84.53,
+    null
+   ],
+   "temporal": {
+    "start": "2019-08-25",
+    "end": "ζωντανό",
+    "resolution": "ωριαίο (Σεπτέμβριος 2026: 314 βήματα, κανένα κενό χρόνου)",
+    "timestamp_semantics": "UTC_INSTANT («Valid Time GMT»· η στάθμη δηλώνεται instantaneous, για παροχή και θερμοκρασία δεν δηλώνεται)"
+   },
+   "variables": [
+    "RVFL — παροχή (m³/s)",
+    "WLEV — στάθμη (m)",
+    "TEMP — θερμοκρασία νερού (°C)"
+   ],
+   "licence": "CC BY-NC 4.0 (Αναφορά Δημιουργού – Μη Εμπορική Χρήση) — «Όροι χρήσης και λήψης δεδομένων» του hydro-stations.hcmr.gr. Υποχρεωτική αναφορά: «Ελληνικό Κέντρο Θαλασσίων Ερευνών, Ινστιτούτο Θαλάσσιων Βιολογικών Πόρων και Εσωτερικών Υδάτων (ΙΘΑΒΙΠΕΥ). Δεδομένα υδάτων από το αυτόματο δίκτυο παρακολούθησης εσωτερικών υδάτων του ΙΘΑΒΙΠΕΥ–ΕΛΚΕΘΕ. Διαθέσιμο στο: https://hydro-stations.hcmr.gr/». Εμπορική χρήση μόνο με γραπτή άδεια του ΕΛΚΕΘΕ. Η άδεια του κατόχου ισχύει και για τον καθρέφτη EMODnet — το CC-BY4 των μεταδεδομένων του EMODnet δεν την αντικαθιστά",
+   "access": {
+    "state": "login",
+    "note": "προσωπικός λογαριασμός· εξαγωγή CSV με ρητή αποδοχή όρων ανά αίτημα· όρια 5 αιτήματα/ημέρα, 10 MB/αρχείο· ΑΠΑΓΟΡΕΥΕΤΑΙ αυτοματοποιημένη ή μαζική λήψη. Μέσω EMODnet: αρχεία μηνός χωρίς credentials"
+   },
+   "local": {
+    "path": "data/external/hydro-stations/tempi_20250915_20260915.csv",
+    "bytes": 3012523,
+    "sha256": "20b675b17338420fa6534df6e5977d665968357ee8973ee45502960f64d5f3fc",
+    "note": "gitignored — CC BY-NC 4.0, δεν αναδιανέμεται"
+   },
+   "value": "ΜΟΝΟ ΚΑΤΑΛΟΓΟΣ — ΔΕΝ ΕΙΣΑΓΕΤΑΙ, ΔΕΝ ΔΗΜΟΣΙΕΥΕΤΑΙ (D-51). Η μόνη ενεργή σταθερή πλατφόρμα της EMODnet Physics σε ακτίνα 150 km (2026-09-14): μετρημένη παροχή ποταμού του Θερμαϊκού, όταν για τον Αξιό υπάρχει μόνο μοντέλο (EFAS)",
+   "caveats": [
+    "ο Πηνειός εκβάλλει στον νότιο Θερμαϊκό (Karymbalis κ.ά. 2016, Journal of Maps, doi:10.1080/17445647.2016.1153356)· εκβολές 39,934 N 22,718 E, 78,1 km από το σημείο αναφοράς — καμία δήλωση μεταφοράς νερού ή ιζήματος προς τον εσωτερικό κόλπο",
+    "RVFL_QC, WLEV_QC, TEMP_QC = 0 («no_qc_performed») σε όλα τα 314 βήματα του Σεπτεμβρίου 2026· τα *_DM κενά· 3 κενές τιμές στάθμης — ο παραγωγός δεν δηλώνει ούτε έλεγχο ούτε real-time/delayed mode",
+    "τρεις «τελευταίες παρατηρήσεις» για το ίδιο όργανο την ίδια ημέρα: αρχείο 01:00Z, WFS 03:00Z, μεταδεδομένα ERDDAP 05:00Z",
+    "δεν είναι πλατφόρμα POSEIDON: άλλο ινστιτούτο και άλλο δίκτυο του ΕΛΚΕΘΕ· προτιμητέος πάροχος το Hydro-Stations, όχι ο καθρέφτης EMODnet",
+    "το dataset «EMODnet Physics River Proxy» (CC BY-SA) του ίδιου integrator ΔΕΝ περιέχει τον σταθμό — κανένας ελληνικός κωδικός στους 62 του",
+    "το portal ΔΕΝ δίνει παροχή: φίλτρο «Παροχή» → «Δεν βρέθηκαν σταθμοί» (2026-09-15)· για τα Τέμπη προσφέρει στάθμη (m), θερμοκρασία νερού, αγωγιμότητα, διαλυμένο οξυγόνο, pH — η παροχή RVFL υπάρχει μόνο στον καθρέφτη EMODnet και η προέλευσή της (καμπύλη στάθμης–παροχής του ΕΛΚΕΘΕ ή υπολογισμός του integrator) δεν επαληθεύτηκε",
+    "εξαγωγή 2026-09-15: 43.798 γραμμές, 5 μεταβλητές ωριαίες, 2025-09-15 00:01 → 2026-09-14 23:00, ~0,1 % ωρών λείπουν, κανένα διπλότυπο· μορφή long (site_id, measured_at, variable, value, unit), κανένα flag QC",
+    "measured_at ΧΩΡΙΣ ζώνη ώρας: ταυτίζεται με το «Valid Time GMT» του EMODnet + 2 h (Σεπτέμβριος 2026· στάθμη μέση |Δ| 0,0002 m σε 311 ώρες, θερμοκρασία 0,003 °C σε 314) — πιθανότατα σταθερό UTC+2 χωρίς θερινή ώρα· ποιο από τα δύο κανάλια έχει το σωστό UTC δεν επαληθεύτηκε",
+    "στάθμη έως 4,365 m (2025-12-09, ώρα αρχείου) και > 2 m σε 436 ώρες τον χειμώνα 2025–26· pH > 9,5 σε 760 ώρες (πρώτες ημέρες από 2026-02-03, την ίδια περίοδο με στάθμη > 2 m) και pH < 7 σε 2.119 ώρες — ύποπτο για τον αισθητήρα, όχι εύρημα για το νερό"
+   ]
+  },
+  {
+   "id": "eumetnet-opera-nimbus",
+   "name": "EUMETNET OPERA — σύνθετη εικόνα ραντάρ βροχής (NIMBUS: ρυθμός και συσσώρευση 1 ώρας)",
+   "operator": "EUMETNET OPERA (παραγωγή composite: GeoSphere Austria)",
+   "channel": "MeteoGate Open Radar Data API (api.meteogate.eu/eu-eumetnet-weather-radar) και ανοιχτό S3 openradar-24h (24 h cache· αρχείο composites από 2012)",
+   "status": "rejected",
+   "origin_type": "derived",
+   "domain": "atmosphere",
+   "geometry_type": "GRID_CELL",
+   "spatial_support": "GRID_CELL 2 km × 2 km (Lambert azimuthal equal-area, πλέγμα 1.900 × 2.200)",
+   "distance_km_ref": [
+    null,
+    null
+   ],
+   "temporal": {
+    "start": "2012",
+    "end": "ζωντανό",
+    "resolution": "15 λεπτά (NIMBUS)· συσσώρευση 1 ώρας",
+    "timestamp_semantics": "INTERVAL (ACRR: το όνομα αρχείου φέρει το ΤΕΛΟΣ του διαστήματος, το API ζητά την ΑΡΧΗ)"
+   },
+   "variables": [
+    "RATE — ρυθμός βροχής (mm/h)",
+    "ACRR — συσσώρευση 1 ώρας (mm)",
+    "DBZH — μέγιστη ανακλαστικότητα (dBZ, CIRRUS)"
+   ],
+   "licence": "CC BY 4.0 — attr `license` μέσα στο ίδιο το αρχείο και τεκμηρίωση Open Radar Data· οι σελίδες data-policy του eumetnet.eu περιγράφουν ακόμη άδεια έρευνας/εκπαίδευσης μέσω info[at]eumetnet.eu",
+   "access": {
+    "state": "open",
+    "note": "χωρίς key (ανώνυμο όριο 200 κλήσεων) ή με δωρεάν key MeteoGate"
+   },
+   "value": "ΜΕΤΡΗΜΕΝΟ ΑΡΝΗΤΙΚΟ — ΚΑΜΙΑ ΚΑΛΥΨΗ. Στη συσσώρευση 2026-09-14 19:30–20:30Z (164 ραντάρ από 24 χώρες, κανένα ελληνικό) το σημείο αναφοράς και ΚΑΘΕ pixel σε ±150 km είναι nodata· στην ίδια στήλη του πλέγματος η κάλυψη σταματά ~190 km βορειότερα. Η άδεια είναι ανοιχτή, αλλά για τον κόλπο δεν υπάρχει τιμή να δειχτεί",
+   "caveats": [
+    "ελέγχθηκαν τρία βήματα (2026-09-14 01:00, 13:00, 20:30Z): nodata σε ±150 km και στα τρία· ο κατάλογος θέσεων του Open Radar Data έχει 143 ραντάρ, κανένα ελληνικό, κοντινότερο το Craiova στα 418,7 km (D-53)",
+    "nodata (−9.999.000) = εκτός κάλυψης· undetect (−8.888.000) = καλυμμένο και χωρίς βροχή — ποτέ 0 mm εκεί όπου υπάρχει nodata",
+    "ραντάρ βροχής για τον κόλπο θα σήμαινε το εθνικό δίκτυο της ΕΜΥ — δεν ελέγχθηκε"
+   ]
+  },
+  {
+   "id": "meteogate-esoh-lgts",
+   "name": "Σταθμός αεροδρομίου Θεσσαλονίκης (WMO 16622) — συνοπτικές παρατηρήσεις μέσω EUMETNET MeteoGate E-SOH",
+   "operator": "Σταθμός WMO 16622, Ελλάδα (OSCAR: Land fixed, από 1959-01-17, υψόμετρο 1,68 m)· αναδημοσίευση EUMETNET E-SOH — ο εκδότης δεν αναγράφεται στην απάντηση",
+   "channel": "MeteoGate E-SOH EDR API (api.meteogate.eu/eu-eumetnet-surface-observations)",
+   "status": "candidate",
+   "origin_type": "in_situ",
+   "domain": "atmosphere",
+   "geometry_type": "POINT",
+   "spatial_support": "POINT / local sample (40,529 N 22,970 E, αεροδρόμιο Μακεδονία)",
+   "distance_km_ref": [
+    10.1,
+    null
+   ],
+   "temporal": {
+    "start": "κυλιόμενο παράθυρο 24 h",
+    "end": "ζωντανό",
+    "resolution": "συνοπτικό ανά 3 h· βροχή σε αθροίσματα 6/12/24 h· άνεμος 10 λεπτών, ριπή 3 h",
+    "timestamp_semantics": "UTC_INSTANT για τις στιγμιαίες τιμές· τα αθροίσματα βροχής δηλώνουν διάρκεια (PT6H/PT12H/PT24H) — αν η χρονοσφραγίδα είναι το τέλος του διαστήματος δεν επαληθεύτηκε στην τεκμηρίωση"
+   },
+   "variables": [
+    "air_temperature 2 m (°C)",
+    "dew_point_temperature 2 m (°C)",
+    "air_pressure και air_pressure_at_mean_sea_level (hPa)",
+    "wind_speed και wind_from_direction 10 m, 10 λεπτά (m/s, °)",
+    "wind_speed_of_gust 3 h (m/s)",
+    "precipitation_amount 6/12/24 h (kg/m² ≡ mm)"
+   ],
+   "licence": "CC BY 4.0 — link άδειας στη συλλογή `observations` του E-SOH",
+   "access": {
+    "state": "open",
+    "note": "ανώνυμα 200 κλήσεις, με δωρεάν κλειδί 2.000 (2026-09-15)"
+   },
+   "value": "ΠΡΑΓΜΑΤΙΚΗ ΠΑΡΑΤΗΡΗΣΗ βροχής, ανέμου και θερμοκρασίας αέρα στα 10 km, με ανοιχτή άδεια",
+   "caveats": [
+    "ΙΔΙΟ ΟΡΓΑΝΟ με το noaa-ghcnh-lgts (αρχείο NOAA): ένα όργανο, δύο κανάλια — ποτέ ως δύο ανεξάρτητες μετρήσεις",
+    "βροχή μόνο σε αθροίσματα 6/12/24 h, όχι ωριαία: μια μπόρα μίας ώρας δεν τοποθετείται στον χρόνο",
+    "κυλιόμενο παράθυρο 24 h: ιστορικό μόνο με καθημερινή συλλογή ή από το αρχείο NOAA",
+    "σε όλο το E-SOH κανένα ελληνικό εθνικό αναγνωριστικό WIGOS (300)· ο αρχικός πάροχος και τυχόν δικό του ανοιχτό API δεν ελέγχθηκαν",
+    "QC της απάντησης CoverageJSON δεν ελέγχθηκε"
+   ]
+  }
+ ]
+}

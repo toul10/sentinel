@@ -1,0 +1,622 @@
+{
+ "_meta": {
+  "generator": "tools/build/build_geometry.py",
+  "generated_from": [
+   "app/src/lib/config.ts (REF_POINT)",
+   "tools/analysis/common.py (CELLS, cells(), TARGETS, dist_km)",
+   "data/external/copernicus/temperature/temperature.csv (mask των υγρών κελιών)",
+   "docs/70-data-sources.md §4.5 (πλωτοί ΠΚΜ)",
+   "docs/80-data-architecture.md §2, DA-2, DA-6",
+   "data/curated/observations.csv (station_id ΟΛΘ)"
+  ],
+  "deterministic": true,
+  "deterministic_note": "Καμία σφραγίδα ώρας μέσα στο αρχείο: το data/derived/ οφείλει να ξαναχτίζεται byte-identical (docs/80 §2).",
+  "caveat": "ΠΡΟΣΟΧΗ: το Copernicus MEDSEA είναι reanalysis (ΜΟΝΤΕΛΟ 4,2 km), όχι μέτρηση (docs/80, αρχή A2). Τα μοτίβα εδώ είναι μοτίβα του μοντέλου — prior/υπόθεση για τον πραγματικό κόλπο, που επαληθεύεται μόνο εκεί που υπάρχουν δεδομένα ΟΛΘ ή σημαδούρας. Ο εσωτερικός μυχός (40,616 N) είναι mask στεριάς· το κοντινότερο υγρό κελί (40,479 N, 22,792 E) απέχει ~19,5 km ΝΔ. Η θέση της σημαδούρας (40,33 N, 22,62 E) είναι ΕΚΤΙΜΗΣΗ από χάρτη.",
+  "position_quality_vocab": {
+   "chosen": "σημείο που ορίσαμε εμείς ως αναφορά — όχι θέση οργάνου",
+   "estimated_from_map": "διαβασμένη από χάρτη — ΔΕΝ την έδωσε ο φορέας",
+   "unknown": "άγνωστη· lat/lon = null. Καμία τιμή δεν επινοείται."
+  },
+  "region_vocab_doc": "docs/80-data-architecture.md:90 — inner_bay · mid_gulf · outer_gulf · river_mouth · unknown",
+  "region_pending": {
+   "value": "pending-M-02",
+   "status": "PROPOSED / OPEN",
+   "applies_to": [
+    "pkm-makrygialos",
+    "pkm-michaniona"
+   ],
+   "proposed_default": "west_coast",
+   "alternative": "outer_gulf",
+   "doc_ref": "docs/23-models-and-ai.md §12 M-02",
+   "note": "ΕΚΤΟΣ του enum του docs/80:90 ΕΠΙΤΗΔΕΣ. Όσο το M-02 είναι ανοιχτό, κανένας importer δεν πρέπει να δεχτεί αυτή την τιμή ως έγκυρο region."
+  },
+  "grid": {
+   "product": "Copernicus Marine MEDSEA MULTIYEAR reanalysis 4,2 km (1/24°)",
+   "lat0": 40.3125,
+   "lon0": 22.5,
+   "step_deg": 0.041666666666666664,
+   "cell_id_scheme": "r{i}c{j} — i = γραμμή από νότο (0 = 40,3125 N), j = στήλη από δύση (0 = 22,5 E)",
+   "wet_cells": 37,
+   "grid_cells_total": 170,
+   "depth_level_m": 1.0182366
+  }
+ },
+ "sites": [
+  {
+   "site_id": "ref-point",
+   "label": "Νέα Παραλία",
+   "kind": "reference",
+   "operator": null,
+   "lat": 40.616,
+   "lon": 22.936,
+   "position_quality": "chosen",
+   "position_source": "app/src/lib/config.ts REF_POINT (μπροστά από τη Νέα Παραλία)",
+   "region": "inner_bay",
+   "region_status": "assigned",
+   "open_items": [],
+   "note": "Σημείο αναφοράς, ΟΧΙ θέση οργάνου (D-60): από εδώ μετριούνται οι αποστάσεις των πηγών. Πέφτει σε mask στεριάς του Copernicus 4,2 km: το κοντινότερο υγρό κελί είναι 19,5 km ΝΔ (named_cells.inner_nearest)."
+  },
+  {
+   "site_id": "pkm-makrygialos",
+   "label": "Πλωτός τηλεμετρικός σταθμός ΠΚΜ — Μακρύγιαλος (Πιερία)",
+   "kind": "buoy",
+   "operator": "Περιφέρεια Κεντρικής Μακεδονίας",
+   "lat": 40.33,
+   "lon": 22.62,
+   "position_quality": "estimated_from_map",
+   "position_source": "ΕΚΤΙΜΗΣΗ από χάρτη (common.TARGETS['buoy']). Οι επίσημες συντεταγμένες ΔΕΝ δημοσιεύονται (docs/70 §4.5).",
+   "region": "pending-M-02",
+   "region_status": "pending",
+   "open_items": [
+    "M-02",
+    "DA-6"
+   ],
+   "note": "Ενεργός από Σεπ 2019, YSI EXO 15΄ (temp, cond, turbidity, DO, chl, PE — ΟΧΙ pH). Άλλη υδάτινη μάζα από τον μυχό (docs/70 §7.4) — ποτέ baseline του μυχού."
+  },
+  {
+   "site_id": "pkm-michaniona",
+   "label": "Πλωτός τηλεμετρικός σταθμός ΠΚΜ — Μηχανιώνα",
+   "kind": "buoy",
+   "operator": "Περιφέρεια Κεντρικής Μακεδονίας",
+   "lat": null,
+   "lon": null,
+   "position_quality": "unknown",
+   "position_source": "ΑΓΝΩΣΤΕΣ. Το docs/70 §4.5 δίνει μόνο «ανατολική είσοδος, ~18 km» — περιγραφή, όχι συντεταγμένη. Δεν παράγεται αριθμός από περιγραφή.",
+   "region": "pending-M-02",
+   "region_status": "pending",
+   "open_items": [
+    "M-02",
+    "DA-6"
+   ],
+   "note": "Από 2012 (τηλεμετρία ίσως 2022, ανεπιβεβαίωτο). Όργανα/περίοδος/παράμετροι άγνωστα — ερώτημα M-14 στην επιστολή ΠΚΜ."
+  },
+  {
+   "site_id": "olth-1",
+   "label": "ΟΛΘ — Μεταξύ 1ου και 2ου προβλήτα (Between 1st and 2nd Pier)",
+   "kind": "port_station",
+   "operator": "Οργανισμός Λιμένος Θεσσαλονίκης (ΟΛΘ)",
+   "lat": null,
+   "lon": null,
+   "position_quality": "unknown",
+   "position_source": "ΚΕΝΕΣ ΕΔΩ ΕΠΙΤΗΔΕΣ: το station_id (olth-1…4) είναι σειρά στην έκθεση, όχι ταυτότητα, και η σειρά αλλάζει πέντε φορές στα 2014–2016 (FINDINGS_pdf §1). Οι συντεταγμένες υπάρχουν ανά station_key (S_1_2/S_5_6/S_KRIP/S_BREAK) σε 18 από 21 δειγματοληψίες στο data/curated/observations.csv (docs/80 DA-2, docs/24 §2.17) — εκεί, όχι εδώ.",
+   "region": "inner_bay",
+   "region_status": "assigned",
+   "open_items": [
+    "DA-2"
+   ],
+   "note": "21 δειγματοληψίες 2014–2024 (data/curated/observations.csv). Το region είναι γνωστό (εντός λιμένα) ακόμη κι όταν η ακριβής θέση δεν είναι."
+  },
+  {
+   "site_id": "olth-2",
+   "label": "ΟΛΘ — 13ος προβλήτας / λιμενολεκάνη (13th Pier — Inside Harbor Basin)",
+   "kind": "port_station",
+   "operator": "Οργανισμός Λιμένος Θεσσαλονίκης (ΟΛΘ)",
+   "lat": null,
+   "lon": null,
+   "position_quality": "unknown",
+   "position_source": "ΚΕΝΕΣ ΕΔΩ ΕΠΙΤΗΔΕΣ: το station_id (olth-1…4) είναι σειρά στην έκθεση, όχι ταυτότητα, και η σειρά αλλάζει πέντε φορές στα 2014–2016 (FINDINGS_pdf §1). Οι συντεταγμένες υπάρχουν ανά station_key (S_1_2/S_5_6/S_KRIP/S_BREAK) σε 18 από 21 δειγματοληψίες στο data/curated/observations.csv (docs/80 DA-2, docs/24 §2.17) — εκεί, όχι εδώ.",
+   "region": "inner_bay",
+   "region_status": "assigned",
+   "open_items": [
+    "DA-2"
+   ],
+   "note": "21 δειγματοληψίες 2014–2024 (data/curated/observations.csv). Το region είναι γνωστό (εντός λιμένα) ακόμη κι όταν η ακριβής θέση δεν είναι."
+  },
+  {
+   "site_id": "olth-3",
+   "label": "ΟΛΘ — Μεταξύ 5ου και 6ου προβλήτα (Between 5th and 6th Pier)",
+   "kind": "port_station",
+   "operator": "Οργανισμός Λιμένος Θεσσαλονίκης (ΟΛΘ)",
+   "lat": null,
+   "lon": null,
+   "position_quality": "unknown",
+   "position_source": "ΚΕΝΕΣ ΕΔΩ ΕΠΙΤΗΔΕΣ: το station_id (olth-1…4) είναι σειρά στην έκθεση, όχι ταυτότητα, και η σειρά αλλάζει πέντε φορές στα 2014–2016 (FINDINGS_pdf §1). Οι συντεταγμένες υπάρχουν ανά station_key (S_1_2/S_5_6/S_KRIP/S_BREAK) σε 18 από 21 δειγματοληψίες στο data/curated/observations.csv (docs/80 DA-2, docs/24 §2.17) — εκεί, όχι εδώ.",
+   "region": "inner_bay",
+   "region_status": "assigned",
+   "open_items": [
+    "DA-2"
+   ],
+   "note": "21 δειγματοληψίες 2014–2024 (data/curated/observations.csv). Το region είναι γνωστό (εντός λιμένα) ακόμη κι όταν η ακριβής θέση δεν είναι."
+  },
+  {
+   "site_id": "olth-4",
+   "label": "ΟΛΘ — 3ος προβλήτας / έξω από τη λιμενολεκάνη (Outside Port Basin)",
+   "kind": "port_station",
+   "operator": "Οργανισμός Λιμένος Θεσσαλονίκης (ΟΛΘ)",
+   "lat": null,
+   "lon": null,
+   "position_quality": "unknown",
+   "position_source": "ΚΕΝΕΣ ΕΔΩ ΕΠΙΤΗΔΕΣ: το station_id (olth-1…4) είναι σειρά στην έκθεση, όχι ταυτότητα, και η σειρά αλλάζει πέντε φορές στα 2014–2016 (FINDINGS_pdf §1). Οι συντεταγμένες υπάρχουν ανά station_key (S_1_2/S_5_6/S_KRIP/S_BREAK) σε 18 από 21 δειγματοληψίες στο data/curated/observations.csv (docs/80 DA-2, docs/24 §2.17) — εκεί, όχι εδώ.",
+   "region": "inner_bay",
+   "region_status": "assigned",
+   "open_items": [
+    "DA-2"
+   ],
+   "note": "21 δειγματοληψίες 2014–2024 (data/curated/observations.csv). Το region είναι γνωστό (εντός λιμένα) ακόμη κι όταν η ακριβής θέση δεν είναι."
+  }
+ ],
+ "grid_cells": [
+  {
+   "cell_id": "r00c03",
+   "lat": 40.3125,
+   "lon": 22.625,
+   "i": 0,
+   "j": 3,
+   "dist_km": {
+    "ref-point": 42.792,
+    "pkm-makrygialos": 1.992
+   }
+  },
+  {
+   "cell_id": "r00c04",
+   "lat": 40.3125,
+   "lon": 22.666666,
+   "i": 0,
+   "j": 4,
+   "dist_km": {
+    "ref-point": 40.719,
+    "pkm-makrygialos": 4.409
+   }
+  },
+  {
+   "cell_id": "r00c05",
+   "lat": 40.3125,
+   "lon": 22.708334,
+   "i": 0,
+   "j": 5,
+   "dist_km": {
+    "ref-point": 38.857,
+    "pkm-makrygialos": 7.737
+   }
+  },
+  {
+   "cell_id": "r00c06",
+   "lat": 40.3125,
+   "lon": 22.75,
+   "i": 0,
+   "j": 6,
+   "dist_km": {
+    "ref-point": 37.236,
+    "pkm-makrygialos": 11.192
+   }
+  },
+  {
+   "cell_id": "r00c07",
+   "lat": 40.3125,
+   "lon": 22.791666,
+   "i": 0,
+   "j": 7,
+   "dist_km": {
+    "ref-point": 35.889,
+    "pkm-makrygialos": 14.683
+   }
+  },
+  {
+   "cell_id": "r00c08",
+   "lat": 40.3125,
+   "lon": 22.833334,
+   "i": 0,
+   "j": 8,
+   "dist_km": {
+    "ref-point": 34.847,
+    "pkm-makrygialos": 18.19
+   }
+  },
+  {
+   "cell_id": "r00c09",
+   "lat": 40.3125,
+   "lon": 22.875,
+   "i": 0,
+   "j": 9,
+   "dist_km": {
+    "ref-point": 34.14,
+    "pkm-makrygialos": 21.706
+   }
+  },
+  {
+   "cell_id": "r00c10",
+   "lat": 40.3125,
+   "lon": 22.916666,
+   "i": 0,
+   "j": 10,
+   "dist_km": {
+    "ref-point": 33.787,
+    "pkm-makrygialos": 25.226
+   }
+  },
+  {
+   "cell_id": "r00c11",
+   "lat": 40.3125,
+   "lon": 22.958334,
+   "i": 0,
+   "j": 11,
+   "dist_km": {
+    "ref-point": 33.801,
+    "pkm-makrygialos": 28.749
+   }
+  },
+  {
+   "cell_id": "r00c12",
+   "lat": 40.3125,
+   "lon": 23.0,
+   "i": 0,
+   "j": 12,
+   "dist_km": {
+    "ref-point": 34.179,
+    "pkm-makrygialos": 32.274
+   }
+  },
+  {
+   "cell_id": "r00c13",
+   "lat": 40.3125,
+   "lon": 23.041666,
+   "i": 0,
+   "j": 13,
+   "dist_km": {
+    "ref-point": 34.911,
+    "pkm-makrygialos": 35.801
+   }
+  },
+  {
+   "cell_id": "r01c03",
+   "lat": 40.354168,
+   "lon": 22.625,
+   "i": 1,
+   "j": 3,
+   "dist_km": {
+    "ref-point": 39.236,
+    "pkm-makrygialos": 2.721
+   }
+  },
+  {
+   "cell_id": "r01c04",
+   "lat": 40.354168,
+   "lon": 22.666666,
+   "i": 1,
+   "j": 4,
+   "dist_km": {
+    "ref-point": 36.966,
+    "pkm-makrygialos": 4.782
+   }
+  },
+  {
+   "cell_id": "r01c05",
+   "lat": 40.354168,
+   "lon": 22.708334,
+   "i": 1,
+   "j": 5,
+   "dist_km": {
+    "ref-point": 34.905,
+    "pkm-makrygialos": 7.954
+   }
+  },
+  {
+   "cell_id": "r01c06",
+   "lat": 40.354168,
+   "lon": 22.75,
+   "i": 1,
+   "j": 6,
+   "dist_km": {
+    "ref-point": 33.092,
+    "pkm-makrygialos": 11.341
+   }
+  },
+  {
+   "cell_id": "r01c07",
+   "lat": 40.354168,
+   "lon": 22.791666,
+   "i": 1,
+   "j": 7,
+   "dist_km": {
+    "ref-point": 31.57,
+    "pkm-makrygialos": 14.795
+   }
+  },
+  {
+   "cell_id": "r01c08",
+   "lat": 40.354168,
+   "lon": 22.833334,
+   "i": 1,
+   "j": 8,
+   "dist_km": {
+    "ref-point": 30.382,
+    "pkm-makrygialos": 18.279
+   }
+  },
+  {
+   "cell_id": "r01c09",
+   "lat": 40.354168,
+   "lon": 22.875,
+   "i": 1,
+   "j": 9,
+   "dist_km": {
+    "ref-point": 29.568,
+    "pkm-makrygialos": 21.778
+   }
+  },
+  {
+   "cell_id": "r01c10",
+   "lat": 40.354168,
+   "lon": 22.916666,
+   "i": 1,
+   "j": 10,
+   "dist_km": {
+    "ref-point": 29.16,
+    "pkm-makrygialos": 25.286
+   }
+  },
+  {
+   "cell_id": "r01c11",
+   "lat": 40.354168,
+   "lon": 22.958334,
+   "i": 1,
+   "j": 11,
+   "dist_km": {
+    "ref-point": 29.176,
+    "pkm-makrygialos": 28.8
+   }
+  },
+  {
+   "cell_id": "r02c03",
+   "lat": 40.395832,
+   "lon": 22.625,
+   "i": 2,
+   "j": 3,
+   "dist_km": {
+    "ref-point": 35.926,
+    "pkm-makrygialos": 7.332
+   }
+  },
+  {
+   "cell_id": "r02c04",
+   "lat": 40.395832,
+   "lon": 22.666666,
+   "i": 2,
+   "j": 4,
+   "dist_km": {
+    "ref-point": 33.435,
+    "pkm-makrygialos": 8.32
+   }
+  },
+  {
+   "cell_id": "r02c05",
+   "lat": 40.395832,
+   "lon": 22.708334,
+   "i": 2,
+   "j": 5,
+   "dist_km": {
+    "ref-point": 31.142,
+    "pkm-makrygialos": 10.469
+   }
+  },
+  {
+   "cell_id": "r02c06",
+   "lat": 40.395832,
+   "lon": 22.75,
+   "i": 2,
+   "j": 6,
+   "dist_km": {
+    "ref-point": 29.097,
+    "pkm-makrygialos": 13.225
+   }
+  },
+  {
+   "cell_id": "r02c07",
+   "lat": 40.395832,
+   "lon": 22.791666,
+   "i": 2,
+   "j": 7,
+   "dist_km": {
+    "ref-point": 27.354,
+    "pkm-makrygialos": 16.283
+   }
+  },
+  {
+   "cell_id": "r02c08",
+   "lat": 40.395832,
+   "lon": 22.833334,
+   "i": 2,
+   "j": 8,
+   "dist_km": {
+    "ref-point": 25.975,
+    "pkm-makrygialos": 19.501
+   }
+  },
+  {
+   "cell_id": "r02c09",
+   "lat": 40.395832,
+   "lon": 22.875,
+   "i": 2,
+   "j": 9,
+   "dist_km": {
+    "ref-point": 25.019,
+    "pkm-makrygialos": 22.811
+   }
+  },
+  {
+   "cell_id": "r03c03",
+   "lat": 40.4375,
+   "lon": 22.625,
+   "i": 3,
+   "j": 3,
+   "dist_km": {
+    "ref-point": 32.938,
+    "pkm-makrygialos": 11.961
+   }
+  },
+  {
+   "cell_id": "r03c04",
+   "lat": 40.4375,
+   "lon": 22.666666,
+   "i": 3,
+   "j": 4,
+   "dist_km": {
+    "ref-point": 30.202,
+    "pkm-makrygialos": 12.59
+   }
+  },
+  {
+   "cell_id": "r03c05",
+   "lat": 40.4375,
+   "lon": 22.708334,
+   "i": 3,
+   "j": 5,
+   "dist_km": {
+    "ref-point": 27.644,
+    "pkm-makrygialos": 14.102
+   }
+  },
+  {
+   "cell_id": "r03c06",
+   "lat": 40.4375,
+   "lon": 22.75,
+   "i": 3,
+   "j": 6,
+   "dist_km": {
+    "ref-point": 25.32,
+    "pkm-makrygialos": 16.252
+   }
+  },
+  {
+   "cell_id": "r03c07",
+   "lat": 40.4375,
+   "lon": 22.791666,
+   "i": 3,
+   "j": 7,
+   "dist_km": {
+    "ref-point": 23.297,
+    "pkm-makrygialos": 18.823
+   }
+  },
+  {
+   "cell_id": "r03c08",
+   "lat": 40.4375,
+   "lon": 22.833334,
+   "i": 3,
+   "j": 8,
+   "dist_km": {
+    "ref-point": 21.662,
+    "pkm-makrygialos": 21.665
+   }
+  },
+  {
+   "cell_id": "r04c04",
+   "lat": 40.479168,
+   "lon": 22.666666,
+   "i": 4,
+   "j": 4,
+   "dist_km": {
+    "ref-point": 27.375,
+    "pkm-makrygialos": 17.051
+   }
+  },
+  {
+   "cell_id": "r04c05",
+   "lat": 40.479168,
+   "lon": 22.708334,
+   "i": 4,
+   "j": 5,
+   "dist_km": {
+    "ref-point": 24.526,
+    "pkm-makrygialos": 18.195
+   }
+  },
+  {
+   "cell_id": "r04c06",
+   "lat": 40.479168,
+   "lon": 22.75,
+   "i": 4,
+   "j": 6,
+   "dist_km": {
+    "ref-point": 21.874,
+    "pkm-makrygialos": 19.907
+   }
+  },
+  {
+   "cell_id": "r04c07",
+   "lat": 40.479168,
+   "lon": 22.791666,
+   "i": 4,
+   "j": 7,
+   "dist_km": {
+    "ref-point": 19.499,
+    "pkm-makrygialos": 22.055
+   }
+  }
+ ],
+ "named_cells": {
+  "inner_nearest": {
+   "cell_id": "r04c07",
+   "lat": 40.479168,
+   "lon": 22.791666,
+   "estimate": false,
+   "note": "κοντινότερο υγρό κελί στη Νέα Παραλία (ο μυχός είναι mask στεριάς)",
+   "target": [
+    40.616,
+    22.936
+   ],
+   "dist_km": 19.499
+  },
+  "buoy_nearest": {
+   "cell_id": "r00c03",
+   "lat": 40.3125,
+   "lon": 22.625,
+   "estimate": true,
+   "note": "η θέση της σημαδούρας είναι ΕΚΤΙΜΗΣΗ από χάρτη (Μακρύγιαλος), όχι επίσημη",
+   "target": [
+    40.33,
+    22.62
+   ],
+   "dist_km": 1.992
+  },
+  "clim_cell": {
+   "cell_id": "r04c06",
+   "lat": 40.479168,
+   "lon": 22.75,
+   "estimate": false,
+   "note": "climatology.json = μέσος όρος 4 κελιών στα 40,479 N· cell_id = αντιπροσωπευτικό, cell_ids = όλη η γραμμή (χρησιμοποίησε at(df,'clim_cell'))",
+   "cell_ids": [
+    "r04c04",
+    "r04c05",
+    "r04c06",
+    "r04c07"
+   ],
+   "lon_range": [
+    22.666666,
+    22.791666
+   ]
+  },
+  "outer": {
+   "cell_id": "r00c08",
+   "lat": 40.3125,
+   "lon": 22.833334,
+   "estimate": false,
+   "note": "νοτιότερη γραμμή του bbox, κελί στον άξονα του κόλπου — «ανοιχτό» νερό (όριο bbox, όχι στόμιο)",
+   "target": [
+    40.616,
+    22.936
+   ],
+   "dist_km": 34.847
+  }
+ }
+}

@@ -1,0 +1,1803 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════
+   THERMAIKOS SENTINEL — ΤΟ ΣΥΣΤΗΜΑ
+   Ένα σύστημα, εννέα σελίδες (`docs/design/IDENTITY.md`). Κάθε σελίδα το εφαρμόζει· καμία δεν
+   το ξαναεφευρίσκει. Ό,τι χρειάζονται δύο σελίδες ζει ΕΔΩ, όχι σε scoped <style> της μίας.
+
+   Η ΙΔΕΑ ΕΙΝΑΙ Η ΑΠΟΣΤΑΣΗ. Κάθε αριθμός αυτού του site κάθεται σε γνωστή απόσταση από το νερό:
+   τα όργανα τρίτων λίγα χιλιόμετρα μακριά, ο δορυφόρος στα 409 m, το μοντέλο στα 19,5 km. Μέχρι
+   σήμερα η απόσταση γραφόταν ως πρόζα επιφύλαξης δίπλα σε κάθε τιμή. Εδώ γίνεται **ράγα στο
+   αριστερό άκρο** (§Η), με **πυκνότητα** που πέφτει όσο η πηγή απομακρύνεται. Μία ράγα λέει
+   ό,τι έλεγαν τρεις προτάσεις επιφύλαξης.
+
+   ΤΡΙΑ ΑΠΑΡΑΒΑΤΑ ΠΟΥ ΕΠΙΒΑΛΛΟΥΝ ΦΥΛΑΚΕΣ, ΟΧΙ ΚΑΛΗ ΘΕΛΗΣΗ:
+     • Μηδέν client JS, καμία web font — μηδέν εξωτερικά requests (`30` §11.3).
+     • Κάθε χρώμα φέρει **μετρημένο** λόγο αντίθεσης σε σχόλιο: ≥4,5:1 κείμενο (WCAG 1.4.3),
+       ≥3:1 focus ring και μη-κειμενικά (1.4.11). Φύλακας: `a11y.test.ts`, `design.test.ts`.
+     • Στα 320 px δεν σέρνεται ΠΟΤΕ το body (1.4.10). Ό,τι δεν χωράει κυλά μέσα στο δικό του
+       container (`.tw`, `.chart`) ή τυλίγεται (`flex-wrap`). Καμία δήλωση `white-space:nowrap`
+       σε στοιχείο που περιέχει πρόζα.
+   ═══════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Α. TOKENS ──────────────────────────────────────────────────────────────────────────────
+   ΧΡΩΜΑ — από το νερό του μυχού, όχι από «ωκεανό». Ο μυχός είναι υφάλμυρος, θολός, με φερτά
+   των τριών ποταμών. Κανένα gradient, καμία σκιά: η ιεραρχία βγαίνει από επιφάνεια και βάρος.
+
+   --teal σκούρυνε 2026-09-11 (`24` §2.39): το #137F8E δίνει 4,20:1 πάνω στο --foam,
+   κάτω από το 4,5:1 του WCAG 1.4.3 — και το --foam ΕΙΝΑΙ το background του body, άρα
+   κάθε σύνδεσμος πρόζας απέτυχε. Το #0F6C79 δίνει 5,43:1 σε foam και 6,10:1 σε λευκό. */
+:root{
+  --ink:#06222B; --deep:#0C3D4C; --teal:#0F6C79; --teal-lt:#2FA6AF; --shoal:#8FC3BC;
+  --foam:#EDF3F1; --paper:#fff; --chloro:#6F9E2A; --anomaly:#BE2F79; --mark:#E5A82E;
+  --tx:#06222B; --mut:#4C6A72; --line:#C6D9D5;
+  /* Δευτερεύον έδαφος: η επιφάνεια που δηλώνει «δεν υπάρχει τιμή εδώ» χωρίς να γίνει γκρι κενό. */
+  --sand:#F7FAF9;
+
+  /* ΔΥΟ ΧΡΩΜΑΤΑ ΑΠΟΣΤΑΣΗΣ, ΚΑΙ ΜΟΝΟ ΓΙ' ΑΥΤΟ (IDENTITY «Χρώμα»).
+     --silt = φερτά ποταμών· σημαίνει ΜΟΝΤΕΛΟ, δηλαδή τη μεγαλύτερη απόσταση (19,5 km).
+     ΜΕΤΡΗΜΕΝΟ: #8A5A22 δίνει **5,24:1** σε --foam, **5,89:1** σε --paper, **5,61:1** σε --sand
+     — πάνω από το 4,5:1 του 1.4.3 ακόμη κι αν κάποτε γίνει χρώμα κειμένου, και πολύ πάνω από
+     το 3:1 του 1.4.11 που είναι ό,τι χρειάζεται μια ράγα.
+     --orbit = ο δορυφόρος (409 m). Είναι ΤΟ ΙΔΙΟ hex με το chip `.tag.sat` των σελίδων, ώστε
+     ράγα και chip να μη λένε διαφορετικά πράγματα. ΜΕΤΡΗΜΕΝΟ: #2C5670 → **6,99:1** σε --foam,
+     **7,86:1** σε --paper, **7,48:1** σε --sand. */
+  --silt:#8A5A22; --orbit:#2C5670;
+
+  /* ΔΥΟ TOKENS ΠΟΥ ΔΕΙΓΜΑΤΙΣΤΗΚΑΝ ΑΠΟ ΤΙΣ ΙΔΙΕΣ ΤΙΣ ΦΩΤΟΓΡΑΦΙΕΣ (2026-09-12).
+     Η παλέτα λεγόταν πάντα «από το νερό του μυχού». Τώρα υπάρχουν φωτογραφίες της άνθισης στη
+     Νέα Παραλία (`app/public/photo/`, δικές μας) και ο ισχυρισμός ΜΕΤΡΗΘΗΚΕ αντί να ειπωθεί:
+     δειγματοληψία περιοχών με PIL έδωσε βαθύ νερό **#185353 / #2E657C** (απόχρωση 180°–198°) και
+     άνθιση **#AB8558 / #B89269** (απόχρωση 31°–32,5°). Τα υπάρχοντα tokens κάθονταν ήδη πάνω τους:
+     --teal #0F6C79 είναι 186°, --silt #8A5A22 είναι 31,6°, --ink #06222B είναι 196°. Δηλαδή η
+     ταυτότητα ΔΕΝ αλλάζει — αποκτά τεκμήριο, και δύο τόνους που της έλειπαν.
+
+     --bay = δεύτερο σκοτεινό επίπεδο, ανάμεσα στο --ink του header και στο φως του main. Χωρίς
+     αυτό η ζώνη του hero και το header γίνονταν ΕΝΑ μαύρο ορθογώνιο ύψους μισής οθόνης.
+     ΜΕΤΡΗΜΕΝΟ: #0D3B49 έναντι --ink **1,37:1** — τονικό σκαλί που φαίνεται χωρίς να γίνει ρίγα.
+     Πάνω του: #E9F3F1 **10,67:1** · #CFE2E0 **8,98:1** · #8FB3B7 **5,35:1** · --mark **5,73:1**.
+     --silt-lt = η ώχρα της άνθισης όπως φωτίζεται στο μεσημέρι (δείγμα #C8AE9B). Χρησιμοποιείται
+     ΜΟΝΟ σε σκοτεινό έδαφος. ΜΕΤΡΗΜΕΝΟ: **7,85:1** σε --ink, **5,74:1** σε --bay — και τα δύο
+     πάνω από το 4,5:1 του 1.4.3, δηλαδή επιτρέπεται και ως κείμενο, όχι μόνο ως γραμμή. */
+  --bay:#0D3B49; --silt-lt:#C8AE9B;
+
+  /* ΚΛΙΜΑΚΑ ΤΥΠΟΓΡΑΦΙΑΣ — λόγος ~1,22, οκτώ βαθμίδες, καμία ενδιάμεση τιμή στο χέρι.
+     Καμία web font: η προσωπικότητα βγαίνει από ΚΛΙΜΑΚΑ και ΔΟΜΗ, όχι από τη μορφή των
+     γραμμάτων — και το system stack είναι το μόνο με εγγυημένα ελληνικά glyphs. */
+  --t-1:11.5px;  /* chips, micro-ετικέτες */
+  --t-2:13px;    /* meta, caption, σημείωση κάρτας */
+  --t-3:14.5px;  /* δευτερεύον σώμα: πίνακες, επιφυλάξεις */
+  --t-4:16px;    /* σώμα */
+  --t-5:19.5px;  /* h3, lede, όνομα δείκτη */
+  --t-6:24px;    /* h2 */
+  --t-7:30px;    /* η τιμή μέσα σε κάρτα */
+  --t-8:37px;    /* h1 */
+
+  /* ΚΛΙΜΑΚΑ ΑΠΟΣΤΑΣΕΩΝ — βάση 4 px. Ο αέρας είναι σχεδιαστική απόφαση, όχι υπόλοιπο. */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
+
+  /* ΜΕΤΡΟ ΑΝΑΓΝΩΣΗΣ. Το `.wrap` είναι 1080 px επειδή το χρειάζονται πίνακες και πλέγματα.
+     Η ΠΡΟΖΑ ΔΕΝ ΤΟ ΧΡΕΙΑΖΕΤΑΙ: σε 1080 px μια γραμμή 16 px είναι ~140 χαρακτήρες, δηλαδή
+     διπλάσια από το όριο όπου το μάτι βρίσκει την επόμενη γραμμή. Το κείμενο κόβεται στους
+     ~68 χαρακτήρες· οι πίνακες κρατούν όλο το πλάτος.
+     ΓΙΑΤΙ 54 ΚΑΙ ΟΧΙ 68: **το `ch` δεν είναι χαρακτήρας — είναι το πλάτος του «0»**, που σε
+     αυτό το system stack βγαίνει ~0,63em, ενώ ο μέσος ελληνικός χαρακτήρας πρόζας (με τα κενά
+     του) μετρήθηκε ~0,50em. ΜΕΤΡΗΜΕΝΟ στο χτισμένο `/method`, με πραγματική ελληνική πρόταση:
+     `66ch` → **76 χαρακτήρες**, `61ch` → **76**, `54ch` → **~68**. Ο λόγος είναι 1,27 και όχι 1. */
+  --measure:54ch;
+
+  --r:6px;         /* μία ακτίνα, όχι μία ανά στοιχείο */
+  --rail:4px;      /* πλάτος ράγας απόστασης — βλ. §Η */
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--foam);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  font-size:var(--t-4);line-height:1.55;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  /* Ένα URL ή ένα product id χωρίς break opportunity δεν επιτρέπεται να σύρει τη σελίδα (1.4.10). */
+  overflow-wrap:break-word}
+a{color:var(--teal)}
+a:hover{color:var(--deep)}
+
+/* Ορατό focus ring 2 px (docs/30 §11) και skip-link που εμφανίζεται μόνο με πληκτρολόγιο.
+   ΧΡΩΜΑ ΑΛΛΑΞΕ 2026-09-11 (`24` §2.39). Ήταν `--mark #E5A82E`. Μετρημένοι λόγοι αντίθεσης:
+   έναντι --foam **1,87:1**, έναντι λευκού **2,11:1** — και τα δύο κάτω από το **3:1** που
+   απαιτεί το WCAG 1.4.11 για μη-κειμενικό περιεχόμενο. Δηλαδή το ring ΥΠΗΡΧΕ αλλά ήταν
+   πρακτικά αόρατο σε κάθε φωτεινή επιφάνεια — σε όλο το `main` και το footer.
+   Το --ink δίνει 14,70:1 σε foam και 16,52:1 σε λευκό. Στο σκούρο header μένει το --mark,
+   που εκεί δίνει 7,84:1. */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header.site :focus-visible{outline-color:var(--mark)}
+/* Η ζώνη επικεφαλίδας (--bay) είναι το δεύτερο σκούρο έδαφος με εστιάσιμο στοιχείο (η διαδρομή του
+   /status, /open-data): --ink εκεί = 1,37:1, αόρατο. --mark σε --bay = 5,73:1 (WCAG 1.4.11). */
+.phead :focus-visible{outline-color:var(--mark)}
+.skip{position:absolute;left:-999px;top:8px;z-index:10;background:var(--ink);color:#fff;
+  padding:var(--s-3) var(--s-4);border-radius:var(--r);font-size:var(--t-3);text-decoration:none;
+  font-weight:600}
+.skip:focus{left:8px}
+main:focus{outline:none}
+
+/* ── Β. ΔΙΑΤΑΞΗ ───────────────────────────────────────────────────────────────────────────── */
+.wrap{max-width:1080px;margin:0 auto;padding:0 var(--s-5)}
+@media(max-width:560px){.wrap{padding:0 var(--s-4)}}
+main{padding-bottom:var(--s-6)}
+main.bare{padding-bottom:0}
+main.bare + footer.site{margin-top:0}
+/* Η ΠΡΟΖΑ ΚΟΒΕΤΑΙ ΣΤΟ ΜΕΤΡΟ, ΤΑ ΔΕΔΟΜΕΝΑ ΟΧΙ.
+   Ο ΕΠΙΛΟΓΕΑΣ ΔΕΝ ΕΙΝΑΙ «ΑΜΕΣΟ ΠΑΙΔΙ ΤΟΥ main», ΚΑΙ ΤΟ ΓΙΑΤΙ ΕΙΝΑΙ ΜΕΤΡΗΜΕΝΟ: με το §2.81 η
+   συντριπτική πλειοψηφία της πρόζας των δύο μεγάλων σελίδων **μετακομίζει μέσα σε `<details>`**
+   (`/method` 8.754 → ~1.500 ορατές λέξεις). Ένα `main > p` θα έκοβε στο μέτρο μόνο ό,τι έμεινε
+   έξω — δηλαδή θα άφηνε το 80 % του κειμένου να τρέχει ξανά σε 1080 px, ακριβώς εκεί που ο
+   αναγνώστης πηγαίνει όταν θέλει να διαβάσει. Το μέτρο φτάνει σε κάθε βάθος φωλιάσματος.
+   ΚΑΙ ΟΙ ΕΞΑΙΡΕΣΕΙΣ ΕΙΝΑΙ ΟΝΟΜΑΣΤΙΚΕΣ: ό,τι κάθεται σε δοχείο με δικό του πλάτος (κάρτα, κελί
+   πίνακα, γράφημα, υπόμνημα) κρατά το πλάτος του δοχείου — αλλιώς μια παράγραφος 66ch μέσα σε
+   κελί 200 px δεν θα άλλαζε τίποτα, αλλά μέσα σε πλατύ κελί θα έσπαγε τη στοίχιση της στήλης. */
+main p,main li,main blockquote,main dd{max-width:var(--measure)}
+.card p,.card li,td p,td li,th p,.chart p,.raillegend li,.raillegend p{max-width:none}
+
+/* ── Γ. HEADER ΚΑΙ ΠΛΟΗΓΗΣΗ ───────────────────────────────────────────────────────────────── */
+header.site{background:var(--ink);color:#E9F3F1;padding:var(--s-4) 0 var(--s-4)}
+header.site .wrap{display:flex;align-items:center;gap:var(--s-6);flex-wrap:wrap}
+header.site b{font-size:var(--t-5);letter-spacing:-.02em;line-height:1.2}
+/* ΤΟ ΣΗΜΑ ΕΥΘΥΓΡΑΜΜΙΖΕΤΑΙ ΜΕ ΤΟ ΟΝΟΜΑ, ΔΕΝ ΤΟ ΣΠΡΩΧΝΕΙ. Το .wrap του header είναι
+   align-items:baseline (για να κάθεται το nav στη γραμμή βάσης του ονόματος)· ένα inline <img>
+   θα κρεμόταν από τη δική του baseline και θα μεγάλωνε το ύψος. Inline-flex με δικό του
+   align-items το κρατά κεντραρισμένο ΚΑΙ διατηρεί τη baseline του κειμένου προς τα έξω. */
+header.site .brand{display:inline-flex;align-items:center;gap:10px}
+header.site .brand img{flex:0 0 auto;display:block}
+/* Κινητό: το σήμα μικραίνει μαζί με το όνομα — δεν αφαιρείται. Ένα σήμα χωρίς όνομα σε 320 px
+   δεν είναι πιο συμπαγές, είναι πιο ασαφές. */
+@media (max-width:430px){header.site .brand img{width:22px;height:22px}}
+/* ΤΡΕΙΣ ΟΜΑΔΕΣ ΜΕ ΕΤΙΚΕΤΑ, ΟΧΙ ΕΝΝΕΑ ΙΣΟΤΙΜΑ LINKS (2026-09-11, `24` §2.80).
+   Οι σύνδεσμοι τυλίγονται πάντα — σε κινητό η γραμμή αλλιώς ξεχειλίζει οριζόντια. Καμία
+   δήλωση `white-space:nowrap` εδώ: στα 320 px θα έσερνε το `body`, που είναι η αποτυχία
+   του WCAG 1.4.10 που διόρθωσαν τα §2.39/§2.52. */
+header.site nav{font-size:var(--t-3)}
+header.site .site-nav{display:flex;flex-wrap:wrap;column-gap:var(--s-6);row-gap:var(--s-3)}
+/* Επίπεδη πλοήγηση πέντε items: μία σειρά, χωρίς ετικέτες ομάδων. Στο κινητό ο header έπεφτε
+   από 263 px σε ~48 — από το 32 % της πρώτης οθόνης σε λιγότερο από 6 %. */
+header.site .site-nav > ul{display:flex;flex-wrap:wrap;column-gap:var(--s-5);row-gap:0;
+  margin:0;padding:0;list-style:none;align-items:center}
+header.site .site-nav > ul > li > a{color:#E9F3F1;font-weight:600;font-size:var(--t-3)}
+
+/* Η ΕΤΙΚΕΤΑ ΟΜΑΔΑΣ ΕΧΑΣΕ ΤΑ ΚΕΦΑΛΑΙΑ (IDENTITY «Τι ΔΕΝ κάνουμε»: κεφαλαία «eyebrow»).
+   Το uppercase δεν ήταν διακόσμηση — ΚΟΥΒΑΛΟΥΣΕ ΔΟΥΛΕΙΑ: ήταν ο μόνος τρόπος να ξεχωρίσει η
+   ετικέτα από τους συνδέσμους, που είχαν ΤΟ ΙΔΙΟ χρώμα #8FB3B7. Αν έφευγε μόνο του, ετικέτα
+   και σύνδεσμοι γίνονταν ένα πράγμα. Άρα η διάκριση ξαναχτίζεται με δύο άλλα μέσα, και τα δύο
+   προς τα ΠΑΝΩ (ο κανόνας του §2.39 #1: ένταση στο κύριο, ποτέ αφαίρεση από το δευτερεύον):
+     • η ετικέτα μένει #8FB3B7 — **7,31:1** πάνω σε --ink, πάνω από το 4,5:1 του 1.4.3·
+     • οι σύνδεσμοι **φωτίζουν** σε #CFE2E0 — **12,28:1**, από 7,31:1 που ήταν.
+   Δηλαδή κάθε σύνδεσμος του nav ανέβηκε σε αντίθεση· τίποτα δεν κατέβηκε. */
+
+header.site .site-nav ul{display:flex;flex-wrap:wrap;column-gap:var(--s-4);row-gap:var(--s-1);
+  margin:0;padding:0;list-style:none}
+/* ⚠ TAP TARGETS — ΜΕΤΡΗΜΕΝΟ ΕΛΛΕΙΜΜΑ, ΟΧΙ ΠΡΟΤΙΜΗΣΗ (2026-09-12).
+   Στα 375 px μετρήθηκαν **144 στόχοι κάτω από 44 px** σε 9 routes· ολόκληρη η κύρια πλοήγηση
+   ήταν **19,0 px ύψος** — το **43 %** αυτού που απαιτεί το ίδιο μας το `30` §11.2 (≥44×44).
+   Το `min-height` μόνο δεν αρκεί σε inline element: χρειάζεται `inline-flex` για να πάρει ύψος. */
+header.site nav a{color:#CFE2E0;text-decoration:none;border-bottom:1px solid transparent;
+  display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+header.site nav a:hover{border-bottom-color:#CFE2E0;color:#CFE2E0}
+
+/* Η τρέχουσα σελίδα: --mark, **7,84:1** πάνω σε --ink, ΚΑΙ υπογράμμιση — ποτέ μόνο χρώμα (1.4.1).
+   Πιάνει ΚΑΙ το `aria-current="true"` του γονέα μιας σελίδας-παιδιού (Base.astro `PARENT`). */
+header.site nav a[aria-current]{color:var(--mark);font-weight:600;border-bottom-color:var(--mark)}
+/* ΚΙΝΗΤΟ: ΜΙΑ ΣΕΙΡΑ NAV ΠΟΥ ΚΥΛΑ ΜΕΣΑ ΤΗΣ — ΟΧΙ ΔΥΟ ΣΕΙΡΕΣ, ΟΧΙ HAMBURGER (2026-09-13, ia_plan 01 §4 Α).
+   ΜΕΤΡΗΜΕΝΟ ΠΡΟΒΛΗΜΑ (audit UX mobile #7): header **179 px** στα 390×844, επειδή το «Μέθοδος»
+   έπεφτε μόνο του σε δεύτερη σειρά — το h1 ξεκινούσε κάτω από το 1/3 της οθόνης.
+   ΥΨΟΣ — ΥΠΟΛΟΓΙΣΜΟΣ ΚΑΙ ΟΧΙ ΜΕΤΡΗΣΗ, για 360–412 px: 8 (padding) + 24 (όνομα 19,5 px × 1,2· σήμα
+   22 px ≤ 430 px) + 4 (gap) + 44 (σειρά nav = στόχος αφής `30` §11.2) + 8 = **88 px** ≤ 96.
+   ΓΙΑΤΙ ΔΕΝ ΠΑΡΑΒΙΑΖΕΙ ΤΟ WCAG 1.4.10: η κύλιση ζει ΜΕΣΑ στο nav (`overflow-x:auto`), ποτέ στο
+   `body` — ίδιο μοτίβο με τα `.tw`. Κανένα `white-space:nowrap` (οι ετικέτες είναι μία λέξη ή
+   φράση που δεν συρρικνώνεται: `flex:0 0 auto`).
+   ΓΙΑΤΙ ΟΧΙ HAMBURGER: κρύβει και τους πέντε προορισμούς πίσω από ένα κλικ — το §2.39. Μηδέν JS.
+   2026-12-23 (D-63): με τα σύντομα ονόματα (`.nav-x`) και οι πέντε χωρούν από 320 px και πάνω, άρα η
+   μάσκα «συνεχίζει» έφυγε — έσβηνε το πέμπτο. Η κύλιση μένει για όποιον μεγεθύνει το κείμενο.
+   Το focus ring μπαίνει ΜΕΣΑ στον στόχο (offset −2 px): ο κυλιόμενος περιέκτης κόβει ό,τι βγαίνει
+   από το ύψος του, και ένα ring κομμένο πάνω-κάτω δεν είναι ορατό ring (2.4.7). */
+@media (max-width:560px){
+  header.site{padding:var(--s-2) 0}
+  header.site .wrap{flex-direction:column;align-items:stretch;gap:var(--s-1)}
+  header.site .site-nav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
+    scrollbar-width:none;max-width:100%}
+  header.site .site-nav::-webkit-scrollbar{display:none}
+  header.site .site-nav > ul{flex-wrap:nowrap;column-gap:var(--s-1);justify-content:space-between;width:100%}
+  header.site .site-nav > ul > li > a{font-size:clamp(12.5px,3.75vw,14.5px)}
+  header.site .site-nav > ul > li{flex:0 0 auto}
+  header.site .site-nav a:focus-visible{outline-offset:-2px}
+}
+/* Πάνω από την κεφαλίδα κάθε περιοχής που δεν έχει δημοσιευτεί (`Base.astro`). Δεν βγαίνει ποτέ στο δημόσιο site. */
+.draft{margin:0;padding:var(--s-1) var(--s-5);max-width:none;border-bottom:2px dashed var(--mut);background:var(--paper);color:var(--ink);
+  font-size:var(--t-2);text-align:center}
+/* ΔΙΑΔΡΟΜΗ (breadcrumbs) — μόνο στις έξι σελίδες-παιδιά, ΜΕΣΑ στη ζώνη `.phead`, πάνω από το h1.
+   Η ζώνη είναι σκούρα (--bay #0D3B49): κανένα token κειμένου-σε-λευκό (`design.test.ts`
+   «ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ»). Ο σύνδεσμος κρατά το --mark του `.phead a` (ίδιο με κάθε σύνδεσμο της
+   ζώνης)· η τρέχουσα σελίδα #CFE2E0 **8,98:1**· το «›» #8FB3B7 **5,35:1**, διακοσμητικό.
+   Στόχος αφής 44 px στον σύνδεσμο, όπως στο nav. */
+.phead .crumbs{font-size:var(--t-2);margin:calc(-1 * var(--s-4)) 0 var(--s-1)}
+.phead .crumbs ol{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s-2);
+  margin:0;padding:0;list-style:none}
+.phead .crumbs li{max-width:none;display:inline-flex;align-items:center;column-gap:var(--s-2)}
+.phead .crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.phead .crumbs [aria-current="page"]{color:#CFE2E0}
+.phead .crumbs .sep{color:#8FB3B7}
+
+/* ── Ε. ΤΥΠΟΓΡΑΦΙΑ ────────────────────────────────────────────────────────────────────────
+   Δύο ρόλοι από μία οικογένεια: display σε 700 με tracking −0,02em, σώμα σε 1,55.
+   Το `clamp` κρατά τον τίτλο μεγάλο σε desktop χωρίς να τον κάνει τοίχο στα 320 px. */
+h1{font-size:clamp(27px,4.4vw + 13px,var(--t-8));line-height:1.12;letter-spacing:-.025em;
+  font-weight:700;margin:var(--s-6) 0 var(--s-2);max-width:22ch}
+/* Το h2 είναι ΤΟΜΗ, όχι έντονη γραμμή: παίρνει αέρα από πάνω και λεπτή γραμμή που τον δηλώνει.
+   Γι' αυτό δεν χρειάζεται μέγεθος τίτλου βιβλίου — η θέση κάνει τη δουλειά. */
+h2{font-size:var(--t-6);line-height:1.25;letter-spacing:-.02em;font-weight:700;color:var(--deep);
+  margin:var(--s-7) 0 var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line);
+  max-width:34ch}
+h3{font-size:var(--t-5);line-height:1.3;letter-spacing:-.01em;font-weight:700;color:var(--deep);
+  margin:var(--s-5) 0 var(--s-2)}
+h4{font-size:var(--t-4);line-height:1.35;font-weight:700;color:var(--deep);margin:var(--s-4) 0 var(--s-2)}
+/* Οι έλεγχοι της «Μεθόδου»: υποενότητες, με τη λεπτή γραμμή της τομής. */
+h3.chk{margin-top:var(--s-6);padding-top:var(--s-3);border-top:1px solid var(--line);max-width:44ch}
+/* Η πρώτη τομή μετά τον τίτλο δεν χρειάζεται τη γραμμή: ο τίτλος είναι ήδη η τομή. */
+h1 + h2{border-top:0;padding-top:0;margin-top:var(--s-5)}
+p{margin:0 0 var(--s-3)}
+.sub{color:var(--mut);font-size:var(--t-3);line-height:1.55;margin:0 0 var(--s-3)}
+/* ΠΡΟΟΔΕΥΤΙΚΗ ΑΠΟΚΑΛΥΨΗ (2026-09-11, `24` §2.80).
+   `.lede` = η απάντηση πριν το τεκμήριο: τι λέει τελικά αυτή η σελίδα, σε πρόζα, πριν τους
+   πίνακες. Μεγαλύτερο σώμα από το `.sub` επειδή ΔΕΝ είναι υποσημείωση — είναι το κύριο
+   κείμενο για όποιον δεν θα σκάψει. Χρώμα --tx (14,70:1), όχι --mut. */
+/* ΤΟ ΜΕΤΡΟ ΤΗΣ ΣΥΝΟΨΗΣ ΕΙΝΑΙ ΔΙΚΟ ΤΗΣ, ΚΑΙ ΤΟ ΓΙΑΤΙ ΕΙΝΑΙ ΜΕΤΡΗΜΕΝΟ: το `ch` κλιμακώνεται με το
+   font-size του ΙΔΙΟΥ του στοιχείου, άρα το `--measure` σε σώμα 19,5 px δίνει **806 px ≈ 92
+   χαρακτήρες** — πολύ πάνω από το όριο, ακριβώς στην πρόταση που θέλουμε να διαβαστεί πρώτη.
+   Τα 52ch στα 19,5 px δίνουν ~64 χαρακτήρες. Μεγαλύτερο σώμα θέλει ΣΤΕΝΟΤΕΡΗ στήλη, όχι ίδια. */
+.lede{font-size:var(--t-5);line-height:1.5;margin:var(--s-4) 0 var(--s-5);
+  max-width:52ch;color:var(--tx);font-weight:400}
+.lede b{font-weight:700}
+/* Meta-γραμμή: ό,τι πλαισιώνει μια τιμή (ώρα, ρυθμός, πηγή). Αντικαθιστά το «·» ως
+   διαχωριστικό — IDENTITY «Τι ΔΕΝ κάνουμε». Τα κομμάτια χωρίζονται με ΚΕΝΟ και λεπτή
+   κάθετη γραμμή που τη ζωγραφίζει το CSS, όχι με χαρακτήρα μέσα στο κείμενο: ο screen
+   reader δεν διαβάζει «άνω τελεία» και το κείμενο τυλίγεται σωστά στα 320 px. */
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-2) var(--s-3);
+  color:var(--mut);font-size:var(--t-2);line-height:1.5;margin:0 0 var(--s-3)}
+.meta > *{display:inline-block}
+.meta > * + *{border-left:1px solid var(--line);padding-left:var(--s-3)}
+
+/* ── ΣΤ. ΠΛΟΗΓΗΣΗ ΜΕΣΑ ΣΤΗ ΣΕΛΙΔΑ ───────────────────────────────────────────────────────────
+   `.onpage` = πλοήγηση ΜΕΣΑ στη σελίδα, για τις σελίδες που δεν διαβάζονται με μία κύλιση.
+   Λίστα συνδέσμων σε anchors — μηδέν JS, μηδέν disclosure: ο αναγνώστης βλέπει ΟΛΟ τον
+   χάρτη της σελίδας και διαλέγει. Τυλίγεται στα 320 px (flex-wrap, χωρίς nowrap). */
+.onpage{margin:0 0 var(--s-6);padding:var(--s-4) var(--s-5);background:var(--paper);
+  border:1px solid var(--line);border-top:3px solid var(--deep);border-radius:var(--r)}
+.onpage .ttl{font-size:var(--t-2);font-weight:700;letter-spacing:0;color:var(--deep);
+  display:block;margin-bottom:var(--s-3)}
+.onpage ul{display:flex;flex-wrap:wrap;column-gap:var(--s-5);row-gap:var(--s-2);margin:0;padding:0;
+  list-style:none;font-size:var(--t-3)}
+.onpage li{line-height:1.45}
+/* TAP TARGET ≥ 44 px (`30` §11.2), ίδιο μοτίβο με το `header.site nav a`. ΜΕΤΡΗΜΕΝΟ 2026-09-13:
+   οι σύνδεσμοι του ευρετηρίου σε /history και /method ήταν **17 px** ύψος. Το row-gap μηδενίζεται
+   γιατί το ύψος του στόχου κάνει πια τη δουλειά του διαστήματος. Εκτός `.stack` (αρχική). */
+.onpage:not(.stack) ul{row-gap:0}
+.onpage:not(.stack) li a{display:inline-flex;align-items:center;min-height:44px}
+/* Παραλλαγή «πού να πάτε από εδώ»: ο σύνδεσμος συνοδεύεται από μία γραμμή που λέει ΤΙ θα βρει
+   ο αναγνώστης εκεί μέσα — άρα στοιχίζεται κάθετα, όχι σε σειρά. */
+.onpage.stack ul{flex-direction:column;row-gap:var(--s-4)}
+.onpage.stack li{color:var(--mut);font-size:var(--t-3);max-width:var(--measure)}
+.onpage.stack li a{font-size:var(--t-4);font-weight:700;display:inline-block;margin-bottom:2px}
+
+/* ── Ζ. ΠΛΕΓΜΑ ────────────────────────────────────────────────────────────────────────────── */
+.grid{display:grid;gap:var(--s-4);margin-bottom:var(--s-4)}
+/* ΤΟ `min-width:0` ΔΕΝ ΕΙΝΑΙ ΚΑΘΑΡΙΟΤΗΤΑ — ΕΙΝΑΙ Η ΔΙΟΡΘΩΣΗ ΜΕΤΡΗΜΕΝΗΣ ΥΠΕΡΧΕΙΛΙΣΗΣ.
+   Το αρχικό `min-width` ενός grid/flex item είναι `auto`, δηλαδή «όσο το min-content του
+   περιεχομένου». Ένα `.tw` ή ένα `.chart` μέσα σε κάρτα **δεν συρρικνώνεται**: μεγαλώνει το
+   κελί, το κελί μεγαλώνει τη γραμμή, και η σελίδα σέρνεται — δηλαδή ο scroll container που
+   υπάρχει ΓΙΑ ΝΑ εμποδίσει την υπερχείλιση την προκαλούσε. Μετρημένο σε iframe 320 px πριν
+   από αυτόν τον κανόνα: `/air` **476 px**, `/point` **333 px** (ωφέλιμο πλάτος 288 px). */
+.grid > *{min-width:0}
+.card{min-width:0}
+.g4{grid-template-columns:repeat(4,1fr)}
+
+.g2{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.g4,.g2{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g4,.g2{grid-template-columns:1fr}}
+/* Ο ΑΕΡΑΣ ΜΑΖΕΥΕΤΑΙ ΣΤΑ ΣΤΕΝΑ, ΚΑΙ ΕΙΝΑΙ ΜΕΤΡΗΜΕΝΟ ΓΙΑΤΙ.
+   Το πλάγιο padding των επιφανειών ανέβηκε από 16 σε 24 px — σωστό σε desktop, **κόστος** στα
+   320 px: κάθε κάρτα χάνει 16 px ωφέλιμου πλάτους, και σε σελίδες που έχουν ήδη περιεχόμενο
+   στο όριο (`/air`, `/point`) αυτό τις έσπρωχνε πιο έξω. Μετρημένο σε iframe 320 px:
+   `/air` 444 → 476 px και `/point` 321 → 333 px **πριν** από αυτόν τον κανόνα. Στα στενά
+   επιστρέφει το 16 px, που είναι ό,τι είχε το προηγούμενο σύστημα — άρα καμία σελίδα δεν
+   χειροτερεύει από τη σχεδίαση. (Οι υπερχειλίσεις που ΜΕΝΟΥΝ στις τρεις αυτές σελίδες είναι
+   προγενέστερες και ανήκουν στο περιεχόμενό τους — καταγράφονται στο `24` §2.81.) */
+@media(max-width:560px){
+  .card{padding:var(--s-4)}
+  .note{padding:var(--s-3) var(--s-4)}
+  .onpage{padding:var(--s-3) var(--s-4)}
+  th,td{padding:var(--s-2) var(--s-3)}
+}
+
+/* ── Η. Η ΡΑΓΑ ΑΠΟΣΤΑΣΗΣ — ΤΟ ΕΝΑ ΤΟΛΜΗΡΟ ΠΡΑΓΜΑ ────────────────────────────────────────────
+   ΤΙ ΛΥΝΕΙ. Κάθε τιμή σε αυτό το site χρειάζεται να πει από πόσο μακριά ξέρουμε ό,τι ξέρουμε,
+   και μέχρι σήμερα το έλεγε με πρόζα: «μεσο-κόλπος, 19,5 km από τη Νέα Παραλία», «το κοντινότερο
+   υγρό pixel απέχει 409 m», «όργανο τρίτου στον όρμο». Τρεις προτάσεις επιφύλαξης ανά
+   κάρτα. Η ράγα τις κάνει **προ-προσοχής**: το μάτι βλέπει τη δομή της γραμμής πριν διαβάσει.
+
+       κλάση     πηγή                              απόσταση    γεμάτο/κενό    χρώμα
+       .r-sat    δορυφόρος L3S                     409 m       9 / 15 px      --orbit
+       .r-inst   όργανο τρίτου μέσα στο νερό       1,3–5 km    ΣΥΜΠΑΓΗΣ       --teal
+       .r-mod    μοντέλο Copernicus                19,5 km     3 / 19 px      --silt
+
+   ΓΙΑΤΙ ΟΧΙ `border-left:dashed/dotted`, ΚΑΙ ΕΙΝΑΙ ΜΕΤΡΗΜΕΝΟ: το μήκος της παύλας ενός border
+   **το διαλέγει ο browser από το ύψος του στοιχείου**, ώστε να κλείνει ακέραιος αριθμός παυλών.
+   Σε κοντό μπλοκ «διάστικτη» και «διακεκομμένη» βγαίνουν **ίδιες** — δηλαδή η ράγα θα έλεγε
+   διαφορετική πηγή ανάλογα με το πόσο κείμενο έχει από δίπλα. Το `repeating-linear-gradient`
+   δίνει **σταθερή πυκνότητα σε κάθε ύψος**, που είναι ο λόγος ύπαρξης της ράγας.
+
+   ΤΑ ΟΝΟΜΑΤΑ ΚΑΙ ΟΙ ΠΥΚΝΟΤΗΤΕΣ ΕΙΝΑΙ ΣΥΜΒΟΛΑΙΟ, ΟΧΙ ΓΟΥΣΤΟ: και οι εννέα σελίδες τα
+   χρησιμοποιούν αυτούσια, και η ράγα γράφεται **μία φορά εδώ**. Μια κλάση που ξαναγράφεται ανά
+   σελίδα αποκλίνει την πρώτη φορά που κάποιος αλλάζει ένα pixel σε μία από τις εννέα — και
+   επειδή τα scoped styles του Astro κερδίζουν σε specificity, η απόκλιση **δεν θα φαινόταν**.
+
+   ΓΙΑΤΙ ΔΕΝ ΠΑΡΑΒΙΑΖΕΙ ΤΟ WCAG 1.4.1 («όχι μόνο με χρώμα»), ΔΥΟ ΦΟΡΕΣ:
+     (α) οι καταστάσεις διαφέρουν σε **πυκνότητα**, όχι
+         μόνο σε απόχρωση — ένας χρήστης με αχρωματοψία τις ξεχωρίζει·
+     (β) η ράγα είναι **πλεονασμός**: η ίδια πληροφορία υπάρχει ήδη ως ΚΕΙΜΕΝΟ μέσα στην ίδια
+         κάρτα (badge πηγής + η απόσταση γραμμένη). Η ράγα
+         δεν είναι ποτέ ο μόνος φορέας.
+   ΜΕΤΡΗΜΕΝΗ ΑΝΤΙΘΕΣΗ (1.4.11 ζητά ≥3:1 για μη-κειμενικά): --teal 5,43:1 σε foam / 6,10:1 σε
+   paper · --orbit 6,99:1 / 7,86:1 · --silt 5,24:1 / 5,89:1. Και οι τρεις με μεγάλο περιθώριο. */
+.rail{padding-left:15px;background-repeat:no-repeat;background-size:4px 100%;
+  background-image:repeating-linear-gradient(to bottom,
+    var(--rail-color,var(--line)) 0 var(--rail-on,100%),
+    transparent var(--rail-on,100%) var(--rail-period,100%))}
+.r-sat{--rail-color:var(--orbit);--rail-on:9px;--rail-period:24px}
+.r-inst{--rail-color:var(--teal);--rail-on:22px;--rail-period:22px}
+.r-mod{--rail-color:var(--silt);--rail-on:3px;--rail-period:22px}
+
+/* ΠΑΡΑΛΛΑΓΗ ΠΙΝΑΚΑ. Μέσα σε `<td>` το `border-collapse` τρώει το border και το padding του
+   `.rail` δεν φτάνει στο κελί — άρα ο φορέας πρέπει να είναι το `td:first-child`. Το
+   χρειάζονται `/status` και `/open-data`· γράφεται **εδώ μία φορά**, γιατί δύο τοπικά
+   αντίγραφα με scoped specificity θα απέκλιναν σιωπηλά (`24` §2.81). */
+tr.rail td:first-child{padding-left:16px;background-repeat:no-repeat;background-position:left top;
+  background-size:4px 100%;
+  background-image:repeating-linear-gradient(180deg,var(--rail-color) 0 var(--rail-on),
+    transparent var(--rail-on) var(--rail-period))}
+
+/* ΕΝΣΩΜΑΤΩΜΕΝΗ ΠΑΡΑΛΛΑΓΗ. Το `/status` δείχνει τη ράγα μέσα σε τρέχον κείμενο, όχι ως μπλοκ. */
+span.rail{display:inline-block;padding-left:12px;background-repeat:no-repeat;
+  background-position:left center;background-size:3px 1.15em;
+  background-image:repeating-linear-gradient(180deg,var(--rail-color) 0 var(--rail-on),
+    transparent var(--rail-on) var(--rail-period))}
+
+/* ΤΟ ΥΠΟΜΝΗΜΑ. Δεν μπαίνει σε κάθε σελίδα — μπαίνει εκεί που συνυπάρχουν **δύο ή περισσότερες**
+   πηγές, γιατί μόνο εκεί η ράγα κάνει σύγκριση. Τα στοιχεία του ΕΙΝΑΙ ράγες: κουβαλούν τα ίδια
+   `.rail .r-*`, ώστε το δείγμα να μην μπορεί ποτέ να αποκλίνει από το πράγμα που εξηγεί. */
+/* 2026-09-13: ήταν `display:flex` — κάθε κομμάτι κειμένου γινόταν ξεχωριστό
+   flex item και η πρόταση σκορπιζόταν σε στήλες· και τα δείγματα (`.rk`, `<i class="r-*">`) δεν είχαν
+   κανέναν κανόνα, άρα ήταν αόρατα. Τώρα: πρόζα σε ροή, `.row` ανά γραμμή, δείγμα 4 px με την ΙΔΙΑ ράγα. */
+.raillegend{display:block;margin:0 0 var(--s-4);max-width:var(--measure);
+  padding:var(--s-3) var(--s-4);background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--r);list-style:none;font-size:var(--t-2);color:var(--mut);line-height:1.55}
+.raillegend > *{margin:0}
+.raillegend .rail,.raillegend > .rail{padding-left:var(--s-2)}
+.raillegend .rail{margin-left:.3em}
+/* `.row` = μία γραμμή υπομνήματος σε ΡΟΗ (block), όχι flex: η γραμμή κουβαλά `<b>` μέσα στην πρόταση και
+   το flex την έσπαγε σε στήλες («Η ράγα αριστερά είναι η | απόσταση από το νερό | της…»). */
+.raillegend .row{display:block;margin:0 0 var(--s-1)}
+.raillegend .row:last-child{margin-bottom:0}
+.raillegend .rk,.raillegend i[class^="r-"]{display:inline-block;flex:0 0 4px;width:4px;height:1.25em;
+  margin:0 .45em 0 .15em;vertical-align:-.25em;background-repeat:no-repeat;background-size:4px 100%;
+  background-image:repeating-linear-gradient(to bottom,
+    var(--rail-color,var(--line)) 0 var(--rail-on,100%),
+    transparent var(--rail-on,100%) var(--rail-period,100%))}
+.raillegend .rk + .rk,.raillegend .rk ~ .rk{margin-left:.9em}
+
+/* ΜΙΑ ΕΝΝΟΙΑ ΑΝΑ ΟΠΤΙΚΟ ΚΑΝΑΛΙ — ΚΑΙ ΤΟ ΑΡΙΣΤΕΡΟ ΑΚΡΟ ΕΙΝΑΙ ΤΗΣ ΡΑΓΑΣ.
+   Το προηγούμενο CSS χρησιμοποιούσε **χρωματιστό αριστερό περίγραμμα 4 px** σε τέσσερα άσχετα
+   μεταξύ τους στοιχεία (`.onpage`, `.note`, `.fold`) ως γενική διακόσμηση
+   «κουτιού με έμφαση». Μαζί με τη ράγα αυτό θα ήταν **δύο γλώσσες στο ίδιο κανάλι**: ο
+   αναγνώστης θα μάθαινε ότι «τιρκουάζ αριστερή γραμμή = όργανο μέσα στο νερό» και αμέσως θα
+   έβλεπε την ίδια γραμμή σε ένα ευρετήριο. Άρα ο κανόνας, και τον επιβάλλει το `design.test.ts`:
+     • αριστερό άκρο ≥3 px, με χρώμα → **ΜΟΝΟ** ράγα απόστασης·
+     • κάθε άλλη έμφαση κουτιού μετακινείται στο **πάνω** άκρο (άλλο κανάλι, ίδια ένταση)·
+     • το 1–2 px ουδέτερο αριστερό άκρο επιτρέπεται: είναι στίξη (blockquote), όχι σήμανση. */
+
+/* ── Θ. ΕΠΙΦΑΝΕΙΕΣ ────────────────────────────────────────────────────────────────────────
+   Η ΚΕΝΤΡΙΚΗ ΔΙΑΚΡΙΣΗ ΤΟΥ SITE, ΩΣ ΕΠΙΦΑΝΕΙΑ:
+     ΤΙ ΔΕΙΧΝΕΙ ΤΟ ΟΡΓΑΝΟ  → **χαρτί** (--paper), σηκωμένο από το έδαφος, με ράγα και μεγάλο
+                              αριθμό. Το χαρτί ανήκει στη μέτρηση.
+     ΠΩΣ ΤΟ ΞΕΡΟΥΜΕ        → **επίπεδο στο έδαφος** (--foam), μικρότερο σώμα, κάθετη γραμμή
+                              αριστερά. Η τεκμηρίωση δεν διεκδικεί το χαρτί.
+   Αυτό δεν είναι διακόσμηση: είναι ο ίδιος κανόνας που λέει ότι η μονάδα που ταξιδεύει είναι η
+   κάρτα (`24` §5.2). Ένα screenshot παίρνει μαζί του το χαρτί, τη ράγα και το chip. */
+/* `background-color`, ΟΧΙ `background`: το shorthand ΣΒΗΝΕΙ το `background-image` της ράγας.
+   Η κάρτα ορίζεται πιο κάτω από το `.rail`, άρα το shorthand θα κέρδιζε και η ράγα θα
+   εξαφανιζόταν από κάθε κάρτα — σιωπηλά, χωρίς καμία ένδειξη στο build. */
+.card{background-color:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--s-4) var(--s-5);display:flex;flex-direction:column}
+.card > :last-child{margin-bottom:0}
+/* Η κάρτα κρατά το δικό της πλάγιο padding (24 px) αντί για τα 15 px της γυμνής ράγας: η ράγα
+   ζωγραφίζεται στα πρώτα 4 px του background και δεν χρειάζεται δικό της χώρο. Ειδικότητα
+   0,2,0 — κερδίζει ανεξάρτητα από τη σειρά των κανόνων. */
+.card.rail{padding-left:var(--s-5)}
+.card .k{font-size:var(--t-2);color:var(--mut);margin-bottom:var(--s-2);line-height:1.4;
+  font-weight:600}
+/* Η τιμή σπρώχνει τη σημείωση στον πάτο της κάρτας (`margin-top:auto` στο `.n`), ώστε σε ένα
+   πλέγμα τεσσάρων καρτών οι σημειώσεις να ευθυγραμμίζονται μεταξύ τους αντί να αιωρούνται. */
+.card .v{font-size:var(--t-7);font-weight:700;letter-spacing:-.03em;line-height:1.05;
+  color:var(--ink);margin-bottom:var(--s-3)}
+.card .u{font-size:var(--t-3);color:var(--mut);font-weight:400;margin-left:var(--s-1);
+  letter-spacing:0}
+.card .n{font-size:var(--t-2);color:var(--mut);margin-top:auto;line-height:1.5;
+  padding-top:var(--s-3);border-top:1px solid var(--line)}
+/* `.last` = η τελευταία γνωστή τιμή όταν δεν υπάρχει τρέχουσα (§3.6).
+   Το `opacity` σε χρώμα κειμένου είναι ο κλασικός τρόπος να χαθεί αντίθεση χωρίς να φανεί:
+   το hex στο CSS δείχνει σωστό (--mut = 5,81:1) αλλά το φαινόμενο χρώμα γίνεται #798F95 =
+   **3,40:1**, κάτω από το 4,5:1. Ο κανόνας μένει με ΡΗΤΟ hex αντί για opacity, ώστε να μην
+   είναι παγίδα. `24` §2.39. ΜΕΤΡΗΜΕΝΟ: #5E7A81 → **4,59:1** σε --paper, **4,37:1** σε --sand·
+   το δεύτερο είναι κάτω από το 4,5:1, γι' αυτό μέσα σε `.pending` το χρώμα γίνεται --mut
+   (**5,54:1** σε --sand). Ένα χρώμα που περνά σε μία επιφάνεια δεν περνά σε κάθε επιφάνεια. */
+.card .last{font-size:var(--t-2);color:#5E7A81;margin-top:var(--s-2)}
+
+/* «ΠΩΣ ΤΟ ΞΕΡΟΥΜΕ» — τεκμηρίωση επίπεδη στο έδαφος. Τρεις εντάσεις, ίδια γραμματική:
+     .check   ουδέτερη  — «έλεγξέ το μόνος σου»: αρχείο, στήλη, εντολή
+     .note    πλαίσιο   — προειδοποίηση ή όρος που διαβάζεται ΠΡΙΝ τα δεδομένα (σε χαρτί,
+                          γιατί διακόπτει τη ροή σκόπιμα)
+     .note.warn  ένταση — «αυτά τα δύο δεν συγκρίνονται» */
+.check{font-size:var(--t-2);line-height:1.6;color:var(--mut);margin:var(--s-3) 0 0;
+  padding-left:var(--s-3);border-left:2px solid var(--line);max-width:var(--measure)}
+/* Η έμφαση του `.note` είναι στο ΠΑΝΩ άκρο, όχι στο αριστερό: το αριστερό ανήκει στη ράγα. */
+.note{margin:var(--s-4) 0;padding:var(--s-4) var(--s-5);background-color:var(--paper);
+  border:1px solid var(--line);border-top:3px solid var(--deep);border-radius:var(--r);
+  font-size:var(--t-3);line-height:1.6}
+.note > :last-child{margin-bottom:0}
+/* ΜΕΤΡΗΜΕΝΟ: --anomaly #BE2F79 → 4,83:1 σε foam, 5,42:1 σε paper· εδώ είναι ΜΟΝΟ περίγραμμα
+   (1.4.11 ζητά 3:1) και το κείμενο μέσα μένει --tx. Το ροζ έδαφος #FDF6FA δεν αλλάζει το
+   κείμενο: --tx πάνω του δίνει 15,5:1. */
+.note.warn{border-top-color:var(--anomaly);background:#FDF6FA}
+
+/* ── Ι. ΠΙΝΑΚΕΣ ΠΟΥ ΑΝΑΠΝΕΟΥΝ ─────────────────────────────────────────────────────────────
+   ΑΝΑΔΙΑΤΑΞΗ ΣΤΑ 320 px (WCAG 1.4.10 reflow / DoD #12, 200 % zoom).
+   Στο 200 % zoom ένα παράθυρο 640 px γίνεται 320 CSS px. Ένας πίνακας 6 στηλών δεν χωράει —
+   και **χωρίς δικό του container σέρνει ΟΛΗ τη σελίδα οριζόντια**, που είναι ακριβώς η αποτυχία
+   που απαγορεύει το κριτήριο. Το `.tw` δίνει στον πίνακα δικό του scroll, ώστε να κυλά ο πίνακας
+   και όχι το κείμενο γύρω του. Καθολικό εδώ, ώστε καμία νέα σελίδα να μην το ξεχάσει.
+   Φύλακας: `a11y.test.ts` — κάθε <table> του dist πρέπει να είναι μέσα σε .tw, και κάθε .tw
+   πρέπει να έχει tabindex="0" (WebKit δεν κάνει auto-focusable τα scroll regions).
+   ΝΕΟ: το `.tw` αποκτά περίγραμμα. Ένα scrollable region που δεν φαίνεται ως region δεν
+   ανακοινώνει ότι κυλά — ο χρήστης νομίζει ότι ο πίνακας κόπηκε. */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
+  border-radius:var(--r);background-color:var(--paper);margin:0 0 var(--s-4);position:relative}
+/* `position:relative` (2026-09-13, audit mobile-a11y): το `.tw` ΠΡΕΠΕΙ να είναι containing block. Κάθε
+   `<Badge>` κουβαλά `.sr-only` (position:absolute)· χωρίς positioned πρόγονο το span δραπέτευε από το
+   clip κύλισης του πίνακα και φάρδαινε ΟΛΟ το έγγραφο — /climate 557 px στα 320, /air 1.391 με ανοιχτά
+   folds (WCAG 1.4.10). Φύλακας: `a11y.test.ts`. */
+/* Ο πίνακας μέσα στο `.tw` γίνεται διάφανος ώστε να φαίνεται η σκιά κύλισης του δοχείου (§ΙΓ).
+   Οπτικά ίδιο: το `.tw` είναι ήδη --paper. Γράφεται `.tw>table` ΧΩΡΙΣ κενά: ο βοηθός `rule()` του
+   `design.test.ts` εντοπίζει τον καθολικό κανόνα του πίνακα από το κενό πριν από το όνομα, και με
+   κενό θα έπιανε αυτόν εδώ πρώτο (σπάει ο έλεγχος «οι πίνακες δεν παίρνουν το μέτρο»). */
+.tw>table{background:transparent}
+/* Τα Copernicus product ids είναι έως 46 χαρακτήρες χωρίς κανένα break opportunity (το «_»
+   είναι κλάση AL). Στα 320 px το ωφέλιμο πλάτος είναι 280 px και το token θέλει ~387 px, άρα
+   έσερνε ΟΛΗ τη σελίδα οριζόντια — WCAG 1.4.10 Reflow. `24` §2.39. */
+/* `max(12px,…)` (2026-09-13, audit mobile-a11y): μέσα σε `td.files`/`.legend` 12,5 px το .92em έπεφτε
+   στα 11,5 px — κάτω από το ίδιο κατώφλι των 12 px που κρατά το `.bdg`. */
+code{overflow-wrap:anywhere;font-size:max(12px,.92em)}
+table{border-collapse:collapse;width:100%;font-size:var(--t-3);background:var(--paper)}
+/* Η κεφαλίδα είναι ΔΟΜΗ, όχι υποσημείωση: --deep δίνει **11,75:1** σε --paper (ήταν --mut,
+   5,81:1) και η γραμμή από κάτω γίνεται 2 px --deep. Έτσι ο πίνακας έχει κορυφή που κρατά
+   το μάτι όταν κυλά οριζόντια. */
+th{text-align:left;font-size:var(--t-2);color:var(--deep);font-weight:700;
+  padding:var(--s-3) var(--s-4);border-bottom:2px solid var(--deep);vertical-align:bottom}
+td{padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--line);vertical-align:top;
+  line-height:1.5}
+tbody tr:last-child td{border-bottom:0}
+/* Ήσυχο highlight γραμμής: βοηθά να μη χαθεί η γραμμή σε πίνακα 13 στηλών που κυλά.
+   Καμία μετάβαση, κανένα animation — το `prefers-reduced-motion` δεν έχει τι να σβήσει. */
+tbody tr:hover td{background:var(--sand)}
+/* Αριθμητική στήλη: δεξιά στοίχιση, tabular figures από το body. Το nowrap ΕΔΩ δεν σέρνει το
+   body επειδή το κελί περιέχει αριθμό, όχι πρόζα — και ο πίνακας κυλά μέσα στο `.tw` του. */
+th.num,td.num{text-align:right;white-space:nowrap}
+/* Πυκνή παραλλαγή για μακρούς πίνακες σειρών (ACF, μηνιαίες συνόψεις, ημέρες MHW). */
+table.mon{font-size:var(--t-2)}
+table.mon th,table.mon td{padding:var(--s-2) var(--s-3)}
+table.mon th{border-bottom-width:1px;border-bottom-color:var(--shoal)}
+/* Γραμμή-ομαδοποίησης μέσα σε πίνακα (υπότιτλος ενότητας). */
+tr.grp td{background:var(--foam);font-size:var(--t-2);font-weight:600;color:var(--deep)}
+/* Κάθε <table> έχει <caption> (audit «reader» 2026-09-07, R-11· φύλακας a11y.test.ts). Ορατό όταν δεν υπάρχει
+   επικεφαλίδα ακριβώς από πάνω — τότε φέρει και το chip ΜΕΤΡΗΣΗ/ΜΟΝΤΕΛΟ (docs/24 §5.2 κανόνας 1: η μονάδα
+   που ταξιδεύει είναι ο πίνακας). Αλλιώς .sr-only: το διαβάζει ο screen reader, δεν διπλασιάζει την επικεφαλίδα. */
+caption{caption-side:top;text-align:left;font-size:var(--t-2);color:var(--mut);
+  padding:var(--s-3) var(--s-4) var(--s-2);line-height:1.5;border-bottom:1px solid var(--line)}
+/* Μόνο για screen readers — clip pattern, όχι display:none (αυτό το κρύβει και από το AT). */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ── ΙΑ. ΠΡΟΟΔΕΥΤΙΚΗ ΑΠΟΚΑΛΥΨΗ ─────────────────────────────────────────────────────────────
+   ΤΟ ΒΑΘΟΣ ΕΙΝΑΙ OPT-IN (IDENTITY, αρχή 4). Κάθε τεκμηρίωση πίσω από <summary> που λέει ΤΙ
+   έχει μέσα — όχι «Περισσότερα». Το <h2> μένει πάντα ΕΞΩ από το <details> του: αλλιώς η
+   επικεφαλίδα εξαφανίζεται από την πλοήγηση επικεφαλίδων του screen reader όταν το στοιχείο
+   είναι κλειστό (`30` §11.2, Semantics) και από το ευρετήριο της σελίδας (`ia.test.ts`).
+
+   ΠΡΟΣΟΧΗ: ΚΑΜΙΑ αλλαγή του `display` στο summary. Είναι `display:list-item` και το τρίγωνο
+   είναι το `::marker` του — ένα `display:flex` το ΣΒΗΝΕΙ σε Chromium και WebKit, και τότε το
+   μόνο στοιχείο του site που θέλει κλικ για να αποκαλύψει περιεχόμενο μοιάζει με απλό έντονο
+   κείμενο. Ο στόχος αφής των 44 px (`30` §11.2) εξηγείται στο `.fold > summary`. */
+details{margin:var(--s-3) 0}
+summary{cursor:pointer;color:var(--teal);font-weight:600}
+summary:hover{color:var(--deep)}
+/* Το `.fold` ΔΕΝ παίρνει χρωματιστό αριστερό άκρο — αυτό ανήκει στη ράγα. Ξεχωρίζει με
+   **γέμισμα**: η γραμμή του summary κάθεται σε --sand, το σώμα σε --paper. Άλλο κανάλι. */
+/* `background-color`, ΟΧΙ `background`: το shorthand έσβηνε τη ράγα της πηγής από κάθε πτυσσόμενο (2026-12-23). */
+.fold{background-color:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  margin:var(--s-4) 0;font-size:var(--t-4)}
+/* ΣΤΟΧΟΣ ΑΦΗΣ 44 px (`30` §11.2), ΥΠΟΛΟΓΙΣΜΕΝΟΣ ΚΑΙ ΟΧΙ ΕΥΧΗ.
+   ΤΙ ΗΤΑΝ ΛΑΘΟΣ: το προηγούμενο μοτίβο έγραφε `padding:12px 0` πάνω σε σώμα **14 px** και
+   έβγαζε 12 + 12 + 14 × 1,4 = **43,6 px** — κάτω από τα 44 που το ίδιο του το σχόλιο απαιτούσε.
+   ΤΩΡΑ: 13 + 13 + 13,5 × 1,45 = **45,6 px** στο πυκνό σώμα των μεγάλων σελίδων, 13 + 13 + 16 ×
+   1,45 = **49,2 px** στο σώμα του συστήματος. Και επειδή κανένας υπολογισμός δεν αντέχει την
+   επόμενη αλλαγή μεγέθους, μπαίνει **δάπεδο**: `min-height:44px`. Το `font-size` ΔΕΝ δηλώνεται
+   εδώ — κληρονομείται από το `.fold`, ώστε μια σελίδα να μπορεί να το ρυθμίσει χωρίς να
+   παλεύει με specificity, και το δάπεδο να κρατά ούτως ή άλλως.
+   ΤΑ 22 px ΑΡΙΣΤΕΡΑ ΕΙΝΑΙ ΘΕΣΗ, ΟΧΙ ΑΕΡΑΣ: εκεί κάθεται ο δείκτης αποκάλυψης (`::marker`, ή
+   `::before` όπου μια σελίδα τον ζωγραφίζει μόνη της). Με `padding-left:0` ο δείκτης πέφτει
+   κάτω από το κείμενο. Ο επιλογέας μένει `.fold > summary` (0,1,1) και ΟΧΙ
+   `details.fold > summary` (0,1,2): ένα ισχυρότερο global θα νικούσε τοπικούς κανόνες που
+   ξέρουν καλύτερα, σε έξι σελίδες ταυτόχρονα. */
+.fold > summary{padding:13px var(--s-4) 13px 22px;line-height:1.45;min-height:44px;
+  font-weight:700;color:var(--teal);background:var(--sand)}
+.fold > summary:hover{background:var(--foam)}
+.fold[open] > summary{border-bottom:1px solid var(--line);margin-bottom:var(--s-3)}
+/* Ό,τι ακολουθεί το summary παίρνει το ίδιο περιθώριο με αυτό — αλλιώς ένας πίνακας μέσα στο
+   fold κολλά στο περίγραμμα. Κατάληξη στο padding-bottom του ίδιου του fold. */
+.fold[open]{padding-bottom:var(--s-3)}
+.fold > summary ~ *{margin-left:var(--s-4);margin-right:var(--s-4)}
+.fold > summary ~ .tw{margin-bottom:0}
+/* Η ράγα πιάνει τα πρώτα 4 px σε όλο το ύψος, κλειστό ή ανοιχτό· το κείμενο στοιχίζεται με κάθε άλλο πτυσσόμενο. */
+.fold.rail{padding-left:4px}
+
+/* ── ΙΒ. CHIPS ΚΑΙ PILLS — Η ΣΗΜΑΝΣΗ ΠΟΥ ΤΑΞΙΔΕΥΕΙ ─────────────────────────────────────────
+   Η μονάδα που ταξιδεύει είναι η κάρτα, όχι η σελίδα (`24` §5.2): ένα screenshot κάρτας χωρίς τη
+   σήμανση της πηγής της είναι παραπλανητικό.
+   ΜΕΤΡΗΜΕΝΑ, όλα πάνω από το 4,5:1: model-chip 4,72:1 · tag.sat 6,35:1. */
+
+/* Η γραμμή προέλευσης που συνοδεύει το chip: ποιο προϊόν, ποιο σημείο, ΠΟΣΟ ΜΑΚΡΙΑ. Είναι
+   κείμενο και όχι chip ακριβώς επειδή είναι μακρύ — ένα pill 70 χαρακτήρων δεν είναι pill.
+   ΜΕΤΡΗΜΕΝΟ: --mut #4C6A72 → 5,81:1 σε --paper, 5,54:1 σε --sand. */
+.prov{display:inline-block;color:var(--mut);font-size:var(--t-2);line-height:1.5;
+  margin-bottom:var(--s-1)}
+
+/* Badge προέλευσης μέσα στο ίδιο το στοιχείο (docs/24 §5.2· §5.6 για τον δορυφόρο). */
+.tag{display:inline-block;font-size:var(--t-1);font-weight:700;letter-spacing:.03em;
+  padding:1px 7px;border-radius:99px;vertical-align:2px}
+
+.tag.sat{background:#DCE9F2;color:#2C5670}
+/* ── ΙΓ. ΓΡΑΦΗΜΑΤΑ ────────────────────────────────────────────────────────────────────────
+   ΙΣΤΟΡΙΚΟ — ΑΝΤΙΚΑΤΑΣΤΑΘΗΚΕ 2026-09-13 (βλ. «ΤΑ ΓΡΑΦΗΜΑΤΑ ΧΩΡΑΝΕ ΣΤΟ ΠΛΑΤΟΣ ΤΟΥΣ» πιο κάτω).
+   Μένει γιατί εξηγεί το πρόβλημα που λύθηκε· η λύση «scroll» που περιγράφει ΔΕΝ ισχύει πια.
+   ΤΑ ΓΡΑΦΗΜΑΤΑ ΚΥΛΟΥΝ ΑΝΤΙ ΝΑ ΣΥΝΘΛΙΒΟΝΤΑΙ (2026-09-11, `24` §2.49).
+   ΜΕΤΡΗΜΕΝΟ ΠΡΟΒΛΗΜΑ: τα SVG έχουν `width:100%` + viewBox **χωρίς** height και **χωρίς** scroll
+   container. Στα 320 px viewport το `.wrap` padding αφήνει ~280 px και το `.chart` padding άλλα
+   30 ⇒ **250 px** εσωτερικά. Με viewBox 1040 (air, method) αυτό είναι scale 0,24: το
+   `font-size="10.5"` γίνεται **2,5 ΦΥΣΙΚΑ px**. Με viewBox 960 (climate, point) → 2,9 px.
+   Και χάνονται τα marks: οι κουκκίδες r=3 γίνονται 1,4 px, και ο **suspect** δακτύλιος —
+   δηλαδή η ίδια η σήμανση QC — εξαφανίζεται ακριβώς εκεί που χρειάζεται.
+
+   ΓΙΑΤΙ ΟΧΙ ΤΥΠΟΓΡΑΦΙΚΗ ΛΥΣΗ: για 9 φυσικά px στα 250 px θα χρειαζόταν `font-size` **37**.
+   Δηλαδή η λύση είναι είτε mobile-first viewBox (ξαναγράφονται 15 γραφήματα) είτε **scroll**.
+   Επιλέγεται το scroll, με το ΙΔΙΟ μοτίβο που το έργο εφαρμόζει ήδη στους πίνακες (`.tw`):
+   min-width 700 px ⇒ **7,1–8,0 φυσικά px**. Ο χρήστης κυλά οριζόντια — αλλά **διαβάζει**.
+   Ένα γράφημα που δεν διαβάζεται είναι χειρότερο από ένα που κυλά. */
+.chart{background-color:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--s-4) var(--s-4) var(--s-3);margin:0 0 var(--s-4);
+  overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chart.live{overflow-x:visible}
+/* ΤΑ ΓΡΑΦΗΜΑΤΑ ΧΩΡΑΝΕ ΣΤΟ ΠΛΑΤΟΣ ΤΟΥΣ (2026-09-13, UX audit mobile ευρήματα 2–3).
+   ΤΙ ΑΝΤΙΚΑΤΑΣΤΑΘΗΚΕ: `min-width:700px` σε κάθε SVG και, στα ≤ 560 px, δάπεδο ανά γράφημα έως
+   **1.205 px** (κλειδί το `aria-labelledby`) ώστε το κείμενο να φτάνει τα 11 px. Διάβαζες — αλλά
+   κυλούσες τέσσερις οθόνες οριζόντια για ένα γράφημα. Η ρίζα ήταν ότι κείμενο και γεωμετρία
+   μοιράζονταν ΕΝΑ viewBox, άρα μία κλίμακα.
+   ΤΩΡΑ (`lib/charts/frame.ts`): το `svg.ch-svg` δεν έχει viewBox — 1 μονάδα = 1 CSS px. Το κουτί του
+   είναι η περιοχή σχεδίασης· θέσεις σε ποσοστά, κείμενο σε rem. Τα περιθώρια (ετικέτες άξονα)
+   είναι padding του `.ch-box`, και το κείμενο τα γεμίζει με `overflow:visible`.
+   ΕΝΑ ΜΕΓΕΘΟΣ ΚΕΙΜΕΝΟΥ, ΟΧΙ ΤΡΙΑ: τα 10,5 / 9,5 / 9 μονάδων γίνονται .72rem = **11,52 px** (≈ --t-1) σε
+   κάθε πλάτος. Σε rem, όχι px: ακολουθεί τη ρύθμιση μεγέθους γραμματοσειράς του αναγνώστη.
+   Το `overflow-x:auto` του `.chart` μένει ως δίχτυ ασφαλείας (WCAG 1.4.10: ποτέ δεν σέρνεται το body),
+   όχι ως μηχανισμός — και γι' αυτό το `.chart` χάνει τη σκιά κύλισης, που κρατά μόνο το `.tw`. */
+.ch{container:ch/inline-size}
+.ch-box{padding:var(--ch-t) var(--ch-r) var(--ch-b) var(--ch-l)}
+.ch-svg{display:block;width:100%;height:var(--ch-h);overflow:visible}
+/* Χάρτες: σταθερή αναλογία, ώστε το cos(φ) του /history να μένει αληθές σε κάθε πλάτος. */
+.ch-svg.ch-map{height:auto;aspect-ratio:var(--ch-ar)}
+.ch-svg text{font-size:.72rem}
+.ch-note{font-size:.75rem;line-height:1.45;color:var(--mut);margin:0 0 var(--s-2)}
+.ch-box + .ch-note{margin:var(--s-2) 0 0}
+.ch-box + .ch-note + .ch-note{margin-top:var(--s-1)}
+/* ΑΡΑΙΩΣΗ ΕΤΙΚΕΤΩΝ: το `thin()` δίνει σε κάθε ετικέτα την κλάση του μεγαλύτερου πλάτους `.ch` στο
+   οποίο δεν χωράει. Τα κατώφλια (px ÷ 16) είναι ΑΚΡΙΒΩΣ το `THIN` του frame.ts — το ελέγχει το
+   `charts.test.ts`. Δεν σβήνεται κανένα κείμενο από το HTML· απλώς δεν ζωγραφίζεται. */
+@container ch (max-width:60rem){.ch-svg .ch-h960{display:none}}
+@container ch (max-width:50rem){.ch-svg .ch-h800{display:none}}
+@container ch (max-width:40rem){.ch-svg .ch-h640{display:none}}
+@container ch (max-width:35rem){.ch-svg .ch-h560{display:none}}
+@container ch (max-width:28.75rem){.ch-svg .ch-h460{display:none}}
+@container ch (max-width:25rem){.ch-svg .ch-h400{display:none}}
+@container ch (max-width:21.25rem){.ch-svg .ch-h340{display:none}}
+@container ch (max-width:18.75rem){.ch-svg .ch-h300{display:none}}
+@container ch (max-width:16.875rem){.ch-svg .ch-h270{display:none}}
+@container ch (max-width:15rem){.ch-svg .ch-h240{display:none}}
+/* Ετικέτα γραμμής αναφοράς αγκυρωμένη δεξιά (`x="100%"`, `text-anchor:end`) που στα πολύ στενά θα
+   έβγαινε από την αριστερή άκρη: ξεκινά από την αριστερή άκρη του `.ch`. 100cqw = πλάτος του `.ch`·
+   το κουτί σχεδίασης τελειώνει στο 100cqw − --ch-r, και το `dx="-4"` του στοιχείου προστίθεται. */
+@container ch (max-width:15rem){
+  .ch-svg .ch-flip{text-anchor:start;transform:translateX(calc(var(--ch-r) + 4px - 100cqw))}
+}
+/* ΟΠΤΙΚΗ ΕΝΔΕΙΞΗ ΚΥΛΙΣΗΣ ΠΙΝΑΚΑ (§Ι). Σκιά στην άκρη όπου
+   υπάρχει κι άλλο περιεχόμενο· χωρίς JS. Τα δύο «καλύμματα» (`local`) κυλούν μαζί με το
+   περιεχόμενο και σκεπάζουν τη σκιά (`scroll`) όταν φτάσεις στην άκρη — άρα η σκιά φαίνεται
+   ΜΟΝΟ όταν υπάρχει κάτι να δεις από εκείνη την πλευρά. Χρώμα σε rgba του --ink, όχι hex. */
+.tw{
+  background-image:
+    linear-gradient(to right,var(--paper) 30%,rgba(255,255,255,0)),
+    linear-gradient(to left,var(--paper) 30%,rgba(255,255,255,0)),
+    radial-gradient(farthest-side at 0 50%,rgba(6,34,43,.24),rgba(6,34,43,0)),
+    radial-gradient(farthest-side at 100% 50%,rgba(6,34,43,.24),rgba(6,34,43,0));
+  background-position:left center,right center,left center,right center;
+  background-repeat:no-repeat;
+  background-size:40px 100%,40px 100%,14px 100%,14px 100%;
+  background-attachment:local,local,scroll,scroll}
+.chart h3,.chart h4{margin:0 0 var(--s-1);font-size:var(--t-5);border:0;padding:0}
+.chart .r{font-size:var(--t-2);color:var(--mut);margin-bottom:var(--s-3);line-height:1.5}
+/* Η πρόταση που λέει το ίδιο με το γράφημα — υποχρεωτική δίπλα σε κάθε SVG (`30` §11.2). */
+.say{font-size:var(--t-3);line-height:1.6;margin:var(--s-3) 0 0;color:var(--tx);
+  max-width:var(--measure)}
+
+/* ── ΙΔ. ΥΠΟΣΕΛΙΔΟ ────────────────────────────────────────────────────────────────────────── */
+footer.site{margin-top:var(--s-8);padding:var(--s-5) 0 var(--s-7);
+  border-top:1px solid var(--line);color:var(--mut);font-size:var(--t-2);line-height:1.6}
+footer.site p{max-width:var(--measure);margin:0}
+/* ΥΠΟΣΕΛΙΔΟ-ΧΑΡΤΗΣ (2026-09-13, ia_plan 01 §3.2). ΜΕΤΡΗΜΕΝΟ: το υποσέλιδο είχε **0 συνδέσμους**
+   (audit UX mobile #6)· έξι σελίδες ζούσαν μόνο ως «πρώτο περιεχόμενο» του γονέα τους. Τώρα κάθε
+   σελίδα φτάνει και τις 11, σε τρεις ομάδες = τα τρία επίπεδα του σχεδίου IA.
+   Οι σύνδεσμοι ΤΥΛΙΓΟΝΤΑΙ σε σειρές (όχι ένας ανά γραμμή): 11 × 44 px θα ήταν μισή οθόνη κινητού.
+   --teal σε --foam **5,43:1** · τίτλος ομάδας --tx **14,70:1** · τρέχουσα σελίδα --tx + βάρος 700,
+   χωρίς υπογράμμιση — διαφορά σε βάρος ΚΑΙ διακόσμηση, όχι μόνο χρώμα (1.4.1). */
+footer.site .sitemap{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));
+  gap:var(--s-3) var(--s-6);margin:0 0 var(--s-5)}
+footer.site .smg{min-width:0}
+footer.site .smh{font-weight:700;color:var(--tx);margin:0}
+footer.site .sitemap ul{display:flex;flex-wrap:wrap;column-gap:var(--s-4);margin:0;padding:0;list-style:none}
+footer.site .sitemap a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal)}
+footer.site .sitemap a[aria-current="page"]{color:var(--tx);font-weight:700;text-decoration:none}
+
+/* ═══ BADGES ═══════════════════════════════════════════════════════════════════════════════════
+   ΤΡΙΑ ΛΕΞΙΛΟΓΙΑ, ΤΡΕΙΣ ΟΨΕΙΣ, ΕΝΑ COMPONENT (2026-09-13, ia_plan 02 · `components/Badge.astro`,
+   `lib/badge.ts`). Αν δύο λεξιλόγια μοιράζονταν όψη, το ένα θα ακύρωνε το άλλο:
+     • ΤΥΠΟΣ ΠΗΓΗΣ   `.bdg-src--*` — γεμάτο pale fill, γωνία 3 px
+     • ΔΙΑΘΕΣΙΜΟΤΗΤΑ `.bdg-av--*`  — pill με περίγραμμα + ΓΛΥΦΟΣ ΣΧΗΜΑΤΟΣ (◆ ◇ ○ — ◌), χωρίς fill
+     • ΕΤΟΙΜΟΤΗΤΑ    `.bdg-rd--*`  — λευκό, ορθογώνιο, ΠΑΝΩ άκρο 3 px (το αριστερό άκρο ανήκει ΜΟΝΟ
+                                     στη ράγα — `design.test.ts`)
+   ΚΑΝΕΝΑ ΠΡΑΣΙΝΟ, ΚΑΝΕΝΑ ✓ (`docs/24` §5.4). Το κείμενο ΕΙΝΑΙ η πληροφορία· το χρώμα την ενισχύει.
+   Κάθε hex εδώ είναι ΚΑΘΡΕΦΤΗΣ του `badge.ts`, και το `badge.test.ts` σπάει αν αποκλίνουν· εκεί
+   υπολογίζεται και τυπώνεται ο πίνακας αντίθεσης (ελάχιστο: `badge.test.ts`).
+   Μέγεθος max(12px, --t-1): τα παλιά chips ήταν 10–10,5 px (audit UX 11).
+   ΟΙ ΠΑΛΙΕΣ `.cls` / `.tag` / `.model-chip` ΔΕΝ ΣΒΗΝΟΝΤΑΙ ΕΔΩ: τις χρησιμοποιούν ακόμη οι σελίδες,
+   και το `.cls` είναι μία από τις τρεις μετρημένες εξαιρέσεις nowrap. Φεύγουν με τη μετάβαση των call
+   sites — ο ratchet του `badge.test.ts` μετρά πόσες μένουν. */
+:root{
+  --src-official-fg:#7A1C4C;    --src-official-bg:#F6E1EC;
+  --src-in_situ-fg:#0B4A52;     --src-in_situ-bg:#DCECEB;
+  --src-satellite-fg:#24475D;   --src-satellite-bg:#DFE8EE;
+  --src-model-fg:#5C3C16;       --src-model-bg:#F0E6DA;
+  --src-meteorology-fg:#42611A; --src-meteorology-bg:#E8EFDC;
+  --src-derived-fg:#3B5158;     --src-derived-bg:#E6ECEB;
+  --av-current-fg:#06222B;
+  --av-stale-fg:#6B4E05;        --av-stale-bg:#FFF4D6;
+  --av-unavailable-fg:#31525B;
+  --av-no_current_observation-fg:#3A4F7A;
+  --av-not_measured-fg:#4C6A72;
+  --rd-ready-fg:#06222B;        --rd-ready-edge:#06222B;
+  --rd-shadow-fg:#4C6A72;       --rd-shadow-edge:#4C6A72;
+  --rd-research-fg:#4C6A72;     --rd-research-edge:#4C6A72;
+  --rd-descriptive-fg:#4C6A72;  --rd-descriptive-edge:#C6D9D5;
+  --rd-blocked-fg:#8E1F58;      --rd-blocked-edge:#8E1F58;
+  --rd-rejected-fg:#8E1F58;     --rd-rejected-edge:#8E1F58;
+}
+.bdg{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:.35em;max-width:100%;
+  font-size:max(12px,var(--t-1));font-weight:700;letter-spacing:.03em;line-height:1.35;
+  padding:2px 7px;vertical-align:1px;white-space:normal}
+.bdg-g{font-weight:400}
+/* `break-word`, ΟΧΙ `anywhere` (2026-09-13): το `anywhere` μηδένιζε το min-content, και σε στενή στήλη
+   πίνακα το badge γινόταν μία στήλη γραμμάτων («ΜΕ/ΤΡ/ΗΣ/Η…» στο /data) ή έσπαγε μέσα στη λέξη
+   («ΜΕΤΕΩΡΟΛΟΓ/ΙΑ» στην αρχική). Τώρα σπάει ανάμεσα σε λέξεις· μέσα σε λέξη μόνο αν δεν χωρά καθόλου. */
+.bdg-t{overflow-wrap:break-word}
+.bdg-p,.bdg-d{font-weight:600;letter-spacing:.01em;overflow-wrap:break-word}
+/* Ο διαχωριστής ΔΕΝ είναι κείμενο στο HTML (« · » ως δομή — `design.test.ts` §5): τον ζωγραφίζει το
+   CSS, με κενό εναλλακτικό κείμενο ώστε ο screen reader να μη διαβάζει «τελεία». */
+.bdg-d::before{content:"·";content:"·" / "";margin-right:.35em}
+.bdg-s{flex-basis:100%;font-weight:600;letter-spacing:.01em;overflow-wrap:break-word}
+.bdg-src{border-radius:3px}
+.bdg-src--official{color:var(--src-official-fg);background:var(--src-official-bg)}
+.bdg-src--in_situ{color:var(--src-in_situ-fg);background:var(--src-in_situ-bg)}
+.bdg-src--satellite{color:var(--src-satellite-fg);background:var(--src-satellite-bg)}
+.bdg-src--model{color:var(--src-model-fg);background:var(--src-model-bg)}
+.bdg-src--meteorology{color:var(--src-meteorology-fg);background:var(--src-meteorology-bg)}
+.bdg-src--derived{color:var(--src-derived-fg);background:var(--src-derived-bg)}
+.bdg-av{border-radius:99px;border:1px solid var(--line);background:transparent;padding:1px 9px}
+.bdg-av--CURRENT{color:var(--av-current-fg)}
+.bdg-av--STALE{color:var(--av-stale-fg);background:var(--av-stale-bg);border-color:#E3C77A}
+.bdg-av--UNAVAILABLE{color:var(--av-unavailable-fg)}
+.bdg-av--NO_CURRENT_OBSERVATION{color:var(--av-no_current_observation-fg)}
+.bdg-av--NOT_MEASURED{color:var(--av-not_measured-fg);border-style:dashed}
+.bdg-rd{border-radius:0;background:#fff;border:1px solid var(--line);border-top-width:3px;letter-spacing:.02em}
+.bdg-rd--READY{color:var(--rd-ready-fg);border-top-color:var(--rd-ready-edge)}
+.bdg-rd--SHADOW{color:var(--rd-shadow-fg);border-top-color:var(--rd-shadow-edge);border-top-style:dashed}
+.bdg-rd--RESEARCH{color:var(--rd-research-fg);border-top-color:var(--rd-research-edge)}
+.bdg-rd--DESCRIPTIVE{color:var(--rd-descriptive-fg);border-top-color:var(--rd-descriptive-edge)}
+.bdg-rd--BLOCKED{color:var(--rd-blocked-fg);border-top-color:var(--rd-blocked-edge)}
+.bdg-rd--REJECTED{color:var(--rd-rejected-fg);border-top-color:var(--rd-rejected-edge);border-top-style:dashed}
+/* Υπόμνημα μίας γραμμής ανά άξονα (`components/BadgeLegend.astro`). */
+.bdg-legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-2) var(--s-4);
+  margin:var(--s-2) 0 var(--s-3);font-size:var(--t-2);color:var(--mut)}
+.bdg-legend-h{font-weight:700;color:var(--tx)}
+.bdg-legend-i{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:.4em}
+.bdg-legend-g{color:var(--mut)}
+
+/* Σύνδεσμος τεκμηρίου = το μόνο περιεχόμενο του κελιού, άρα στόχος αφής και όχι inline κείμενο: 44 px
+   (`30` §11.2), ίδιο μοτίβο με `.onpage`. Μετρημένο 2026-09-13: 39 px στα 320/360/412 («ενότητα 0: cold start»). */
+
+.lrn-b{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-2);margin:var(--s-2) 0 0}
+.lrn-not{margin:var(--s-3) 0 0;padding:var(--s-2) var(--s-3);border-top:2px solid var(--line);
+  background:var(--paper);font-size:13.5px;line-height:1.55}
+
+/* ── ΙΕ. ΖΩΝΕΣ ΠΛΑΤΟΥΣ, ΕΙΚΟΝΑ, ΕΙΚΟΝΙΔΙΑ ──────────────────────────────────────────────────
+   ΤΟ ΜΕΤΡΗΜΕΝΟ ΠΡΟΒΛΗΜΑ (2026-09-12, screenshot στα 1519 px). Το `main` ΗΤΑΝ το `.wrap`: όλη η
+   σελίδα ζούσε σε στήλη 1080 px, και μέσα της η πρόζα κοβόταν σωστά στα 54ch — δηλαδή το
+   περιεχόμενο έπιανε **~500 px** και τα υπόλοιπα **800 px ήταν κενά**. Δεν υπήρχε σύνθεση, μόνο
+   στοίβα· καμία εικόνα πουθενά, σε site για τη θάλασσα· και η ιεραρχία έβγαινε αποκλειστικά από
+   το μέγεθος της γραμματοσειράς. Ο ιδιοκτήτης το είδε: «λες και διαβάζω ένα απαίσιο blog».
+
+   Η ΔΙΟΡΘΩΣΗ ΕΙΝΑΙ ΔΟΜΙΚΗ, ΟΧΙ ΔΙΑΚΟΣΜΗΤΙΚΗ: το `main` ξεντύθηκε (`Base.astro`) και η σελίδα
+   γίνεται **ζώνες**. Μια ζώνη πιάνει το πλάτος του παραθύρου και βάζει το δικό της `.wrap` μέσα.
+   Έτσι το πλάτος γεμίζει με **σύνθεση** (εικόνα δίπλα σε κείμενο), όχι με τέντωμα της πρόζας —
+   που θα χαλούσε το μέτρο ανάγνωσης, δηλαδή θα διόρθωνε το ένα λάθος κάνοντας το άλλο.
+
+   ΚΑΜΙΑ ΚΙΝΗΣΗ ΠΟΥΘΕΝΑ ΣΕ ΑΥΤΗ ΤΗΝ ΕΝΟΤΗΤΑ: κανένα `transition`, `animation` ή `transform` που
+   να τρέχει χωρίς ενέργεια χρήστη — άρα το `prefers-reduced-motion` δεν έχει τι να σβήσει. */
+
+/* Η ζώνη: παιδί του `main`, άρα ήδη πλάτους παραθύρου. ΚΑΜΙΑ χρήση `100vw` ή `calc(50% - 50vw)`
+   — το `vw` περιλαμβάνει τη μπάρα κύλισης και παράγει ακριβώς την οριζόντια κύλιση του `body`
+   που απαγορεύει το WCAG 1.4.10 στα 320 px. */
+.band{padding:var(--s-7) 0 var(--s-6)}
+
+/* ── Το HERO: ο λόγος αριστερά, το τεκμήριο δεξιά. ─────────────────────────────────────────
+   ΓΙΑΤΙ --bay ΚΑΙ ΟΧΙ --ink: το header είναι ήδη --ink. Δύο γειτονικά --ink (με μόνο το κίτρινο
+   banner ανάμεσα) γίνονται ΕΝΑ μαύρο ορθογώνιο μισής οθόνης. Το --bay είναι τονικό σκαλί
+   **1,37:1** από το --ink: φαίνεται ως δεύτερο επίπεδο, δεν διαβάζεται ως ρίγα.
+   ΜΕΤΡΗΜΕΝΑ ΠΑΝΩ ΣΕ --bay: τίτλος #E9F3F1 **10,67:1** · σύνοψη #CFE2E0 **8,98:1** ·
+   meta #8FB3B7 **5,35:1** · ώχρα --silt-lt **5,74:1** · --mark **5,73:1**. Όλα πάνω από το
+   4,5:1 του WCAG 1.4.3 — και το --mark πάνω από το 3:1 του 1.4.11 ως σύνδεσμος. */
+.hero{background:var(--bay);color:#E9F3F1;padding:var(--s-7) 0 var(--s-6)}
+/* Το hero είναι ΣΥΝΘΕΣΗ, όχι πρόζα — παίρνει πλατύτερο δοχείο από τις σελίδες κειμένου. */
+.hero .wrap{max-width:1240px;display:grid;gap:var(--s-6) var(--s-7);align-items:center;
+  grid-template-columns:minmax(0,27rem) minmax(0,1fr)}
+@media(max-width:940px){.hero .wrap{grid-template-columns:1fr;gap:var(--s-5)}}
+/* Ο ΤΙΤΛΟΣ ΜΕΓΑΛΩΝΕΙ ΜΟΝΟ ΕΔΩ, ΚΑΙ ΕΙΝΑΙ ΚΡΙΣΗ ΜΕ ΤΟ ΜΑΤΙ: στα 1519 px ο τίτλος των 37 px
+   κάθεται δίπλα σε φωτογραφία 712 px και **χάνει** — η σελίδα μοιάζει να ξεκινά από την εικόνα
+   και ο λόγος να την ακολουθεί. Στις άλλες οκτώ σελίδες το 37 px μένει: εκεί ο τίτλος δεν
+   ανταγωνίζεται τίποτα. Το `clamp` κρατά το κάτω άκρο στα 32 px, δηλαδή ΠΑΝΩ από το προηγούμενο
+   κάτω άκρο των 27 px — στα 320 px ο τίτλος δεν χειροτερεύει από αυτή την αλλαγή. */
+.hero h1{color:#E9F3F1;margin-top:0;font-size:clamp(32px,3.2vw + 17px,54px);
+  letter-spacing:-.03em;max-width:14ch}
+/* Η σύνοψη κρατά την κλάση `lede` ΑΚΡΙΒΩΣ (το `ia.test.ts` την ψάχνει ως `class="lede"`): εδώ
+   αλλάζει μόνο χρώμα, ώστε να μη χρειαστεί δεύτερο όνομα που θα έσπαγε τον φύλακα. */
+.hero .lede{color:#CFE2E0}
+.hero .lede b{color:#fff}
+.hero .sub{color:#8FB3B7}
+.hero .sub b,.hero .sub strong{color:#CFE2E0}
+.hero a{color:var(--mark)}
+.hero a:hover{color:#fff}
+/* Η γραμμή φρεσκάδας κάθεται πάνω σε λεπτή γραμμή: τα pills έχουν ανοιχτό έδαφος και σε
+   σκοτεινή ζώνη θα αιωρούνταν χωρίς αυτήν. */
+.hero .fresh{gap:var(--s-3);margin-top:var(--s-5);padding-top:var(--s-4);
+  border-top:1px solid rgba(207,226,224,.3)}
+
+/* ── Η ΖΩΝΗ ΕΠΙΚΕΦΑΛΙΔΑΣ ΤΩΝ ΑΛΛΩΝ ΟΚΤΩ ΣΕΛΙΔΩΝ ───────────────────────────────────────────
+   Ίδιο έδαφος με το hero, μικρότερο ύψος: οι σελίδες τεκμηρίωσης δεν έχουν εικόνα να στηρίξουν
+   μεγάλη ζώνη, αλλά έχουν ΤΟΝ ΙΔΙΟ λόγο να μην ξεκινούν με τίτλο που αιωρεί πάνω από υπόλευκο.
+   ΜΕΤΡΗΜΕΝΑ, ίδια με το hero γιατί ίδιο έδαφος: #E9F3F1 **10,67:1** · #CFE2E0 **8,98:1** ·
+   #8FB3B7 **5,35:1** · --mark ως σύνδεσμος **5,73:1**. */
+.phead{background:var(--bay);color:#E9F3F1;padding:var(--s-6) 0 var(--s-5)}
+.phead h1{color:#E9F3F1;margin:0;max-width:26ch}
+.phead .lede{color:#CFE2E0;margin:var(--s-4) 0 0}
+.phead .lede b{color:#fff}
+.phead .sub{color:#8FB3B7;margin:var(--s-3) 0 0}
+.phead a{color:var(--mark)}
+.phead a:hover{color:#fff}
+/* Ο πρώτος τίτλος ενότητας μετά τη ζώνη δεν χρειάζεται τη δική του γραμμή: η ζώνη ΕΙΝΑΙ η τομή.
+   (Ο παλιός κανόνας `h1 + h2` δεν πιάνει πια — το `h1` ζει σε άλλο δοχείο.) */
+/* ΑΠΟΣΤΑΣΗ ΚΑΤΩ ΑΠΟ ΤΟ ΣΚΟΥΡΟ HEADER (2026-09-13): το πρώτο πλαίσιο της σελίδας (/status, /point,
+   /open-data, /explore) ακουμπούσε στο header. Ίδιο κενό σε κάθε σελίδα του Base, όποιο κι αν είναι το πρώτο στοιχείο. */
+.phead + .wrap{padding-top:var(--s-5)}
+.phead + .wrap > h2:first-child{border-top:0;padding-top:0;margin-top:var(--s-3)}
+
+/* ── ΕΙΚΟΝΙΔΙΑ ────────────────────────────────────────────────────────────────────────────
+   Ένα μέγεθος ανά ρόλο, και ΠΑΝΤΑ `currentColor` (βλ. `src/lib/icons.ts`): το εικονίδιο δεν
+   μπορεί να πέσει κάτω από την αντίθεση του κειμένου δίπλα του, γιατί είναι το ίδιο χρώμα. */
+.ic{display:block;flex:none}
+
+/* ── ΟΙ ΤΡΕΙΣ ΔΕΙΚΤΕΣ: ΤΟ ΟΝΟΜΑ ΣΤΑ ΕΛΛΗΝΙΚΑ, Ο ΟΡΟΣ ΑΠΟ ΚΑΤΩ ──────────────────────────────
+   Οι τίτλοι ήταν `Water Health` / `Bloom Risk` / `Pollution Anomaly` σε ελληνική σελίδα, στη
+   θέση όπου ο πολίτης ρωτά «τι είναι αυτό» (`24` §2.64 #4). Το ελληνικό όνομα ανεβαίνει στη
+   θέση της τιμής· ο αγγλικός όρος μένει ως **τεχνικό αναγνωριστικό** από κάτω, γιατί έτσι
+   ονομάζεται στο `docs/21` και ο reviewer πρέπει να μπορεί να τον βρει. */
+.card .term{display:block;font-size:var(--t-2);font-weight:600;color:var(--mut);
+  letter-spacing:.01em;line-height:1.4;margin-top:var(--s-1)}
+
+/* Ζεύγη «ερώτηση / απάντηση» — `<dl>` και όχι λίστα, γιατί ΕΙΝΑΙ ορισμοί: ο screen reader
+   ανακοινώνει τη σχέση όρου-περιγραφής, που μια `<ul>` θα έχανε. */
+/* ΟΧΙ `flex` ΜΕ ΕΝΙΑΙΟ `gap`: ο όρος και η περιγραφή του είναι ΖΕΥΓΟΣ, άρα το κενό ΜΕΣΑ στο
+   ζεύγος πρέπει να είναι μικρότερο από το κενό ΑΝΑΜΕΣΑ στα ζεύγη. Με ένα `gap` τα δύο κενά
+   γίνονται ίσα και οι τρεις ορισμοί διαβάζονται ως έξι ασύνδετες γραμμές. */
+.pair{margin:0}
+.pair dt{font-size:var(--t-3);font-weight:700;color:var(--deep);line-height:1.35;
+  margin-top:var(--s-5);padding-bottom:var(--s-1);border-bottom:1px solid var(--line)}
+.pair dt:first-child{margin-top:0}
+.pair dd{margin:var(--s-2) 0 0;font-size:var(--t-3);color:var(--tx);line-height:1.55}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════
+   ΕΠΙΣΚΟΠΗΣΗ — ξαναγράφτηκε 2026-09-12
+   ───────────────────────────────────────────────────────────────────────────────────────────
+   ΤΡΕΙΣ ΜΟΝΑΔΕΣ, ΟΧΙ ΕΙΚΟΣΙ. Η προηγούμενη αρχική είχε **52 βαμμένες ή περιγραμμένες περιοχές**
+   ≥40×20 px, και η μόνη διαφορά ανάμεσα σε κενή και γεμάτη κάρτα ήταν `border-top: 3px solid`.
+   Τρία pixels χώριζαν το «δεν μπορούμε να σου πούμε» από το «25,5 °C».
+
+   Εδώ η ιεραρχία γίνεται με **μέγεθος και κενό**, όχι με περιγράμματα: ένας ήρωας που κρατά
+   όλο το πλάτος, δύο μονάδες σε σειρά, μία πρόσκληση στον χάρτη. Κανένα gradient, καμία σκιά,
+   καμία κίνηση.
+   ═══════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ⚠ ΑΚΥΡΩΣΗ ΤΗΣ ΠΑΛΙΑΣ ΣΥΝΘΕΣΗΣ. Ο κανόνας `.hero .wrap{display:grid; 27rem 1fr}` (γρ. ~615)
+   γράφτηκε για τον ήρωα-με-φωτογραφία, που καταργήθηκε: η εικόνα της άνθισης διάβαζόταν ως
+   ειδοποίηση ποιότητας νερού ενώ σήμαινε «οι τιμές μας είναι συνθετικές». Χωρίς αυτή την
+   ακύρωση ο νέος ήρωας σπάει σε δύο στήλες και ο αριθμός ξεκολλά από την ετικέτα του.
+   Ο παλιός κανόνας δεν σβήνεται εδώ: τον κρατά ζωντανό ο έλεγχος «κάθε κλάση έχει κανόνα». */
+.hero .wrap{display:block;max-width:1080px}
+.hero{background:var(--ink);color:#EAF2F0;padding:var(--s-7) 0 var(--s-6)}
+.hero .kicker{margin:0 0 var(--s-2);font-size:var(--t-2);letter-spacing:.02em;
+  color:var(--shoal);font-weight:600}
+.hero h1{margin:0 0 var(--s-5);font-size:clamp(26px,4.4vw,40px);line-height:1.1;color:#fff}
+
+/* Επτά κουκκίδες = επτά ζώνες. Το σχήμα φέρει την πληροφορία ΜΑΖΙ με το χρώμα (WCAG 1.4.1):
+   γεμάτη = ενεργό μέτρο, περίγραμμα = χωρίς, σταυρός = άγνωστη. */
+
+.hero .why{margin:0;max-width:72ch;color:#CFE2E0}
+.hero .why summary{color:var(--shoal);cursor:pointer;padding:var(--s-2) 0;
+  min-height:44px;display:flex;align-items:center}
+.hero .why p{margin:0 0 var(--s-3);line-height:1.65}
+.hero .why b{color:#fff}
+.hero .why .stale{font-size:var(--t-2);color:var(--shoal)}
+
+/* ── Δύο μονάδες σε σειρά. Ίσο βάρος, γιατί λένε δύο διαφορετικά αληθινά πράγματα. ───────── */
+.band{background:var(--foam);padding:var(--s-6) 0}
+.band .cols{display:grid;gap:var(--s-6);grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.unit h2{margin:0 0 var(--s-3);font-size:var(--t-3);display:flex;align-items:center;gap:8px;
+  color:var(--deep)}
+.unit .state{margin:0 0 var(--s-2);font-size:var(--t-5);line-height:1.2;color:var(--ink)}
+.unit .state b{font-size:clamp(30px,5vw,42px);font-weight:700;letter-spacing:-.01em}
+.unit .sub{margin:0 0 var(--s-3);color:var(--mut);line-height:1.65;max-width:48ch}
+.unit > a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal);font-weight:600}
+
+/* ΚΟΥΜΠΙΑ — ΕΝΑ ΣΧΗΜΑ (2026-09-13). Κύριο `.cta` (γεμάτο) · δευτερεύον `.amore` / `.exbtn` (περίγραμμα).
+   Ίδιο ύψος 44 px, ίδια γωνία, ίδιο focus ring· hover = γέμισμα, όχι μόνο αλλαγή απόχρωσης. */
+
+@media (max-width:560px){
+  .hero{padding:var(--s-5) 0 var(--s-5)}
+  .hero h1{margin-bottom:var(--s-4)}
+  .band .cols{gap:var(--s-5)}
+}
+
+/* ═══ ΧΑΡΤΗΣ ═══ Το μεγαλύτερο ενιαίο στοιχείο του προϊόντος. Καμία σκιά, κανένα gradient. */
+.mapwrap{margin:0 0 var(--s-6)}
+.mapwrap + .pad > h2:first-child{margin-top:0}
+/* Το «ΠΑΛΙΟ» με την ημερομηνία του σε μία σειρά: στα 80 px του κινητού γινόταν ωοειδές τεσσάρων σειρών. Ο πίνακας κυλά ούτως ή άλλως. */
+.zt td:nth-child(3){min-width:14rem}
+/* Ο χάρτης πιάνει ΟΛΟ το πλάτος του παραθύρου: είναι το κυρίαρχο στοιχείο του
+   προϊόντος, και μια λωρίδα 1080 px θα τον έκανε άλλη μια κάρτα. */
+#map{height:clamp(420px,62vh,660px);width:100%;background:#DCE9E7;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* Η προέλευση μέσα στο popup — ίδιο λεξιλόγιο με τη σελίδα, μικρό και σταθερό. */
+.leaflet-popup-content .pv{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;
+  letter-spacing:.04em;color:#31525b;background:#e1eae8;border-radius:3px;padding:2px 6px}
+.leaflet-popup-content{font:inherit;font-size:13px;line-height:1.5}
+.leaflet-container{font:inherit}
+.leaflet-container .leaflet-control-attribution{font-size:var(--t-1)}
+.leaflet-control-layers{font-size:13px;line-height:1.9}
+.leaflet-control-layers label{min-height:32px;display:flex;align-items:center;gap:6px}
+
+/* ═══ ΕΞΕΡΕΥΝΗΣΗ ═══ */
+/* ΤΡΕΙΣ ΟΨΕΙΣ. Το minmax είναι 240 ΟΧΙ 280: στα 430 px τρεις στήλες γίνονται μία και η ετικέτα
+   ζώνης («Κλειδί Ημαθίας») χρειάζεται πλάτος — γι' αυτό η .zbars έχει πλατύτερη πρώτη στήλη. */
+.views{display:grid;gap:var(--s-6);grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  margin:var(--s-4) 0 var(--s-6)}
+.views figure{margin:0}
+.views figcaption{font-size:var(--t-2);color:var(--mut);font-weight:600;margin-bottom:var(--s-2)}
+
+.bars.zbars li{grid-template-columns:7.6em 1fr 2em}
+
+/* Οριζόντιες μπάρες αντί για γράφημα: διαβάζονται στα 343 px χωρίς σύρσιμο — το 60 % των
+   παλιών charts απαιτούσε οριζόντιο σύρσιμο (min-width:700px σε στήλη 343). */
+.bars{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.bars li{display:grid;grid-template-columns:3.4em 1fr 2em;align-items:center;gap:8px}
+.bars .lab{font-size:var(--t-2);color:var(--mut)}
+.bars .bar{height:14px;background:var(--teal);width:var(--v);min-width:2px;border-radius:1px}
+.bars .n{font-size:var(--t-2);color:var(--tx);text-align:right;font-variant-numeric:tabular-nums}
+
+/* ΟΧΙ αριστερό χρωματιστό άκρο εδώ: ανήκει ΑΠΟΚΛΕΙΣΤΙΚΑ στη ράγα προέλευσης
+   (μία έννοια ανά οπτικό κανάλι). Η προειδοποίηση ξεχωρίζει με έδαφος και βάρος. */
+.sub.warn{background:var(--sand);padding:var(--s-3);border-radius:3px;font-weight:600}
+td.st.restricted{color:#7a5a00;font-weight:600}
+td.st.no-measure{color:var(--teal)}
+td.st.unknown{color:var(--mut)}
+/* Ο σύνδεσμος ΑΔΑ του πίνακα καθεστώτος (/map) είναι ΜΟΝΟΣ στο κελί του: στόχος αφής 44 px. */
+#status td a{display:inline-flex;align-items:center;min-height:44px}
+.na{color:var(--mut)}
+
+/* Υποπλοήγηση σελίδας-γονέα: οι σελίδες που έφυγαν από το κύριο nav φαίνονται ΠΡΩΤΕΣ εδώ. */
+
+.wrap.pad{padding-top:var(--s-5);padding-bottom:var(--s-5)}
+
+/* ═══ ΠΕΡΙΒΑΛΛΟΝΤΙΚΟ ΠΛΑΙΣΙΟ ═══ Δύο τιμές, όχι έξι κάρτες. Καμία ετυμηγορία, καμία μπάρα. */
+.ctx{background:var(--paper);padding:var(--s-6) 0;border-bottom:1px solid var(--line)}
+.ctx h2{margin:0 0 var(--s-2);font-size:var(--t-4)}
+
+/* Το chip κατηγορίας: ίδιο λεξιλόγιο με τη ράγα, ποτέ δύο πηγές με την ίδια όψη. */
+.cls{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  padding:2px 6px;border-radius:3px;margin-right:6px;vertical-align:1px}
+
+.sub.small{font-size:var(--t-2)}
+
+/* ═══ DATA EXPLORER ═══ Τα χειριστήρια είναι μια σειρά, όχι μια φόρμα σε κάρτα. */
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--s-4);align-items:end;margin:0 0 var(--s-5);
+  padding:0 0 var(--s-4);border-bottom:1px solid var(--line)}
+.ctrls label{display:grid;gap:4px;font-size:var(--t-2);color:var(--mut);font-weight:600}
+.ctrls select{font:inherit;font-size:var(--t-3);color:var(--tx);background:var(--paper);
+  border:1px solid var(--line);border-radius:3px;padding:0 var(--s-3);min-height:44px;
+  max-width:min(22rem,80vw)}
+.ctrls select:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.ctrls label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
+.ctrls input[type=checkbox]{width:18px;height:18px}
+.plot{width:100%;min-height:260px}
+.plot .empty{color:var(--mut);padding:var(--s-6) 0;text-align:center}
+/* Το μέτρο ανάγνωσης των 54ch έπιανε και το <p id=plegend>: 442 px πλάτος, 578 px ύψος για
+   οκτώ γραμμές που χωρούσαν σε τρεις. Το υπόμνημα δεν είναι πρόζα. */
+.plegend{max-width:none;display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin:var(--s-3) 0 0;
+  font-size:var(--t-2);color:var(--mut)}
+/* ΤΟ ΥΠΟΜΝΗΜΑ ΔΕΝ ΣΠΡΩΧΝΕΙ ΤΗ ΣΕΛΙΔΑ. Η ετικέτα «σταθμός μη αναγραφόμενος στο έγγραφο» έβγαλε
+   3 px οριζόντιας υπερχείλισης στα 320 — μετρημένο, όχι υποτεθειμένο (scrollWidth 323). Ένα
+   inline-flex χωρίς min-width:0 δεν συρρικνώνεται κάτω από το περιεχόμενό του. */
+.plegend .lg{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;
+  flex-wrap:wrap;overflow-wrap:anywhere}
+.plegend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pnote{font-size:var(--t-2);color:var(--mut);margin:var(--s-2) 0 0}
+/* Chips κατηγορίας πηγής — ίδια σε κάθε σελίδα, ώστε να μαθαίνονται μία φορά. */
+.cls{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  padding:2px 6px;border-radius:3px;white-space:nowrap}
+.cls.in_situ{color:#0b4a52;background:#dceceb}
+.cls.satellite{color:#24475d;background:#dfe8ee}
+.cls.model{color:#5c3c16;background:#f0e6da}
+.cls.meteorology{color:#42611a;background:#e8efdc}
+.cls.official{color:#7a1c4c;background:#f6e1ec}
+.cls.derived{color:#3b5158;background:#e6eceb}
+table.avail td,table.avail th{font-size:var(--t-2);padding:6px 10px}
+table.avail .u{color:var(--mut)}
+.uplot,.u-wrap{font:inherit}
+.u-legend{font-size:var(--t-2)}
+@media(max-width:560px){
+  .ctrls{gap:var(--s-3)}
+  .ctrls label{width:100%}
+  .ctrls select{width:100%;max-width:none}
+}
+
+/* ── Λίστα ζωνών: κάθε γραμμή κουβαλά ΚΑΤΑΣΤΑΣΗ ΚΑΙ ΗΜΕΡΟΜΗΝΙΑ. Ένας αριθμός χωρίς χρόνο
+      δεν είναι περιβαλλοντική πληροφορία. ────────────────────────────────────────────────── */
+
+.z{display:grid;grid-template-columns:minmax(8rem,auto) 1fr auto auto;gap:var(--s-2) var(--s-4);
+  align-items:baseline;padding:var(--s-3) 0;background:var(--ink)}
+.z > b{color:#fff}
+
+/* ΟΧΙ nowrap: είναι πρόταση πέντε λέξεων, όχι σήμα. Στα 320 px θα έσερνε το body. */
+
+.z > a{color:var(--shoal);font-size:var(--t-2);display:inline-flex;align-items:center;min-height:44px}
+/* Ενεργός περιορισμός: ώχρα στο κείμενο ΚΑΙ παχύ αριστερό άκρο — δύο κανάλια, όχι μόνο χρώμα. */
+.z.restricted{padding-left:var(--s-3);box-shadow:inset 3px 0 0 var(--mark)}
+
+.sync{margin:0 0 var(--s-4);font-size:var(--t-2);color:var(--shoal)}
+.sync b{color:#CFE2E0}
+@media(max-width:640px){
+  .z{grid-template-columns:1fr auto;gap:2px var(--s-3)}
+
+}
+
+/* ── Λίστα επεισοδίων: κάθε ένα ανοίγει σε πλήρη εικόνα. Χωρίς κάρτες, χωρίς περιγράμματα —
+      οι γραμμές χωρίζονται με μία λεπτή γραμμή και τίποτα άλλο. ───────────────────────────── */
+.evlist{list-style:none;margin:var(--s-4) 0 0;padding:0}
+/* max-width:none (2026-09-13): το `main li{max-width:var(--measure)}` κρατούσε κάθε καρτέλα στα ~660 px
+   μέσα σε πλαίσιο πλήρους πλάτους — δεξιά έμενε άδειο μισό κουτί. */
+.evlist > li{border-top:1px solid var(--line);max-width:none}
+.evlist > li:last-child{border-bottom:1px solid var(--line)}
+/* ΔΕΙΚΤΗΣ ΑΠΟΚΑΛΥΨΗΣ ΖΩΓΡΑΦΙΣΜΕΝΟΣ (2026-09-13): το summary εδώ ΕΙΝΑΙ grid — και το grid σβήνει το
+   `::marker`, άρα οι 48 καρτέλες έμοιαζαν με απλό κείμενο. Το ▸/▾ μπαίνει στο `::before`, ΑΠΟΛΥΤΑ
+   τοποθετημένο: έτσι δεν γίνεται κελί του grid και δεν μετακινεί τις στήλες. Κενό εναλλακτικό κείμενο:
+   ο screen reader ήδη ανακοινώνει «αναδιπλωμένο/αναπτυγμένο». */
+.evlist summary{display:grid;grid-template-columns:6.4rem 1fr auto auto;gap:var(--s-2) var(--s-4);
+  align-items:baseline;padding:var(--s-3) 0 var(--s-3) 22px;min-height:44px;cursor:pointer;
+  position:relative;list-style:none}
+.evlist summary::-webkit-details-marker{display:none}
+.evlist summary::before{content:"▸";content:"▸" / "";position:absolute;left:4px;top:var(--s-3);
+  color:var(--teal);line-height:inherit}
+.evlist details[open] > summary::before{content:"▾";content:"▾" / ""}
+.evlist summary:hover{background:var(--sand)}
+.ed{font-variant-numeric:tabular-nums;color:var(--mut);font-size:var(--t-2)}
+.ez{font-weight:600}
+.eg{color:var(--mut);font-style:italic;font-size:var(--t-2)}
+.ec{font-variant-numeric:tabular-nums;color:var(--anomaly);font-size:var(--t-2);font-weight:600}
+.evd{display:grid;grid-template-columns:minmax(9rem,auto) 1fr;gap:2px var(--s-4);
+  margin:0 0 var(--s-3);padding:0 0 0 var(--s-2)}
+.evd dt{color:var(--mut);font-size:var(--t-2)}
+.evd dd{margin:0}
+.evctx{margin:0 0 var(--s-2);padding-left:var(--s-2)}
+
+@media(max-width:640px){
+  .evlist summary{grid-template-columns:1fr auto;gap:2px var(--s-3)}
+  .evlist .eg{grid-column:1/-1}
+  .evd{grid-template-columns:1fr;gap:0 0}
+  .evd dt{margin-top:var(--s-2)}
+}
+
+/* Τίτλος σελίδας με εικονίδιο: το SVG είναι block-level από προεπιλογή και έσπαγε σε δική του
+   γραμμή, αφήνοντας ένα μικρό σύμβολο πάνω από τον τίτλο. Ένα flex το βάζει στη σειρά. */
+.phead h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.phead h1 .ic{width:1em;height:1em;flex:none}
+
+/* Οι σύνδεσμοι ΑΔΑ μέσα στην καρτέλα επεισοδίου: 172 στόχοι κάτω από 44 px στα 320 px.
+   Είναι inline μέσα σε λίστα, άρα τεχνικά εξαιρούνται από το WCAG 2.5.8 — αλλά είναι και
+   ο ΜΟΝΟΣ τρόπος να φτάσει κανείς στο πρωτότυπο έγγραφο, δηλαδή κάτι που όντως πατιέται.
+   Γίνονται chips με πραγματικό ύψος. */
+.evd a, .evctx a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+.evd dd{display:flex;flex-wrap:wrap;gap:0 var(--s-2);align-items:center}
+
+/* Ο πίνακας διαθεσιμότητας έχει 97 συνδέσμους παρόχου — έναν ανά σειρά. Είναι inline μέσα σε
+   κελί, άρα τεχνικά εξαιρούνται από το WCAG 2.5.8· αλλά είναι και ο τρόπος να φτάσει κανείς
+   στην πηγή, δηλαδή κάτι που πατιέται. Το κελί δίνει το ύψος. */
+table.avail td a{display:inline-flex;align-items:center;min-height:44px}
+/* Το checkbox των σημασμένων τιμών: 18 px είναι μικρό για αφή· η ετικέτα δίνει το ύψος αλλά
+   ο ίδιος ο έλεγχος όχι. */
+.ctrls input[type=checkbox]{width:24px;height:24px;margin:10px 0}
+
+/* ΣΧΗΜΑΤΑ ΥΠΟΜΝΗΜΑΤΟΣ — δεύτερο κανάλι μέσα στην ίδια κατηγορία πηγής. Το χρώμα μένει η
+   κατηγορία· το σχήμα λέει ποιος σταθμός. Οκτώ ίδια τετραγωνάκια δεν αντιστοιχούσαν σε τίποτα. */
+.plegend .sh{width:11px;height:11px;flex:0 0 11px;background:#fff;border:2px solid var(--c);
+  display:inline-block}
+.plegend .sh.circle{border-radius:50%}
+.plegend .sh.triangle{background:var(--c);border:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.plegend .sh.diamond{background:var(--c);border:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.plegend .lgcap{display:block;width:100%;margin-bottom:var(--s-2);color:var(--mut);
+  font-size:var(--t-2);line-height:1.5}
+.plegend .lgcap b{color:var(--tx)}
+table.avail td .na{color:var(--mut)}
+
+/* Το #ptitle του /data: <h2> από 2026-09-13 (σειρά επικεφαλίδων h1 → h2), <h3> από 2026-11-02, κάτω από το h2
+   «Χρονοσειρές». Κρατά την όψη του, χωρίς τη γραμμή τομής και τον αέρα των καθολικών επικεφαλίδων. */
+.ptitle{font-size:var(--t-3);font-weight:600;margin:0 0 var(--s-2);color:var(--tx);
+  padding-top:0;border-top:0;letter-spacing:normal;line-height:1.4;max-width:none}
+
+/* Fallback χωρίς JS: το :target δεν μπορεί να ανοίξει ένα <details> (το `open` είναι ιδιότητα,
+   όχι στυλ) — μπορεί όμως να πει ΠΟΙΑ γραμμή ζητήθηκε, που είναι η μισή δουλειά. */
+.evlist details:target{box-shadow:inset 3px 0 0 var(--mark);background:var(--tint)}
+.evlist details:target summary{font-weight:600}
+
+/* ═══ EXPLORE / DATA ═══════════════════════════════════════════════════════════════════════════
+   2026-09-13 (ia_plan 05 §iv · UX audit #4): απλοποίηση του /explore, κάρτες του /data στο κινητό.
+   ΚΑΝΕΝΑ νέο token, καμία νέα τυπογραφία — ίδια εδάφη, ίδιο `.fold`, ίδιο `.onpage`. Κανένα nowrap
+   (ο φύλακας μετρά ΑΚΡΙΒΩΣ τρεις κανόνες) και κανένα χρωματιστό αριστερό άκρο (ανήκει στη ράγα). */
+
+/* ΤΟ `hidden` ΠΡΕΠΕΙ ΝΑ ΝΙΚΑ. Το `.ctrls` και οι κάρτες του πίνακα δηλώνουν δικό τους `display`, που
+   θα ακύρωνε το [hidden] του browser: η φόρμα φίλτρων θα φαινόταν ΧΩΡΙΣ JS, χωρίς να δουλεύει. */
+.exsec [hidden],.avail [hidden]{display:none!important}
+
+/* Τρεις όψεις: η εποχική και η χωρική είναι `<details>` (κλείνουν στο κινητό από το script), η
+   χρονική `<figure>`. Ίδιο ύψος τίτλου και στα τρία, ώστε οι στήλες του desktop να στοιχίζονται. */
+
+.views > figure > figcaption{min-height:44px;padding-top:11px;line-height:1.45;
+  font-size:var(--t-2);color:var(--mut);font-weight:600;margin-bottom:var(--s-2)}
+
+/* Φίλτρα και κουμπιά: ίδιο λεξιλόγιο με τα χειριστήρια του /data. */
+.exf{margin:var(--s-3) 0}
+.exbtn{font:inherit;font-size:var(--t-3);font-weight:600;color:var(--teal);background:var(--paper);
+  border:1.5px solid var(--teal);border-radius:6px;min-height:44px;padding:.55em var(--s-4);cursor:pointer;
+  line-height:1.25}
+.exbtn:hover{background:var(--teal);color:#fff}
+.exbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.exn{margin:0 0 var(--s-2);font-size:var(--t-2);color:var(--tx)}
+.exm{display:block;margin:var(--s-3) 0 var(--s-4)}
+.yr .evlist{margin-top:0}
+.evctx{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-3)}
+.exread{margin:0 0 var(--s-2);padding-left:1.1em;display:grid;gap:var(--s-3);font-size:var(--t-3)}
+
+/* /data — γραμμή-κεφαλίδα κάθε συνόλου δεδομένων μέσα στον ΕΝΑ πίνακα. */
+table.avail tr.famh th{background:var(--sand);text-align:left;font-weight:400;color:var(--mut);
+  padding:var(--s-3) 10px;border-top:1px solid var(--line)}
+table.avail .famt{font-weight:700;color:var(--tx);margin:0 var(--s-2)}
+table.avail tr.more td{padding:var(--s-2) 10px}
+
+/* /data ΣΤΟ ΚΙΝΗΤΟ (UX audit #4: πρώτη γραμμή στα y=2335). Φόρμα δύο στηλών, διάγραμμα 220 px,
+   υπόμνημα χωρίς την ανάλυση κάθε σειράς (είναι ήδη στον πίνακα), και κάθε γραμμή του πίνακα γίνεται
+   κάρτα: ίδιο DOM, οι ετικέτες στηλών από `data-l`. Η στήλη «Πηγή» κρύβεται μόνο εδώ — τη λέει η
+   κεφαλίδα της ομάδας — και τα κελιά «—» κρύβονται (ο λόγος τους μένει στο HTML). */
+@media(max-width:560px){
+  .dctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-3)}
+  .dctrls label{width:auto;min-width:0}
+  .dctrls .dvar{grid-column:1/-1}
+  .plot{min-height:200px}
+  #explorer.pad{padding-bottom:var(--s-3)}
+  .plegend{gap:var(--s-1) var(--s-4)}
+  .plegend .lgr,.plegend .lgw,.plegend .bdg-d{display:none}
+  #availability.pad{padding-top:var(--s-3)}
+  .avail thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table.avail,table.avail tbody,table.avail tr,table.avail th,table.avail td{display:block}
+  table.avail tr.famh th{padding:var(--s-3)}
+  table.avail tbody tr:not(.famh):not(.more){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:var(--s-3);row-gap:2px;padding:var(--s-3);border-top:1px solid var(--line)}
+  table.avail td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+  table.avail td.num{text-align:left}
+  table.avail td.c-var{grid-column:1/-1;font-size:var(--t-3);font-weight:600;color:var(--tx)}
+  table.avail td.c-loc,table.avail td.c-res,table.avail td.c-set{grid-column:1/-1}
+  table.avail td.c-src,table.avail td[data-empty]{display:none}
+  table.avail td[data-l]::before{content:attr(data-l) ": ";color:var(--mut)}
+}
+
+/* ΥΠΟΜΝΗΜΑ ΧΑΡΤΗ — το κλειδί των τεσσάρων σχημάτων. Δεν υπήρχε: ο επισκέπτης έβλεπε ροζ, γαλάζιο
+   και σκούρες κουκκίδες χωρίς τίποτα να λέει ποιο είναι τι. */
+.maplegend{list-style:none;margin:var(--s-3) auto 0;max-width:1080px;padding:0 var(--s-4);
+  display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);font-size:var(--t-2);color:var(--mut)}
+.maplegend li{display:flex;align-items:center;gap:7px;max-width:none}
+.maplegend .k{width:14px;height:14px;flex:0 0 14px;border-radius:50%;display:inline-block}
+.maplegend .zone{border-width:3px;border-style:solid}
+
+.maplegend .zone.restricted{border-color:#E5A82E;background:rgba(229,168,46,.25)}
+.maplegend .zone.unknown{border-color:#8A8F8E;background:rgba(138,143,142,.25)}
+
+.maplegend .st{width:8px;height:8px;flex:0 0 8px;background:#fff;border:1.2px solid #0C3D4C}
+
+/* ═══ MAP ═══ ΠΟΙΟΤΗΤΑ ΧΑΡΤΗ (2026-09-13, ia_plan 05 (v) · audit UX κινητού #8–10). Μόνο προσθήκες:
+   οι κανόνες εδώ ΜΕΤΑ τους παραπάνω (`#map`, `.maplegend`) και κερδίζουν στη σειρά.
+   • ΔΙΑΤΑΞΗ: κινητό = υπόμνημα → χάρτης → διακόπτες· από 940 px υπόμνημα και διακόπτες ΔΙΠΛΑ.
+   • ΧΡΩΜΑΤΑ ΚΑΘΕΣΤΩΤΟΣ (WCAG 1.4.11 σε έδαφος χάρτη #DCE9E7): ΕΝΕΡΓΟ ΜΕΤΡΟ δακτύλιος
+     --av-stale-fg #6B4E05 **6,20:1** (ήταν #E5A82E 1,69:1) με γέμισμα --mark· ΔΕΝ ΠΡΟΣΔΙΟΡΙΖΕΤΑΙ
+     διακεκομμένος --mut #4C6A72 **4,67:1** (ήταν #8A8F8E 2,63:1)· ΧΩΡΙΣ ΜΕΤΡΟ --teal **4,90:1**,
+     κούφιος. Και τα τρία περνούν και το 4,5:1 κειμένου σε --paper/--foam/--sand. Το καθεστώς
+     διαβάζεται και από το ΣΧΗΜΑ (κούφιο / γεμάτο / διακεκομμένο), όχι μόνο από το χρώμα (1.4.1).
+   • ΑΚΤΟΓΡΑΜΜΗ (`map.astro`, στυλ Leaflet): --mut #4C6A72 αδιαφανής **4,67:1** (ήταν #6E8A90 × 0,9 = 2,59:1).
+   • ΣΤΟΧΟΙ ΑΦΗΣ 44 px: δείκτες, zoom, κλείσιμο popup, διακόπτες, κουμπί μετακίνησης.
+   ΚΑΜΙΑ ΚΙΝΗΣΗ: κανένα transition/animation — οι μετατοπίσεις των δεικτών γίνονται από JS στο zoomend. */
+.mapstage [hidden]{display:none!important}
+.mapstage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"key" "map" "side"}
+.mapkey{grid-area:key;padding:var(--s-3) var(--s-4) var(--s-3)}
+.mapbox{grid-area:map;position:relative;isolation:isolate;min-width:0}
+.mapside{grid-area:side;min-width:0;padding:var(--s-4) var(--s-4) 0}
+#map{height:clamp(360px,60vh,520px)}
+/* ΧΑΡΤΗΣ ΣΕ ΟΛΟ ΤΟ ΠΛΑΤΟΣ, ΕΠΙΛΟΓΕΣ ΑΠΟ ΚΑΤΩ (owner 2026-09-14): οι διακόπτες στρωμάτων σε μία οριζόντια
+   σειρά κάτω από τον χάρτη· από κάτω τους σημειώσεις αριστερά, υπόμνημα δεξιά. Κινητό: υπόμνημα → χάρτης →
+   διακόπτες → σημειώσεις (η σειρά του audit κινητού μένει, οι διακόπτες ήταν ήδη κάτω). */
+.mapstage{grid-template-areas:"key" "map" "tools" "side"}
+.maptools{grid-area:tools;min-width:0;padding:var(--s-4) var(--s-4) 0}
+.mapside{padding-top:0}
+@media(min-width:940px){
+  .mapstage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;
+    grid-template-areas:"map map" "tools tools" "side key"}
+  .mapbox{align-self:start}
+  #map{height:clamp(480px,72vh,760px)}
+  .maptools{padding:var(--s-3) var(--s-5) var(--s-2);border-bottom:1px solid var(--line)}
+  .maptools .maplayers{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-5);margin:0}
+  .mapkey{padding:var(--s-4) var(--s-5) var(--s-5)}
+  .mapside{padding:var(--s-4) var(--s-5) var(--s-5)}
+}
+@media(max-width:560px){.phead .lede.maplede{font-size:var(--t-4)}}
+
+/* Υπόμνημα: δύο στήλες στο κινητό (μικρό ύψος πάνω από τον χάρτη), μία στη στήλη του desktop. */
+.mapkey-h{margin:0 0 var(--s-2);font-size:var(--t-2);line-height:1.45;color:var(--mut);max-width:none}
+.mapkey-h b{color:var(--tx)}
+.mapstage .maplegend{margin:0;padding:0;max-width:none;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-3);
+  font-size:var(--t-2);line-height:1.3;color:var(--tx)}
+@media(min-width:940px){.mapstage .maplegend{grid-template-columns:minmax(0,1fr)}}
+.mapstage .maplegend li{gap:8px}
+.mapstage .k.mk-ring{width:20px;height:20px;flex:0 0 20px}
+.mapstage .k.mk-ep{width:14px;min-width:14px;height:14px;flex:0 0 14px}
+.mapstage .k.mk-st{width:10px;height:10px;flex:0 0 10px}
+
+/* Τα μέρη του δείκτη — ΙΔΙΕΣ κλάσεις στο υπόμνημα και στον χάρτη. */
+.mk-ring{display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%;
+  border:3px solid var(--teal);background:var(--paper)}
+.mk-ring.zs-NO_MEASURE{border-color:var(--teal);background:var(--paper)}
+.mk-ring.zs-RESTRICTED{border-color:var(--av-stale-fg);background:var(--mark)}
+.mk-ring.zs-UNKNOWN{border-style:dashed;border-color:var(--mut);background:var(--paper)}
+/* Γκρι δίσκος, όχι κεχριμπαρί: το κεχριμπαρί σημαίνει περιορισμό και στους δύο χάρτες. */
+.mk-ring.zs-OLD{border-color:var(--paper);background:#7F9299;box-shadow:0 0 0 1px var(--mut)}
+.mk-ep{display:block;box-sizing:border-box;min-width:14px;height:14px;padding:0;border-radius:99px;
+  background:var(--anomaly);border:1.5px solid var(--paper);color:#fff;font-size:12px;font-weight:700;
+  line-height:11px;text-align:center;font-variant-numeric:tabular-nums}
+.mk-ep.n{min-width:20px;height:20px;line-height:17px;padding:0 4px}
+.mk-st{display:block;box-sizing:border-box;width:10px;height:10px;border-radius:50%;
+  background:var(--paper);border:2px solid var(--deep)}
+
+/* ═══ MAP BASEMAP ═══ ονόματα οικισμών πάνω στη στεριά OpenStreetMap (owner 2026-09-13).
+   Κείμενο --tx (#06222B) πάνω στο γέμισμα στεριάς #EFEBDF, με φωτοστέφανο ίδιου χρώματος ώστε να
+   διαβάζεται και όπου περνά πάνω από ακτή ή θάλασσα. Κωμοπόλεις μόνο από zoom 11 (`#map.z-towns`). */
+#map .plc{background:none;border:0}
+#map .plc span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:max-content;
+  font-size:13px;line-height:1.1;color:#06222B;
+  text-shadow:0 0 2px #EFEBDF,0 0 3px #EFEBDF,0 0 5px #EFEBDF}
+#map .plc-1 span{font-size:14px;font-weight:700}
+#map .plc-2 span{display:none;color:#31525B;font-size:12px}
+#map.z-towns .plc-2 span{display:block}
+#map .plc span.plc-hide,#map.z-towns .plc-2 span.plc-hide{visibility:hidden}
+
+/* Ο δείκτης: ρίζα 44×44 ΧΩΡΙΣ αφή στη θέση της (μετά τη μετατόπιση θα έκλεβε κλικ από γείτονα)·
+   η αφή και το δαχτυλίδι εστίασης ζουν στο `.mk-hit`, που μετακινείται. */
+#map .mk{pointer-events:none;background:none;border:0;outline:none}
+#map .mk-hit{position:absolute;left:0;top:0;width:44px;height:44px;display:flex;align-items:center;
+  justify-content:center;border-radius:50%;pointer-events:auto;cursor:pointer}
+#map .mk:focus-visible .mk-hit{outline:2px solid var(--ink);outline-offset:-2px}
+#map .mk-hit .mk-ep.on-ring{position:absolute;left:26px;top:2px}
+#map .mk-lead{position:absolute;left:22px;top:22px;height:0;border-top:1.5px solid var(--mut);
+  transform-origin:0 0;pointer-events:none}
+#map .mk-at{position:absolute;left:19px;top:19px;width:6px;height:6px;border-radius:50%;
+  background:var(--mut);pointer-events:none}
+.mk-lead-key{position:relative;display:inline-block;width:22px;height:0;margin:0 6px 0 4px;
+  vertical-align:middle;border-top:1.5px solid var(--mut)}
+.mk-lead-key::after{content:"";position:absolute;left:-4px;top:-4px;width:6px;height:6px;border-radius:50%;
+  background:var(--mut)}
+
+/* Χειριστήρια Leaflet: 30 → 44 px, κλείσιμο popup 24 → 44 px. */
+#map .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px}
+#map a.leaflet-popup-close-button{width:44px;height:44px;font:24px/44px system-ui,sans-serif;color:var(--mut)}
+#map .leaflet-popup-content{margin:12px 40px 12px 14px;font-size:var(--t-3);line-height:1.5}
+#map .leaflet-popup-content .pv{font-size:12px}
+#map .popsec + .popsec{margin-top:var(--s-3);padding-top:var(--s-3);border-top:1px solid var(--line)}
+#map .eplist{margin:var(--s-2) 0 0;padding-left:1.1em}
+#map .eplist li{margin:0 0 4px;max-width:none}
+
+/* Διακόπτες στρωμάτων — ΕΞΩ από τον χάρτη, γραμμές 44 px, checkbox 20 px. */
+.maplayers{margin:0 0 var(--s-3);padding:0;border:0;min-width:0}
+.maplayers legend{padding:0;margin:0 0 var(--s-1);font-size:var(--t-2);font-weight:700;color:var(--tx)}
+.maplayers label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-3);
+  color:var(--tx);cursor:pointer}
+.maplayers input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--teal)}
+.mapnote{font-size:var(--t-2);margin:0 0 var(--s-3)}
+.mapread{margin:0 0 var(--s-3)}
+.mapread summary{padding:var(--s-3) 0;font-size:var(--t-3);font-weight:600;color:var(--tx);cursor:pointer}
+
+/* Αφή: κουμπί που ξεκλειδώνει το σύρσιμο, και υπόδειξη όταν το ένα δάχτυλο κυλά τη σελίδα. */
+.mapgate{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:1001;min-height:44px;
+  padding:0 var(--s-4);font:inherit;font-size:var(--t-3);font-weight:600;color:var(--tx);
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
+.mapgate[aria-pressed="true"]{color:#fff;background:var(--teal);border-color:var(--teal)}
+.maptouch{position:absolute;left:var(--s-3);right:var(--s-3);bottom:calc(44px + var(--s-4));z-index:1001;
+  width:fit-content;max-width:none;margin:0 auto;padding:var(--s-2) var(--s-3);font-size:var(--t-2);
+  line-height:1.4;color:var(--tx);background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--r);pointer-events:none}
+.mapnojs{position:absolute;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;
+  margin:0;max-width:none;padding:var(--s-5);text-align:center;font-size:var(--t-3);color:var(--tx)}
+.mapskip{position:absolute;left:var(--s-2);top:var(--s-2);z-index:1002;display:flex;align-items:center;
+  min-height:44px;padding:0 var(--s-3);color:var(--teal);background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--r)}
+.mapskip:not(:focus){width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+
+/* Η κάρτα που δεν πήρε τιμή: διακεκομμένο περίγραμμα, ΟΧΙ γκρίζο «χαλασμένο». */
+
+.cls.sat{color:#5a4a86;background:#e9e5f4}
+
+/* ── ΤΙ ΤΕΚΜΗΡΙΑ ΕΧΟΥΜΕ ── */
+
+.en{margin:0;font-size:clamp(28px,4.5vw,38px);font-weight:700;line-height:1;
+  letter-spacing:-.02em;color:var(--teal)}
+.el{margin:4px 0 var(--s-2);font-size:var(--t-3);font-weight:600;color:var(--tx);max-width:none}
+.em{margin:0 0 var(--s-2);font-size:var(--t-2);color:var(--mut);line-height:1.5;max-width:none}
+
+/* ── ΤΙ ΕΡΧΕΤΑΙ — δευτερεύον ΣΚΟΠΙΜΑ: μικρότερο, χωρίς αριθμούς, κάτω από τα πραγματικά. */
+.next{padding:var(--s-6) 0}
+
+/* ═══ HOME CARDS ═══════════════════════════════════════════════════════════════════════════════
+   ΤΕΣΣΕΡΙΣ ΚΑΡΤΕΣ ΑΠΑΝΤΗΣΗΣ (2026-09-13, ia_plan 01 §5.2). Κινητό: μία στήλη, με τη σειρά των
+   ερωτήσεων. Desktop ≥ 940 px: δύο στήλες — 1+2 αριστερά, 3+4 δεξιά — ώστε να γεμίσει το «δεξί
+   μισό κενό» (UX 21) χωρίς να αλλάξει η σειρά ανάγνωσης στο DOM.
+   ΑΝΟΙΧΤΟ ΕΔΑΦΟΣ, ΟΧΙ --ink: τα badges διαθεσιμότητας δεν έχουν fill και θα χάνονταν σε σκοτεινό
+   φόντο· και το `design.test.ts` κρατά κλειστή λίστα σκοτεινών επιφανειών. Καμία σκιά, κανένα
+   gradient, κανένα αριστερό χρωματιστό άκρο (ανήκει στη ράγα). Οι κάρτες ΔΕΝ λέγονται `.card`:
+   εκείνη η κλάση κουβαλά τον κανόνα «ΜΟΝΤΕΛΟ ⇒ .r-mod» του `design.test.ts`.
+   Ο αριθμός `.tally` κρατά την κλάση του (τον διαβάζει το `ia.test.ts`) και ξαναχρωματίζεται εδώ
+   για λευκό έδαφος: οι βασικοί του κανόνες είναι γραμμένοι για το --ink του ήρωα. */
+.hero h1:last-child{margin-bottom:0}
+
+.scope{margin:0 0 var(--s-3);font-size:var(--t-3);line-height:1.5;color:var(--tx)}
+
+/* ΤΟ SUMMARY ΜΕΝΕΙ `display:list-item` (κανόνας ΙΑ πιο πάνω): ένα `display:flex` έσβηνε το τρίγωνο σε
+   Chromium και WebKit. Το ύψος των 44 px το δίνουν padding και δάπεδο, όχι flex. */
+
+.zrows{list-style:none;margin:0 0 var(--s-2);padding:0}
+.zrow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-3);row-gap:2px;
+  padding:var(--s-2) 0;border-top:1px solid var(--line);font-size:var(--t-2);line-height:1.5}
+.zrow > b,.zrow .zs,.zrow .zd{grid-column:1}
+.zrow > a{grid-column:2;grid-row:1 / span 3;align-self:center;display:inline-flex;
+  align-items:center;min-height:44px}
+.zrow .zs{color:var(--tx)}
+.zrow .zd{color:var(--mut)}
+.zrow .zd b{color:var(--tx);font-weight:600}
+.zrow .zd em{font-style:normal;font-weight:600;color:#6B4E05}
+.zrow.restricted .zs{color:#7a5a00;font-weight:600}
+
+/* ═══ HOME ORDER ═══ (owner 2026-09-14) η αρχική ανοίγει με ΤΙ ΕΙΝΑΙ και ΤΙ ΕΧΟΥΜΕ ΚΑΝΕΙ· το σημερινό
+   καθεστώς ακολουθεί με δική του επικεφαλίδα. Χρώματα hero: μόνο hex φωτεινά (ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ). */
+.hero .lede{margin:0;max-width:62ch;font-size:var(--t-4);line-height:1.6}
+
+.nm{list-style:none;margin:0 0 var(--s-2);padding:0}
+.nm > li{padding:var(--s-3) 0;border-top:1px solid var(--line)}
+.nm > li:first-child{border-top:0;padding-top:0}
+.nm p{margin:0 0 var(--s-1);font-size:var(--t-3);line-height:1.55}
+
+/* ═══ UI KIT ═══════════════════════════════════════════════════════════════════════════════════
+   DESIGN SPRINT 2026-09-14 — «κονσόλα παρατήρησης», με τον χάρτη ως μέτρο (`docs/ui-audit/DIAGNOSIS.md`).
+   Components: `src/components/ui/*.astro`. Μία ιεραρχία σε κάθε σελίδα: ΑΠΑΝΤΗΣΗ → ΟΠΤΙΚΟ ΤΕΚΜΗΡΙΟ →
+   ΛΕΠΤΟΜΕΡΕΙΑ → ΜΕΘΟΔΟΣ ΚΑΤ' ΑΠΑΙΤΗΣΗ.
+   ΧΡΩΜΑ = ΝΟΗΜΑ: τιρκουάζ = παρατήρηση/ενέργεια · κεχριμπαρί = προσοχή (παλιό, μερικό) · κόκκινο ΜΟΝΟ για
+   πραγματικό περιορισμό ή αποτυχία · ώχρα (--silt) = μοντέλο · --orbit = δορυφόρος. Κανένα gradient,
+   καμία σκιά, καμία λάμψη, καμία κίνηση χωρίς νόημα.
+   ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ: ΜΟΝΟ `.console*` και `.hm*`, γραμμένες στη λίστα DARK του `design.test.ts`, με
+   χρώματα κειμένου σε hex. Μετρημένα σε --ink #06222B: #E9F3F1 14,59:1 · #CFE2E0 12,28:1 · #9EDBDF 11,1:1 ·
+   #8FB3B7 7,31:1. Σε #0A3140 (θάλασσα χάρτη): #E9F3F1 12,9:1 · #B9D2D4 9,4:1 · #C8AE9B 7,0:1. */
+
+/* ── Ρυθμός ενοτήτων ── */
+.sec{padding-block:var(--s-7)}
+.sec + .sec{border-top:1px solid var(--line)}
+.sec--paper{background:var(--paper)}
+.si{margin:0 0 var(--s-5)}
+
+.si h2{margin:0;padding-top:0;border-top:0;max-width:32ch}
+
+@media(max-width:560px){.sec{padding-block:var(--s-6)}}
+
+/* ── Κονσόλα (σκοτεινό hero) ── */
+
+/* ── Metric card (λευκή επιφάνεια, και πάνω στην κονσόλα) ── */
+/* Desktop: τρεις οριζόντιες κάρτες, η μία κάτω από την άλλη — τιμή και ετικέτες αριστερά, sparkline δεξιά.
+   Σε τρεις στήλες των ~180 px τα badges πηγής έσπαγαν λέξη-λέξη (screenshot 2026-09-14). */
+
+.hs{margin:0}
+.hs-l0{background-color:#E3ECEA}
+
+/* Το παλιό `.ctx` είναι λευκή ζώνη πλάτους· μέσα στην κονσόλα γίνεται διαφανές δοχείο (αλλιώς λευκό κείμενο σε λευκό). */
+
+/* ── Insight card ──
+   `article.ic`, ΟΧΙ `.ic` (2026-11-02): το `.ic` είναι ΚΑΙ η κλάση κάθε εικονιδίου (`icons.ts`). Ο σκέτος επιλογέας
+   έδινε σε κάθε `<svg class="ic">` χαρτί, περίγραμμα και padding — τα εικονίδια των τίτλων φαίνονταν άσπρα κουτιά. */
+article.ic{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;background:var(--paper);
+  border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:var(--r);padding:var(--s-4) var(--s-5)}
+
+.dg-d{margin-top:var(--s-3);border-top:1px solid var(--line)}
+.dg-d summary,.limits summary,.drawer summary{cursor:pointer;min-height:44px;padding:11px 0;line-height:1.45;
+  color:var(--teal);font-weight:600;font-size:var(--t-3)}
+
+/* ── Όρια τεκμηρίου / συρτάρι τεκμηρίων ── */
+.limits,.drawer{margin:var(--s-4) 0 0;border-top:1px solid var(--line)}
+.drawer-b{padding:0 0 var(--s-3);font-size:var(--t-3)}
+.drawer-b > :last-child{margin-bottom:0}
+
+/* ── Heat strip επεισοδίων ──
+   Κλίμακα ΠΛΗΘΟΥΣ σε ώχρα της άνθισης (IDENTITY), όχι «κινδύνου» σε κόκκινο. Το πλήθος γράφεται και
+   ως κείμενο (σύνολο έτους, `title` κελιού, πίνακας έτους) — το χρώμα δεν είναι η μόνη πληροφορία. */
+.hs-grid{display:grid;gap:3px;max-width:46rem}
+.hs-head,.hs-row{display:grid;grid-template-columns:3.2rem repeat(12,minmax(0,1fr)) 2.2rem;gap:3px;align-items:center;margin:0}
+.hs-head{max-width:none}
+.hs-head span{font-size:var(--t-1);text-align:center;color:var(--mut)}
+.hs-row{min-height:30px;border-radius:4px;color:var(--tx);text-decoration:none}
+.hs-row:hover .hs-y{color:var(--teal);text-decoration:underline}
+.hs-y{font-size:var(--t-2);font-weight:600}
+.hs-n{font-size:var(--t-2);text-align:right;color:var(--mut)}
+.hs-c{display:block;height:22px;border-radius:3px;background-color:#E3ECEA}
+.hs-l1{background-color:#D7A35F}
+.hs-l2{background-color:#A86B28}
+.hs-l3{background-color:#6E4516}
+.hs-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s-2);margin:var(--s-3) 0 0;font-size:var(--t-2);color:var(--mut);max-width:none}
+/* Δείγμα και λέξη σε ένα κουτί: στο κινητό το «τρία ή περισσότερα» έφευγε στην επόμενη σειρά χωρίς το χρώμα του. */
+.hs-key .hs-k{display:inline-flex;align-items:center;gap:6px}
+.hs-key .hs-c{flex:0 0 14px;width:14px;height:14px}
+.hs-hint{margin:var(--s-3) 0 0;font-size:var(--t-2);color:var(--mut)}
+@media(max-width:560px){.hs-row{min-height:44px}.hs-c{height:28px}.hs-head,.hs-row{grid-template-columns:2.6rem repeat(12,minmax(0,1fr)) 1.6rem;gap:2px}}
+
+/* ── Απόσταση από την αλήθεια ── */
+.dl{margin:0}
+
+/* ── Μικρογραφία χάρτη + κάρτες εισόδου ── */
+.mm{display:block;width:100%;height:100%;background-color:#DCEAE8}
+.mm-sea{fill:#DCEAE8}
+.mm-land{fill:#F4F1E8;stroke:#9DB5B3;stroke-width:1}
+.mm-dot{stroke:#FFFFFF;stroke-width:2}
+.mm-dot--obs{fill:var(--teal)}
+.mm-dot--official{fill:#7A1C4C}
+.mm-dot--model{fill:var(--silt)}
+.mm-dot--sat{fill:var(--orbit)}
+
+/* ── Ροή αλλαγών ── */
+
+/* ── Αρχική: σύνθεση ── */
+
+.ep-sum{margin:0 0 var(--s-2);font-size:var(--t-5);color:var(--tx)}
+.ep-sum b{font-size:var(--t-8);color:var(--ink);letter-spacing:-.03em;margin-right:6px}
+.ep-note{margin:0 0 var(--s-4);padding:var(--s-2) var(--s-3);border:1px solid #E3C77A;border-radius:var(--r);
+  background-color:#FFF9E8;font-size:var(--t-3);color:var(--tx);max-width:62ch}
+.ep-note .bdg{margin-right:6px}
+
+.entries{--kg:14rem;margin-bottom:var(--s-4)}
+.mini{display:block;width:100%;height:100%}
+.mini-base{stroke:#9DB5B3;stroke-width:1;vector-effect:non-scaling-stroke}
+.mini-tick{stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke}
+
+/* ── /data: βιβλιοθήκη ── */
+.lib-stats{list-style:none;margin:0 0 var(--s-5);padding:0;display:grid;gap:var(--s-3) var(--s-5);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+.lib-stats li{max-width:none}
+.lib-n{margin:0;font-size:var(--t-3);color:var(--mut)}
+.lib-n b{display:block;font-size:var(--t-7);line-height:1.1;color:var(--ink);letter-spacing:-.02em}
+
+/* ── /data: από πού έρχονται τα δεδομένα (owner 2026-11-02) ──
+   Μία κάρτα ανά πηγή, ανά είδος. Το χρώμα της ανανέωσης ΔΕΝ φέρει μόνο του την πληροφορία: η κουκκίδα συνοδεύει
+   πάντα τη λέξη (WCAG 1.4.1). Κανένα χρωματιστό αριστερό άκρο — αυτό είναι της ράγας (`design.test.ts`). */
+.src-glance{list-style:none;margin:0 0 var(--s-3);padding:0;display:grid;gap:var(--s-2) var(--s-3);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
+.src-glance li{max-width:none}
+.src-glance a{display:flex;align-items:center;gap:var(--s-3);min-height:44px;height:100%;padding:var(--s-3) var(--s-4);
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--r);color:var(--tx);text-decoration:none}
+.src-glance a:hover{border-color:var(--teal);background:var(--foam)}
+.src-glance .ic{width:28px;height:28px;flex:none;color:var(--teal)}
+.src-glance b{font-size:var(--t-6);line-height:1;color:var(--ink)}
+.src-glance span{font-size:var(--t-3);line-height:1.3}
+.src-cad{font-size:var(--t-3);color:var(--mut);margin:0 0 var(--s-5)}
+
+.src-grp > h2{display:flex;align-items:center;gap:10px}
+.src-grp > h2 .ic{width:1em;height:1em;flex:none;color:var(--teal)}
+/* auto-fill, όχι το auto-fit του kit-grid: μία κάρτα μόνη της (Επίσημες αποφάσεις) κρατά το πλάτος στήλης. */
+.src-grid{--kg:20rem;margin-bottom:var(--s-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--kg)),1fr))}
+
+.src-h{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--s-2)}
+.src-h h3{margin:0;font-size:var(--t-5);line-height:1.25;min-width:0;flex:1 1 12rem}
+.src-b{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.src-who{margin:var(--s-1) 0 0;font-size:var(--t-2);color:var(--mut)}
+.src-what{margin:var(--s-3) 0 0}
+.src-f{margin:var(--s-3) 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--s-1) var(--s-3);
+  font-size:var(--t-3)}
+.src-f div{display:contents}
+.src-f dt{color:var(--mut)}
+.src-f dd{margin:0;max-width:none;min-width:0}
+.src-note{display:block;margin-top:2px;color:var(--mut);font-size:var(--t-2)}
+
+.src-go{margin:auto 0 0;padding-top:var(--s-3);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}
+.src-gl{font-size:var(--t-2);color:var(--mut);margin-right:2px}
+.src-link{display:inline-flex;align-items:center;gap:.35em;min-height:44px;padding:0 var(--s-3);border:1px solid var(--teal);
+  border-radius:var(--r);color:var(--teal);font-weight:600;text-decoration:none;background:var(--paper)}
+.src-link:hover{background:var(--teal);color:#fff}
+.src-off{list-style:none;margin:0 0 var(--s-4);padding:0;display:grid;gap:var(--s-2)}
+.src-off li{max-width:none;display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr) auto;gap:var(--s-1) var(--s-4);
+  align-items:center;padding:var(--s-2) var(--s-4);background:var(--paper);border:1px solid var(--line);border-radius:var(--r)}
+.src-off span{color:var(--mut);font-size:var(--t-3)}
+@media(max-width:720px){
+  .src-off li{grid-template-columns:minmax(0,1fr)}
+  .src-off .src-link{justify-self:start}
+
+}
+
+/* ── /history: η σειρά σε μια ματιά + «τι δείχνει / τι δεν μπορεί να δείξει» ── */
+.hist-hero{display:grid;gap:var(--s-4);margin:var(--s-4) 0 var(--s-5);grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:820px){.hist-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hist-stats{grid-column:1 / -1}}
+.hist-stats{margin:0}
+.hist-fig{margin:0;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-3)}
+.hist-fig figcaption{margin-top:var(--s-2);font-size:var(--t-2);color:var(--mut)}
+.hist-map{aspect-ratio:16/9;overflow:hidden;border-radius:4px}
+.hist-map .mm{height:100%}
+.hist-tl{display:block;width:100%;height:5.5rem}
+.wsw{display:grid;gap:var(--s-2) var(--s-5);margin:0 0 var(--s-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.wsw div{padding:var(--s-2) var(--s-3);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:var(--r)}
+.wsw div + div{border-top-color:#E3C77A}
+.wsw dt{font-size:var(--t-1);font-weight:700;letter-spacing:.08em;color:var(--teal)}
+.wsw div + div dt{color:#6B4E05}
+.wsw dd{margin:2px 0 0;font-size:var(--t-3);color:var(--tx);max-width:none}
+
+/* ── /method: πίνακας επιστημονικής ετοιμότητας ── */
+.rdy-m{list-style:none;margin:var(--s-3) 0 var(--s-3);padding:0;display:grid;gap:var(--s-3);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.rdy-c{display:flex;flex-direction:column;gap:var(--s-1);min-width:0;max-width:none;background:var(--paper);
+  border:1px solid var(--line);border-radius:var(--r);padding:var(--s-3) var(--s-3) 0}
+.rdy-topic{margin:0;font-size:var(--t-3);font-weight:700;color:var(--ink);max-width:none}
+.rdy-b{margin:0;max-width:none}
+.rdy-c .drawer{margin-top:auto}
+.rdy-c .drawer summary{font-size:var(--t-2)}
+.rdy-c .drawer-b p{font-size:var(--t-2);max-width:none}
+
+/* ── /map: υπόμνημα σε ομάδες ισχύον / ιστορικό / αναφορά ── */
+.mapkey-t{display:block;font-size:var(--t-1);font-weight:700;letter-spacing:.06em;color:var(--teal)}
+.mapkey-h .bdg{margin:2px 6px 2px 0}
+.mapkey-g{margin-top:var(--s-3)}
+
+/* ═══ PRODUCT CORRECTION 2026-09-14 ═══ «δείξε λιγότερα, κάνε τα σημαντικά κυρίαρχα» */
+
+/* `/method#conclusions`: κανόνας και δοκιμή, ένα θέμα ανά κουτί. */
+.cr{list-style:none;margin:0 0 var(--s-4);padding:0;display:grid;gap:var(--s-3);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cr li{margin:0;padding:var(--s-3) var(--s-4);background:var(--paper);border:1px solid var(--line);border-radius:6px;max-width:none}
+.cr h3{margin:0 0 var(--s-1);font-size:var(--t-4)}
+.cr p{margin:0 0 var(--s-2);font-size:var(--t-3);line-height:1.5;max-width:none}
+.cr li>:last-child{margin-bottom:0}
+
+/* /explore: συμπαγής γραμμή επεισοδίου — σαρώνεται, «Τεκμήρια» ανοίγει την προέλευση. */
+.evlist summary{grid-template-columns:6.4rem minmax(0,.9fr) minmax(0,1fr) auto auto;align-items:baseline}
+.erm{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:var(--t-2);color:var(--mut);font-variant-numeric:tabular-nums}
+.erm .ec{color:var(--ink)}
+.evw{font-size:var(--t-2);font-weight:600;color:var(--teal)}
+.evlist summary > span{justify-self:start;text-align:left}
+@media(max-width:720px){
+  .evlist summary{grid-template-columns:minmax(0,1fr) auto}
+  .evlist .eg,.evlist .ez,.evlist .erm{grid-column:1 / -1}
+  .evlist .evw{grid-column:2;grid-row:1}
+}
+
+/* /data: οι σειρές μιας οικογένειας */
+.dg-list{margin:0 0 var(--s-2);padding-left:var(--s-4);font-size:var(--t-2)}
+.dg-list li{margin-bottom:2px;max-width:none}
+.dg-loc,.dg-per{margin-left:8px;color:var(--mut)}
+.dg-loc::before{content:"—";content:"—" / "";margin-right:6px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto;transition:none;animation:none}}
+
+/* ΚΟΥΜΠΙ «ΜΕΤΑΚΙΝΗΣΗ ΧΑΡΤΗ» ΠΑΝΩ ΔΕΞΙΑ (2026-09-14): κάτω αριστερά κάλυπτε το attribution
+   (OpenStreetMap / Copernicus) στο κινητό — μετρημένο 390 px: κουμπί 8–173 px, attribution από 154 px.
+   Μετά τους κανόνες `.mapgate`/`.maptouch` του MAP: κερδίζει στη σειρά. */
+.mapgate{left:auto;right:var(--s-2);top:var(--s-2);bottom:auto}
+.maptouch{top:calc(44px + var(--s-4));bottom:auto}
+/* Χωρίς JS οι διακόπτες μένουν `hidden` (νεκρός διακόπτης = ψέμα)· τότε και το μπλοκ τους δεν αφήνει άδεια
+   λωρίδα με περίγραμμα κάτω από τον χάρτη (μετρημένο 2026-09-14: 21 px στο desktop). */
+.maptools:has(> #map-layers[hidden]){display:none}
+
+/* ═══ SENTINEL-2 (live-data Phase 4, owner 2026-09-14) ═══ εικόνα φυσικών χρωμάτων: παρατήρηση με ώρα λήψης, όχι «τώρα».
+   Η εικόνα είναι στην προβολή του geo.ts (κουτί GULF), άρα η κουκκίδα του σημείου μπαίνει σε ποσοστά όπως στο HeroMap. */
+
+.s2-key{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:2px;
+  background:linear-gradient(135deg,#0F3A46 0 50%,#9A7B4F 50% 100%)}
+.maptools #s2-note{flex:0 0 100%;max-width:80ch;margin:0 0 var(--s-2)}
+/* Το όριο της εικόνας στον χάρτη είναι ΚΑΔΡΟ, όχι αλλαγή της θάλασσας: λεπτό διπλό περίγραμμα (λευκό + σκούρο). */
+#map .leaflet-image-layer.s2ov{outline:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 2.5px rgba(12,61,76,.55)}
+/* Ως ΒΑΣΗ (D-57) η εικόνα γεμίζει όλο το κάδρο και ο χάρτης δεν βγαίνει έξω από αυτήν: κανένα περίγραμμα. */
+#map .leaflet-image-layer.s2ov.s2frame{outline:none;box-shadow:none}
+
+/* ═══ ΧΡΩΜΑ ΝΕΡΟΥ 100 m (live-data Phase 5, owner 2026-09-14) ═══════════════════════════════════════════════════════
+   Ομάδα ραδιοπλήκτρων (ένα στρώμα τη φορά) σε δική της σειρά κάτω από τους διακόπτες· υπόμνημα με την κλίμακα μόνο του
+   ανοιχτού στρώματος. Τα pixel 100 m φαίνονται ως pixel (pixelated), όχι θολωμένα σε ψεύτικη λεπτομέρεια. */
+.ocgrp{flex:0 0 100%;margin:var(--s-1) 0 0;padding-top:var(--s-2);border-top:1px solid var(--line)}
+.ocgrp-h{margin:0;font-size:var(--t-2);font-weight:700;color:var(--tx)}
+.ocgrp-r{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-5)}
+.oc-key{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:2px;
+  background:linear-gradient(90deg,#440154,#31688E,#35B779,#FDE725)}
+.maptools .ocnote{flex:0 0 100%;max-width:80ch;margin:0 0 var(--s-2)}
+.ockey{margin:var(--s-2) 0}
+.ockey figcaption{font-size:var(--t-2);color:var(--tx)}
+.ockey .sub{margin:var(--s-1) 0 0}
+.ocbar{display:block;width:100%;max-width:340px;height:auto;margin-top:var(--s-1);font-size:11px;fill:var(--tx);color:var(--tx)}
+#map .leaflet-image-layer.ocov{image-rendering:pixelated}
+.occhip{background:rgba(255,255,255,.94);color:var(--tx);font-size:var(--t-2);line-height:1.35;padding:4px 8px;
+  border-radius:var(--r);box-shadow:0 1px 3px rgba(0,0,0,.2);max-width:calc(100vw - 96px)}
+
+/* ═══ ΦΟΡΤΙΣΗ EFAS (live-data Phase 7, owner 2026-09-14) ═══════════════════════════════════════════════════════════════
+   Δείκτης ποταμού ΑΛΛΟΥ σχήματος από ζώνες, επεισόδια και σημεία (ρόμβος, όχι κύκλος): κελί πλέγματος μοντέλου. Το γέμισμα
+   λέει μόνο «πάνω / όχι πάνω από τη βάση», διακεκομμένο = άγνωστη — ποτέ κόκκινο συναγερμού (δεν είναι προειδοποίηση). */
+.efk{display:inline-block;width:12px;height:12px;margin:0 8px 0 2px;transform:rotate(45deg);box-sizing:border-box;
+  border:2px solid var(--deep);background:var(--paper)}
+.efk.efk-ELEVATED{background:var(--deep)}
+.efk.efk-NO_COMPLETE_DAY{border-style:dashed}
+.mk-efas{display:flex;align-items:center;justify-content:center}
+.mk-efas span{display:block;width:16px;height:16px;transform:rotate(45deg);box-sizing:border-box;border:2px solid var(--deep);
+  background:var(--paper);box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.mk-efas.efk-ELEVATED span{background:var(--deep)}
+.mk-efas.efk-NO_COMPLETE_DAY span{border-style:dashed}
+.maptools .efnote{flex:0 0 100%;max-width:80ch;margin:0 0 var(--s-2)}
+.efnote p{margin:var(--s-1) 0}
+.efmonths{margin:var(--s-2) 0}
+.efmonths figcaption{font-size:var(--t-2);color:var(--tx)}
+/* Η ετικέτα του δείκτη ΑΝΑΔΙΠΛΩΝΕΤΑΙ: στα 390 px η μία γραμμή έβγαινε από τη δεξιά άκρη του χάρτη και έκοβε την ημέρα
+   (screenshot κινητού 2026-09-14) — και η ημέρα είναι ο όρος του brief. */
+#map .leaflet-tooltip.eftip{white-space:normal;width:max-content;max-width:min(56vw,340px);font-size:var(--t-2);line-height:1.3}
+.efbar{display:block;width:100%;max-width:260px;height:auto;font-size:10px;color:var(--deep)}
+.efbar text{fill:var(--tx)}
+
+/* ═══ ΦΑΣΗ 3 (D-63) ═══ Σκούρο = τι λέμε τώρα. Φωτεινό = πάνω σε τι στηρίζεται. Ίδιο σε αρχική και σελίδες θέματος. */
+.console{background:var(--ink);color:#E9F3F1}
+.console h1{margin:0;color:#FFFFFF;font-size:clamp(26px,2vw + 14px,34px);line-height:1.15;max-width:none}
+.console a{color:#9EDBDF}
+.console :focus-visible{outline-color:var(--mark)}
+.now-when{margin:var(--s-1) 0 0;font-size:var(--t-2);color:#8FB3B7;max-width:none}
+
+/* Η αρχική: οι προτάσεις στη στήλη του κειμένου, ο κόλπος ως την άκρη της οθόνης. */
+.now-top{display:grid;grid-template-columns:minmax(0,1fr)}
+.now-said{padding:var(--s-4) var(--s-5) var(--s-5)}
+@media(min-width:980px){
+  .now-top{grid-template-columns:minmax(var(--s-5),1fr) minmax(0,480px) minmax(0,552px) minmax(0,1fr)}
+  .now-said{grid-column:2;padding:var(--s-6) var(--s-6) var(--s-5) 0}
+  .now-top .hm{grid-column:3 / -1}
+}
+.now-more{display:grid;gap:var(--s-5) var(--s-7);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.now-more{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.now-more h2{margin:0 0 var(--s-3);padding:0;border:0;font-size:var(--t-5)}
+.now-more p + h2{margin-top:var(--s-5)}
+.now-more p{margin:0}
+
+/* Προτάσεις: πρώτα τι δείχνουν τα στοιχεία, από κάτω η πηγή. Η πρώτη, η θάλασσα, μεγαλύτερη. Κανένα χρώμα «καλό/κακό». */
+.cn{list-style:none;margin:var(--s-4) 0 0;padding:0}
+.cn li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0;padding:var(--s-3) 0;border-top:1px solid #24484F;max-width:none}
+.cn-t{font-size:var(--t-2);font-weight:600;color:#8FB3B7}
+.console .cn-s{margin:0;font-size:17px;line-height:1.35;font-weight:600;color:#FFFFFF;max-width:none}
+/* Το μεγάλο μέγεθος το παίρνει το πρώτο θέμα που ΕΧΕΙ πρόταση: με σύννεφα η θάλασσα σωπαίνει για εβδομάδες. */
+.cn .cn-lead .cn-s{font-size:clamp(21px,1.1vw + 14px,27px);line-height:1.22;letter-spacing:-.01em}
+.cn a.cn-s{text-decoration-line:underline;text-decoration-thickness:1px;text-decoration-color:#4F7D85;text-underline-offset:4px}
+.cn a.cn-s:hover{text-decoration-color:#FFFFFF}
+.cn-w{margin:0;font-size:var(--t-3);line-height:1.5;color:#CFE2E0;max-width:62ch}
+.cn-src{font-size:var(--t-2);line-height:1.5;color:#8FB3B7}
+.cn-src a{color:#CFE2E0}
+.cn .is-silent .cn-s,.cn .is-old .cn-s{font-weight:400;color:#CFE2E0}
+.cn .is-old .cn-w{display:none}
+.cn--full li{padding:var(--s-4) 0}
+.cn--full .cn-s{font-size:clamp(19px,.9vw + 13px,24px);line-height:1.28}
+.cn--full .cn-w{margin-top:var(--s-1)}
+@media(min-width:760px){
+  .cn--full li{grid-template-columns:104px minmax(0,1fr);column-gap:var(--s-4)}
+  .cn--full .cn-t{padding-top:5px}
+  .cn--full li > :not(.cn-t){grid-column:2}
+}
+
+/* Ο κόλπος: εικόνα του δορυφόρου, οι ζώνες επάνω, και όλη μαζί σύνδεσμος για τον χάρτη. */
+.hm{margin:0;min-width:0}
+.hm-canvas{position:relative;display:block;width:100%;overflow:hidden;background:#0A3140}
+.hm-canvas img,.hm-svg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.hm-sea{fill:#0A3140}
+.hm-land{fill:#2A5561;stroke:#6F97A0;stroke-width:1;vector-effect:non-scaling-stroke}
+.hm-marks{position:absolute;inset:0}
+.hm-town,.hm-canvas .hm-zone{position:absolute}
+.hm-town,.hm-canvas em{padding:1px 6px;border-radius:3px;background:var(--ink);color:#FFFFFF;font-size:12px;line-height:1.4;width:max-content}
+.hm-town{transform:translate(-50%,-50%);font-weight:700}
+.hm-zone{display:flex;align-items:center;gap:4px;font-style:normal}
+.hm-canvas .hm-zone{transform:translate(-8px,-50%)}
+.hm-canvas .hm-zone.hm-flip{flex-direction:row-reverse;transform:translate(calc(-100% + 8px),-50%)}
+.hm-canvas em{font-style:normal}
+/* Τα ίδια σημάδια με τον μεγάλο χάρτη (`.mk-ring.zs-*`), μικρότερα. */
+.hm-zone .mk-ring{flex:none;width:18px;height:18px}
+/* Από πού είναι τα στοιχεία μιας πρότασης (`SourceMap.astro`): συμπαγής κουκκίδα, για να μη μοιάζει με ζώνη ή κατάσταση. */
+.hm-canvas .mk-ring.is-src{width:12px;height:12px;margin:0 2px;border:2px solid var(--ink);background:#FFFFFF;box-shadow:0 0 0 1px #FFFFFF}
+.hm-go{position:absolute;right:var(--s-3);bottom:var(--s-3);padding:10px 16px;border-radius:var(--r);background:var(--ink);color:#FFFFFF;
+  font-size:var(--t-3);font-weight:700;line-height:1.5}
+.hm-canvas:hover .hm-go{background:#FFFFFF;color:#06222B}
+.hm-canvas:focus-visible{outline:3px solid var(--mark);outline-offset:-3px}
+.hm-cap{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);padding:var(--s-3) var(--s-5) var(--s-4);font-size:var(--t-2);line-height:1.5;color:#CFE2E0;max-width:none}
+.hm-key{display:inline-flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4)}
+.hm-key .mk-ring{width:14px;height:14px;border-width:2.5px}
+.hm-attr{color:#8FB3B7}
+@media(max-width:560px){
+  .hm-town,.hm-canvas em{font-size:11px;padding:0 4px}
+  .hm-town.is-wide{display:none}
+  .now-said,.hm-cap{padding-inline:var(--s-4)}
+}
+
+/* Τι άλλαξε */
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:var(--s-3);padding:var(--s-3) 0;border-top:1px solid var(--line);max-width:none}
+.feed li:first-child{border-top:0;padding-top:0}
+.feed-d{font-weight:700;color:var(--ink)}
+@media(max-width:560px){.feed li{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* Σελίδες θέματος */
+.topic{padding-block:var(--s-5) var(--s-3)}
+.sec > .wrap > h2{max-width:none}
+.sec > .wrap > h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.small{font-size:var(--t-2);line-height:1.55;color:var(--mut)}
+.small b{color:var(--tx)}
+/* Υπόμνημα γραφήματος */
+.ckey{list-style:none;display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);margin:0 0 var(--s-3);padding:0;font-size:var(--t-2);color:var(--tx)}
+.ckey li{display:inline-flex;align-items:center;gap:7px;max-width:none}
+.ckey i{display:block;flex:none;width:18px;height:12px;border-radius:2px}
+.ckey .ck-line{height:0;border-top:3px solid #0C3D4C}
+.ckey .ck-band{background:#C9D9D6}
+.ckey .ck-dash{height:0;border-top:2px dashed #4C6A72;border-radius:0}
+.ckey .ck-cold{background:#3F74B5}
+.ckey .ck-warm{background:#C4622D}
+.ch-svg .ch-b{font-weight:700}
+/* Καθεστώς ζωνών, δύο στήλες όπου χωρούν */
+.zsum b{font-weight:700}
+.zrow{align-content:start}
+@media(min-width:860px){.sec .zrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s-6)}}
+/* Ευρήματα: πρόταση και πηγή */
+.facts{list-style:none;margin:0 0 var(--s-4);padding:0;display:grid;gap:var(--s-4) var(--s-6);grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts li{max-width:none;padding-top:var(--s-3);border-top:2px solid var(--line)}
+.facts p{margin:0 0 var(--s-2)}
+/* Σύνδεσμοι προς τις υποσελίδες */
+.go{list-style:none;margin:0;padding:0;display:grid;gap:0 var(--s-6);grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.go{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.go li{display:grid;gap:2px;padding:var(--s-3) 0;border-top:1px solid var(--line);max-width:none}
+.go a{font-size:var(--t-5);font-weight:700;color:var(--deep)}
+.go span{color:var(--mut)}
+.go + .onpage{margin:var(--s-5) 0 0}
+/* Ό,τι λήγει: το /js/fresh.js βάζει `is-old`, και μένει μόνο η πρόταση ότι έληξε. */
+.until-old{display:none;font-weight:600}
+.until.is-old .until-old{display:block}
+.until.is-old .until-now{display:none}
+.until h3{margin:var(--s-4) 0 var(--s-1);font-size:var(--t-4)}
+/* Η κλίμακα του European AQI: έξι ζώνες με τη σειρά τους, χωρίς χρώμα «καλό/κακό» — σημειώνεται μόνο πού πέφτει η πρόγνωση. */
+.aq{list-style:none;margin:var(--s-3) 0 var(--s-2);padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+.aq li{display:flex;align-items:center;justify-content:center;min-height:52px;padding:var(--s-1) var(--s-2);background:#DCE7E4;color:var(--tx);
+  font-size:var(--t-3);line-height:1.25;text-align:center;max-width:none}
+.aq li:first-child{border-radius:var(--r) 0 0 var(--r)}
+.aq li:last-child{border-radius:0 var(--r) var(--r) 0}
+.aq .is-now,.aq-key .is-now{background:var(--deep);color:#FFFFFF;font-weight:700}
+.aq .is-worse,.aq-key .is-worse{background:repeating-linear-gradient(135deg,#B9CFCB 0 5px,#DCE7E4 5px 10px)}
+.aq-key{font-size:var(--t-2);color:var(--mut)}
+.aq-key i{display:inline-block;width:18px;height:12px;border-radius:2px;margin:0 6px 0 0;vertical-align:-1px}
+.aq-key .is-worse{margin-left:var(--s-4)}
+@media(max-width:620px){
+  .aq{grid-template-columns:minmax(0,1fr)}
+  .aq li{justify-content:flex-start;min-height:36px;text-align:left}
+  .aq li:first-child{border-radius:var(--r) var(--r) 0 0}
+  .aq li:last-child{border-radius:0 0 var(--r) var(--r)}
+}
+
+/* ── Δεδομένα & μέθοδος ── Πηγές: μία γραμμή η καθεμία. Τι είναι, τι δίνει, πόσο πρόσφατη και από πού. */
+.src-sum{font-size:var(--t-5);line-height:1.45;margin:0 0 var(--s-5)}
+.srcg{margin:0 0 var(--s-6)}
+.srcg h3{display:flex;align-items:center;gap:10px;margin:0 0 var(--s-1)}
+.srcg h3 .ic{width:1.2em;height:1.2em;flex:none;color:var(--teal)}
+.srcg-l{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-3);margin:0 0 var(--s-3);color:var(--mut);font-size:var(--t-3);max-width:none}
+.srcs{list-style:none;margin:0;padding:0}
+.srcs > li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2) var(--s-5);padding:var(--s-4) 0;border-top:1px solid var(--line);max-width:none}
+.srcs p{margin:0;max-width:none}
+.src-n b{display:block;font-size:var(--t-4);line-height:1.3;color:var(--deep)}
+.src-n span{display:block;margin-top:2px;font-size:var(--t-2);line-height:1.4;color:var(--mut)}
+.src-t{font-size:var(--t-3);line-height:1.5}
+.src-t .dg-d{margin-top:var(--s-2)}
+@media(max-width:859px){.src-m p:not(.src-go){display:inline-block;margin-right:var(--s-4)}}
+.src-m{font-size:var(--t-2);line-height:1.6;color:var(--mut)}
+.src-m b{color:var(--tx)}
+.srcs .src-go{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-2);padding:0}
+@media(min-width:860px){.srcs > li{grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr)}}
+.srcs > li:target{background:var(--tint);box-shadow:inset 3px 0 0 var(--mark)}
+.gbars li{grid-template-columns:7.2em 1fr 2em}
+.views{margin-bottom:var(--s-3)}
+.fold.yr{margin:0;border-radius:0}
+.fold.yr + .fold.yr{border-top:0}
+/* Άδειες */
+.lic-pre{margin:0 0 var(--s-3);padding:var(--s-3) var(--s-4);background:var(--foam);border-radius:var(--r);font-size:var(--t-2);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.lic-files{line-height:1.9}
+.lic-files > span{display:inline-block;margin-right:var(--s-3)}
+
+/* Μενού: στο κινητό τα σύντομα ονόματα, ώστε και οι πέντε προορισμοί να φαίνονται χωρίς κύλιση. */
+@media(max-width:720px){.nav-x{display:none}}
+
+/* Κατάσταση πηγών: μία γραμμή ανά πηγή. Αριστερά ποια είναι, δεξιά αν ήρθε. */
+.sts{list-style:none;margin:var(--s-4) 0 var(--s-6);padding:0}
+.sts > li{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-1) var(--s-5);padding:var(--s-3) 0;border-top:1px solid var(--line);max-width:none}
+.sts p{margin:0;max-width:none}
+.sts-s p + p{margin-top:var(--s-1)}
+.sts > li.is-late{box-shadow:inset 3px 0 0 var(--mark);padding-left:var(--s-4)}
+.sts > li:target{background:var(--tint)}
+.sts .dg-d{border:0;margin:0}
+.sts .bdg{border-radius:10px}
+@media(max-width:560px){.sts .bdg{display:block;width:fit-content}}
+@media(min-width:760px){.sts > li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sts .dg-d{grid-column:1/-1}}
+.kvs{margin:var(--s-2) 0;font-size:var(--t-2);line-height:1.5}
+.kvs > div{display:grid;grid-template-columns:minmax(0,1fr);padding:var(--s-1) 0}
+.kvs dt{color:var(--mut)}
+.kvs dd{margin:0;max-width:none;overflow-wrap:anywhere}
+@media(min-width:760px){.kvs > div{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--s-4)}}
+.miss{list-style:none;margin:0 0 var(--s-5);padding:0}
+.miss li{padding:var(--s-3) 0;border-top:1px solid var(--line)}
