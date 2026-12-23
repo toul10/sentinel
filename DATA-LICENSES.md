@@ -226,7 +226,7 @@
 
 **Άδεια:** CC BY 4.0
 
-**Αναφορά:** «Thermaikos Sentinel», με σύνδεσμο στο repo.
+**Αναφορά:** «Sentinel», με σύνδεσμο στο repo.
 
 Η τεκμηρίωση, ο κατάλογος πηγών και οι θέσεις των σημείων.
 
@@ -247,7 +247,7 @@
 
 **Άδεια:** CC BY 4.0, μαζί με τις αναφορές των πηγών τους
 
-**Αναφορά:** «Thermaikos Sentinel», και: Generated using E.U. Copernicus Marine Service Information; 10.48670/moi-00171, 10.48670/moi-00172, 10.48670/mds-00373 · CAMS European air quality forecasts, ENSEMBLE data, 10.24381/a4005cee · Weather data by Open-Meteo.com
+**Αναφορά:** «Sentinel», και: Generated using E.U. Copernicus Marine Service Information; 10.48670/moi-00171, 10.48670/moi-00172, 10.48670/mds-00373 · CAMS European air quality forecasts, ENSEMBLE data, 10.24381/a4005cee · Weather data by Open-Meteo.com
 
 Οι προτάσεις για τα όστρακα μεταφέρουν δημόσιες πράξεις της Διαύγειας. Η δοκιμή του αέρα έγινε με τιμές σταθμών του Ευρωπαϊκού Οργανισμού Περιβάλλοντος (CC BY 4.0), και του ανέμου με το αρχείο GHCNh της NOAA (CC0). Εδώ υπάρχουν μόνο τα ποσοστά, όχι οι τιμές.
 

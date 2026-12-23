@@ -1,6 +1,6 @@
 ---
 import '../styles/app.css';
-import { INDEXABLE, REPO } from '../lib/config';
+import { INDEXABLE, NAME, REPO } from '../lib/config';
 import { LABEL, PARENT, label, navLabel, BATHING } from '../lib/nav';
 import { HOME, type Region } from '../lib/regions';
 /**
@@ -34,7 +34,7 @@ const children = (href: string) => region.pages.filter((p) => p.parent === href)
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title} — Thermaikos Sentinel</title>
+  <title>{title} — {NAME}</title>
   {/* Ο διακόπτης του owner (`lib/config.ts` INDEXABLE, D-60). Η κεφαλίδα του nginx αλλάζει μαζί του. */}
   {!INDEXABLE && <meta name="robots" content="noindex" />}
   <!-- ΤΟ ΣΗΜΑ ΩΣ FAVICON. Ένα αρχείο SVG 684 B (384 B gz) εξυπηρετεί ΚΑΙ την καρτέλα ΚΑΙ τον
@@ -52,7 +52,7 @@ const children = (href: string) => region.pages.filter((p) => p.parent === href)
           η μάρκα, με το ίδιο μέγεθος γραμματοσειράς. Καμία ετικέτα, κανένα tagline — το
           «Cleaner Seas. Brighter Tomorrows.» είναι υπόσχεση αποτελέσματος και μένει έξω,
           ίδια κατηγορία με ό,τι έβγαλε το Sprint 1 από την οθόνη. */}
-      <b class="brand"><img src="/mark.svg" width="28" height="28" alt="" />Thermaikos Sentinel</b>
+      <b class="brand"><img src="/mark.svg" width="28" height="28" alt="" />{NAME}</b>
       <nav class="site-nav" aria-label="Κύρια πλοήγηση">
         <ul>
           {NAV.map((href) => {

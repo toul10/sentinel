@@ -43,7 +43,7 @@ for (const r of others) {
   const own = places(r).join(' '), foreign = REGIONS.filter((x) => x.slug !== r.slug).flatMap(places).filter((w) => !own.includes(w));
   for (const f of mine) {
     pages += 1;
-    const html = read(f), text = words(html).replaceAll('Thermaikos Sentinel', ' ');
+    const html = read(f), text = words(html);
     check((html.match(/<h1[\s>]/g) ?? []).length === 1, `${f}: ${(html.match(/<h1[\s>]/g) ?? []).length} h1`);
     check(r.published !== html.includes('class="draft"'), `${f}: η ταινία «δοκιμαστική περιοχή» ${r.published ? 'έμεινε' : 'λείπει'}`);
     for (const w of foreign) check(!text.includes(w), `${f}: ξένος τόπος «${w}»`);

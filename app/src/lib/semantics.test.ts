@@ -298,7 +298,8 @@ test('ΜΑΡΚΑ: σήμα + όνομα σε κάθε σελίδα, κανένα
     if (!/<b class="brand">/.test(html)) bad.push(`${page}: λείπει το .brand του header`);
     if (!/<img src="\/mark\.svg"/.test(html)) bad.push(`${page}: λείπει το σήμα /mark.svg`);
     if (!/<link rel="icon" href="\/mark\.svg"/.test(html)) bad.push(`${page}: λείπει το favicon`);
-    if (!/Thermaikos Sentinel<\/b>/.test(html)) bad.push(`${page}: λείπει το όνομα δίπλα στο σήμα`);
+    if (!/>Sentinel<\/b>/.test(html)) bad.push(`${page}: λείπει το όνομα δίπλα στο σήμα`);
+    if (/thermaikos sentinel/i.test(html)) bad.push(`${page}: το παλιό όνομα (D-66)`);
     // Καμία raster εκδοχή του σήματος: ένα PNG/JPG λογότυπο θα ήταν 20–60× βαρύτερο.
     if (/<img[^>]+src="[^"]*(logo|mark)[^"]*\.(png|jpe?g|webp)"/i.test(html)) {
       bad.push(`${page}: raster εκδοχή του σήματος — το σήμα είναι SVG`);

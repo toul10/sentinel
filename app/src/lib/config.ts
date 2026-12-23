@@ -1,5 +1,8 @@
 /** Κεντρικές ρυθμίσεις του site. */
 
+/** Το όνομα του site (D-66, owner 2026-12-23: σκέτο «Sentinel»). Οι σελίδες το παίρνουν από εδώ· το `mark.svg` το γράφει μόνο του. */
+export const NAME = 'Sentinel';
+
 /**
  * Ο ΔΙΑΚΟΠΤΗΣ ΤΩΝ ΜΗΧΑΝΩΝ ΑΝΑΖΗΤΗΣΗΣ (D-60, κανόνας 5). Τον γυρίζει ΜΟΝΟ ο owner.
  *   false → κάθε σελίδα φέρει meta robots `noindex` και το nginx στέλνει `X-Robots-Tag: noindex`.
@@ -18,4 +21,4 @@ export const REF_POINT = { label: 'Νέα Παραλία', lat: 40.616, lon: 22.
 export const TZ_DISPLAY = 'Europe/Athens';
 
 /** Το ανοιχτό repository (D-65). Το δείχνουν το υποσέλιδο κάθε σελίδας και οι «Άδειες» του /data. */
-export const REPO = 'https://github.com/toul10/thermaikos-sentinel';
+export const REPO = 'https://github.com/toul10/sentinel';
