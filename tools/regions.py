@@ -40,7 +40,7 @@ NEEDS = {
     "wave": ({"at", "note", "box", "area"}, set()),
     "shellfish": ({"authority"}, set()),
     # Η τρισδιάστατη σκηνή της αρχικής (D-67). Προαιρετική: περιοχή χωρίς αυτήν δείχνει τον στατικό χάρτη.
-    "scene": ({"box", "land_x", "sea_x", "station", "pins", "places"}, set()),
+    "scene": ({"box", "land_x", "sea_x", "station", "pins", "places"}, {"views"}),
     "scene.station": ({"lat", "lon"}, set()),
 }
 
@@ -109,6 +109,9 @@ def problems(cfg: dict, slug: str) -> list[str]:
         away = [x.get("name", "station") for x in (s["station"], *s["places"]) if not inside(x["lat"], x["lon"], b)]
         away += [t for t, q in (("sea.pixel", cfg.get("sea", {}).get("pixel")),) if q and not inside(q["lat"], q["lon"], b)]
         away += ["wave.area"] if "wave" in cfg and not all(inside(y, x, b) for x, y in cfg["wave"]["area"]) else []
+        for page, v in s.get("views", {}).items():
+            if not (page.startswith("/") and set(v) == {"label", "x", "z", "dist", "az", "el", "shift", "at"} and v["label"] and 1 <= v["dist"] <= 16 and 5 <= v["el"] <= 89 and len(v["shift"]) == 2):
+                out.append(f"scene.views {page}: θέλει label, x, z, dist (1–16), az, el (5–89), shift [x, y] και at")
         if away:
             out.append(f"έξω από το scene.box: {', '.join(away)}")
         if missing := [t for t in TOPICS[:4] if t in cfg and not s["pins"].get(t)]:

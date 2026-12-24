@@ -1,8 +1,9 @@
 ---
 /**
  * ΔΕΔΟΜΕΝΑ & ΜΕΘΟΔΟΣ (D-63, 2026-12-23) — μία σελίδα από τρεις: «Εξερεύνηση», «Δεδομένα» και «Άδειες και ανοικτά
- * δεδομένα». Σειρά: πρώτα οι δύο υποσελίδες που απαντούν «γιατί να το πιστέψω» και «ήρθε σήμερα;», μετά οι πηγές, οι
- * χρονοσειρές, τα επεισόδια και οι άδειες. Κάθε ενότητα ζει στο δικό της component (`components/data/`).
+ * δεδομένα». Κάθε ενότητα ζει στο δικό της component (`components/data/`) και έχει δύο φύλλα (D-68): τι λέμε, και πάνω σε τι. Πρώτα
+ * οι πηγές στη γραμμή του χρόνου, με τους συνδέσμους για τη μέθοδο και την κατάσταση δίπλα τους· μετά οι χρονοσειρές, τα επεισόδια
+ * και οι άδειες.
  *
  * ΟΙ ΠΑΛΙΕΣ ΑΓΚΥΡΕΣ ΔΟΥΛΕΥΟΥΝ: το `/explore#TOX-20` και το `/open-data` κάνουν redirect εδώ και ο browser κρατά το
  * #anchor, άρα κάθε παλιό id πρέπει να υπάρχει σε αυτή τη σελίδα (`routes.test.ts` OLD_ANCHORS). Το ίδιο και τα
@@ -13,49 +14,28 @@ import SourceList from '../../components/data/SourceList.astro';
 import SeriesExplorer from '../../components/data/SeriesExplorer.astro';
 import EpisodeExplorer from '../../components/data/EpisodeExplorer.astro';
 import Licences from '../../components/data/Licences.astro';
-import { label, to } from '../../lib/nav';
 ---
 <Base title="Δεδομένα & μέθοδος" path="/data" bare>
-  <section class="phead"><div class="wrap">
+  <Fragment slot="head">
     <h1>Δεδομένα & μέθοδος</h1>
     <p class="lede">Από πού έρχεται κάθε αριθμός, με ποια άδεια, και πώς ελέγχουμε όσα λέμε.</p>
-  </div></section>
+  </Fragment>
 
-  <section class="sec"><div class="wrap">
-    <ul class="go" id="check">
-      <li><a href={to('/method')}>{label('/method')}</a><span>Πώς βγαίνει κάθε συμπέρασμα, πόσο σωστό βγήκε σε παλιές ημέρες, και τι δοκιμάσαμε που δεν στάθηκε.</span></li>
-      <li><a href={to('/status')}>{label('/status')}</a><span>Ποια πηγή ήρθε, πότε, και ποια λείπει.</span></li>
+  <nav class="onpage" aria-labelledby="data-toc">
+    <span class="ttl" id="data-toc">Σε αυτή τη σελίδα</span>
+    <ul>
+      <li><a href="#datasets">Πηγές</a></li>
+      <li><a href="#series">Χρονοσειρές</a></li>
+      <li><a href="#episodes">Επεισόδια</a></li>
+      <li><a href="#all">Λίστα επεισοδίων</a></li>
+      <li><a href="#licences">Άδειες</a></li>
     </ul>
-    <nav class="onpage" aria-labelledby="data-toc">
-      <span class="ttl" id="data-toc">Σε αυτή τη σελίδα</span>
-      <ul>
-        <li><a href="#datasets">Πηγές</a></li>
-        <li><a href="#series">Χρονοσειρές</a></li>
-        <li><a href="#episodes">Επεισόδια τοξικού φυτοπλαγκτού</a></li>
-        <li><a href="#licences">Άδειες</a></li>
-      </ul>
-    </nav>
-  </div></section>
+  </nav>
 
-  <section class="sec sec--paper" id="sources" aria-labelledby="datasets"><div class="wrap">
-    <h2 id="datasets">Πηγές</h2>
-    <SourceList />
-  </div></section>
-
-  <section class="sec" id="explorer" aria-labelledby="series"><div class="wrap">
-    <h2 id="series">Χρονοσειρές</h2>
-    <SeriesExplorer />
-  </div></section>
-
-  <section class="sec sec--paper exsec" aria-labelledby="episodes"><div class="wrap">
-    <h2 id="episodes">Επεισόδια τοξικού φυτοπλαγκτού</h2>
-    <EpisodeExplorer />
-  </div></section>
-
-  <section class="sec" aria-labelledby="licences"><div class="wrap">
-    <h2 id="licences">Άδειες</h2>
-    <Licences />
-  </div></section>
+  <SourceList />
+  <SeriesExplorer />
+  <EpisodeExplorer />
+  <Licences />
 </Base>
 
 {/* ΕΞΩΤΕΡΙΚΑ ΑΡΧΕΙΑ ΑΠΟ ΤΟ public/, ΟΧΙ Astro script: το CSP `script-src 'self'` μπλοκάρει σιωπηλά τα ενσωματωμένα.

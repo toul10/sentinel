@@ -105,7 +105,8 @@ export const SKIP_CONTEXT = [
     // αυστηρότερο από μια γραμμή στο §2: το `conclusions.test.ts` απαιτεί το κείμενο ΟΛΗΣ της λίστας να είναι ΑΥΤΟΛΕΞΕΙ του conclusions.json,
     // και το `tools/conclusions/build_test.py` να ξαναβγαίνει το ίδιο JSON από τα δεδομένα του ίδιου commit.
     why: 'πρόταση ή τεκμήριο συμπεράσματος — αυτολεξεί από το conclusions.json, αλλάζει με κάθε ανανέωση· ορισμός στο docs/24 §2.114',
-    hit: (c) => /(?:^|\s)cn(?:\s|$)/.test(c.classes),
+    // `.cn` = η λίστα της αρχικής, `.cn-one` = η πρόταση στη σελίδα του θέματός της (D-68).
+    hit: (c) => /(?:^|\s)cn(?:-one)?(?:\s|$)/.test(c.classes),
   },
 ];
 

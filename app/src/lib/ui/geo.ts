@@ -1,5 +1,5 @@
 /**
- * ΣΤΑΤΙΚΟΙ ΧΑΡΤΕΣ SVG ΣΤΟ BUILD — HeroMap, MiniMap (design sprint 2026-09-14).
+ * ΣΤΑΤΙΚΟΙ ΧΑΡΤΕΣ SVG ΣΤΟ BUILD (design sprint 2026-09-14).
  *
  * Ο διαδραστικός χάρτης (`/map`, Leaflet) μένει ο μόνος που ζητά JS. Οι υπόλοιπες σελίδες δείχνουν
  * τον κόλπο ως ΕΙΚΟΝΑ που χτίζεται στο build από τα ΙΔΙΑ αρχεία: `public/geo/basemap.json`

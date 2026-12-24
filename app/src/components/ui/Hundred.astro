@@ -1,0 +1,17 @@
+---
+/**
+ * Ποσοστά ως εκατό γραμμούλες, μία για κάθε φορά στις 100 (D-68). Το ποσοστό γράφεται πάντα και με αριθμό. Με ανοιχτό χρώμα (`alt`) ό,τι
+ * υπάρχει μόνο για σύγκριση: τι θα πετύχαινε κάτι που λέει πάντα το ίδιο.
+ */
+type Row = { label: string; pct: number; shown?: string; alt?: boolean };
+const { rows, tone } = Astro.props as { rows: Row[]; tone?: 'rain' };
+---
+<ul class:list={['trk', tone && `trk--${tone}`]}>
+  {rows.map((r) => (
+    <li class:list={{ alt: r.alt }}>
+      <span>{r.label}</span>{' '}
+      <i class="hund" style={`--v:${r.pct}`} aria-hidden="true"></i>
+      <b>{r.shown ?? r.pct}&nbsp;%</b>
+    </li>
+  ))}
+</ul>

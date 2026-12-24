@@ -7,7 +7,7 @@
  *
  * ΓΙΑΤΙ ΜΟΝΟ ΑΥΤΑ ΤΑ ΣΥΝΟΛΑ: το build τρέχει σε CI, όπου υπάρχει μόνο ό,τι είναι σε git. Τα
  * 7,4 GB του `data/external/` (Copernicus, EMODnet, SeaDataNet, Open-Meteo) είναι gitignored.
- * Δεν είναι παράλειψη — είναι ο κανόνας του `docs/80` §5: οι εξωτερικές πηγές **δεν αναδιανέμονται**.
+ * Από το D-65 οι σειρές του καταλόγου βγαίνουν και στο ανοιχτό repository, η καθεμία με την άδεια της πηγής της. Τα ωμά αρχεία όχι.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +24,8 @@ export type Entry = {
 };
 
 export const SOURCE_EL: Record<SourceClass, string> = {
-  in_situ: 'ΜΕΤΡΗΣΗ', satellite: 'ΔΟΡΥΦΟΡΟΣ', model: 'ΜΟΝΤΕΛΟ',
-  meteorology: 'ΜΕΤΕΩΡΟΛΟΓΙΑ', official: 'ΕΠΙΣΗΜΟ', derived: 'ΠΑΡΑΓΩΓΟ',
+  in_situ: 'Μέτρηση', satellite: 'Δορυφόρος', model: 'Μοντέλο',
+  meteorology: 'Μετεωρολογία', official: 'Επίσημη πηγή', derived: 'Παράγωγο',
 };
 
 let cache: { meta: Record<string, string>; datasets: Entry[] } | null = null;

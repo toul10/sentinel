@@ -9,6 +9,8 @@
  *     τη φόρμα, κρατά την κατάσταση στο query και σελιδοποιεί ΜΟΝΟ όταν υπάρχει φίλτρο.
  *   • Το `/js/deeplink.js` ανοίγει το έτος ΚΑΙ την καρτέλα ενός `#TOX-NN`, ακόμη κι αν ένα φίλτρο την είχε κρύψει.
  *   • Το έτος × μήνα το δείχνει η σελίδα «Θάλασσα & νερά»· εδώ μένουν οργανισμός, έτος και ζώνη.
+ *   • Δύο ενότητες (D-68): τι είναι και οι τρεις όψεις· και η λίστα, με τα φίλτρα δίπλα της. Το `.exsec` είναι της δεύτερης: μέσα
+ *     σε αυτό ψάχνει το `explore-filter.js`.
  *
  * ⚠ ΤΟΞΙΚΑ, ΟΧΙ ΤΟΞΙΚΑ + ΣΑΡΚΑ. Τα επεισόδια **βιοτοξίνης σάρκας** είναι ΧΩΡΙΣΤΟ στρώμα: δύο φαινόμενα χωρισμένα από
  * την κινητική αποτοξίνωσης. Η ένωσή τους απαγορεύεται από το `analysis/hab/02`.
@@ -126,11 +128,13 @@ const SST_LABEL = 'Θερμοκρασία επιφάνειας (μοντέλο)'
 const SST = datasets().find((d) => d.label === SST_LABEL);
 if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη σειρά «${SST_LABEL}» — ο σύνδεσμος κάθε καρτέλας θα έδειχνε στο πουθενά`);
 ---
+<section class="pt" aria-labelledby="episodes">
+<div class="pt-say">
+<h2 id="episodes">Επεισόδια τοξικού φυτοπλαγκτού</h2>
 <p>
   <b data-claim="toxic-episodes">{tox.length} επεισόδια</b> σε {zoneNames.length} ζώνες, {years[0]}–{years[years.length - 1]}, από{' '}
   <b data-claim="toxic-decisions">{nToxDecisions} αποφάσεις</b> της ΔΑΟΚ. Αποφάσεις συμβατού γένους που απέχουν έως 14 ημέρες μετρούν
-  ως ένα επεισόδιο· με άλλον κανόνα θα ήταν από <span data-claim="merge-sweep-range">{SWEEP.min} έως {SWEEP.max}</span>.{' '}
-  <Badge kind="source" value="derived" from="official" detail="ΔΑΟΚ μέσω Διαύγειας" />
+  ως ένα επεισόδιο· με άλλον κανόνα θα ήταν από <span data-claim="merge-sweep-range">{SWEEP.min} έως {SWEEP.max}</span>.
 </p>
 <p>
   <b>Η ημερομηνία είναι της απόφασης, όχι της δειγματοληψίας.</b>{' '}
@@ -139,7 +143,9 @@ if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη 
     : <>Ημερομηνία δειγματοληψίας υπάρχει μόνο σε {nWithSampling} από τα {tox.length}· στα υπόλοιπα δεν μπορεί να ειπωθεί πότε ακριβώς
         συνέβη η άνθιση.</>}
 </p>
-
+<p><Badge kind="source" value="derived" from="official" detail="ΔΑΟΚ μέσω Διαύγειας" /></p>
+</div>
+<div class="pt-see">
 <h3 id="views">Τρεις όψεις των ίδιων {tox.length} επεισοδίων</h3>
 <div class="views">
   <figure>
@@ -178,7 +184,13 @@ if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη 
   δημοσιεύεται, άρα <b>δεν συγκρίνονται ζώνες μεταξύ τους</b>. Ένα επεισόδιο αφορά συχνά πολλές ζώνες, γι' αυτό το άθροισμα είναι {zoneSum}.
 </p>
 
-<h3 id="all">Όλα τα επεισόδια, νεότερα πρώτα</h3>
+</div>
+</section>
+
+<section class="pt exsec" aria-labelledby="all">
+<div class="pt-say">
+<h2 id="all">Όλα τα επεισόδια, νεότερα πρώτα</h2>
+<p>Κάθε ένα ανοίγει και δείχνει τις αποφάσεις από όπου βγήκε, με σύνδεσμο στη Διαύγεια.</p>
 {/* ΦΙΛΤΡΑ: `hidden` στο HTML, τα εμφανίζει το explore-filter.js. Μια φόρμα χωρίς JS σε στατική σελίδα θα ξαναφόρτωνε με
     query που κανείς δεν εφαρμόζει — δηλαδή θα έλεγε ψέματα. */}
 <form id="exf" class="ctrls exf" hidden aria-label="Φίλτρα επεισοδίων">
@@ -212,16 +224,18 @@ if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη 
   <button type="reset" class="exbtn">Επαναφορά φίλτρων</button>
 </form>
 <p id="exn" class="exn" aria-live="polite"></p>
-<p id="ex0" class="sub warn" hidden>
-  Κανένα επεισόδιο με αυτά τα φίλτρα — αυτό δεν σημαίνει ότι δεν υπήρξε άνθιση.
+<p id="ex0" class="warn" hidden>
+  Κανένα επεισόδιο με αυτά τα φίλτρα. Αυτό δεν σημαίνει ότι δεν υπήρξε άνθιση.
 </p>
+</div>
+<div class="pt-see rows">
 
 {/* ΚΑΘΕ ΕΠΕΙΣΟΔΙΟ ΑΝΟΙΓΕΙ, ΚΑΘΕ ΕΤΟΣ ΑΝΟΙΓΕΙ. Server-rendered `<details>`: δουλεύει χωρίς JS και τον βλέπει ο φύλακας.
     Το `id` μένει ΠΡΩΤΟ attribute της καρτέλας (`<details id="TOX-…"`): έτσι το διαβάζουν ο χάρτης και το DEEP LINKS
     test. Τα `data-*` του `<li>` τρέφουν τα φίλτρα. */}
 {groups.map(({ y, list }) => (
   <details class="fold yr" id={`y${y}`}>
-    <summary>{y} — {list.length} {list.length === 1 ? 'επεισόδιο' : 'επεισόδια'}</summary>
+    <summary>{y}{' '}<span class="yr-n">{list.length} {list.length === 1 ? 'επεισόδιο' : 'επεισόδια'}</span></summary>
     <ol class="evlist">
       {list.map((e, i) => {
         const from = win(e.decisionStart, -6), until = win(e.decisionStart, 3);
@@ -229,44 +243,34 @@ if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη 
         return (
         <li data-y={y} data-z={e.zones.join('|')} data-g={e.genera.join('|')} data-b={e.band} data-c={e.maxCells !== null ? 'ναι' : 'όχι'}>
           <details id={e.id}>
-            {/* ΣΥΜΠΑΓΗΣ ΓΡΑΜΜΗ (owner 2026-09-14): ημερομηνία, οργανισμός, ζώνες, κύτταρα, διάρκεια, απόσταση,
-                πλήθος εγγράφων — και «Τεκμήρια». Η πλήρης προέλευση ανοίγει μόνο με κλικ. */}
+            {/* ΔΥΟ ΓΡΑΜΜΕΣ: πότε και πού, και από κάτω τι βρέθηκε και πόσο κράτησε. Απόσταση, έγγραφα και ακριβείς τιμές μέσα. */}
             <summary>
               <span class="ed">{fmt(e.decisionStart)}</span>
-              <span class="eg">{e.genera.length ? e.genera.join(' + ') : 'είδος μη αναλυμένο (βλ. έγγραφο)'}</span>
               <span class="ez">{e.zones.join(', ')}</span>
-              <span class="erm">
-                {e.maxCells !== null && <span class="ec">{cells(e.maxCells)} κυτ./L</span>}
-                <span class="edur">{e.closureDays !== null ? `${e.closureDays} ημ. μέτρων` : 'άρση: δεν εντοπίστηκε'}</span>
-                <span class="ekm">{e.minKmToNode !== null ? `${e.minKmToNode.toFixed(1).replace('.', ',')} km` : 'απόσταση: άγνωστη'}</span>
-                <span class="edoc">{e.sources.length} ΑΔΑ</span>
+              <span class="em">
+                {e.genera.length ? <i>{e.genera.join(' + ')}</i> : 'είδος μη αναλυμένο, βλ. έγγραφο'}{e.maxCells !== null && `, ${cells(e.maxCells)}\u00a0κυτ./L`},{' '}
+                {e.closureDays !== null ? `πρώτη άρση σε ${e.closureDays} ${e.closureDays === 1 ? 'ημέρα' : 'ημέρες'}` : 'χωρίς άρση που να εντοπίστηκε'}
               </span>
-              <span class="evw">Τεκμήρια</span>
             </summary>
             <dl class="evd">
-              <dt>Ζώνες</dt><dd>{e.zones.join(', ')} ({e.nDecisions} {e.nDecisions === 1 ? 'απόφαση' : 'αποφάσεις'})</dd>
-              <dt>Ημερομηνία απόφασης</dt><dd>{fmt(e.decisionStart)}{e.spanDays > 1 && <> — {fmt(e.decisionLast)} ({e.spanDays} ημέρες)</>}</dd>
-              <dt>Οργανισμός</dt><dd>{e.genera.length ? e.genera.join(' + ') : <span class="na">μη αναλυμένο — βλ. έγγραφο</span>}</dd>
+              {e.spanDays > 1 && <><dt>Πρώτη και τελευταία απόφαση</dt><dd>{fmt(e.decisionStart)} – {fmt(e.decisionLast)} ({e.spanDays} ημέρες)</dd></>}
               <dt>Μέγιστο κύτταρα/L</dt><dd>{e.maxCells !== null
-                ? <>{cells(e.maxCells)} <span class="na">— το έγγραφο γράφει {e.maxCells.toLocaleString('el')} κυτ./L{quantized(e.maxCells) ? ', κβαντισμένη τιμή' : ', εκτός κβάντου: ισχύει όπως γράφεται'}</span></>
+                ? <>{cells(e.maxCells)} <span class="na">{quantized(e.maxCells) ? `(το έγγραφο γράφει ${e.maxCells.toLocaleString('el')})` : 'όπως το γράφει το έγγραφο'}</span></>
                 : <span class="na">δεν αναγράφεται</span>}</dd>
-              <dt>Πρώτη άρση (σε μία από τις ζώνες)</dt><dd>{e.liftingDate ? fmt(e.liftingDate) : <span class="na">δεν εντοπίστηκε</span>}</dd>
-              <dt>Ημέρες από την πρώτη απόφαση ως την πρώτη άρση</dt><dd>{e.closureDays !== null ? `${e.closureDays} ημέρες` : <span class="na">— (δεν εντοπίστηκε άρση)</span>}</dd>
-              <dt>Απόσταση από τη Νέα Παραλία</dt><dd>{e.minKmToNode !== null ? `${e.minKmToNode.toFixed(1).replace('.', ',')} km` : <span class="na">άγνωστη — ζώνη εκτός μητρώου</span>}</dd>
-              <dt>Πηγαία έγγραφα</dt><dd>{e.sources.map((a, i) => (
-                <span>{i > 0 ? ', ' : ''}<a href={`https://diavgeia.gov.gr/doc/${a}`} rel="noopener">{a}</a></span>
-              ))}</dd>
-              <dt>Πληρότητα ανάλυσης (parser)</dt><dd>{e.confidence === 'high' ? 'είδος και κύτταρα καταγεγραμμένα'
+              <dt>Πρώτη άρση, σε μία από τις ζώνες</dt><dd>{e.liftingDate ? fmt(e.liftingDate) : <span class="na">δεν εντοπίστηκε</span>}</dd>
+              <dt>Απόσταση από τη Νέα Παραλία</dt><dd>{e.minKmToNode !== null ? `${e.minKmToNode.toFixed(1).replace('.', ',')} km` : <span class="na">άγνωστη: ζώνη εκτός μητρώου</span>}</dd>
+              <dt>Τι διαβάσαμε στα έγγραφα</dt><dd>{e.confidence === 'high' ? 'είδος και κύτταρα'
                 : e.confidence === 'medium' ? 'είδος ή κύτταρα, όχι και τα δύο' : 'ούτε είδος ούτε κύτταρα'}</dd>
+              <dt>{e.nDecisions === 1 ? 'Η απόφαση' : 'Οι αποφάσεις'} στη Διαύγεια</dt><dd>{e.sources.map((a, i) => <>{i > 0 && ', '}<a href={`https://diavgeia.gov.gr/doc/${a}`} rel="noopener">{a}</a></>)}</dd>
             </dl>
             {/* ⚠ ΤΟ ΠΑΡΑΘΥΡΟ ΕΙΝΑΙ ΤΟΥ ΕΠΕΙΣΟΔΙΟΥ, ΟΧΙ «ο τελευταίος χρόνος»: έξι μήνες πριν έως τρεις
                 μετά την απόφαση. Παλιότερα και οι 43 καρτέλες έστελναν ΤΟΝ ΙΔΙΟ σύνδεσμο `?range=1y`. */}
             <p class="evctx">
-              <a href={to(`/data?var=${encodeURIComponent(SST.label)}&from=${from}&to=${until}`)}>
+              <a href={to('/map')}>Δείτε τη ζώνη στον χάρτη</a>
+              <a href={to(`/data?var=${encodeURIComponent(SST.label)}&from=${from}&to=${until}#explorer`)}>
                 {SST.label} γύρω από την απόφαση</a>
               <Badge kind="source" value={SST.source} detail={`${SST.location}, ${SST.resolution}`} />
-              {outside && <span class="na">— η σειρά καλύπτει {mon(SST.start)} – {mon(SST.end)}: αυτό το παράθυρο δεν έχει τιμές</span>}
-              <a href={to('/map')}>Δείτε τη ζώνη στον χάρτη</a>
+              {outside && <span class="na">Η σειρά καλύπτει {mon(SST.start)} – {mon(SST.end)}: αυτό το διάστημα δεν έχει τιμές.</span>}
             </p>
           </details>
         </li>
@@ -277,12 +281,13 @@ if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη 
 ))}
 <button type="button" id="exm" class="exbtn exm" hidden>Περισσότερα επεισόδια</button>
 
+<h3>Πώς διαβάζονται</h3>
 <details class="fold">
   <summary>Πώς διαβάζεται μια καρτέλα επεισοδίου</summary>
-  <ul class="exread">
+  <div class="in"><ul class="exread">
     <li>
       <b>Μέγιστο κύτταρα/L.</b> Σε <b data-claim="episodes-with-cells">{nQuant} από τις {nCells}</b> τιμές ο αριθμός είναι ακέραιος
-      × 1000/23: η μέτρηση είναι κβαντισμένη στα ≈43,5 κυτ./L, άρα τα τελευταία ψηφία δεν φέρουν
+      × 1000/23: η μέτρηση γίνεται σε βήματα των ≈43,5 κυτ./L, άρα τα τελευταία ψηφία δεν φέρουν
       πληροφορία και η τιμή γράφεται στρογγυλεμένη με «~». Οι υπόλοιπες γράφονται ακριβώς όπως στο
       έγγραφο. Η ακριβής τιμή του εγγράφου γράφεται πάντα δίπλα.
     </li>
@@ -293,21 +298,23 @@ if (!SST) throw new Error(`episodes: ο κατάλογος δεν έχει τη 
     </li>
     <li>
       <b>Απόσταση από τη Νέα Παραλία.</b> Από εκεί ως την πιο κοντινή ζώνη του επεισοδίου, από το μητρώο ζωνών:
-      {near0Text !== null && <>{' '}{BAND_EL['0-3km']} {near0Text} (δομικό μηδέν, καμία ζώνη δεν είναι τόσο κοντά),</>}
+      {near0Text !== null && <>{' '}{BAND_EL['0-3km']} {near0Text} (καμία ζώνη δεν είναι τόσο κοντά),</>}
       {bands.map((b, i) => <>{i > 0 && ','}{' '}{BAND_EL[b]} {bandCount(b)}</>)}.
     </li>
     <li>
-      <b>Πληρότητα ανάλυσης (parser).</b> Τι διάβασε ο parser στα έγγραφα του επεισοδίου — είδος
-      και κύτταρα, ή μόνο το ένα. Δεν είναι βαθμός βεβαιότητας για την άνθιση.
+      <b>Τι διαβάσαμε στα έγγραφα.</b> Τα έγγραφα τα διαβάζει πρόγραμμα: βρήκε είδος και κύτταρα, ή μόνο το ένα. Δεν είναι βαθμός
+      βεβαιότητας για την άνθιση.
     </li>
-  </ul>
+  </ul></div>
 </details>
 
 <details class="fold">
   <summary>Βιοτοξίνη στη σάρκα των οστράκων: χωριστό στρώμα</summary>
-  <p>
+  <div class="in"><p>
     Στο αρχείο υπάρχουν και <b>{bio.length} επεισόδια</b> βιοτοξίνης. Είναι <b>άλλο φαινόμενο</b> από τα κύτταρα στο νερό:
     χωρίζονται από την κινητική αποτοξίνωσης, που διαρκεί ημέρες έως εβδομάδες. Γι' αυτό δεν
     αθροίζονται με τα {tox.length} παραπάνω και δεν παρουσιάζονται ποτέ ως «{tox.length + bio.length} γεγονότα HAB».
-  </p>
+  </p></div>
 </details>
+</div>
+</section>

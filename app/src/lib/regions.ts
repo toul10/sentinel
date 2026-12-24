@@ -27,8 +27,10 @@ type Config = {
   wave?: { at: string; note: string; box: MapBox; area: [number, number][] };
   shellfish?: { authority: string };
   /** Η τρισδιάστατη σκηνή της αρχικής (D-67). Περιοχή χωρίς αυτήν δείχνει τον στατικό χάρτη. */
-  scene?: { box: MapBox; land_x: number; sea_x: number; station: LatLon; pins: Partial<Record<Topic, string>>; places: (LatLon & { name: string; big: boolean })[] };
+  scene?: { box: MapBox; land_x: number; sea_x: number; station: LatLon; pins: Partial<Record<Topic, string>>; places: (LatLon & { name: string; big: boolean })[]; views?: Record<string, SceneView> };
 };
+/** Από πού ανοίγει μια σελίδα (D-68): θέση και στροφή της κάμερας, και η ώρα που δίνει το φως. */
+export type SceneView = { label: string; x: number; z: number; dist: number; az: number; el: number; shift: [number, number]; at: string };
 export type Region = Config & {
   home: boolean; topics: Topic[]; pages: Page[];
   /** Σελίδα ΤΗΣ ΠΕΡΙΟΧΗΣ → δημόσια διεύθυνση. Σπάει για σελίδα που η περιοχή δεν έχει. */

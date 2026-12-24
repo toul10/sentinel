@@ -7,5 +7,6 @@ import { HOME } from '../../lib/regions';
 ---
 <Weather region={HOME}>
   <Fragment slot="water">Καμία σύνδεση με το νερό του κόλπου — <a href="#sea">τη δοκιμάσαμε και δεν βγήκε</a>.</Fragment>
-  <PmStation />
+  <PmStation part="see" />
+  <Fragment slot="how"><h3>Ο σταθμός του λιμανιού</h3><PmStation part="how" /></Fragment>
 </Weather>

@@ -132,8 +132,8 @@ test('dist/: καμία ΕΝΟΤΗΤΑ των μεγάλων σελίδων δε
   let sections = 0;
   for (const { page, file } of longPages()) {
     const main = mainOf(readFileSync(file, 'utf8'));
-    // Κόβουμε στα <h2> και στις υποενότητες <h3 class="chk"> της Μεθόδου: ό,τι προηγείται είναι ο πρόλογος.
-    const parts = main.split(/(?=<h2\b|<h3 class="chk")/);
+    // Κόβουμε στα <h2>: ό,τι προηγείται είναι ο πρόλογος. Οι δώδεκα υποενότητες <h3 class="chk"> της Μεθόδου έγιναν γραμμές (D-68).
+    const parts = main.split(/(?=<h2\b)/);
     for (const part of parts) {
       sections++;
       const label = /<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/.exec(part)?.[1]
@@ -142,7 +142,8 @@ test('dist/: καμία ΕΝΟΤΗΤΑ των μεγάλων σελίδων δε
       if (n > MAX_PER_SECTION) bad.push(`${page} «${label}»: ${n} λέξεις πριν από κλικ`);
     }
   }
-  assert.ok(sections > 20, `κόπηκαν ${sections} ενότητες — ο έλεγχος τυφλώθηκε`);
+  // 2026-12-24 (D-68): 16 ενότητες στις δύο σελίδες, ήταν 28 με τις δώδεκα υποενότητες. Το όριο ανά ενότητα έμεινε ίδιο, άρα έγινε αυστηρότερο.
+  assert.ok(sections >= 16, `κόπηκαν ${sections} ενότητες — ο έλεγχος τυφλώθηκε`);
   assert.deepEqual(bad, [], bad.join('\n  '));
 });
 

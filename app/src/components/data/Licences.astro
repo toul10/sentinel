@@ -62,13 +62,13 @@ const terms = SOURCES.map((s) => {
  */
 const satRole = (id: string): { res: string; days: number; what: string } => {
   if (id.includes('L3S')) {
-    return { res: '1 km', days: sat.SPAN.uhr.days, what: 'ΠΑΡΑΤΗΡΗΣΗ — ωμή ανάκτηση ραδιομέτρου, με κενά όπου υπάρχουν σύννεφα.' };
+    return { res: '1 km', days: sat.SPAN.uhr.days, what: 'Παρατήρηση: ωμή ανάκτηση ραδιομέτρου, με κενά όπου υπάρχουν σύννεφα.' };
   }
   if (id.includes('REP')) {
-    return { res: '5 km', days: sat.SPAN.rep.days, what: 'ΑΝΑΛΥΣΗ, επανεπεξεργασμένη — το μακρύ αρχείο, με το οποίο διασταυρώνονται τα ευρήματα των άλλων δύο.' };
+    return { res: '5 km', days: sat.SPAN.rep.days, what: 'Ανάλυση, επανεπεξεργασμένη: το μακρύ αρχείο, με το οποίο διασταυρώνονται τα ευρήματα των άλλων δύο.' };
   }
   if (id.includes('L4')) {
-    return { res: '1 km', days: sat.SPAN.uhr.days, what: 'ΑΝΑΛΥΣΗ — παρεμβολή των ίδιων ανακτήσεων, χωρίς κενά. Το 100 % της κάλυψής της είναι εξ ορισμού, όχι εύρημα.' };
+    return { res: '1 km', days: sat.SPAN.uhr.days, what: 'Ανάλυση: παρεμβολή των ίδιων ανακτήσεων, χωρίς κενά. Το 100 % της κάλυψής της είναι εξ ορισμού, όχι εύρημα.' };
   }
   throw new Error(`Licences: άγνωστο δορυφορικό dataset «${id}» — γράψε τι είναι πριν τυπωθεί σε σελίδα αναφοράς`);
 };
@@ -103,30 +103,41 @@ const topicOf = (n: string) => {
 const derived = TOPIC.map(([, topic]) => ({ topic, files: read.filter((n) => topicOf(n) === topic).map((n) => ({ name: n, cols: columns(n).length })) }))
   .filter((g) => g.files.length > 0);
 if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${read.length} πίνακες — η σάρωση του κώδικα τυφλώθηκε`);
+/* Μακριά ονόματα αρχείων: σπάνε στην κάτω παύλα, όχι στη μέση μιας λέξης. */
+const soft = (x: string) => x.replace(/_/g, '_<wbr>');
 ---
+<section class="pt" aria-labelledby="licences">
+<div class="pt-say">
+<h2 id="licences">Άδειες</h2>
 <p>
   Ο κώδικας είναι <a href={REPO} rel="noopener">ανοιχτός στο GitHub</a> με άδεια <b>MIT</b>, μαζί με τα δεδομένα που χρειάζεται για να
   χτιστεί το site. Κάθε αρχείο δεδομένων κρατά την άδεια της πηγής του, γραμμένη στο{' '}
   <a href={`${REPO}/blob/main/DATA-LICENSES.md`} rel="noopener">DATA-LICENSES.md</a>.
 </p>
 
+</div>
+<div class="pt-see rows">
 <h3 id="cite">Πώς αναφέρεται ένας αριθμός του site</h3>
 <p>
   Πρώτα η <b>πηγή</b> που γράφει δίπλα του, με την άδειά της. Μετά η <b>σελίδα</b> και η <b>ημερομηνία</b> που τη διαβάσατε, γιατί οι
   τιμές ανανεώνονται. Οι τιμές δεν υποκαθιστούν τις αρμόδιες αρχές και δεν χρησιμοποιούνται για κανέναν κανονιστικό έλεγχο.
 </p>
+<h3>Οι όροι, αναλυτικά</h3>
 
 <details class="fold">
   <summary>Τι είναι δικό μας, και με ποια άδεια</summary>
+  <div class="in">
   <div class="tw" tabindex="0" role="region" aria-labelledby="cap-publish"><table>
     <caption id="cap-publish" class="sr-only">Τι είναι δικό μας: αντικείμενο, άδεια και σημείωση</caption>
     <thead><tr><th style="width:34%">Τι</th><th style="width:18%">Άδεια</th><th>Σημείωση</th></tr></thead>
     <tbody>{ours.map((o) => <tr><td>{o.what}</td><td><b>{o.licence}</b></td><td>{o.note}</td></tr>)}</tbody>
   </table></div>
+  </div>
 </details>
 
 <details class="fold">
   <summary>Οι όροι κάθε πηγής, όπως τους γράφει το μητρώο μας</summary>
+  <div class="in">
   <div class="tw" tabindex="0" role="region" aria-labelledby="cap-reference"><table>
     <caption id="cap-reference" class="sr-only">Οι όροι χρήσης κάθε πηγής: πηγή, άδεια και σημείωση</caption>
     <thead><tr><th style="width:34%">Πηγή</th><th style="width:36%">Άδεια</th><th>Σημείωση</th></tr></thead>
@@ -141,10 +152,12 @@ if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${rea
         <td>Μόνο παραπομπή: είναι η μόνη αρμόδια αξιολόγηση ανά ακτή. Καμία τιμή σε καμία σελίδα.</td></tr>
     </tbody>
   </table></div>
+  </div>
 </details>
 
 <details class="fold">
   <summary>Το δορυφορικό SST: τα datasets, και το κείμενο που ζητά η άδειά τους</summary>
+  <div class="in">
   <p>
     Μετρημένη ακτινοβολία από ραδιόμετρο σε τροχιά: ούτε μέτρηση στο νερό, ούτε μοντέλο. Η άδεια του Copernicus Marine επιτρέπει
     χρήση, παράγωγα και αναδιανομή, και ζητά αυτή την αναφορά σε ό,τι βγαίνει από τα αρχεία του:
@@ -156,7 +169,7 @@ if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${rea
     <tbody>
       {sat.PRODUCTS.datasets.map((x) => {
         const r = satRole(x.id);
-        return <tr><td><code>{x.id}</code></td><td>{r.what}</td><td>{r.res}</td><td>{x.span} <span class="na">({int(r.days)} ημέρες)</span></td></tr>;
+        return <tr><td class="lic-id"><code>{x.id}</code></td><td>{r.what}</td><td>{r.res}</td><td>{x.span} <span class="na">({int(r.days)} ημέρες)</span></td></tr>;
       })}
     </tbody>
   </table></div>
@@ -169,10 +182,12 @@ if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${rea
     <b>Το επανεπεξεργασμένο προϊόν τελειώνει νωρίτερα</b> από τα άλλα δύο: ζητήθηκε ως τις {sat.SPAN.uhr.last}, το προϊόν σταματά στις
     {' '}{sat.SPAN.rep.last}, και κάθε σύγκριση πρέπει να το ξέρει.
   </p>
+  </div>
 </details>
 
 <details class="fold">
   <summary>Οι πίνακες που υπολογίζουμε εμείς και διαβάζει το site</summary>
+  <div class="in">
   <p>
     {read.length} πίνακες του <code>data/derived/patterns/</code>: δικά μας διαγνωστικά πάνω σε δεδομένα τρίτων, όχι αντίγραφο των
     πρωτογενών. Ο κατάλογος βγαίνει από τον ίδιο τον κώδικα, κάθε φορά που χτίζεται το site.
@@ -182,7 +197,7 @@ if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${rea
     <thead><tr><th style="width:24%">Θέμα</th><th>Πίνακες (στήλες)</th></tr></thead>
     <tbody>
       {derived.map((g) => (
-        <tr><td>{g.topic}</td><td class="lic-files">{g.files.map((fl) => <span><code>{fl.name}.csv</code> <span class="na">({fl.cols})</span></span>)}</td></tr>
+        <tr><td>{g.topic}</td><td class="lic-files">{g.files.map((fl) => <span><code set:html={soft(`${fl.name}.csv`)} /> <span class="na">({fl.cols})</span></span>)}</td></tr>
       ))}
     </tbody>
   </table></div>
@@ -190,4 +205,7 @@ if (read.length < 40) throw new Error(`Licences: βρέθηκαν μόνο ${rea
     Τους παράγουν τα scripts του <code>tools/analysis/</code> και του <code>tools/model/</code>. Διαβάζουν τα ωμά αρχεία και δεν γράφουν ποτέ σε
     αυτά. Εντολή, από τη ρίζα του repo: <code>tools/copernicus/.venv/bin/python &lt;script&gt;</code>.
   </p>
+  </div>
 </details>
+</div>
+</section>

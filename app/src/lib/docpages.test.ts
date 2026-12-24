@@ -74,7 +74,8 @@ test('/status: η παραπομπή στην αρμόδια αρχή ΠΡΟΗΓ
   const table = m.indexOf('<table');
   // 2026-12-23 (D-63): οι πηγές είναι πλέον γραμμές `class="sts`. Ο κανόνας ίδιος — η παραπομπή πριν από την ΠΡΩΤΗ,
   // όποιας κλάσης.
-  const cards = ['class="card', 'class="sts'].map((c) => m.indexOf(c)).filter((i) => i >= 0);
+  // 2026-12-24 (D-68): οι γραμμές είναι `<details class="srow`, όπως στο /data.
+  const cards = ['class="card', 'class="srow'].map((c) => m.indexOf(c)).filter((i) => i >= 0);
   const card = cards.length ? Math.min(...cards) : -1;
   assert.ok(link > 0, 'το /status δεν έχει ΕΝΕΡΓΟ σύνδεσμο προς την αρμόδια αρχή');
   // 2026-12-22 (D-60): η σελίδα δεν έχει πια πίνακα (ο ένας ήταν του σταθμού). Αν ξαναμπεί, ο κανόνας ισχύει.

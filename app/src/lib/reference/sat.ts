@@ -59,9 +59,9 @@ const KIND: Readonly<Record<SatProduct, SatKind>> = {
 
 /** Πώς γράφεται το προϊόν σε οθόνη — μία φορά, εδώ, ώστε καμία σελίδα να μην το επινοήσει. */
 export const PRODUCT_LABEL: Readonly<Record<SatProduct, string>> = {
-  l3s: 'L3S 1 km (ΠΑΡΑΤΗΡΗΣΗ)',
-  l4: 'L4 UHR 1 km (ΑΝΑΛΥΣΗ)',
-  rep: 'L4 REP 5 km (ΑΝΑΛΥΣΗ)',
+  l3s: 'L3S 1 km (παρατήρηση)',
+  l4: 'L4 UHR 1 km (ανάλυση)',
+  rep: 'L4 REP 5 km (ανάλυση)',
 };
 
 /** Το brand είναι module-private: κανένα literal απ' έξω δεν περνά ως `SatValue`. */
@@ -155,7 +155,7 @@ export const sourceFiles: readonly { file: string; script: string; section: stri
   { file: F.clim, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'ο εποχικός κύκλος στον μυχό και στο κελί, ίδιο προϊόν ίδια περίοδος' },
   { file: F.cycle, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'η διαφορά των δύο κύκλων, ημέρα προς ημέρα' },
   { file: F.cover4, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'κάλυψη L3S και analysis_error του L4 ανά ομάδα pixel' },
-  { file: F.thresh, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'ημέρες ≥ 26 / 28 / 30 °C ανά έτος (L4 — ΚΑΤΩ ΟΡΙΟ)' },
+  { file: F.thresh, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'ημέρες ≥ 26 / 28 / 30 °C ανά έτος (L4, κάτω όριο)' },
   { file: F.threshRep, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'διασταύρωση των κατωφλίων με το REP 5 km, 1982–2025' },
   { file: F.trends4, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'τάση στον μυχό: UHR 18 έτη έναντι REP 18 και 44 ετών' },
   { file: F.pixels, script: 'tools/analysis/s4_mychos.py', section: '2.19', what: 'ποιο pixel είναι ο μυχός, πόσα pixel η περιοχή και το κελί' },
@@ -169,7 +169,7 @@ export const sourceFiles: readonly { file: string; script: string; section: stri
   { file: F.decorr, script: 'tools/analysis/s3_representativeness.py', section: '2.21', what: 'πόσο κοντά πρέπει να είναι μια μέτρηση για να λέει κάτι' },
   { file: F.skill, script: 'tools/analysis/s3_representativeness.py', section: '2.21', what: 'τι προβλέπει την ανωμαλία του μυχού και πόσο καλά' },
   { file: F.diag, script: 'tools/analysis/s3_representativeness.py', section: '2.21', what: 'θόρυβος ανάκτησης, analysis_error, αποστάσεις αποσυσχέτισης' },
-  { file: F.productDep, script: 'tools/analysis/s22_product_dependence.py', section: '2.19', what: 'πόσο ανεξάρτητα είναι τα δύο δορυφορικά προϊόντα: συσχέτιση ωμών τιμών και ΑΝΩΜΑΛΙΩΝ' },
+  { file: F.productDep, script: 'tools/analysis/s22_product_dependence.py', section: '2.19', what: 'πόσο ανεξάρτητα είναι τα δύο δορυφορικά προϊόντα: συσχέτιση ωμών τιμών και ανωμαλιών' },
   { file: F.f1, script: 'tools/model/baselines.py', section: '2.20', what: 'ο πήχης: τι πετυχαίνουν τα naive baselines στον μυχό' },
   { file: F.f2, script: 'tools/model/forecast.py', section: '2.20', what: 'τι πετυχαίνουν τα fitted μοντέλα απέναντι στον πήχη' },
   { file: F.f2abl, script: 'tools/model/forecast.py', section: '2.20', what: 'ποιο feature κάνει τη δουλειά (ablation)' },
@@ -200,9 +200,9 @@ export const PRODUCTS = {
   datasets: [
     // ΤΑ IDs ΕΙΝΑΙ ΑΥΤΟΥΣΙΑ ΑΠΟ ΤΟΝ ΠΙΝΑΚΑ ΤΟΥ `docs/70` §3.4: από αυτά τα τρία βγήκαν οι αναλύσεις. Το `OBSERVATIONS_` ΔΕΝ παραλείπεται: ένα
     // κομμένο product ID σε σελίδα attribution είναι λάθος αναφορά, όχι συντομογραφία.
-    { id: 'SST_MED_SST_L3S_NRT_OBSERVATIONS_010_012_b', doi: '10.48670/moi-00171', role: 'L3S 1 km — ΠΑΡΑΤΗΡΗΣΗ (skin, με κενά)', span: '2008-01-01 → 2026-08-31' },
-    { id: 'SST_MED_SST_L4_NRT_OBSERVATIONS_010_004_c_V2', doi: '10.48670/moi-00172', role: 'L4 UHR 1 km — ΑΝΑΛΥΣΗ (optimal interpolation)', span: '2008-01-01 → 2026-08-31' },
-    { id: 'cmems_SST_MED_SST_L4_REP_OBSERVATIONS_010_021', doi: '10.48670/moi-00173', role: 'L4 REP 5 km — ΑΝΑΛΥΣΗ, επανεπεξεργασμένο', span: '1982-01-01 → 2026-08-09' },
+    { id: 'SST_MED_SST_L3S_NRT_OBSERVATIONS_010_012_b', doi: '10.48670/moi-00171', role: 'L3S 1 km, παρατήρηση (skin, με κενά)', span: '2008-01-01 → 2026-08-31' },
+    { id: 'SST_MED_SST_L4_NRT_OBSERVATIONS_010_004_c_V2', doi: '10.48670/moi-00172', role: 'L4 UHR 1 km, ανάλυση (optimal interpolation)', span: '2008-01-01 → 2026-08-31' },
+    { id: 'cmems_SST_MED_SST_L4_REP_OBSERVATIONS_010_021', doi: '10.48670/moi-00173', role: 'L4 REP 5 km, ανάλυση, επανεπεξεργασμένο', span: '1982-01-01 → 2026-08-09' },
   ],
   /**
    * Το προϊόν που διαβάζει ΣΗΜΕΡΑ η ημερήσια σειρά (`data/derived/sst_target_history.csv`, D-61). Το Copernicus
@@ -634,7 +634,7 @@ const satTrend = (series: string, period: string): SatTrend => {
   // το ίδιο προϊόν (audit vocab 2026-09-13). Αντιστοίχιση ΕΔΩ, τα νούμερα του CSV δεν αγγίζονται.
   const rawKind = str(r, 'kind');
   const kind = rawKind === 'ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ (L4 REP 5 km — ΠΑΡΕΜΒΟΛΗ)'
-    ? `ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ, ${PRODUCT_LABEL.rep}` : rawKind;
+    ? `Παρατήρηση δορυφόρου, ${PRODUCT_LABEL.rep}` : rawKind;
   if (/ΠΑΡΕΜΒΟΛΗ/.test(kind)) throw new Error(`${F.satTrend}: άγνωστη ετικέτα kind «${rawKind}» — πρόσθεσε αντιστοίχιση`);
   return {
     series, kind, period,

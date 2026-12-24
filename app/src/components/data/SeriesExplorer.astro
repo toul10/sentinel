@@ -1,7 +1,8 @@
 ---
 /**
  * ΧΡΟΝΟΣΕΙΡΕΣ — επιλογή μεταβλητής / πηγής / τόπου / εύρους, ένα διάγραμμα, και ο πίνακας διαθεσιμότητας που λέει γιατί
- * κάποιες αναλύσεις γίνονται και κάποιες όχι. Ήταν μέσα στο `data.astro` ως τις 2026-12-23 (D-63).
+ * κάποιες αναλύσεις γίνονται και κάποιες όχι. Ήταν μέσα στο `data.astro` ως τις 2026-12-23 (D-63). Από το D-68 τα χειριστήρια
+ * στέκονται δίπλα στο διάγραμμα, και η τιμή γράφεται κάτω από το δάχτυλο ή το ποντίκι, όπως σε κάθε άλλο γράφημα του site.
  *
  * ⚠ Ο ΚΑΝΟΝΑΣ ΠΟΥ ΔΕΝ ΚΑΜΠΤΕΤΑΙ: **οι αραιές παρατηρήσεις φαίνονται αραιές.** Οι σειρές `render: points` σχεδιάζονται
  * ως σημεία με κενά, ΠΟΤΕ ως συνεχής γραμμή.
@@ -21,6 +22,7 @@ import Badge from '../Badge.astro';
 import { datasets, distinct, SOURCE_EL, type Entry } from '../../lib/reference/catalog';
 import { valueText } from '../../lib/badge';
 import { families, seriesDate, thirdParty } from '../../lib/reference/families';
+import { REPO } from '../../lib/config';
 
 const all = datasets();
 const vars = distinct('label') as string[];
@@ -41,6 +43,9 @@ const censDash = (d: Entry) => valueText({
 });
 const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά απόκλισης από εποχική βάση' });
 ---
+<section class="pt" id="explorer" aria-labelledby="series">
+<div class="pt-say">
+<h2 id="series">Δείτε όποια σειρά θέλετε</h2>
 {/* «ΤΙΜΕΣ», ΟΧΙ «ΠΑΡΑΤΗΡΗΣΕΙΣ» (§2.88): πάνω από το μισό σύνολο είναι αναανάλυση και μοντέλο. */}
 <p>
   <span data-claim="data-series"><b>{all.length}</b> σειρές</span> με{' '}
@@ -72,16 +77,18 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
   </label>
   <label class="chk"><input type="checkbox" id="f-flag" /> με σημασμένες τιμές</label>
 </form>
-
-<h3 id="ptitle" class="ptitle">Θερμοκρασία νερού</h3>
-<div id="plot" class="plot" role="img" aria-label="Διάγραμμα των επιλεγμένων σειρών. Ο πίνακας διαθεσιμότητας παρακάτω έχει το ίδιο περιεχόμενο σε κείμενο."></div>
-<p id="plegend" class="plegend"></p>
+</div>
+<div class="pt-see">
+<h3 id="ptitle">Θερμοκρασία νερού</h3>
+<div class="plotbox"><div id="plot" class="plot" role="img" aria-label="Διάγραμμα των επιλεγμένων σειρών. Ο πίνακας διαθεσιμότητας παρακάτω έχει το ίδιο περιεχόμενο σε κείμενο."></div><div id="ptip" class="tip" hidden aria-hidden="true"></div></div>
+<div id="plegend" class="plegend"></div>
 <p id="pnote" class="pnote">Χωρίς JavaScript το διάγραμμα δεν σχεδιάζεται. Ο πίνακας διαθεσιμότητας παρακάτω έχει τα ίδια σύνολα.</p>
 
+<div class="rows">
 <h3 id="avail">Όλες οι σειρές</h3>
-<details class="fold dfold" id="avail-table">
+<details class="fold" id="avail-table">
   <summary>Ο πίνακας διαθεσιμότητας: πηγή, τόπος, περίοδος και πλήθος τιμών για κάθε σειρά</summary>
-  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-avail">
+  <div class="in"><div class="tw" tabindex="0" role="region" aria-labelledby="cap-avail">
     <table class="avail">
       <caption id="cap-avail" class="sr-only">Τα {all.length} σύνολα δεδομένων του explorer, ομαδοποιημένα ανά σύνολο δεδομένων</caption>
       <thead><tr>
@@ -118,11 +125,12 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
         </tbody>
       ))}
     </table>
-  </div>
+  </div></div>
 </details>
 
-<details class="fold dfold">
-  <summary>Πώς διαβάζεται ο πίνακας — σημεία, μη ανιχνεύσιμα, κλίμακα pH, άδειες</summary>
+<details class="fold">
+  <summary>Πώς διαβάζεται ο πίνακας: σημεία, μη ανιχνεύσιμα, κλίμακα του pH</summary>
+  <div class="in">
   <p>
     <b>«σημεία»</b> σημαίνει αραιές δειγματοληψίες: δεν σχεδιάζονται ως συνεχής γραμμή επειδή δεν
     είναι.
@@ -147,12 +155,15 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
     <b>μορφή</b> είναι. Δεν το διορθώνουμε μόνοι μας — χρειάζεται απάντηση από τις πηγές.
   </p>
   <p>
-    <b>Κατέβασμα:</b> καμία από αυτές τις πηγές δεν αναδιανέμεται από εμάς. Οι πηγές
-    <b>αναφέρονται με σύνδεσμο και άδεια</b>: η άδεια κάθε συνόλου γράφεται
-    στη γραμμή-κεφαλίδα του, και κάθε σειρά δείχνει στον πάροχό της. Οι όροι όλων των πηγών:
-    <a href="#licences">Άδειες</a>.
+    <b>Κατέβασμα:</b> τα αρχεία όλων των σειρών είναι <a href={`${REPO}/tree/main/app/public/data/series`} rel="noopener">στο ανοιχτό
+    repository</a>, το καθένα με την άδεια της πηγής του. Η άδεια γράφεται στη γραμμή-κεφαλίδα κάθε συνόλου, και κάθε σειρά δείχνει
+    στον πάροχό της. Όλοι οι όροι: <a href="#licences">Άδειες</a>.
   </p>
+  </div>
 </details>
+</div>
+</div>
+</section>
 
 <script>
   import uPlot from 'uplot';
@@ -225,7 +236,7 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
     const fVar = el<HTMLSelectElement>('f-var'), fSrc = el<HTMLSelectElement>('f-src');
     const fLoc = el<HTMLSelectElement>('f-loc'), fRange = el<HTMLSelectElement>('f-range');
     const fFlag = el<HTMLInputElement>('f-flag');
-    const legend = el<HTMLParagraphElement>('plegend');
+    const legend = el<HTMLDivElement>('plegend'), tip = el<HTMLDivElement>('ptip');
     el<HTMLParagraphElement>('pnote').hidden = true;
     let chart: uPlot | null = null;
 
@@ -284,6 +295,7 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
           : !picked.length ? 'Δεν υπάρχει σειρά αυτής της μεταβλητής σε αυτή την <b>τοποθεσία</b>.'
           : 'Υπάρχουν δεδομένα, αλλά κανένα μέσα σε αυτό το <b>εύρος</b> — δοκιμάστε «όλα».';
         legend.textContent = '';
+        tip.hidden = true;
         chart?.destroy(); chart = null;
         plot.innerHTML = `<p class="empty">${why}</p>`;
         return;
@@ -312,22 +324,25 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
 
       // ΤΟ ΔΙΑΓΡΑΜΜΑ ΠΡΕΠΕΙ ΝΑ ΕΧΕΙ ΟΝΟΜΑ ΜΕΣΑ ΣΤΟ ΚΑΡΕ — το όνομα δεν ταξιδεύει μέσα στο <select>.
       const title = el<HTMLHeadingElement>('ptitle');
-      title.textContent = v + (l ? ` · ${l}` : '')
-        + (isAnom ? ' · απόκλιση από την εποχική βάση, όχι απόλυτη τιμή' : '');
+      title.textContent = v + (l ? `, ${l}` : '')
+        + (isAnom ? ' (απόκλιση από την εποχική βάση, όχι απόλυτη τιμή)' : '');
 
-      // ΤΕΣΣΕΡΑ ΣΧΗΜΑΤΑ ΜΕΣΑ ΣΤΗΝ ΙΔΙΑ ΚΑΤΗΓΟΡΙΑ. Το χρώμα λέει «πώς παρήχθη η τιμή», το σχήμα
-      // «ποιος σταθμός»: δύο ανεξάρτητα κανάλια, καμία υπόνοια εναλλαξιμότητας.
-      const shape = (i: number) => ['circle', 'square', 'triangle', 'diamond'][i % 4];
-      const drawPoint = (kind: string, col: string) =>
+      // ΟΚΤΩ ΣΗΜΑΔΙΑ ΜΕΣΑ ΣΤΗΝ ΙΔΙΑ ΚΑΤΗΓΟΡΙΑ: τέσσερα σχήματα, πρώτα κούφια και μετά γεμάτα, όσες και οι σειρές που χωρούν (CAP). Το
+      // χρώμα λέει «πώς παρήχθη η τιμή», το σχήμα «ποιος σταθμός». Ως το D-68 τα σχήματα ξανάρχιζαν στο πέμπτο και δύο σταθμοί έμοιαζαν ίδιοι.
+      const shape = (i: number) => (['circle', 'square', 'triangle', 'diamond'] as const)[i % 4];
+      const full = (i: number) => i % 8 > 3;
+      const MARK = { circle: '<circle cx="7" cy="7" r="4.8"/>', square: '<rect x="2.4" y="2.4" width="9.2" height="9.2"/>', triangle: '<path d="M7 1.6 12 11H2Z"/>', diamond: '<path d="M7 1.2 12.2 7 7 12.8 1.8 7Z"/>' };
+      const size = (plot.clientWidth < 560 ? 3.4 : 4.6) * devicePixelRatio;
+      const drawPoint = (kind: string, col: string, filled: boolean) =>
         (u: uPlot, si: number) => {
           const sc = u.series[si], d = u.data[si] as (number | null)[];
           const ctx = (u as any).ctx as CanvasRenderingContext2D;
-          ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = '#fff'; ctx.lineWidth = 1.6;
+          ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = filled ? col : '#fff'; ctx.lineWidth = 1.6;
           for (let i = 0; i < d.length; i++) {
             const y = d[i]; if (y == null) continue;
             const cx = u.valToPos(u.data[0][i] as number, 'x', true);
             const cy = u.valToPos(y, (sc as any).scale ?? 'y', true);
-            const r = 4.6 * devicePixelRatio;
+            const r = size;
             ctx.beginPath();
             if (kind === 'square') ctx.rect(cx - r, cy - r, r * 2, r * 2);
             else if (kind === 'triangle') { ctx.moveTo(cx, cy - r * 1.2); ctx.lineTo(cx + r, cy + r * .8); ctx.lineTo(cx - r, cy + r * .8); ctx.closePath(); }
@@ -340,19 +355,35 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
         };
 
       const MON = ['Ιαν','Φεβ','Μαρ','Απρ','Μαΐ','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
-      const wide = matchMedia('(min-width: 900px) and (pointer: fine)').matches;
-      const gr = (n: number, dp = 2) => n.toFixed(dp).replace('.', ',');
+      const gr = (n: number, dp = 2) => n.toFixed(dp).replace('.', ',').replace('-', '\u2212');
+
+      // ΚΑΜΙΑ ΩΡΑ ΠΟΥ ΔΕΝ ΚΑΤΑΓΡΑΦΗΚΕ — και ΚΑΜΙΑ ΗΜΕΡΑ όπου η πηγή δίνει μόνο μήνα.
+      const dayOf = (t: number) => {
+        const [y, m, d] = new Date(t).toISOString().slice(0, 10).split('-');
+        return monthT.has(t) ? `${m}/${y}` : `${d}/${m}/${y}`;
+      };
+      // Ο ΔΕΙΚΤΗΣ: ημέρα, μία τιμή ανά σειρά, και στο τέλος από ποιο βάθος πάρθηκαν τα δείγματα — χωρίς αυτό ο αναγνώστης νομίζει
+      // ότι συγκρίνει το ίδιο βάθος. Στέκεται δίπλα στο δάχτυλο, όχι επάνω του: με οκτώ σειρές θα σκέπαζε ό,τι δείχνει.
+      function readout(u: uPlot) {
+        const i = u.cursor.idx, x = u.cursor.left ?? -1;
+        const hit = i == null || x < 0 ? [] : series.flatMap((q, k) => { const v = data[k + 1][i]; return v == null ? [] : [{ q, v, m: q.points.find((r) => Date.parse(r.t) === times[i])?.depth }]; });
+        tip.hidden = !hit.length;
+        if (i == null || !hit.length) return;
+        const m = hit.flatMap((h) => h.m ?? []), a = Math.min(...m), b = Math.max(...m);
+        tip.innerHTML = dayOf(times[i]) + hit.map((h) => `<br><b>${h.q.location}</b> ${gr(h.v)}${unit ? '\u00a0' + unit : ''}`).join('')
+          + (m.length ? `<br>βάθος ${gr(a, 1)}${b > a ? `\u2013${gr(b, 1)}` : ''}\u00a0m` : '');
+        const at = u.over.offsetLeft + x, w = tip.offsetWidth, left = at < plot.clientWidth / 2 ? at + 14 : at - 14 - w;
+        tip.style.left = `${Math.max(0, Math.min(left, plot.clientWidth - w))}px`;
+      }
 
       chart?.destroy();
+      tip.hidden = true;
       chart = new uPlot({
-        // ΣΤΟ ΚΙΝΗΤΟ 200 px ΑΝΤΙ 260: μαζί με τη φόρμα δύο στηλών και το συμπαγές υπόμνημα, ανεβάζει
-        // την πρώτη γραμμή του πίνακα διαθεσιμότητας προς τη μιάμιση οθόνη (UX audit #4).
         width: plot.clientWidth || 800,
-        height: Math.min(420, Math.max(PAGE === 10 ? 200 : 260, plot.clientWidth * 0.42)),
+        height: Math.min(420, Math.max(270, plot.clientWidth * 0.42)),
         padding: [12, 10, 0, 0],
-        // ΕΝΑ ΥΠΟΜΝΗΜΑ ΣΤΟ ΚΙΝΗΤΟ, ΔΥΟ ΣΤΟ DESKTOP — το ενσωματωμένο του uPlot είναι ο ζωντανός δείκτης
-        // κάτω από τον κέρσορα, χωρίς νόημα σε αφή.
-        legend: { show: wide },
+        // Το υπόμνημα είναι ένα, κάτω από το διάγραμμα. Τον ζωντανό δείκτη τον γράφει το `#ptip`, με ποντίκι και με αφή.
+        legend: { show: false },
         scales: { x: { time: true } },
         // Ο ΑΞΟΝΑΣ ΜΙΛΑΕΙ ΕΛΛΗΝΙΚΑ — μέσω `fmtDate`, ΟΧΙ `values`: σε άξονα χρόνου ένα custom `values`
         // παρακάμπτει την επιλογή προτύπου του uPlot και ο άξονας μένει χωρίς ετικέτες.
@@ -367,61 +398,47 @@ const baseDash = valueText({ dash: true, reason: 'δεν είναι σειρά �
           { stroke: '#4F5B78', grid: { stroke: '#E4EBF6' }, ticks: { stroke: '#CBD5E4' } },
           { stroke: '#4F5B78', grid: { stroke: '#E4EBF6' }, ticks: { stroke: '#CBD5E4' },
             label: unit || undefined, labelSize: unit ? 30 : 0,
-            values: (_u, vs) => vs.map((n) => gr(n, Math.abs(n) < 10 ? 1 : 0)) },
+            // Ίδια δεκαδικά σε όλον τον άξονα: όσα χρειάζεται το βήμα του.
+            values: (_u, vs) => { const step = Math.abs(vs[1] - vs[0]) || 1, dp = step >= 1 ? 0 : step >= 0.1 ? 1 : 2; return vs.map((n) => gr(n, dp)); } },
         ],
         // ΓΡΑΜΜΗ ΣΤΟ ΜΗΔΕΝ ΓΙΑ ΤΙΣ ΑΝΩΜΑΛΙΕΣ: χωρίς αυτήν, μια σειρά γύρω από το 0 διαβάζεται απόλυτη.
-        hooks: isAnom ? { draw: [(u) => {
-          const y = u.valToPos(0, 'y', true);
-          const c = (u as any).ctx as CanvasRenderingContext2D;
-          c.save(); c.strokeStyle = '#9BA6BD'; c.setLineDash([4, 4]); c.lineWidth = devicePixelRatio;
-          c.beginPath(); c.moveTo(u.bbox.left, y); c.lineTo(u.bbox.left + u.bbox.width, y); c.stroke();
-          c.restore();
-        }] } : {},
+        hooks: {
+          setCursor: [readout],
+          draw: isAnom ? [(u) => {
+            const y = u.valToPos(0, 'y', true);
+            const c = (u as any).ctx as CanvasRenderingContext2D;
+            c.save(); c.strokeStyle = '#9BA6BD'; c.setLineDash([4, 4]); c.lineWidth = devicePixelRatio;
+            c.beginPath(); c.moveTo(u.bbox.left, y); c.lineTo(u.bbox.left + u.bbox.width, y); c.stroke();
+            c.restore();
+          }] : [],
+        },
         series: [
-          // ΚΑΜΙΑ ΩΡΑ ΠΟΥ ΔΕΝ ΚΑΤΑΓΡΑΦΗΚΕ — και ΚΑΜΙΑ ΗΜΕΡΑ όπου η πηγή δίνει μόνο μήνα.
-          { label: 'Ημερομηνία',
-            value: (_u: uPlot, t: number | null) => {
-              if (t == null) return '—';
-              const d = new Date(t * 1000);
-              const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-              return monthT.has(t * 1000)
-                ? `${mm}/${d.getUTCFullYear()}`
-                : `${String(d.getUTCDate()).padStart(2, '0')}/${mm}/${d.getUTCFullYear()}`;
-            } },
+          {},
           ...series.map((x, i) => ({
             label: `${x.location} — ${x.dataset.split(' — ')[0]}`,
             stroke: SRC_COL[x.source] ?? '#0F6C79',
             width: x.render === 'line' ? 1.4 : 0,
             // ΕΔΩ ΖΕΙ Ο ΚΑΝΟΝΑΣ: αραιό ⇒ ΜΟΝΟ σημεία, καμία γραμμή που να ενώνει κενά.
             points: x.render === 'points'
-              ? { show: drawPoint(shape(i), SRC_COL[x.source] ?? '#0F6C79') }
+              ? { show: drawPoint(shape(i), SRC_COL[x.source] ?? '#0F6C79', full(i)) }
               : { show: false },
             paths: x.render === 'points' ? () => null : undefined,
-            // ΜΟΝΑΔΑ ΚΑΙ ΒΑΘΟΣ ΣΤΟΝ ΔΕΙΚΤΗ — χωρίς αυτά ο αναγνώστης νομίζει ότι συγκρίνει το ίδιο βάθος.
-            value: (_u: uPlot, r: number | null, _si: number, di?: number) => {
-              if (r == null) return '—';
-              const t = di != null ? times[di] : null;
-              const p = t != null ? x.points.find((q) => Date.parse(q.t) === t) : null;
-              const dep = p && p.depth != null
-                ? ` · ${gr(p.depth, 1)} m${(p.n_depths ?? 0) > 1 ? ` (1 από ${p.n_depths} βάθη)` : ''}` : '';
-              return `${gr(r)}${unit ? ' ' + unit : ''}${dep}`;
-            },
           })),
         ],
       }, data as uPlot.AlignedData, plot);
 
-      // ΤΟ ΥΠΟΜΝΗΜΑ ΜΕΤΡΑΕΙ ΟΣΑ ΣΧΕΔΙΑΣΤΗΚΑΝ, ΟΧΙ ΟΣΑ ΥΠΑΡΧΟΥΝ. Η ανάλυση κάθε σειράς (`.lgr`) κρύβεται
-      // στο κινητό: είναι ίδια με τη στήλη «Ανάλυση» του πίνακα και τριπλασίαζε το ύψος του υπομνήματος.
+      // ΤΟ ΥΠΟΜΝΗΜΑ ΜΕΤΡΑΕΙ ΟΣΑ ΣΧΕΔΙΑΣΤΗΚΑΝ, ΟΧΙ ΟΣΑ ΥΠΑΡΧΟΥΝ. Μία ομάδα ανά πηγή και ανάλυση, ώστε το ίδιο κείμενο να μη γράφεται οκτώ φορές.
       const drawn = (k: number) => (data[k + 1] as (number | null)[]).filter((y) => y != null).length;
       const capNote = shown.length < picked.length
-        ? `<span class="lgcap">Σχεδιάζονται <b>${shown.length}</b> από <b>${picked.length}</b> σειρές —
-             περιορίστε τόπο ή πηγή για να δείτε τις υπόλοιπες.</span>`
+        ? `<p class="lgcap">Σχεδιάζονται <b>${shown.length}</b> από <b>${picked.length}</b> σειρές. Περιορίστε τόπο ή πηγή για να δείτε τις υπόλοιπες.</p>`
         : '';
-      legend.innerHTML = capNote + series.map((x, i) =>
-        `<span class="lg"><i class="sh ${shape(i)}" style="--c:${SRC_COL[x.source]}"></i>` +
-        `<b>${x.location}</b> ${srcBadge(x)} ` +
-        `${drawn(i)} από ${x.n} παρατηρήσεις<span class="lgw"> στο παράθυρο</span><span class="lgr">, ${x.resolution}</span>` +
-        `${x.anomaly ? ` · βάση: ${x.baseline}` : ''}</span>`).join('');
+      const groups = new Map<string, number[]>();
+      series.forEach((x, i) => { const k = [x.source, x.dataset, x.resolution, x.baseline].join('|'); groups.set(k, [...(groups.get(k) ?? []), i]); });
+      legend.innerHTML = [...groups.values()].map((ids) => {
+        const x = series[ids[0]];
+        return `<div class="lgg"><p>${srcBadge(x)}<span class="lgr">, ${x.resolution.replace(' · ', ', ')}${x.anomaly ? `, βάση: ${x.baseline}` : ''}</span></p><ul>`
+          + ids.map((i) => `<li>${x.render === 'line' ? `<i style="background:${SRC_COL[x.source]}"></i>` : `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" stroke="${SRC_COL[x.source]}" stroke-width="1.6" fill="${full(i) ? SRC_COL[x.source] : '#fff'}">${MARK[shape(i)]}</svg>`}<b>${series[i].location}</b> ${drawn(i)} από ${series[i].n}</li>`).join('') + '</ul></div>';
+      }).join('') + capNote;
     }
 
     for (const c of [fVar, fSrc]) c.addEventListener('change', () => { syncLoc(); draw(); });

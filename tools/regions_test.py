@@ -87,6 +87,8 @@ for what, change in {
     "σταθμός δρόμου που δεν υπάρχει": lambda x: x["air"]["street"].update(id="GR9999A"),
     "έκταση κύματος με δύο κορυφές": lambda x: x["wave"].update(area=[[22.6, 40.3], [22.7, 40.3]]),
     "έκταση κύματος έξω από την ακτογραμμή": lambda x: x["map"].update(coast={"west": 22.62, "east": 23.08, "south": 40.36, "north": 40.69}),
+    "θέση κάμερας χωρίς λεζάντα": lambda x: x["scene"]["views"]["/sea"].pop("label"),
+    "κάμερα κάτω από τη θάλασσα": lambda x: x["scene"]["views"]["/sea"].update(el=-3),
     "κανένα θέμα": lambda x: [x.pop(t) for t in G.TOPICS],
 }.items():
     check(broken(change), f"Ρ3 πέρασε: {what}")

@@ -3,34 +3,28 @@
  * ΤΑ ΣΥΜΠΕΡΑΣΜΑΤΑ (docs/50 D-62, D-63).
  *
  * Αρχική: όλα τα θέματα της περιοχής, μία πρόταση το καθένα, και η πρόταση οδηγεί στη σελίδα όπου είναι το τεκμήριό της.
- * Σελίδα θέματος (`full`): τα δικά της, με το «γιατί» από κάτω και δίπλα το σημείο τους στην ίδια σκηνή (D-67), όσο μιλά η πρόταση. Κανένα χρώμα «καλό/κακό»: η πρόταση συγκρίνει με το ιστορικό ή με
+ * Στη σελίδα του θέματος η ίδια πρόταση γράφεται από το `TopicSay.astro`. Κανένα χρώμα «καλό/κακό»: η πρόταση συγκρίνει με το ιστορικό ή με
  * δημόσια κλίμακα, δεν βαθμολογεί. Η λήξη ξανακρίνεται στην ανάγνωση από το `/js/fresh.js`.
  *
  * Η ΑΡΧΗ ΤΗΣ ΠΡΟΤΑΣΗΣ ΦΑΙΝΕΤΑΙ ΜΕΓΑΛΗ, ΑΛΛΑ ΤΟ ΚΕΙΜΕΝΟ ΤΟΥ `.cn-s` ΕΙΝΑΙ ΑΥΤΟΥΣΙΑ Η ΠΡΟΤΑΣΗ: όταν λήξει φεύγει ολόκληρη, και ό,τι
  * διαβάζει ή αντιγράφει κανείς είναι αυτό που έγραψε ο κανόνας. Το «Δείξε πού» (`.cn-go`) το ανάβει η σκηνή, μόνο όπου έχει τι να δείξει.
  */
 import { conclusions, EXPIRED, TOPIC_PAGE, type Topic } from '../../lib/reference/conclusions';
-import { sceneCredit, shot } from '../../lib/reference/scene';
-import { fmtDate } from '../../lib/ui/time';
 import Said from './Said.astro';
 import type { Region } from '../../lib/regions';
 
-const { now, region, topics, full = false } = Astro.props as { now: Date; region: Region; topics?: Topic[]; full?: boolean };
+const { now, region } = Astro.props as { now: Date; region: Region };
 const { to } = region;
-const items = conclusions(now, region).filter((c) => !topics || topics.includes(c.topic)).map((c) => ({ ...c, at: full && c.speaks ? shot(c.topic, region) : null }));
-const NOTED: Topic[] = ['weather', 'shellfish'], shotAt = items.find((c) => c.at)?.at?.shotAt;
+const NOTED: Topic[] = ['weather', 'shellfish'];
 ---
-<ul class:list={['cn', full && 'cn--full']} aria-label="Τι δείχνουν τα στοιχεία">
-  {items.map((c) => (
-    <li class:list={[!c.speaks && 'is-silent']} id={full && c.topic === 'wave' ? 'wave' : null} data-topic={c.topic} data-valid-until={c.speaks ? c.validUntil : null} data-expired={c.speaks && c.validUntil ? EXPIRED : null}>
+<ul class="cn" aria-label="Τι δείχνουν τα στοιχεία">
+  {conclusions(now, region).map((c) => (
+    <li class:list={[!c.speaks && 'is-silent']} data-topic={c.topic} data-valid-until={c.speaks ? c.validUntil : null} data-expired={c.speaks && c.validUntil ? EXPIRED : null}>
       <span class="cn-t">{c.label}</span>
-      {!full && c.speaks && <button class="cn-go" type="button" hidden aria-pressed="false" aria-label={`Δείξε πού: ${c.label}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12Z" /></svg>Δείξε πού</button>}
-      {full ? <p class="cn-s"><Said c={c} /></p> : <a class="cn-s" href={to(TOPIC_PAGE[c.topic])}><Said c={c} /></a>}
-      {full && c.speaks && <p class="cn-w">{c.why.join(' ')}</p>}
-      {!full && NOTED.includes(c.topic) && c.note && <span class="cn-w">{c.note}</span>}
+      {c.speaks && <button class="cn-go" type="button" hidden aria-pressed="false" aria-label={`Δείξε πού: ${c.label}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12Z" /></svg>Δείξε πού</button>}
+      <a class="cn-s" href={to(TOPIC_PAGE[c.topic])}><Said c={c} /></a>
+      {NOTED.includes(c.topic) && c.note && <span class="cn-w">{c.note}</span>}
       <span class="cn-src">{c.source.word}: <a href={c.source.url} rel="noopener">{c.source.name}</a>{c.source.when && <>, {c.source.when}</>}</span>
-      {c.at && <span class="cn-at"><img src={c.at.src} width="960" height="540" loading="lazy" alt={`Το σημείο στον κόλπο: ${c.at.pin}`} /><span class="cn-pin" aria-hidden="true" style={`left:${c.at.left}%;top:${c.at.top}%`}>{c.at.pin}</span></span>}
     </li>
   ))}
 </ul>
-{shotAt && <p class="cn-cap">Οι εικόνες είναι σχέδιο από λήψη του δορυφόρου Sentinel-2 της {fmtDate(shotAt)}. Δείχνουν μόνο πού ισχύει κάθε πρόταση, όχι τον σημερινό καιρό ή το κύμα. {sceneCredit(shotAt)} <a href={to('/data#licences')}>Οι άδειες</a></p>}

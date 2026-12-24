@@ -34,5 +34,6 @@ test('dist/map: η δορυφορική βάση είναι ΑΝΟΙΧΤΗ απ�
   assert.match(html, /<input type="checkbox" name="s2" id="s2" checked/);
   const s2 = /data-s2="([^"]+)"/.exec(html)?.[1].replace(/&quot;/g, '"');
   assert.ok(s2 && JSON.parse(s2).frame === true, 'data-s2 χωρίς frame:true');
-  assert.match(html, /Δορυφορική βάση — Sentinel-2, λήψη/);
+  // Η λωρίδα λέει ποιος δορυφόρος και ποια ημέρα, και ότι δεν είναι ζωντανή εικόνα· η ίδια ημέρα γράφεται και πάνω στον χάρτη.
+  assert.match(html, /Ο δορυφόρος Sentinel-2 στις \d{2}\/\d{2}\/20\d{2}\. Μία λήψη, όχι ζωντανή εικόνα\./);
 });

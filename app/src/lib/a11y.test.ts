@@ -207,7 +207,9 @@ test('dist/: κάθε κυλιόμενο .chart είναι εστιάσιμο α
       if (!/tabindex="0"/.test(m[0])) bad.push(`${page}: ${m[0].slice(0, 70)}`);
     }
   }
-  assert.ok(total > 8, `περίμενα >8 κυλιόμενα γραφήματα, βρήκα ${total} — ο έλεγχος τυφλώθηκε`);
+  // D-68: τα μεγάλα γραφήματα ζουν σε `.ch-big`, που χωράει πάντα στο πλάτος και δεν κυλά. `.chart` μένει μόνο μέσα σε τεκμήρια που ανοίγουν.
+  const big = distPages()!.reduce((n, { file }) => n + (readFileSync(file, 'utf8').match(/<div class="ch-big"/g) ?? []).length, 0);
+  assert.ok(total > 0 && total + big >= 10, `${total} κυλιόμενα και ${big} μεγάλα γραφήματα — ο έλεγχος τυφλώθηκε`);
   assert.deepEqual(bad, [], `${bad.length}/${total} χωρίς tabindex:\n  ${bad.join('\n  ')}`);
 });
 

@@ -88,6 +88,7 @@ void main(){ vec4 m=texture(uMask,vUV); float h=hgt(vUV); vec2 li=texture(uLight
   /* Επιφάνεια της θάλασσας. Το χρώμα δείχνει βάθος και σταματά στα 45 m· οι ρυτίδες είναι σχέδιο, ίδιες κάθε ημέρα: ΔΕΝ δείχνουν κύμα (D-44). */
   water: [`${HEAD}out vec2 vUV; out vec3 vP; void main(){ vUV=vec2(gl_VertexID&1, gl_VertexID>>1); vP=vec3((vUV.x-.5)*uSize.x,0.,(vUV.y-.5)*uSize.y); gl_Position=uVP*vec4(vP,1.); gl_Position.z-=.0004*gl_Position.w; }`,
   `${HEAD}in vec2 vUV; in vec3 vP; out vec4 o;
+/*paint*/
 vec2 ripple(vec2 p){ vec2 g=vec2(0.), t=uTime*vec2(.35,.22); float a=.5; const float e=.06; for(int i=0;i<4;i++){ float n=noise(p+t); g+=a*vec2(noise(p+vec2(e,0.)+t)-n, noise(p+vec2(0.,e)+t)-n)/e; p=p*2.03+vec2(17.3,9.1)-uTime*.11; a*=.5; } return g; }
 void main(){ float h=hgt(vUV); if(h>=0.) discard; float d=-h, far=length(uEye-vP); vec3 v=normalize(uEye-vP);
   vec2 r=ripple(vP.xz*9.)*mix(.13,.045,smoothstep(6.,22.,far)); vec3 n=normalize(vec3(-r.x,1.,-r.y)); float F=.02+.98*pow(1.-max(dot(n,v),0.),5.);
@@ -96,7 +97,7 @@ void main(){ float h=hgt(vUV); if(h>=0.) discard; float d=-h, far=length(uEye-vP
   vec3 c=deep*(uAmb*1.25+uLc*1.1*li)*a + mix(uSkyH,uSkyT,pow(clamp(R.y,0.,1.),.55))*F + uLc*(pow(sp,420.)*9.+pow(sp,60.)*.35)*li;
   float al=clamp(a+F,0.,1.), foam=smoothstep(.8,.5,textureLod(uMask,vUV,1.5).b)*smoothstep(.3,.7,noise(vP.xz*42.+uTime*.35)); c+=foam*(uAmb+uLc*li)*.3; al=max(al,foam*.45);
   c+=uNight*vec3(1.,.55,.2)*(textureLod(uMask,vUV,4.).r*.55+textureLod(uMask,vUV,6.).r*.22)*(.7+r.x*2.);
-  o=vec4(tone(haze(focus(c,vUV),vP)), mix(.35,1.,max(al,uFocus*edge(vUV)))); }`],
+  o=paint(vec4(tone(haze(focus(c,vUV),vP)), mix(.35,1.,max(al,uFocus*edge(vUV)))), n); }`],
   /* Οι τέσσερις πλευρές της τομής: χώμα, και μπροστά του το νερό ως τον βυθό. */
   side: [`${HEAD}uniform ivec2 uN; uniform float uBase; uniform int uWater; out vec3 vP; out float vTop; flat out vec3 vNr;
 void main(){ int e=gl_VertexID/(uN.x*2), i=(gl_VertexID%(uN.x*2))/2, low=gl_VertexID&1; float t=float(i)/float(uN.x-1); vec2 uv;
@@ -130,12 +131,13 @@ export class Gulf {
    * @param d { box, km: [x, y], land_x, sea_x, relief: Float32Array, w, h, mask, skin, field? }
    *   field: { nx, ny, hours, from (ms), u, v, rain, cloud } με Float32Array σε m/s, mm, 0–1.
    * @param q { grid, light, dpr, wind, rain } — πόσο λεπτό είναι το σχέδιο.
+   * @param paint GLSL: τι χρώμα παίρνει το νερό όταν δείχνει στοιχείο (`film.js`). Χωρίς αυτό μένει το σχέδιο.
    */
-  constructor(gl, d, q) {
+  constructor(gl, d, q, paint = 'vec4 paint(vec4 o, vec3 n){ return o; }') {
     this.gl = gl; this.cv = gl.canvas; this.d = d; this.q = q;
     this.size = [d.km[0] / 10, d.km[1] / 10]; this.ex = [d.land_x / 1e4, d.sea_x / 1e4];
     this.cam = { ...OVERVIEW.wide }; this.shift = OVERVIEW.wide.shift; this.focus = 0; this.rect = [0, 0, 0, 0]; this.curtain = 0.6; this.seaOnly = false; this.weather = 0; this.clock = 0;
-    this.P = Object.fromEntries(Object.entries(SHADERS).map(([k, [v, f]]) => [k, this.#program(v, f, k)]));
+    this.P = Object.fromEntries(Object.entries(SHADERS).map(([k, [v, f]]) => [k, this.#program(v, f.replace('/*paint*/', paint), k)]));
     const n = q.grid, m = Math.round(n * this.size[1] / this.size[0]), ix = new Uint32Array((n - 1) * (m - 1) * 6); this.N = [n, m];
     for (let j = 0, t = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.set([a, a + n, a + 1, a + 1, a + n, a + n + 1], t); t += 6; }
     this.empty = gl.createVertexArray(); this.mesh = gl.createVertexArray(); this.count = ix.length;

@@ -1,0 +1,40 @@
+---
+/**
+ * Η ΘΕΡΜΟΚΡΑΣΙΑ ΠΑΝΩ ΣΤΟΝ ΚΟΛΠΟ, ΗΜΕΡΑ ΜΕ ΤΗΝ ΗΜΕΡΑ (docs/50 D-68 · docs/24 §2.119). Η ίδια σκηνή με την αρχική, αλλά εδώ το νερό έχει τιμή.
+ *
+ * ΧΩΡΙΣ JS Ή WEBGL2 μένει η ακίνητη εικόνα του κόλπου χωρίς χρώματα, το κείμενο δίπλα και ο πίνακας στο «Πώς το ξέρουμε». Κανένα κουμπί που δεν
+ * δουλεύει. ΟΧΙ ΚΡΙΣΗ: απόλυτοι βαθμοί. Το «ασυνήθιστα» το γράφει μόνο η πρόταση, για το σημείο της.
+ */
+import type { Film } from '../../lib/reference/film';
+
+interface Props { film: Film; places: { name: string; lat: number; lon: number; big: boolean }[] }
+const { film: f, places } = Astro.props;
+---
+<figure class="sc fl pt-see pt-pic" data-film={JSON.stringify(f.client)} data-state="still">
+  <div class="sc-view">
+    <picture>
+      <source media="(max-width:559px)" srcset={f.still.tall} width="900" height="840" />
+      <img class="sc-still" src={f.still.wide} width="1400" height="800" loading="lazy" alt="Ο κόλπος από ψηλά, από τον έξω κόλπο ως τη Θεσσαλονίκη" />
+    </picture>
+    <div class="sc-marks" aria-hidden="true">{places.map((p) => <span class:list={['sc-town', p.big && 'is-big']} data-at={`${p.lon},${p.lat}`}>{p.name}</span>)}</div>
+    <p class="sc-pin is-none" aria-hidden="true"><b></b><span></span></p>
+    <div class="sc-key fl-key daily"><span>{f.lo}&nbsp;°C</span><i style={`background:${f.ramp}`}></i><span>{f.hi}&nbsp;°C</span></div>
+    <div class="sc-tools">
+      <button data-turn="45" type="button" aria-label="Στροφή αριστερά"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 5 0 1 0 5-4.4M9 3 5.5 6.8 9.6 9.6" /></svg></button>
+      <button data-turn="-45" type="button" aria-label="Στροφή δεξιά"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 5 0 1 1-5-4.4M15 3l3.5 3.8-4.1 2.8" /></svg></button>
+    </div>
+  </div>
+  <figcaption class="sc-bar">
+    <span class="sc-cap">Ο κόλπος σε σχέδιο. Οι θερμοκρασίες κάθε εβδομάδας είναι <a href="#film-tbl">και σε πίνακα</a>.</span>
+    <div class="sc-hours" hidden>
+      <button class="sc-play" type="button" aria-label="Παίξε τις ημέρες, από την παλιότερη ως τη νεότερη">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-off" d="M7 4.5v15l12-7.5z" /><path class="ic-on" d="M8 5v14M16 5v14" /></svg>
+        <b class="sc-when"></b><span>Copernicus Marine</span>
+      </button>
+      <div class="sc-rule"><div class="sc-days fl-days" aria-hidden="true">{f.months.map((m) => <span style={`left:${m.at}%`}>{m.name}</span>)}</div><input type="range" min="0" max="1" step="1" value="0" aria-label="Ημέρα" /></div>
+    </div>
+  </figcaption>
+</figure>
+<script>
+  import '../../lib/scene/film.js';
+</script>

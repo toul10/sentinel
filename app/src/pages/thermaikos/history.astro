@@ -10,15 +10,21 @@
  * Τι ΔΕΝ κάνει η σελίδα (docs/21 §4.5): δεν βγάζει score, verdict ή z-score· δεν παρουσιάζει
  * το baseline άλλης περιοχής ως δικό μας χωρίς την επιφύλαξη· δεν κρύβει τα qc='suspect'.
  * Όλα τα νούμερα μετριούνται από το CSV στο build — τίποτα δεν γράφεται με το χέρι.
- * Zero JS: τα διαγράμματα είναι inline SVG, τα tooltips είναι <title>.
+ * Τα διαγράμματα είναι inline SVG με <title> σε κάθε σημάδι· το `chart.js` τα δείχνει κάτω από το δάχτυλο ή το ποντίκι.
+ *
+ * ΠΩΣ ΕΙΝΑΙ ΣΤΗΜΕΝΗ (D-68): αριστερά τι λέμε, δεξιά το γράφημα ή ο χάρτης που το δείχνει. Πίνακες, μέθοδοι και προέλευση
+ * είναι γραμμές που ανοίγουν στο «Πώς το ξέρουμε».
  */
 import Base from '../../layouts/Base.astro';
 import { label, to } from '../../lib/nav';
 import Badge from '../../components/Badge.astro';
-import BadgeLegend from '../../components/BadgeLegend.astro';
 import { valueText } from '../../lib/badge';
 import { num, niceTicks } from '../../lib/format';
-import { frame, text, geo, at, scale, thin, pc } from '../../lib/charts/frame';
+import { frame, text, geo, at, scale, thin, thinEven, pc } from '../../lib/charts/frame';
+import { BAND, LINE, OBS, USUAL } from '../../lib/charts/season';
+import { basemapOf, landIn } from '../../lib/ui/projection';
+import { ATTRIBUTION } from '../../lib/ui/geo';
+import { HOME } from '../../lib/regions';
 import * as olth from '../../lib/reference/olth';
 import * as patterns from '../../lib/reference/patterns';
 import type { PatternRow } from '../../lib/reference/patterns';
@@ -45,11 +51,14 @@ const outsideGate = (v: number) => v > GATE.hi || v < GATE.lo;
 
 // ---------- Θερμοκρασία & DO: εύρος Copernicus (μέση ± σ) + δείγματα ΟΛΘ ----------
 
-interface Dot { x: number; y: number; suspect: boolean; tip: string }
+interface Dot { x: number; y: number; day: string; suspect: boolean; late: boolean }
+
+/** Από πότε το οξυγόνο μετριέται με άλλη μέθοδο (docs/24 §1.2 C3). Ελέγχεται πιο κάτω, στα `doPre` και `doPost`. */
+const NEW_DO_METHOD = '2023';
 
 /** Ένα σημείο ανά (σταθμός, δειγματοληψία). x = ημερομηνία σε μονάδες μήνα (0–12), με μικρή
  *  μετατόπιση ανά σταθμό ώστε τα 4 δείγματα της ίδιας ημέρας να μη συμπίπτουν. */
-function toDots(vals: OlthValue[], unit: string, d: number): Dot[] {
+function toDots(vals: OlthValue[]): Dot[] {
   const n = olth.stations.length;
   return vals
     .filter((v) => v.value !== null)
@@ -60,14 +69,8 @@ function toDots(vals: OlthValue[], unit: string, d: number): Dot[] {
       // Η μετατόπιση ανά σταθμό είναι οπτική· κόβεται στο [0, 12] ώστε ένα δείγμα 31 Δεκ να μη βγει από το plot.
       const raw = (m - 1) + (olth.dayOf(v.time) - 0.5) / daysIn(y, m) + (si - (n - 1) / 2) * 0.07;
       const x = Math.min(12, Math.max(0, raw));
-      const suspect = v.qc === 'suspect';
       return {
-        x, y: v.value as number, suspect,
-        // Ο κωδικός μπαίνει με το ΤΙ ΕΙΝΑΙ κολλημένο πάνω του. Σκέτο «olth-1» σε δύο tooltips
-        // διαφορετικών ετών προσκαλεί τη σύγκριση που το §2.6 απαγορεύει ρητά: το `station_id`
-        // είναι σειρά στην έκθεση και η σειρά αλλάζει πέντε φορές στα 2014–2016, άρα το «1» του
-        // 2014 και το «1» του 2016 δεν είναι το ίδιο φυσικό σημείο.
-        tip: `${dateEl(v.time)} · ${v.station_id} (σειρά στην έκθεση, όχι ταυτότητα σταθμού) · ${num(v.value, d)} ${unit}${suspect ? ' · qc: suspect' : ''}`,
+        x, y: v.value as number, day: v.time, suspect: v.qc === 'suspect', late: v.time >= NEW_DO_METHOD,
       };
     });
 }
@@ -93,7 +96,9 @@ function monthly(b: MonthBand[], vals: OlthValue[]): MonthRow[] {
 }
 
 interface ChartSpec {
-  id: string; title: string; unit: string; colour: string; d: number; band: MonthBand[]; dots: Dot[];
+  id: string; title: string; unit: string; d: number; band: MonthBand[]; dots: Dot[];
+  /** Χρώμα για τα δείγματα από το `NEW_DO_METHOD` και μετά, όπου η παράμετρος άλλαξε μέθοδο. */
+  late?: string;
 }
 
 /**
@@ -114,7 +119,7 @@ function domainOutliers(c: ChartSpec): Dot[] {
 
 /** Inline SVG μέσα από το κοινό πλαίσιο `lib/charts/frame.ts`: θέσεις σε ποσοστά, κείμενο σε rem, χωρίς JS. */
 function bandChart(c: ChartSpec): string {
-  const W = 520, H = 230, L = 46, R = 12, T = 12, B = 28;
+  const W = 520, H = 330, L = 40, R = 10, T = 26, B = 28;
   const pw = W - L - R, ph = H - T - B;
   // ΓΙΑΤΙ ΤΑ `suspect` ΔΕΝ ΟΡΙΖΟΥΝ ΤΟΝ ΑΞΟΝΑ (2026-09-11, `24` §2.51).
   // Μέχρι σήμερα το y-domain έβγαινε από ΟΛΕΣ τις κουκκίδες. Μετρημένο στο `dist/`: στο οξυγόνο,
@@ -142,8 +147,8 @@ function bandChart(c: ChartSpec): string {
   const grid = ticks.map((t) =>
     `<line x1="0" x2="100%" y1="${S.Y(y(t))}" y2="${S.Y(y(t))}" stroke="#CBD5E4" stroke-width="0.8"/>` +
     text('0', S.Y(y(t)), num(t, td), { anchor: 'end', dx: -6, dy: '.35em' }),
-  ).join('');
-  const mCls = thin(monthsEl.map((mEl, i) => ({ at: (x(i + 0.5) - L) / pw, label: mEl })), L + R);
+  ).join('') + text('0', '0', c.unit, { anchor: 'end', dx: -6, dy: -12 });
+  const mCls = thinEven(monthsEl.map((mEl, i) => ({ at: (x(i + 0.5) - L) / pw, label: mEl })), L + R);
   const months = monthsEl.map((mEl, i) =>
     `<line x1="${S.X(x(i))}" x2="${S.X(x(i))}" y1="0" y2="100%" stroke="#E9EEF6" stroke-width="0.8"/>` +
     text(S.X(x(i + 0.5)), '100%', mEl, { anchor: 'middle', dy: B - 9, cls: mCls[i] || undefined }),
@@ -158,41 +163,58 @@ function bandChart(c: ChartSpec): string {
   // (`FINDINGS_a1.md:128` — «κατώφλι έτους, όχι ημέρας»), από **άλλο σημείο** (μεσο-κόλπος· ο
   // μυχός είναι land mask). Δεν είναι φάκελος μέσα στον οποίο «πρέπει» να πέσει μια στιγμιαία
   // δειγματοληψία μιας ημέρας.
-  const BAND = '#8E98AA';
   const up = c.band.map((b) => `${S.gx(x(b.month - 0.5))},${S.gy(y(b.avg + b.std))}`);
   const dn = c.band.map((b) => `${S.gx(x(b.month - 0.5))},${S.gy(y(b.avg - b.std))}`).reverse();
   const mean = c.band.map((b, i) => `${i ? 'L' : 'M'}${S.gx(x(b.month - 0.5))},${S.gy(y(b.avg))}`).join(' ');
   // Suspect: κούφιος γκρι κύκλος — φαίνεται, αλλά ξεχωρίζει (docs/80 §4.1: σημαίνεται, δεν σβήνεται).
   // Εκτός κλίμακας = ΤΡΙΓΩΝΟ στο περίγραμμα, όχι κουκκίδα. Η φορά του λέει προς τα πού έφυγε.
   const off = c.dots.filter((p) => p.suspect && (p.y > hi || p.y < lo));
-  const dots = c.dots.filter((p) => !off.includes(p)).map((p) =>
-    p.suspect
-      ? `<circle cx="${S.X(x(p.x))}" cy="${S.Y(y(p.y))}" r="3.4" fill="#fff" stroke="#8E98AA" stroke-width="1.4"><title>${esc(p.tip)}</title></circle>`
-      : `<circle cx="${S.X(x(p.x))}" cy="${S.Y(y(p.y))}" r="3" fill="${c.colour}" fill-opacity="0.85"><title>${esc(p.tip)}</title></circle>`,
-  ).join('');
-  // Το τρίγωνο σχεδιάζεται σε px γύρω από άγκυρα στο περίγραμμα (πάνω ή κάτω) — δεν τεντώνεται ποτέ.
-  const offMarks = off.map((p) => {
-    const up = p.y > hi;
-    const d = up ? 'M-4.2,6.6 L0,1 L4.2,6.6 Z' : 'M-4.2,-6.6 L0,-1 L4.2,-6.6 Z';
-    return at(S.X(x(p.x)), up ? '0%' : '100%',
-      `<path d="${d}" fill="#fff" stroke="#8E98AA" stroke-width="1.4" stroke-linejoin="round">` +
-      `<title>${esc(`${p.tip} · ΕΚΤΟΣ ΚΛΙΜΑΚΑΣ — η τιμή είναι ${up ? 'πάνω' : 'κάτω'} από τον άξονα, που ορίζεται από τα qc ok`)}</title></path>`);
-  }).join('');
-  // Οι δύο σημειώσεις ήταν `<text>` μέσα στο πλαίσιο, πάνω στις κουκκίδες. Τώρα στέκονται από πάνω του.
-  const notes = ['ΜΟΝΤΕΛΟ: μέση ± σ των ΜΗΝΙΑΙΩΝ ΜΕΣΩΝ μεταξύ ετών, μεσο-κόλπος — όχι εύρος μιας μέτρησης'];
-  if (off.length > 0) {
-    notes.push(`${off.length} τιμές qc suspect εκτός κλίμακας (${num(Math.min(...off.map((p) => p.y)), c.d)} – ${num(Math.max(...off.map((p) => p.y)), c.d)} ${c.unit}) — δεν ορίζουν τον άξονα`);
+  // ΜΙΑ ΟΜΑΔΑ ΑΝΑ ΗΜΕΡΑ, ΜΕ ΕΝΑ ΚΕΙΜΕΝΟ: ό,τι μετρήθηκε στα τέσσερα σημεία μαζί. Χωρίς κωδικό σταθμού: ένα «olth-1» σε δύο έτη
+  // προσκαλεί τη σύγκριση που το §2.6 απαγορεύει (το `station_id` είναι σειρά στην έκθεση και αλλάζει πέντε φορές στα 2014–2016).
+  const kindOf = (p: Dot) => (off.includes(p) ? 'off' : p.suspect ? 'suspect' : 'ok');
+  const mark = (p: Dot) => {
+    if (kindOf(p) === 'off') {
+      // Το τρίγωνο σχεδιάζεται σε px γύρω από άγκυρα στο περίγραμμα (πάνω ή κάτω): δεν τεντώνεται ποτέ.
+      const above = p.y > hi;
+      return at(S.X(x(p.x)), above ? '0%' : '100%',
+        `<path d="${above ? 'M-5.4,9 L0,1 L5.4,9 Z' : 'M-5.4,-9 L0,-1 L5.4,-9 Z'}" fill="#fff" stroke="#8E98AA" stroke-width="1.6" stroke-linejoin="round"/>`);
+    }
+    return p.suspect
+      ? `<circle cx="${S.X(x(p.x))}" cy="${S.Y(y(p.y))}" r="4.4" fill="#fff" stroke="#8E98AA" stroke-width="1.6"/>`
+      : `<circle cx="${S.X(x(p.x))}" cy="${S.Y(y(p.y))}" r="4" fill="${p.late && c.late ? c.late : OBS}" stroke="#fff" stroke-width="1"/>`;
+  };
+  const groups = new Map<string, Dot[]>();
+  for (const p of c.dots) {
+    const k = `${p.day}|${kindOf(p)}`;
+    const g = groups.get(k);
+    if (g) g.push(p); else groups.set(k, [p]);
   }
-  const title = `${c.title} (${c.unit}) — εύρος Copernicus μέση ± σ ανά μήνα (μεσο-κόλπος) και δείγματα ΟΛΘ (λιμάνι) ανά σταθμό και δειγματοληψία`;
+  const days = Array.from(groups, ([k, ps]) => {
+    const [day, kind] = k.split('|');
+    const say = `${dateEl(day)}: ${ps.map((p) => p.y).sort((a, b) => a - b).map((v) => num(v, c.d)).join('· ')} ${c.unit}`
+      + (kind === 'ok' ? '' : ', αμφίβολες τιμές (qc suspect)') + (kind === 'off' ? `, ${ps[0].y > hi ? 'πάνω' : 'κάτω'} από την κλίμακα` : '');
+    return `<g><title>${esc(say)}</title>${ps.map(mark).join('')}</g>`;
+  }).join('');
+  // Η σημείωση ζει μέσα στο πλαίσιο του γραφήματος, ώστε να ταξιδεύει με το screenshot του. Τι είναι η ζώνη το λέει το υπόμνημα.
+  const notes: string[] = [];
+  if (off.length > 0) {
+    notes.push(`${off.length} τιμές qc suspect εκτός κλίμακας, από ${num(Math.min(...off.map((p) => p.y)), c.d)} έως ${num(Math.max(...off.map((p) => p.y)), c.d)} ${c.unit}. Δεν ορίζουν τον άξονα.`);
+  }
+  // Όπου η παράμετρος άλλαξε μέθοδο, η ομάδα έχει το όνομά της δίπλα της: το χρώμα δεν μένει μόνο του.
+  const late = c.late ? c.dots.filter((p) => p.late && !p.suspect && p.x < 8) : [];
+  const lateName = late.length
+    ? text(S.X(x(Math.max(...late.map((p) => p.x)))), S.Y(y(late.reduce((a, p) => a + p.y, 0) / late.length)), `από το ${NEW_DO_METHOD}`, { anchor: 'start', dx: 10, dy: '.35em', fill: '#17203A', cls: 'ch-b' })
+    : '';
+  const title = `${c.title} (${c.unit}): τα δείγματα του λιμανιού μέσα στο έτος, και η ζώνη του μοντέλου`;
   return frame({
-    titleId: `${c.id}-title`, title, describedBy: `${c.id}-summary`,
+    titleId: `${c.id}-title`, title, describedBy: `${c.id}-s`,
     gutter: { l: L, r: R, t: T, b: B }, height: ph,
-    before: notes,
+    after: notes,
     body: grid + months
       + `<line x1="0" x2="100%" y1="100%" y2="100%" stroke="#CBD5E4" stroke-width="1"/>`
-      + geo(`<polygon points="${[...up, ...dn].join(' ')}" fill="${BAND}" fill-opacity="0.18"/>`
-        + `<path d="${mean}" fill="none" stroke="${BAND}" stroke-width="1.6" stroke-dasharray="4 3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
-      + dots + offMarks,
+      + geo(`<polygon points="${[...up, ...dn].join(' ')}" fill="${BAND}" fill-opacity="0.75"/>`
+        + `<path d="${mean}" fill="none" stroke="${USUAL}" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
+      + days + lateName,
   });
 }
 
@@ -206,8 +228,8 @@ const dox = olth.values('do_mg_l');
  * «κάθε τιμή είναι χαμηλότερη» δεν ισχύει και το build σπάει αντί να τη δημοσιεύσει.
  */
 const doOk = dox.filter((v) => v.value !== null && v.qc !== 'suspect');
-const doPre = doOk.filter((v) => v.time < '2023').map((v) => v.value as number);
-const doPost = doOk.filter((v) => v.time >= '2023').map((v) => v.value as number);
+const doPre = doOk.filter((v) => v.time < NEW_DO_METHOD).map((v) => v.value as number);
+const doPost = doOk.filter((v) => v.time >= NEW_DO_METHOD).map((v) => v.value as number);
 if (doPost.length === 0 || doPre.length === 0 || Math.max(...doPost) >= Math.min(...doPre)) {
   throw new Error('history: η πρόταση C3 («από το 2023 κάθε τιμή οξυγόνου είναι χαμηλότερη») δεν ισχύει πια στα δεδομένα');
 }
@@ -216,13 +238,13 @@ const doBand = band('o2');
 
 const charts = [
   {
-    id: 'temp', title: 'Θερμοκρασία', unit: BAND_UNIT.thetao, colour: '#137F8E', d: 1,
-    band: tempBand, dots: toDots(temp, BAND_UNIT.thetao, 1), vals: temp,
+    id: 'temp', title: 'Θερμοκρασία', unit: BAND_UNIT.thetao, d: 1,
+    band: tempBand, dots: toDots(temp), vals: temp,
     conversion: BAND_CONVERSION.thetao, model: 'thetao',
   },
   {
-    id: 'do', title: 'Διαλυμένο οξυγόνο', unit: BAND_UNIT.o2, colour: '#3E6C88', d: 2,
-    band: doBand, dots: toDots(dox, BAND_UNIT.o2, 2), vals: dox,
+    id: 'do', title: 'Διαλυμένο οξυγόνο', unit: BAND_UNIT.o2, d: 2, late: '#17203A',
+    band: doBand, dots: toDots(dox), vals: dox,
     conversion: BAND_CONVERSION.o2, model: 'o2',
   },
 ].map((c) => {
@@ -543,19 +565,10 @@ if (!tph) throw new Error('a5_censored_diagnostics.csv: λείπουν οι υδ
 // κλειδώνει στο `station_key` και πετάει τις `refuted_outlier`· το `station_id` δεν φτάνει ποτέ
 // εδώ· και ό,τι μένει έξω (`unkeyed`) γράφεται με το πλήθος και την αιτία του, δεν σιωπά.
 //
-// ΤΙ ΔΕΙΧΝΕΙ Ο ΧΑΡΤΗΣ ΚΑΙ ΤΙ ΟΧΙ: δεν υπάρχει ακτογραμμή, γιατί δεν έχουμε αδειοδοτημένο
-// υπόβαθρο και δεν ζωγραφίζουμε γεωγραφία που δεν έχουμε. Είναι σημεία και κλίμακα.
+// Η ΑΚΤΟΓΡΑΜΜΗ (D-68) είναι του OpenStreetMap (ODbL), από το ίδιο `basemap.json` με τον χάρτη του site, με την πηγή της
+// γραμμένη κάτω από κάθε χάρτη. Μέχρι τότε οι δύο χάρτες ήταν σκέτα σημεία, γιατί δεν είχαμε αδειοδοτημένο υπόβαθρο.
 
 const sites = olth.stationSites();
-/* ── ΙΣΤΟΡΙΑ ΣΕ ΜΙΑ ΜΑΤΙΑ (design sprint 2026-09-14): χάρτης σταθμών + γραμμή δειγματοληψιών. Διακοσμητικά
-   (aria-hidden, χωρίς role="img") — το κείμενο δίπλα τα λέει, και η απογραφή του `charts.test.ts` δεν αλλάζει. */
-import MiniMap from '../../components/ui/MiniMap.astro';
-import { box as geoBox } from '../../lib/ui/geo';
-const portBox = geoBox(
-  Math.min(...sites.map((x) => x.lon)) - 0.035, Math.max(...sites.map((x) => x.lon)) + 0.035,
-  Math.min(...sites.map((x) => x.lat)) - 0.02, Math.max(...sites.map((x) => x.lat)) + 0.02, 600);
-const tl0 = Date.parse(olth.campaigns[0]), tl1 = Date.parse(olth.campaigns[olth.campaigns.length - 1]);
-const tlX = olth.campaigns.map((c) => (tl1 === tl0 ? 50 : 2 + ((Date.parse(c) - tl0) / (tl1 - tl0)) * 96));
 const unkeyed = olth.unkeyedGroups();
 const cover = olth.coverage;
 const UNKEYED_WHY: Record<string, string> = {
@@ -597,19 +610,24 @@ if (!krip || !krip.alt) throw new Error('stationSites(): ο σταθμός με 
 const DEG_KM = (Math.PI / 180) * olth.EARTH_RADIUS_M / 1000;
 
 interface GeoPt { lat: number; lon: number }
-interface MapCell { id: string; lat: number; lon: number; size: number; nearest: boolean; tip: string }
+interface MapCell { lat: number; lon: number; size: number; nearest: boolean; label?: string; tip: string }
 interface MapDot {
   lat: number; lon: number; kind: 'st' | 'site' | 'alt' | 'cluster'; label: string; tip: string;
-  /** Πάνω ή κάτω από το σημείο — δύο σημεία 36 px μακριά χρειάζονται δύο πλευρές. */
-  place?: 'above' | 'below';
+  /** Πάνω ή κάτω από το σημείο, και προς ποια πλευρά απλώνεται: οι τρεις προβλήτες είναι στην ίδια ευθεία. */
+  place?: 'above' | 'below' | 'left';
+  side?: 'start' | 'middle' | 'end';
+  /** Κλάση αραίωσης: κρύβεται σε στενό χάρτη, όπου τη λέει το υπόμνημα. */
+  cls?: string;
 }
-interface MapLink { a: GeoPt; b: GeoPt; label: string }
+interface MapLink { a: GeoPt; b: GeoPt; text?: string }
 interface MapRing { lat: number; lon: number; m: number; tip: string }
 interface MapSpec {
   id: string; w: number; h: number; padDeg: number; barKm: number;
   cells: MapCell[]; dots: MapDot[]; links: MapLink[]; rings: MapRing[];
   title: string;
 }
+
+const COAST = basemapOf(HOME)!;
 
 function geoMap(s: MapSpec): string {
   const L = 10, R = 10, T = 10, B = 34;
@@ -639,24 +657,36 @@ function geoMap(s: MapSpec): string {
   // Ακτίνα σε ποσοστό: το SVG μετρά το `r="%"` πάνω στη διαγώνιο √((w² + h²)/2).
   const PR = (u: number) => pc((u / Math.sqrt((s.w ** 2 + s.h ** 2) / 2)) * 100);
 
-  // ΜΟΝΤΕΛΟ: τετράγωνα κελιά, γεμάτα με σκίαση — ποτέ το σχήμα της μέτρησης (docs/24 §5.2 #2).
+  // Νερό και στεριά: το κάδρο του χάρτη σε μοίρες, και η ακτή μέσα σε αυτό. Η προβολή είναι γραμμική σε μήκος και πλάτος,
+  // άρα το κουτί 0–1000 της ακτογραμμής πέφτει ακριβώς πάνω στα σημεία.
+  const lonAt = (p: number) => ((p - ox) / k + u0) / kx, latAt = (p: number) => v1 - (p - oy) / k;
+  const landD = landIn(COAST, { west: lonAt(0), east: lonAt(s.w), south: latAt(s.h), north: latAt(0), w: 1000, h: 1000 }, 2);
+  const ground = '<rect x="0" y="0" width="100%" height="100%" fill="#DFE8F7"/>'
+    + geo(`<path d="${landD}" fill="#F4F1E8" stroke="#A4B1C8" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
+
+  // Μοντέλο: τετράγωνα κελιά, γεμάτα με σκίαση — ποτέ το σχήμα της μέτρησης (docs/24 §5.2 #2).
   const cellsSvg = s.cells.map((c) => {
-    const w = px(c.size * DEG_KM);
-    return `<rect x="${PX(X(c.lon) - w / 2)}" y="${PY(Y(c.lat) - w / 2)}" width="${PX(w)}" height="${PY(w)}" rx="1.5"
-      fill="#3E6C88" fill-opacity="${c.nearest ? 0.2 : 0.09}" stroke="#3E6C88"
-      stroke-opacity="${c.nearest ? 0.95 : 0.45}" stroke-width="${c.nearest ? 1.6 : 1}"
+    // Το κελί είναι ίσο σε ΜΟΙΡΕΣ, άρα στο νερό στενότερο κατά cos(φ): αλλιώς τα τέσσερα θα έπεφταν το ένα πάνω στο άλλο.
+    const h = px(c.size * DEG_KM), w = h * kx;
+    return `<rect x="${PX(X(c.lon) - w / 2)}" y="${PY(Y(c.lat) - h / 2)}" width="${PX(w)}" height="${PY(h)}"
+      fill="${LINE}" fill-opacity="${c.nearest ? 0.24 : 0.1}" stroke="${LINE}"
+      stroke-opacity="${c.nearest ? 0.95 : 0.5}" stroke-width="${c.nearest ? 1.8 : 1}"
       stroke-dasharray="${c.nearest ? '' : '3 2'}"><title>${esc(c.tip)}</title></rect>`;
   }).join('');
 
+  const halo = 'paint-order="stroke" stroke="#fff" stroke-linejoin="round"';
   const linksSvg = s.links.map((l) =>
     `<line x1="${PX(X(l.a.lon))}" y1="${PY(Y(l.a.lat))}" x2="${PX(X(l.b.lon))}" y2="${PY(Y(l.b.lat))}"
-      stroke="#4F5B78" stroke-width="1" stroke-dasharray="5 3" stroke-opacity="0.8"><title>${esc(l.label)}</title></line>`,
+      stroke="${l.text ? '#17203A' : '#8E98AA'}" stroke-width="1.2" stroke-dasharray="5 3"/>`,
+  ).join('');
+  const linkText = s.links.filter((l) => l.text).map((l) =>
+    text(PX((X(l.a.lon) + X(l.b.lon)) / 2), PY((Y(l.a.lat) + Y(l.b.lat)) / 2), l.text!, { anchor: 'start', dx: 8, dy: '.35em', fill: '#17203A', cls: 'ch-b', extra: `${halo} stroke-width="3"` }),
   ).join('');
 
   // Η αβεβαιότητα ΣΧΕΔΙΑΖΕΤΑΙ, δεν γράφεται μόνο: ο κύκλος έχει την ακτίνα των 281 m στην κλίμακα.
   const ringsSvg = s.rings.map((r) =>
     `<circle cx="${PX(X(r.lon))}" cy="${PY(Y(r.lat))}" r="${PR(px(r.m / 1000))}" fill="none"
-      stroke="#137F8E" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.9"><title>${esc(r.tip)}</title></circle>`,
+      stroke="${OBS}" stroke-width="1.6" stroke-dasharray="4 3"><title>${esc(r.tip)}</title></circle>`,
   ).join('');
 
   // Τα σύμβολα έχουν μέγεθος σε px (δεν μικραίνουν στο κινητό)· μόνο η ΘΕΣΗ τους είναι ποσοστό.
@@ -666,41 +696,33 @@ function geoMap(s: MapSpec): string {
     if (d.kind === 'site') {
       // ΣΗΜΕΙΟ ΑΝΑΦΟΡΑΣ: σταυρόνημα με διακεκομμένο κύκλο — ούτε γεμάτο σημείο ούτε χρώμα verdict.
       return `<g>${t}${at(x, y,
-        '<circle cx="0" cy="0" r="6" fill="#fff" fill-opacity="0.85" stroke="#4F5B78" stroke-width="1.4" stroke-dasharray="3 2"/>' +
-        '<line x1="-9" x2="9" y1="0" y2="0" stroke="#4F5B78" stroke-width="1.2"/>' +
-        '<line x1="0" x2="0" y1="-9" y2="9" stroke="#4F5B78" stroke-width="1.2"/>')}</g>`;
+        '<circle cx="0" cy="0" r="6" fill="#fff" stroke="#17203A" stroke-width="1.6"/>' +
+        '<line x1="-9" x2="9" y1="0" y2="0" stroke="#17203A" stroke-width="1.4"/>' +
+        '<line x1="0" x2="0" y1="-9" y2="9" stroke="#17203A" stroke-width="1.4"/>')}</g>`;
     }
     if (d.kind === 'alt') {
-      return `<circle cx="${x}" cy="${y}" r="4.6" fill="#fff" stroke="#137F8E" stroke-width="1.4" stroke-dasharray="3 2">${t}</circle>`;
+      return `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${OBS}" stroke-width="1.6" stroke-dasharray="3 2">${t}</circle>`;
     }
     if (d.kind === 'cluster') {
-      return `<g>${t}<circle cx="${x}" cy="${y}" r="7" fill="#137F8E" fill-opacity="0.9"/>` +
-        `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#137F8E" stroke-width="1.1" stroke-opacity="0.6"/></g>`;
+      return `<g>${t}<circle cx="${x}" cy="${y}" r="7" fill="${OBS}" stroke="#fff" stroke-width="1.5"/>` +
+        `<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${OBS}" stroke-width="1.4"/></g>`;
     }
-    return `<circle cx="${x}" cy="${y}" r="5" fill="#137F8E" fill-opacity="0.92">${t}</circle>`;
+    return `<circle cx="${x}" cy="${y}" r="7" fill="${OBS}" stroke="#fff" stroke-width="1.5">${t}</circle>`;
   }).join('');
 
   // Άγκυρα κατά θέση: κοντά στην άκρη η ετικέτα γυρίζει προς τα μέσα, αλλιώς βγαίνει από το κουτί.
-  const halo = 'paint-order="stroke" stroke="#fff" stroke-linejoin="round"';
   const labelsSvg = s.dots.filter((d) => d.label).map((d) => {
     const x = X(d.lon), y = Y(d.lat);
-    const anchor = x > s.w - 110 ? 'end' : x < 110 ? 'start' : 'middle';
+    const anchor = d.side ?? (x > s.w - 110 ? 'end' : x < 110 ? 'start' : 'middle');
     const tx = anchor === 'end' ? Math.min(x + 9, s.w - R - 2)
       : anchor === 'start' ? Math.max(x - 9, L + 2) : x;
     // Το σύμπλεγμα έχει δακτύλιο r = 11· η ετικέτα του φεύγει λίγο πιο ψηλά για να μην τον πατά.
-    const dy = d.place === 'below' ? 18 : -(d.kind === 'cluster' ? 17 : 11);
-    return text(PX(tx), PY(y), d.label, { anchor, dy, fill: '#17203A', extra: `${halo} stroke-width="2.6"` });
-  }).join('') + (() => {
-    // Στα στενά τα κελιά του μοντέλου απέχουν λιγότερο από το πλάτος του ονόματός τους. Κρύβονται ΟΛΑ
-    // μαζί εκτός από το κοντινότερο (`nearest`), που το ονομάζει και το legend· τα τέσσερα είναι στον πίνακα.
-    const cCls = thin(s.cells.map((c) => ({ at: X(c.lon) / s.w, label: c.id })), 0, { together: true });
-    return s.cells.map((c, i) =>
-      text(PX(X(c.lon)), PY(Y(c.lat)), c.id, {
-        anchor: 'middle', dy: '.35em', fill: '#3E6C88', cls: (!c.nearest && cCls[i]) || undefined,
-        extra: `${halo} stroke-width="2.4"`,
-      }),
-    ).join('');
-  })();
+    if (d.place === 'left') return text(PX(x), PY(y), d.label, { anchor: 'end', dx: d.kind === 'cluster' ? -18 : -14, dy: '.35em', fill: '#17203A', cls: 'ch-b', extra: `${halo} stroke-width="3"` });
+    const dy = d.place === 'below' ? 22 : -(d.kind === 'cluster' ? 19 : 14);
+    return text(PX(tx), PY(y), d.label, { anchor, dy, fill: '#17203A', cls: d.cls ?? 'ch-b', extra: `${halo} stroke-width="3"` });
+  }).join('') + s.cells.filter((c) => c.label).map((c) =>
+    text(PX(X(c.lon)), PY(Y(c.lat)), c.label!, { anchor: 'middle', dy: 24, fill: '#17203A', cls: 'ch-b', extra: `${halo} stroke-width="3"` }),
+  ).join('') + linkText;
 
   // Κλίμακα: χωρίς αυτήν ο χάρτης δεν είναι μέτρηση, είναι σκίτσο.
   const bx = L + 4, by = s.h - 14, bw = px(s.barKm);
@@ -712,15 +734,15 @@ function geoMap(s: MapSpec): string {
     text(PX(s.w - R - 10), PY(s.h - 26), 'Β', { anchor: 'middle', dy: -3 }) + '</g>';
 
   return frame({
-    titleId: `${s.id}-title`, title: s.title, describedBy: `${s.id}-text`,
+    titleId: `${s.id}-title`, title: s.title, describedBy: `${s.id}-s`,
     gutter: { l: 0, r: 0, t: 0, b: 0 }, aspect: [s.w, s.h],
-    body: cellsSvg + linksSvg + ringsSvg + dotsSvg + labelsSvg + bar + north,
+    body: ground + cellsSvg + linksSvg + ringsSvg + dotsSvg + labelsSvg + bar + north,
   });
 }
 
-const kmEl = (m: number) => `${num(m / 1000, 1)} km`;
+const kmEl = (m: number) => `${num(m / 1000, 1)}\u00a0km`;
 /** Εύρος με ΜΙΑ μονάδα στο τέλος: «1,5–2,5 km», όχι «1,5 km–2,5 km». */
-const rangeKmEl = (a: number, b: number) => `${num(a / 1000, 1)}–${num(b / 1000, 1)} km`;
+const rangeKmEl = (a: number, b: number) => `${num(a / 1000, 1)}–${num(b / 1000, 1)}\u00a0km`;
 const stRangeEl = rangeKmEl(stMin, stMax);
 /** Η ζώνη είναι ο μέσος ΤΕΣΣΑΡΩΝ κελιών, όχι ενός (claim audit 43, docs/24 §2.2 / §2.17). */
 const cellIdsSorted = [...clim.cellIds].sort();
@@ -736,197 +758,647 @@ const modelTrend = sat.trends.modelR04c07;
 const CELL_DEG = 1 / 24;   // 4,2 km — το βήμα του πλέγματος MEDSEA (docs/70 §7.1)
 
 const wideMap = geoMap({
-  id: 'map-wide', w: 560, h: 470, padDeg: 0.019, barKm: 5,
-  title: 'Χάρτης εγγύτητας — ΜΕΤΡΗΣΗ (4 σταθμοί ΟΛΘ, ένα σύμπλεγμα σε αυτή την κλίμακα) έναντι '
-    + `ΜΟΝΤΕΛΟ (τα ${cells.length} κελιά Copernicus 4,2 km που δίνουν τη ζώνη της σελίδας) και το `
-    + `σημείο αναφοράς στη Νέα Παραλία. Οι σταθμοί απέχουν ${stRangeEl}· το κοντινότερο υγρό `
-    + `κελί ${kmEl(nearCell.m)}. Ολόκληρος ο πίνακας αποστάσεων και συντεταγμένων είναι κάτω από τον χάρτη.`,
+  id: 'map-wide', w: 600, h: 480, padDeg: 0.012, barKm: 5,
+  title: `Ο κόλπος: τα ${sites.length} σημεία του ΟΛΘ, η Νέα Παραλία και τα ${cells.length} κελιά του μοντέλου`,
   cells: cellDist.map((c) => ({
-    id: c.id, lat: c.lat, lon: c.lon, size: CELL_DEG, nearest: c.id === NEAREST_CELL,
-    tip: `ΜΟΝΤΕΛΟ · Copernicus reanalysis · κελί ${c.id} (${num(c.lat, 3)} N, ${num(c.lon, 3)} E), πλευρά 4,2 km`
-      + `${c.id === NEAREST_CELL ? ' — inner_nearest, το κοντινότερο υγρό κελί' : ''} · ${kmEl(c.m)} από το σημείο αναφοράς`,
+    lat: c.lat, lon: c.lon, size: CELL_DEG, nearest: c.id === NEAREST_CELL,
+    label: c.id === NEAREST_CELL ? 'το κοντινότερο κελί' : undefined,
+    tip: `Κελί ${c.id}: ${kmEl(c.m)}`,
   })),
   dots: [
     {
-      lat: REF_POINT.lat, lon: REF_POINT.lon, kind: 'site', label: 'σημείο αναφοράς', place: 'below',
-      tip: `Σημείο αναφοράς · ${REF_POINT.label} (${num(REF_POINT.lat, 3)} N, ${num(REF_POINT.lon, 3)} E) — από εδώ μετριούνται οι αποστάσεις.`,
+      lat: REF_POINT.lat, lon: REF_POINT.lon, kind: 'site', label: REF_POINT.label, place: 'left',
+      tip: REF_POINT.label,
     },
     {
       lat: sites.reduce((a, b) => a + b.lat, 0) / sites.length,
       lon: sites.reduce((a, b) => a + b.lon, 0) / sites.length,
-      kind: 'cluster', label: `${sites.length} σταθμοί ΟΛΘ`,
-      tip: `ΜΕΤΡΗΣΗ · ΟΛΘ Α.Ε. — αυτό το σημείο είναι το ΚΕΝΤΡΟ των ${sites.length} σταθμών, όχι σταθμός: `
-        + `σε αυτή την κλίμακα τα τέσσερα σημεία συμπίπτουν, και ο δεύτερος χάρτης τα ανοίγει. `
-        + `Οι αποστάσεις ${stRangeEl} μετριούνται ΑΝΑ ΣΤΑΘΜΟ, από τον καθένα χωριστά.`,
+      kind: 'cluster', label: 'τα σημεία του ΟΛΘ', place: 'left',
+      tip: `${sites.length} σημεία, ${stRangeEl} από τη Νέα Παραλία`,
     },
   ],
   links: [
-    { a: sitePt, b: { lat: nearCell.lat, lon: nearCell.lon }, label: `${kmEl(nearCell.m)} — σημείο αναφοράς → κελί ${NEAREST_CELL} (ΜΟΝΤΕΛΟ)` },
+    { a: sitePt, b: { lat: nearCell.lat, lon: nearCell.lon }, text: kmEl(nearCell.m) },
   ],
   rings: [],
 });
 
 const kripAlt = krip.alt;
+/** Σύντομο όνομα για τον χάρτη, από την ονομασία των εκθέσεων. Άγνωστη ταυτότητα σπάει το build: κανένα σημείο ανώνυμο. */
+const SHORT: Record<string, { name: string; place: 'above' | 'below'; side?: 'start' | 'end' }> = {
+  S_5_6: { name: '5η–6η προβλήτα', place: 'above', side: 'end' },
+  S_KRIP: { name: '3η προβλήτα', place: 'below' },
+  S_1_2: { name: '1η–2η προβλήτα', place: 'above', side: 'start' },
+  S_BREAK: { name: 'κυματοθραύστης', place: 'below' },
+};
+const short = (key: string) => {
+  const x = SHORT[key];
+  if (!x) throw new Error(`history: ο σταθμός «${key}» δεν έχει όνομα για τον χάρτη`);
+  return x;
+};
 
 const portMap = geoMap({
-  id: 'map-port', w: 460, h: 470, padDeg: 0.0022, barKm: 0.5,
-  title: `Χάρτης λιμανιού — ΜΕΤΡΗΣΗ · ΟΛΘ Α.Ε.: οι ${sites.length} σταθμοί στη θέση που δίνουν οι εκθέσεις, `
-    + `ανά station_key (ταυτότητα), όχι ανά station_id (σειρά). Ο ${krip.key} έχει δεύτερη εύλογη θέση `
-    + `${num(krip.alt.distanceM, 0)} m μακριά — ο διακεκομμένος κύκλος. Μαζί, το σημείο αναφοράς `
-    + 'στη Νέα Παραλία. Ολόκληρος ο πίνακας συντεταγμένων και αποστάσεων είναι κάτω από τον χάρτη.',
+  id: 'map-port', w: 600, h: 480, padDeg: 0.0021, barKm: 0.5,
+  title: `Το λιμάνι της Θεσσαλονίκης και τα ${sites.length} σημεία όπου ο ΟΛΘ παίρνει δείγματα`,
   cells: [],
   dots: [
     ...siteDist.map((x) => ({
-      lat: x.lat, lon: x.lon, kind: 'st' as const, label: x.key,
-      place: (x.exceedsEncodingStep ? 'below' : 'above') as 'above' | 'below',
-      tip: `ΜΕΤΡΗΣΗ · ΟΛΘ Α.Ε. · ${x.key} — ${x.labelEl} · ${num(x.lat, 6)} N, ${num(x.lon, 6)} E `
-        + `(${x.coordStatus}, ${x.coordCampaigns} από ${x.campaigns} δειγματοληψίες) · ${kmEl(x.m)} από το σημείο αναφοράς`,
+      lat: x.lat, lon: x.lon, kind: 'st' as const, label: short(x.key).name, place: short(x.key).place, side: short(x.key).side,
+      tip: `${short(x.key).name}: ${kmEl(x.m)}`,
     })),
     {
-      lat: krip.alt.lat, lon: krip.alt.lon, kind: 'alt', label: `2η γραφή του ${krip.key}`,
-      tip: `ΜΕΤΡΗΣΗ · ΟΛΘ Α.Ε. · η ΔΕΥΤΕΡΗ θέση που δίνει το αρχείο για τον ${krip.key}: `
-        + `${num(krip.alt.lat, 6)} N, ${num(krip.alt.lon, 6)} E (${krip.alt.coordStatus}, ${krip.alt.campaigns} δειγματοληψίες), `
-        + `${num(krip.alt.distanceM, 0)} m από την επιλεγμένη. Η επιλογή είναι κρίση, όχι μέτρηση.`,
+      lat: krip.alt.lat, lon: krip.alt.lon, kind: 'alt', label: 'η δεύτερη θέση', cls: 'ch-h460',
+      tip: `Η δεύτερη θέση του αρχείου, ${num(krip.alt.distanceM, 0)} m μακριά`,
     },
     {
-      lat: REF_POINT.lat, lon: REF_POINT.lon, kind: 'site', label: 'σημείο αναφοράς',
-      tip: `Σημείο αναφοράς · ${REF_POINT.label} (${num(REF_POINT.lat, 3)} N, ${num(REF_POINT.lon, 3)} E).`,
+      lat: REF_POINT.lat, lon: REF_POINT.lon, kind: 'site', label: REF_POINT.label, place: 'below',
+      tip: REF_POINT.label,
     },
   ],
-  links: siteDist.map((x) => ({ a: sitePt, b: { lat: x.lat, lon: x.lon }, label: `${x.key}: ${kmEl(x.m)} από το σημείο αναφοράς` })),
+  links: siteDist.map((x) => ({ a: sitePt, b: { lat: x.lat, lon: x.lon } })),
   rings: [{
     lat: krip.lat, lon: krip.lon, m: krip.alt.distanceM,
-    tip: `Αβεβαιότητα θέσης του ${krip.key}: ${num(krip.alt.distanceM, 0)} m — η ακτίνα του κύκλου, στην κλίμακα του χάρτη.`,
+    tip: `Αβεβαιότητα ${num(krip.alt.distanceM, 0)} m`,
   }],
 });
 
----
-<Base title={`Λιμάνι — δειγματοληψίες ΟΛΘ ${y0}–${y1}`} path="/history">
-  {/* ΣΥΝΟΨΗ ΠΡΩΤΑ, ΤΕΚΜΗΡΙΟ ΜΕΤΑ (2026-09-11, `24` §2.80). Δεύτερη μεγαλύτερη σελίδα του site.
-      Το πόρισμα γράφεται εδώ, σε πρόζα και ΧΩΡΙΣ ΨΗΦΙΟ — κάθε αριθμός οθόνης θέλει γραμμή στο
-      `24` §2 και ο `check:numbers` τον μετρά ξανά σε κάθε εμφάνιση, άρα μια σύνοψη που
-      επαναλαμβάνει τα νούμερα των ενοτήτων θα μετρούσε διπλά. Τα νούμερα μένουν εκεί που ζουν.
-      ΤΙΤΛΟΣ ΚΑΙ ΣΥΝΟΨΗ ΜΠΑΙΝΟΥΝ ΣΤΗ ΖΩΝΗ ΕΠΙΚΕΦΑΛΙΔΑΣ (2026-09-12, `app.css` §ΙΕ). Η ζώνη
-      αποδίδεται ΠΡΙΝ το `.wrap`, άρα το `class="lede"` μένει πριν από το πρώτο `<h2>`. */}
-  <Fragment slot="head">
-  {/* ΝΕΟΣ ΤΙΤΛΟΣ (2026-09-13, ia_plan 01 §2): «Λιμάνι», όχι «Ιστορικό» — η σελίδα δεν έχει καμία
-      σειρά ΕΚΒΥ, άρα δεν είναι «ιστορικό του κόλπου». Τα έτη βγαίνουν από το CSV (`y0`, `y1`). */}
-  <h1>Το νερό στο λιμάνι</h1>
-  <p class="lede">Τι έδειξαν οι δειγματοληψίες του ΟΛΘ, και τι δεν μπορούν να δείξουν.</p>
-  </Fragment>
-  <p>{span}. Είναι πραγματικά εργαστηριακά δείγματα του ΟΛΘ Α.Ε., όπως δημοσιεύτηκαν, και είναι πολύ αραιά για να δείξουν τάση.</p>
+// ---------- Τρία γραφήματα που ήταν λόγια (D-68) ----------
 
-  <div class="hist-hero">
-    <ul class="lib-stats hist-stats">
-      <li><p class="lib-n"><b>{s.campaigns}</b> δειγματοληψίες</p></li>
-      <li><p class="lib-n"><b>{s.stations}</b> σταθμοί του ΟΛΘ</p></li>
-      <li><p class="lib-n"><b>{y0}–{y1}</b> περίοδος</p></li>
-    </ul>
-    <figure class="hist-fig">
-      <div class="hist-map"><MiniMap b={portBox} dots={sites.map((x) => ({ lon: x.lon, lat: x.lat, tone: 'obs' as const }))} /></div>
-      <figcaption>Οι σταθμοί με ταυτότητα, στη λιμενολεκάνη.</figcaption>
-    </figure>
-    <figure class="hist-fig">
-      <svg class="hist-tl" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-        <line class="mini-base" x1="1" x2="99" y1="30" y2="30" />
-        {tlX.map((x) => <line class="mini-tick" x1={x.toFixed(2)} x2={x.toFixed(2)} y1="8" y2="30" />)}
-      </svg>
-      <figcaption>Κάθε γραμμή, μία ημέρα δειγματοληψίας — {dateEl(s.first)} → {dateEl(s.last)}.</figcaption>
-    </figure>
-  </div>
+/** Πόσο διέφεραν τα σημεία μεταξύ τους, ανά ημέρα δειγματοληψίας. Στήλες από το μηδέν, σε πραγματικό χρόνο: φαίνονται και τα κενά. */
+const spreadSvg = (() => {
+  const L = 34, R = 10, T = 22, B = 28;
+  const { ticks, decimals } = niceTicks(0, spread.max, 5);
+  const top = spread.max * 1.08;
+  const t0 = Date.UTC(y0, 0, 1), t1 = Date.UTC(y1 + 1, 0, 1);
+  const X = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+  const Y = (v: number) => 100 - (v / top) * 100;
+  const years = Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i);
+  const cls = thin(years.map((yr) => ({ at: X(Date.UTC(yr, 6, 1)) / 100, label: String(yr) })), L + R);
+  const cols = daily.map((d) => {
+    const x = X(Date.parse(d.t));
+    return `<rect x="${pc(x - 0.9)}" y="${pc(Y(d.spread))}" width="1.8%" height="${pc((d.spread / top) * 100)}" fill="${OBS}">`
+      + `<title>${esc(`${dateEl(d.t)}: ${dec(d.spread, 1)} °C (${dec(d.lo, 1)}–${dec(d.hi, 1)})`)}</title></rect>`;
+  }).join('');
+  return frame({
+    titleId: 'spread-t', describedBy: 'spread-s', gutter: { l: L, r: R, t: T, b: B }, height: 240,
+    title: `Διαφορά θερμότερου και ψυχρότερου σημείου, σε ${daily.length} ημέρες δειγματοληψίας, ${y0}–${y1}`,
+    body: ticks.map((t) => `<line x1="0" x2="100%" y1="${pc(Y(t))}" y2="${pc(Y(t))}" stroke="${t === 0 ? '#8E98AA' : '#CBD5E4'}" stroke-width="${t === 0 ? 1 : 0.8}"/>`
+        + text('0', pc(Y(t)), num(t, decimals), { anchor: 'end', dx: -6, dy: '.35em' })).join('')
+      + text('0', '0', '°C', { anchor: 'end', dx: -6, dy: -12 })
+      + years.map((yr, i) => text(pc(X(Date.UTC(yr, 6, 1))), '100%', String(yr), { anchor: 'middle', dy: B - 9, cls: cls[i] || undefined })).join('')
+      + cols
+      + `<line x1="0" x2="100%" y1="${pc(Y(spread.mean))}" y2="${pc(Y(spread.mean))}" stroke="${USUAL}" stroke-width="1.6" stroke-dasharray="5 4"/>`
+      + text(pc(X(Date.parse(widest.t))), pc(Y(widest.spread)), `${dec(widest.spread, 1)} °C`, { anchor: 'middle', dy: -7, fill: '#17203A', cls: 'ch-b' }),
+  });
+})();
+
+interface Span { label: string; lo: number; hi: number; value: string; colour: string; ink: string; tip: string }
+/** Λίγες οριζόντιες μπάρες στον ίδιο άξονα, με την ετικέτα από πάνω και την τιμή δίπλα (ή μέσα, αν η μπάρα φτάνει δεξιά). */
+function spans(o: { id: string; title: string; max: number; unit: string; rows: Span[] }): string {
+  const L = 2, R = 22, T = 4, B = 30, ROW = 78, BAR = 34;
+  const ph = o.rows.length * ROW + 6;
+  const X = (v: number) => (v / o.max) * 100, H = (px: number) => (px / ph) * 100;
+  const { ticks, decimals } = niceTicks(0, o.max, 5);
+  const shown = ticks.filter((t) => t <= o.max * 1.0001);
+  const cls = thin(shown.map((t) => ({ at: X(t) / 100, label: num(t, decimals) })), L + R);
+  return frame({
+    titleId: `${o.id}-t`, title: o.title, describedBy: `${o.id}-s`, gutter: { l: L, r: R, t: T, b: B }, height: ph,
+    body: shown.map((t, i) => `<line x1="${pc(X(t))}" x2="${pc(X(t))}" y1="0" y2="100%" stroke="${t === 0 ? '#8E98AA' : '#CBD5E4'}" stroke-width="${t === 0 ? 1 : 0.8}"/>`
+        + text(pc(X(t)), '100%', `${num(t, decimals)}${i === shown.length - 1 ? ` ${o.unit}` : ''}`, { anchor: i === 0 ? 'start' : i === shown.length - 1 ? 'end' : 'middle', dx: i === shown.length - 1 ? R : 0, dy: 19, cls: cls[i] || undefined })).join('')
+      + o.rows.map((r, i) => {
+        const y = H(i * ROW + 26), inside = X(r.hi) > 60;
+        return `<rect x="${pc(X(r.lo))}" y="${pc(y)}" width="${pc(X(r.hi - r.lo))}" height="${pc(H(BAR))}" fill="${r.colour}"><title>${esc(r.tip)}</title></rect>`
+          + text('0', pc(H(i * ROW)), r.label, { dy: 18, dx: 4, fill: '#17203A', extra: 'paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"' })
+          + text(pc(X(r.hi)), pc(y + H(BAR / 2)), r.value, { anchor: inside ? 'end' : 'start', dx: inside ? -10 : 8, dy: '.35em', fill: inside ? r.ink : '#17203A', cls: 'ch-b' });
+      }).join(''),
+  });
+}
+
+/** Η μικρότερη αλλαγή που θα έβλεπε η σειρά, δίπλα στη θέρμανση που δίνει το μοντέλο (docs/24 §2.8). */
+const trendSvg = spans({
+  id: 'mdt', max: Math.ceil(mdtTemp.value), unit: '°C',
+  title: `Αλλαγή ανά δεκαετία: θα φαινόταν από ${dec(mdtTemp.value, 1)} °C και πάνω, το μοντέλο δίνει ${dec(modelTrend.slopeDec, 2)} °C`,
+  rows: [
+    { label: 'Η μικρότερη αλλαγή που θα φαινόταν', lo: 0, hi: mdtTemp.value, value: `${dec(mdtTemp.value, 1)} °C ανά δεκαετία`, colour: OBS, ink: '#FFFFFF',
+      tip: `Θα φαινόταν από ${dec(mdtTemp.value, 1)} °C ανά δεκαετία και πάνω` },
+    { label: 'Η θέρμανση κατά το μοντέλο', lo: 0, hi: modelTrend.slopeDec, value: `${dec(modelTrend.slopeDec, 2)} °C ανά δεκαετία`, colour: LINE, ink: '#FFFFFF',
+      tip: `Μοντέλο, ${modelTrend.yearFirst}–${modelTrend.yearLast}: +${dec(modelTrend.slopeDec, 2)} °C ανά δεκαετία` },
+  ],
+});
+
+/** Αρσενικό: όσα μετρήθηκαν ποτέ, δίπλα στα όρια ανίχνευσης πίσω από κάθε «κάτω από όριο» (docs/24 §2.7). */
+const arsenicSvg = spans({
+  id: 'as', max: arsenic.num('dl_max'), unit: 'µg/L',
+  title: `Αρσενικό: μετρήθηκαν ${dec(arsenic.num('detect_min'), 1)}–${dec(arsenic.num('detect_max'), 1)} µg/L, τα όρια ανίχνευσης ήταν ${q(arsenic.num('dl_min'))}–${q(arsenic.num('dl_max'))} µg/L`,
+  rows: [
+    { label: 'Όσα μετρήθηκαν ποτέ', lo: arsenic.num('detect_min'), hi: arsenic.num('detect_max'), value: `${dec(arsenic.num('detect_min'), 1)} έως ${dec(arsenic.num('detect_max'), 1)} µg/L`, colour: OBS, ink: '#FFFFFF',
+      tip: `${arsenic.num('n_detect')} τιμές: ${dec(arsenic.num('detect_min'), 1)}–${dec(arsenic.num('detect_max'), 1)} µg/L` },
+    { label: 'Τα όρια, όπου γράφτηκε «κάτω από το όριο»', lo: arsenic.num('dl_min'), hi: arsenic.num('dl_max'), value: `${q(arsenic.num('dl_min'))} έως ${q(arsenic.num('dl_max'))} µg/L`, colour: BAND, ink: '#17203A',
+      tip: `Όριο ${q(arsenic.num('dl_min'))}–${q(arsenic.num('dl_max'))} µg/L σε ${arsenic.num('n') - arsenic.num('n_detect')} τιμές` },
+  ],
+});
+const [tempC, doC] = charts;
+
+---
+<Base title={`Λιμάνι: δειγματοληψίες ΟΛΘ ${y0}–${y1}`} path="/history" bare>
+  <Fragment slot="head">
+    <h1>Το νερό στο λιμάνι</h1>
+    <p class="lede">Τι έδειξαν οι δειγματοληψίες του ΟΛΘ, και τι δεν μπορούν να δείξουν.</p>
+  </Fragment>
 
   <nav class="onpage" aria-labelledby="toc-ttl">
     <span class="ttl" id="toc-ttl">Σε αυτή τη σελίδα</span>
     <ul>
-      <li><a href="#mdt">Τι χρειάζεται για να δει τάση</a></li>
-      <li><a href="#series">Θερμοκρασία και οξυγόνο</a></li>
-      <li><a href="#saturation">Ο κορεσμός οξυγόνου</a></li>
-      <li><a href="#ph">pH</a></li>
-      <li><a href="#spread">Η ημέρα δεν είναι ένας αριθμός</a></li>
-      <li><a href="#where">Πού μετρήθηκαν</a></li>
-      <li><a href="#stations">Σταθμοί</a></li>
-      <li><a href="#limits">Τι δεν μπόρεσε να δει</a></li>
-      <li><a href="#provenance">Προέλευση και άδειες</a></li>
+      <li><a href="#series">Θερμοκρασία</a></li>
+      <li><a href="#oxygen">Οξυγόνο</a></li>
+      <li><a href="#spread">Την ίδια ημέρα</a></li>
+      <li><a href="#where">Τα σημεία</a></li>
+      <li><a href="#model">Το μοντέλο</a></li>
+      <li><a href="#mdt">Αλλαγή στον χρόνο</a></li>
+      <li><a href="#limits">Όρια του εργαστηρίου</a></li>
+      <li><a href="#how">Πώς το ξέρουμε</a></li>
     </ul>
   </nav>
 
-  <details class="fold">
-    <summary>Η σειρά αναλυτικά: τιμές, άδεια, τι είναι και τι δεν είναι</summary>
-    <div class="in">
-  <div class="grid g4">
-    <div class="card">
-      <div class="k">Δειγματοληψίες</div><div class="v">{s.campaigns}</div>
-      <div class="n">περίπου δύο τον χρόνο, {s.first.slice(0, 4)}–{s.last.slice(0, 4)}</div>
+  <section class="pt" aria-labelledby="series">
+    <div class="pt-say">
+      <h2 id="series">Η θερμοκρασία ακολουθεί τις εποχές</h2>
+      <p>{span}, σε {s.stations} σημεία. Είναι εργαστηριακά δείγματα του ΟΛΘ Α.Ε., όχι δικές μας μετρήσεις.</p>
+      <p data-claim="band-temp">Στο λιμάνι μετρήθηκαν από <b>{num(tempC.okLo, 1)} έως {num(tempC.okHi, 1)}{'\u00a0'}°C</b>. Για τη μέση του κόλπου
+        το μοντέλο δίνει μηνιαίους μέσους {num(tempC.bandLo, 1)} – {num(tempC.bandHi, 1)}{'\u00a0'}°C.</p>
+      <p><Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /> <Badge kind="source" value="model" detail="Copernicus reanalysis" /></p>
+      <p class="small">Μία ημέρα έξω από τη ζώνη δεν σημαίνει κάτι: η ζώνη αφορά τη μέση του κόλπου, {cellRangeEl} από τη Νέα Παραλία, και δείχνει
+        πόσο διαφέρουν μεταξύ τους οι χρονιές, όχι οι ημέρες.</p>
     </div>
-    <div class="card">
-      <div class="k">Σταθμοί</div><div class="v">{s.stations}</div>
-      <div class="n">του ΟΛΘ — όλοι μέσα στη λιμενολεκάνη εκτός από τον <code>{outsideKey}</code>, έξω, στο ύψος του κυματοθραύστη · η θέση τους εμφανίζεται στον χάρτη παρακάτω, ανά <code>station_key</code> — για τις {int(cover.keyedRows)} από τις {int(s.rows)} γραμμές που έχουν ταυτότητα</div>
-    </div>
-    <div class="card">
-      <div class="k">Τιμές</div><div class="v">{int(s.rows)}</div>
-      <div class="n">{s.parameters} παράμετροι · {int(s.censored)} κάτω από όριο ανίχνευσης · {s.suspect} με qc suspect</div>
-    </div>
-    <div class="card">
-      <div class="k">Άδεια</div><div class="v" style="font-size:20px">{s.licence}</div>
-      <div class="n">ανακτήθηκε {s.retrievedAt.map(dateEl).join(' · ')} · Thessaloniki Data Space</div>
-    </div>
-  </div>
-
-  {/* Η ΡΑΓΑ ΤΗΣ ΑΠΟΣΤΑΣΗΣ (docs/design/IDENTITY.md) — ίδιος κανόνας με το `/method`.
-      Συμπαγής = όργανο μέσα στο νερό (εδώ: δείγματα ΟΛΘ), αραιή = μοντέλο σε άλλο σημείο.
-      Χωρίς ψηφία στο υπόμνημα: κάθε αριθμός οθόνης θέλει γραμμή στο §2 και μετριέται ξανά. */}
-  <p class="raillegend">
-    <span class="rk r-inst"></span> όργανο μέσα στο νερό
-    <span class="rk r-mod"></span> μοντέλο, άλλο σημείο —
-    <b>όσο πιο αραιή η ράγα, τόσο πιο μακριά από το νερό κάθεται ο αριθμός.</b>
-  </p>
-
-  <div class="grid g2" style="margin-top:14px">
-    <div class="card rail r-inst">
-      <div class="k">Τι είναι</div>
-      <details>
-      <summary>Τι ακριβώς περιέχει αυτή η σειρά, και τι μπαίνει δίπλα της</summary>
-      <ul class="what">
-        <li>Επίσημη παρακολούθηση του ΟΛΘ Α.Ε.: εργαστηριακές αναλύσεις δειγμάτων νερού από {s.stations} σταθμούς μέσα στο λιμάνι.</li>
-        <li>{span} — μία τιμή ανά σταθμό ανά παράμετρο, σε γνωστή ημέρα (όχι ώρα).</li>
-        <li>Θερμοκρασία, pH, διαλυμένο οξυγόνο, αιωρούμενα στερεά, υδρογονάνθρακες, βαρέα μέταλλα. Εδώ δείχνουμε τις τρεις πρώτες.</li>
-        <li>Δίπλα τους, ως context, η μηνιαία κλιματολογία Copernicus για τον μεσο-κόλπο — <b>άλλη περιοχή</b>, βλ. την επιφύλαξη παρακάτω.</li>
+    <div class="pt-see">
+      <h3>Κάθε δείγμα, στην ημέρα του έτους του</h3>
+      <ul class="ckey">
+        <li><i class="ck-obs"></i>δείγμα στο λιμάνι</li>
+        <li><i class="ck-band"></i>μοντέλο στη μέση του κόλπου, {referencePeriodEl}</li>
       </ul>
-      </details>
+      <div class="ch-big"><Fragment set:html={tempC.svg} /></div>
+      <p class="small" id="temp-s">{tempC.okN} δείγματα από όλα τα έτη. Κάθε ημέρα έχει ως τέσσερα, ένα ανά σημείο.</p>
     </div>
-    <div class="card rail r-inst">
-      <div class="k">Τι ΔΕΝ είναι</div>
-      <details>
-      <summary>Οι τέσσερις παρανοήσεις που αποκλείονται ρητά</summary>
-      <ul class="what">
-        <li><b>Δεν είναι δικές μας μετρήσεις.</b> Τις κάνει το λιμάνι· εμείς τις διαβάζουμε από τις εκθέσεις του.</li>
-        <li><b>Δεν είναι score ή δείκτης.</b> Καμία τιμή δεν υπολογίζεται z-score, δεν βγαίνει verdict «κανονικό / εκτός».</li>
-        <li><b>Δεν είναι συνεχής ροή.</b> Δύο ημέρες τον χρόνο, εργαστηριακή μέθοδος.</li>
-        <li><b>Δεν είναι το σημείο αναφοράς.</b> Λιμενολεκάνη, όχι Νέα Παραλία.</li>
-      </ul>
-      </details>
-    </div>
-  </div>
-    </div>
-  </details>
+  </section>
 
-  <h2 id="mdt">Τι θα χρειαζόταν αυτή η σειρά για να δει μια τάση</h2>
-  {/* ΕΝΑ υπόμνημα ανά άξονα ανά σελίδα (ia_plan 02), πριν από το πρώτο badge — όχι στον πρόλογο, που
-      είναι ήδη κοντά στο όριο λέξεων ανά ενότητα του `fold.test.ts`. */}
-  <BadgeLegend axis="source" only={['in_situ', 'derived', 'model', 'satellite']} />
-  <div class="hero rail r-inst">
-    <Badge kind="source" value="derived" from="in_situ" detail="ΟΛΘ Α.Ε." />
-    <div class="big">±{dec(mdtTemp.value, mdtTemp.d)} <span class="u">{mdtTemp.unit}</span></div>
+  <section class="pt" aria-labelledby="oxygen">
+    <div class="pt-say">
+      <h2 id="oxygen">Λιγότερο οξυγόνο, ή άλλη μέτρηση;</h2>
+      <p><b>Από το 2023 κάθε τιμή οξυγόνου είναι χαμηλότερη</b> από κάθε τιμή των προηγούμενων ετών που δεν έχει σημανθεί ως αμφίβολη.</p>
+      <p>Τότε όμως άλλαξε και η μέθοδος του εργαστηρίου. Δεν ξέρουμε αν άλλαξε το νερό ή η μέτρηση.</p>
+      <p data-claim="band-do">Στο λιμάνι μετρήθηκαν από {num(doC.okLo, 2)} έως {num(doC.okHi, 2)}{'\u00a0'}mg/L. Για τη μέση του κόλπου το μοντέλο δίνει
+        μηνιαίους μέσους {num(doC.bandLo, 2)} – {num(doC.bandHi, 2)}{'\u00a0'}mg/L.</p>
+      <p><Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /> <Badge kind="source" value="model" detail="Copernicus reanalysis" /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Κάθε δείγμα οξυγόνου, στην ημέρα του έτους του</h3>
+      <ul class="ckey">
+        <li><i class="ck-obs"></i>ως το 2022</li>
+        <li><i class="ck-late"></i>από το 2023, με άλλη μέθοδο</li>
+        <li><svg class="ck-tri" viewBox="0 0 12 11" width="13" height="12" aria-hidden="true"><path d="M1 10 6 1l5 9z" fill="#fff" stroke="#8E98AA" stroke-width="1.6" stroke-linejoin="round" /></svg>αμφίβολη τιμή, έξω από την κλίμακα</li>
+        <li><i class="ck-band"></i>μοντέλο στη μέση του κόλπου, {referencePeriodEl}</li>
+      </ul>
+      <div class="ch-big"><Fragment set:html={doC.svg} /></div>
+      <p class="small" id="do-s">{doC.okN} δείγματα, και {doC.susN} αμφίβολα από {sus.campaigns} δειγματοληψίες, που δεν μετρούν σε κανέναν υπολογισμό.</p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="spread">
+    <div class="pt-say">
+      <h2 id="spread">Την ίδια ημέρα, άλλη θερμοκρασία σε κάθε σημείο</h2>
+      <p>Τα τέσσερα σημεία του ίδιου λιμανιού διέφεραν ως και <b>{dec(spread.max, 1)}{'\u00a0'}°C</b> την ίδια ημέρα: στις {dateEl(widest.t)}, από{' '}
+        {dec(widest.lo, 1)} έως {dec(widest.hi, 1)}{'\u00a0'}°C. Κατά μέσο όρο η διαφορά είναι {dec(spread.mean, 2)}{'\u00a0'}°C.</p>
+      <p>Δεν ξέρουμε την ώρα κάθε δείγματος, άρα η διαφορά μπορεί να είναι και της ώρας. Κανένα σημείο δεν βγαίνει σταθερά θερμότερο.</p>
+      <p><Badge kind="source" value="derived" from="in_situ" detail="ΟΛΘ Α.Ε." /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Πόσο διέφερε το θερμότερο από το ψυχρότερο σημείο</h3>
+      <ul class="ckey">
+        <li><i class="ck-obs ck-obs--bar"></i>μία ημέρα δειγματοληψίας</li>
+        <li><i class="ck-dash"></i>ο μέσος όρος</li>
+      </ul>
+      <div class="ch-big"><Fragment set:html={spreadSvg} /></div>
+      <p class="small" id="spread-s">{spread.n} ημέρες, από {dateEl(s.first)} ως {dateEl(s.last)}. Ανάμεσα στις στήλες δεν υπάρχει μέτρηση.</p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="where">
+    <div class="pt-say">
+      <h2 id="where">Πού έγιναν οι δειγματοληψίες</h2>
+      <p>Τρία σημεία είναι δίπλα στις προβλήτες και ένα έξω από τη λιμενολεκάνη, στον κυματοθραύστη. Απέχουν <b>{stRangeEl}</b> από τη Νέα Παραλία.</p>
+      <p>Για την τρίτη προβλήτα το αρχείο δίνει δύο θέσεις, {num(kripAlt.distanceM, 0)}{'\u00a0'}m μεταξύ τους. Κρατήσαμε εκείνη που γράφουν
+        οι περισσότερες εκθέσεις: είναι κρίση δική μας, όχι μέτρηση.</p>
+      <p><Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Τα σημεία στο λιμάνι της Θεσσαλονίκης</h3>
+      <ul class="ckey">
+        <li><i class="ck-obs"></i>σημείο δειγματοληψίας</li>
+        <li><i class="ck-ring"></i>πόσο αβέβαιη είναι η θέση στην τρίτη προβλήτα</li>
+      </ul>
+      <Fragment set:html={portMap} />
+      <p class="small" id="map-port-s">Ο χάρτης καλύπτει {cover.keyedCampaigns} από τις {s.campaigns} δειγματοληψίες: οι εκθέσεις του 2023 και του 2024 δεν
+        γράφουν πού έγιναν. Ακτογραμμή: {ATTRIBUTION}.</p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="model">
+    <div class="pt-say">
+      <h2 id="model">Το μοντέλο δεν φτάνει ως το λιμάνι</h2>
+      <p>Στο πλέγμα του Copernicus το λιμάνι μετρά ως στεριά. Το κοντινότερο κελί με νερό απέχει <b>{kmEl(nearCell.m)}</b> από τη Νέα Παραλία, τα σημεία
+        του ΟΛΘ {stRangeEl}.</p>
+      <p>Γι' αυτό η ζώνη στα γραφήματα δείχνει τη μέση του κόλπου και δεν κρίνει το λιμάνι.</p>
+      <p>Ούτε ο δορυφόρος μπαίνει μέσα: το κοντινότερο pixel με νερό απέχει {int(sat.olthDistanceRangeM.min)}–{int(sat.olthDistanceRangeM.max)} m
+        από τα σημεία. Πόσο αλλάζει η θερμοκρασία μέσα στον κόλπο: <a href={to('/sea#bay')}>{label('/sea')}</a>.</p>
+      <p><Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /> <Badge kind="source" value="model" detail="Copernicus reanalysis" /> <Badge kind="source" value="satellite" detail="Copernicus SST" /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Ο κόλπος, τα σημεία και τα κελιά του μοντέλου</h3>
+      <ul class="ckey">
+        <li><i class="ck-obs"></i>τα σημεία του ΟΛΘ</li>
+        <li><i class="ck-cell"></i>κελί του μοντέλου</li>
+      </ul>
+      <Fragment set:html={wideMap} />
+      <p class="small" id="map-wide-s">Η ζώνη των γραφημάτων είναι ο μέσος όρος και των {cells.length} κελιών. Ακτογραμμή: {ATTRIBUTION}.</p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="mdt">
+    <div class="pt-say">
+      <h2 id="mdt">Πολύ λίγες ημέρες για να φανεί αλλαγή</h2>
+      <p>Για να δείξει αυτή η σειρά μια αλλαγή, η θάλασσα θα έπρεπε να ζεσταίνεται πάνω από <b>{dec(mdtTemp.value, 1)}{'\u00a0'}°C ανά δεκαετία</b>.
+        Το μοντέλο δίνει +{dec(modelTrend.slopeDec, 2)}{'\u00a0'}°C: περίπου {dec(Math.round(mdtRatio.lo), 0)}–{dec(Math.round(mdtRatio.hi), 0)} φορές λιγότερο.</p>
+      <p>Γι' αυτό δεν λέμε αν το νερό του λιμανιού καλυτέρεψε ή χειροτέρεψε.</p>
+      <p><Badge kind="source" value="derived" from="in_situ" detail="ΟΛΘ Α.Ε." /> <Badge kind="source" value="model" detail="Copernicus reanalysis" /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Αλλαγή της θερμοκρασίας ανά δεκαετία</h3>
+      <Fragment set:html={trendSvg} />
+      <p class="small" id="mdt-s">Το μοντέλο αφορά το κοντινότερο κελί με νερό, στα {modelTrend.yearFirst}–{modelTrend.yearLast}. Και για το pH και το οξυγόνο
+        η σειρά δεν δείχνει καμία αλλαγή που να ξεχωρίζει από την τύχη.</p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="limits">
+    <div class="pt-say">
+      <h2 id="limits">Όσα το εργαστήριο δεν μπορούσε να δει</h2>
+      <p>Κάθε μέθοδος έχει ένα όριο ανίχνευσης, και κάτω από αυτό η έκθεση γράφει «κάτω από το όριο» αντί για αριθμό. Για το αρσενικό το όριο ήταν{' '}
+        <b>{q(arsenic.num('dl_min'))}–{q(arsenic.num('dl_max'))}{'\u00a0'}µg/L</b>, ενώ όσα μετρήθηκαν ποτέ ήταν {dec(arsenic.num('detect_min'), 1)}–{dec(arsenic.num('detect_max'), 1)}{'\u00a0'}µg/L.</p>
+      <p>Άρα το «δεν βρέθηκε αρσενικό» δεν λέει τίποτα για το νερό, ούτε προς τα πάνω ούτε προς τα κάτω: η μέτρηση ήταν τυφλή.</p>
+      <p><Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Αρσενικό στο νερό του λιμανιού</h3>
+      <Fragment set:html={arsenicSvg} />
+      <p class="small" id="as-s">Έτσι δουλεύει κάθε παρακολούθηση ρουτίνας, και δεν είναι κρίση για το εργαστήριο. Τα όρια αλλάζουν μαζί με τη μέθοδο, γι' αυτό
+        δεν δείχνουμε καμία τάση για μέταλλα.</p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="how">
+    <div class="pt-say">
+      <h2 id="how">Πώς το ξέρουμε</h2>
+      <p>Κάθε τιμή, πίνακας και μέθοδος πίσω από τη σελίδα, με όσα δεν στέκουν γραμμένα δίπλα τους.</p>
+    </div>
+    <div class="pt-see rows">
+      <h3>Οι δειγματοληψίες</h3>
+      <details class="fold">
+        <summary>Τι περιέχει η σειρά, και τι δεν είναι</summary>
+        <div class="in">
+  <p>Είναι η επίσημη παρακολούθηση του ΟΛΘ Α.Ε.: εργαστηριακές αναλύσεις δειγμάτων νερού από {s.stations} σταθμούς. Μία τιμή ανά σταθμό και παράμετρο, σε γνωστή ημέρα αλλά όχι ώρα, περίπου δύο φορές τον χρόνο.</p>
+        <ul class="what">
+          <li>{int(s.rows)} τιμές σε {s.parameters} παραμέτρους: θερμοκρασία, pH, διαλυμένο οξυγόνο, αιωρούμενα στερεά, υδρογονάνθρακες, βαρέα μέταλλα. Εδώ δείχνουμε τις τρεις πρώτες.</li>
+          <li>{int(s.censored)} από αυτές είναι κάτω από όριο ανίχνευσης και {s.suspect} έχουν σήμανση <code>qc suspect</code>.</li>
+          <li>Όλοι οι σταθμοί είναι μέσα στη λιμενολεκάνη εκτός από τον <code>{outsideKey}</code>, έξω, στο ύψος του κυματοθραύστη.</li>
+          <li>Άδεια {s.licence}, από το Thessaloniki Data Space, ανακτήθηκε {s.retrievedAt.map(dateEl).join(', ')}.</li>
+        </ul>
+        <p><b>Τι δεν είναι.</b> Δεν είναι δικές μας μετρήσεις: τις κάνει το λιμάνι και τις διαβάζουμε από τις εκθέσεις του. Δεν είναι συνεχής ροή. Δεν είναι η Νέα Παραλία. Και καμία τιμή δεν γίνεται βαθμός ή κρίση «κανονικό» και «εκτός».</p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Πώς διαβάζεται η ζώνη του μοντέλου</summary>
+        <div class="in">
+  <p>Η ζώνη είναι ο μηνιαίος μέσος, συν και πλην μία τυπική απόκλιση, της <b>κλιματολογίας {referencePeriodEl}</b> του Copernicus: <b>μέσος των {clim.cellIds.length} κελιών</b> {cellIdsEl} στα {num(clim.cellLat, 3)} N, βάθος {num(clim.depthM, 3)} m, στον μεσο-κόλπο, {cellRangeEl} από το σημείο αναφοράς στη Νέα Παραλία.</p>
+        <ul class="what">
+          <li><b>Είναι μοντέλο, όχι μέτρηση.</b> Reanalysis: ένα μοντέλο που αναπαράγει το παρελθόν αφομοιώνοντας παρατηρήσεις, όχι όργανο στο νερό.</li>
+          <li><b>Είναι άλλο σημείο.</b> Ο εσωτερικός μυχός και το λιμάνι είναι στεριά στο πλέγμα των 4,2 km (docs/70 §7.1). Η ζώνη είναι περιφερειακό πλαίσιο, όχι το συνηθισμένο του λιμανιού.</li>
+          <li><b>Είναι άλλη περίοδος.</b> <b>Στα 2019–2025 το μοντέλο δίνει τον κόλπο κατά μέσο όρο +{dec(biasVsReference('thetao'), 2)} °C πάνω από αυτή τη ζώνη.</b> Είναι διαφορά περιόδου, όχι σφάλμα.</li>
+          <li><b>Δείχνει πόσο διαφέρουν οι χρονιές, όχι οι ημέρες.</b> Μία ημέρα έξω από τη ζώνη δεν σημαίνει τίποτα.</li>
+        </ul>
+        <p>Οι κουκκίδες έχουν μικρή οριζόντια μετατόπιση ανά σταθμό, για να μη συμπίπτουν τα δείγματα της ίδιας ημέρας. Το οξυγόνο του μοντέλου δόθηκε σε mmol/m³ και μετατράπηκε: {BAND_CONVERSION.o2}.</p>
+        </div>
+      </details>
+      <details class="fold" id="temp-summary">
+        <summary>Θερμοκρασία ανά μήνα, δίπλα στο μοντέλο</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby={`cap-mon-${tempC.id}`}><table class="mon">
+            <caption id={`cap-mon-${tempC.id}`} class="sr-only">Σύνοψη ανά μήνα για την παράμετρο «{tempC.title}»: Copernicus μέση ± σ (μοντέλο, Copernicus reanalysis) και δείγματα ΟΛΘ με το εύρος τους (μέτρηση τρίτου, ΟΛΘ Α.Ε.)</caption>
+            <thead><tr><th>Μήνας</th><th>Copernicus μέση ± σ</th><th>Δείγματα ΟΛΘ</th><th>Εύρος ΟΛΘ</th>{tempC.susN > 0 && <th>qc suspect</th>}</tr></thead>
+            <tbody>
+              {tempC.rows.map((r) => (
+                <tr>
+                  <td>{monthsFull[r.month - 1]}</td>
+                  <td>{num(r.avg, tempC.d)} ± {num(r.std, tempC.d)} {tempC.unit}</td>
+                  <td>{r.n === 0 ? 'κανένα' : r.n}</td>
+                  <td>{r.n === 0 ? '—' : r.lo === r.hi ? num(r.lo, tempC.d) : `${num(r.lo, tempC.d)} – ${num(r.hi, tempC.d)}`}</td>
+                  {/* «—» μόνο όπου δεν υπάρχει κανένα δείγμα· σε μήνα ΜΕ δείγματα το μετρημένο μηδέν είναι «0» (claim audit 132). */}
+                  {tempC.susN > 0 && <td>{r.nSus > 0
+                    ? `${r.nSus} (${num(r.susLo, tempC.d)} – ${num(r.susHi, tempC.d)})`
+                    : r.n > 0
+                      ? valueText({ value: 0, complete: true, scope: `qc suspect στα δείγματα ΟΛΘ του μήνα ${monthsFull[r.month - 1]}` }).text
+                      : '—'}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        </div>
+      </details>
+      <details class="fold" id="do-summary">
+        <summary>Οξυγόνο ανά μήνα, δίπλα στο μοντέλο</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby={`cap-mon-${doC.id}`}><table class="mon">
+            <caption id={`cap-mon-${doC.id}`} class="sr-only">Σύνοψη ανά μήνα για την παράμετρο «{doC.title}»: Copernicus μέση ± σ (μοντέλο, Copernicus reanalysis) και δείγματα ΟΛΘ με το εύρος τους (μέτρηση τρίτου, ΟΛΘ Α.Ε.)</caption>
+            <thead><tr><th>Μήνας</th><th>Copernicus μέση ± σ</th><th>Δείγματα ΟΛΘ</th><th>Εύρος ΟΛΘ</th>{doC.susN > 0 && <th>qc suspect</th>}</tr></thead>
+            <tbody>
+              {doC.rows.map((r) => (
+                <tr>
+                  <td>{monthsFull[r.month - 1]}</td>
+                  <td>{num(r.avg, doC.d)} ± {num(r.std, doC.d)} {doC.unit}</td>
+                  <td>{r.n === 0 ? 'κανένα' : r.n}</td>
+                  <td>{r.n === 0 ? '—' : r.lo === r.hi ? num(r.lo, doC.d) : `${num(r.lo, doC.d)} – ${num(r.hi, doC.d)}`}</td>
+                  {/* «—» μόνο όπου δεν υπάρχει κανένα δείγμα· σε μήνα ΜΕ δείγματα το μετρημένο μηδέν είναι «0» (claim audit 132). */}
+                  {doC.susN > 0 && <td>{r.nSus > 0
+                    ? `${r.nSus} (${num(r.susLo, doC.d)} – ${num(r.susHi, doC.d)})`
+                    : r.n > 0
+                      ? valueText({ value: 0, complete: true, scope: `qc suspect στα δείγματα ΟΛΘ του μήνα ${monthsFull[r.month - 1]}` }).text
+                      : '—'}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        </div>
+      </details>
+      <h3>Οξυγόνο και pH</h3>
+      <details class="fold">
+        <summary>Γιατί οκτώ τιμές οξυγόνου είναι αμφίβολες</summary>
+        <div class="in">
+  <p>Δύο ολόκληρες δειγματοληψίες, {doC.susCampaigns.map(dateEl).join(' και ')}, δίνουν διαλυμένο οξυγόνο <b>17–23 mg/L</b> και <b>186–250 % κορεσμού όπως το αναφέρει το αρχείο</b>, και στους τέσσερις σταθμούς. Ο κορεσμός θαλασσινού νερού στις θερμοκρασίες τους (15–22 °C) είναι ~7–8 mg/L. Είναι συστηματικό σφάλμα, όχι θόρυβος: οι τιμές μένουν στο dataset με <code>qc='suspect'</code> και εξαιρούνται από κάθε baseline (docs/80 §4.1).</p>
+        <p><b>Στο αρχείο είναι {s.suspect} γραμμές.</b> Είναι {sus.rows} γραμμές <code>do_mg_l</code> και {sus.rows} γραμμές <code>do_pct</code>: {sus.campaigns} δειγματοληψίες × {s.stations} σταθμοί, γραμμένες δύο φορές, μία ως συγκέντρωση και μία ως ποσοστό. Στο γράφημα σχεδιάζονται οι {sus.rows} τιμές <code>mg/L</code>.</p>
+        <p><b>Μοιάζουν διπλάσιες.</b> Υπολογισμένες ξανά από τα mg/L, αντιστοιχούν σε <b>{dec(sus.freshLo, 0)}–{dec(sus.freshHi, 0)} %</b> του οξυγόνου που χωρά το νερό, <b>ακόμη κι αν ήταν γλυκό</b> (σε θαλασσινό νερό ο λόγος είναι μεγαλύτερος, ~2,4–2,8). Διαιρεμένες <b>διά 2</b> πέφτουν μέσα στη ζώνη των υπόλοιπων δειγματοληψιών πριν από το 2023 <b>{sus.halvedS38} από {sus.rows}</b> στη μία ανάγνωση του κορεσμού και <b>{sus.halvedH2} από {sus.rows}</b> στην άλλη. Ένας παράγοντας περίπου 2 είναι κλασικό σφάλμα ογκομέτρησης ή μονάδας.</p>
+        <p>Είναι εύρημα για <b>το αρχείο</b>, όχι για τη θάλασσα. Δεν διορθώνουμε τιμές τρίτων: δείχνουμε τι λέει το αρχείο, το σημαίνουμε και δεν το χρησιμοποιούμε πουθενά. Το ερώτημα προς τον ΟΛΘ <b>έχει καταγραφεί και δεν έχει σταλεί ακόμη</b>.</p>
+        </div>
+      </details>
+      <details class="fold" id="saturation">
+        <summary>Δύο αναγνώσεις για τον κορεσμό του οξυγόνου</summary>
+        <div class="in">
+  <p>Κάθε γραμμή του αρχείου δίνει <b>και</b> συγκέντρωση σε <code>mg/L</code> <b>και</b> ποσοστό κορεσμού. Τα δύο <b>δεν συμφωνούν μεταξύ τους</b>, και το αρχείο δεν λέει ποιο είναι η πρωτογενής ποσότητα. Δύο εξηγήσεις ταιριάζουν με τα ίδια δεδομένα, και τις δείχνουμε και τις δύο.</p>
+        <p><b>Το ποσοστό βγήκε από πίνακα γλυκού νερού.</b> Τα <code>mg/L</code> είναι η πρωτογενής μέτρηση και σωστά. Τότε ο κορεσμός, υπολογισμένος ξανά για <b>θαλασσινό</b> νερό, δίνει χειμερινό υπερκορεσμό <b>{dec(cold.num('H1_sat_median'), 0)} %</b> (διάμεσος {cold.num('n_campaigns')} ψυχρών δειγματοληψιών), <b>που δεν εξηγείται</b>.</p>
+        <p><b>Τα ποσοστά ισχύουν ως έχουν.</b> Τότε οι τιμές <code>mg/L</code> είναι <b>~25 % υπερεκτιμημένες</b>. Ο διάμεσος κορεσμός πέφτει κοντά στο 100 % και ο ανεξήγητος χειμερινός υπερκορεσμός εξαφανίζεται, αλλά <b>κάθε</b> συγκέντρωση της σειράς είναι φουσκωμένη.</p>
+        <p><b>Ποια ισχύει; Τα δεδομένα του αρχείου δεν το ξεχωρίζουν.</b> Ο μόνος διαχωριστής είναι πόσο αλλάζει ο λόγος των δύο πινάκων κορεσμού με τη θερμοκρασία, και το ίδιο το διαγνωστικό το λέει: «{discriminator}». Άρα δεν διαλέγουμε, και καμία δήλωση για υποκορεσμό ή υπερκορεσμό του λιμανιού δεν βγαίνει από αυτή τη σελίδα. Το ερώτημα προς τον ΟΛΘ, <b>ποια ποσότητα είναι η πρωτογενής</b> και σε ποια αλατότητα υπολογίστηκε το ποσοστό, <b>έχει καταγραφεί και δεν έχει σταλεί ακόμη</b>.</p>
+        </div>
+      </details>
+      <details class="fold" id="ph">
+        <summary>Κάθε τιμή pH, ανά δειγματοληψία</summary>
+        <div class="in">
     <p>
-      Για να δει αυτή η σειρά μια τάση θερμοκρασίας, η θάλασσα θα έπρεπε να ζεσταίνεται πάνω από{' '}
-      <b>{dec(mdtTemp.value, 1)} °C ανά δεκαετία</b>. Κατά το μοντέλο Copernicus reanalysis <Badge kind="source" value="model" /> η θέρμανση
-      είναι <b>+{dec(modelTrend.slopeDec, 2)} °C ανά δεκαετία</b> στο κελί <code>{NEAREST_CELL}</code>{' '}
-      ({kmEl(nearCell.m)}), {modelTrend.yearFirst}–{modelTrend.yearLast}: <b>περίπου {dec(Math.round(mdtRatio.lo), 0)}–{dec(Math.round(mdtRatio.hi), 0)} φορές</b> μικρότερη από
-      όσο θα έπιανε η σειρά. Γι' αυτό η σελίδα δεν λέει αν το νερό «βελτιώθηκε» ή «χειροτέρεψε».
-    </p>
+    Η κλιματολογία που κατεβάσαμε δεν έχει pH (docs/70 §3.2: thetao, so, mlotst, chl, no3, o2), οπότε
+    δεν υπάρχει εύρος αναφοράς να συγκρίνουμε, και δεν λέμε αν μια τιμή είναι συνηθισμένη. Παρακάτω, κάθε τιμή pH του ΟΛΘ: {phMeasured.length} τιμές σε {phCampaignsWith} από {s.campaigns} δειγματοληψίες, εύρος {num(phLo, 2)} – {num(phHi, 2)}{phSuspect > 0 && <> (+ {phSuspect} με qc suspect, εκτός μετρήματος)</>}.
+    Με <span class="out-mark">διακεκομμένη υπογράμμιση</span> οι τιμές <b>έξω από το QC gate G2 {num(GATE.lo, 1)}–{num(GATE.hi, 1)}</b> (docs/24 §2.106· το DA-4 έκλεισε 06/09/2026: το gate μένει και οι τιμές δεν σημαίνονται suspect· εκκρεμεί επιβεβαίωση): {phOut.length} από {phMeasured.length}, {phOutAbove} πάνω από {num(GATE.hi, 1)} και {phOut.length - phOutAbove} κάτω από {num(GATE.lo, 1)}. Η σήμανση δεν είναι κρίση για την τιμή.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-ph">
+    <table class="ph">
+      <caption id="cap-ph">Κάθε τιμή pH του ΟΛΘ, ανά δειγματοληψία και σταθμό, με τη μέθοδο. <Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /></caption>
+      <thead>
+        <tr>
+          <th>Δειγματοληψία</th>
+          {olth.stations.map((st) => <th class="num">{st}</th>)}
+          <th>Μέθοδος</th>
+        </tr>
+      </thead>
+      <tbody>
+        {phRows.map((r) => (
+          <tr>
+            <td>{dateEl(r.t)}</td>
+            {r.cells.map((c) => (
+              c && c.value !== null
+                ? <td class:list={['num', { out: c.qc !== 'suspect' && outsideGate(c.value), sus: c.qc === 'suspect' }]}
+                      title={c.qc === 'suspect' ? 'qc: suspect — εκτός μετρήματος gate' : outsideGate(c.value) ? 'εκτός gate G2 (DA-4)' : undefined}>
+                    {num(c.value, 2)}{c.qc === 'suspect' && <span class="qc"> qc: suspect</span>}
+                  </td>
+                : <td class="num miss">—</td>
+            ))}
+            <td class="meth">{r.methods.length ? r.methods.join(', ') : (r.cells.some(Boolean) ? '—' : 'χωρίς pH στο CSV')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </div>
-  <details class="fold rail r-inst">
-    <summary>Πώς βγαίνει αυτό το όριο, και τι δείχνει η ίδια η σειρά</summary>
+    <p>
+    <b>Τεκμήριο του DA-4</b> (docs/80 §8, docs/70 §8.2). Το gate G2 {num(GATE.lo, 1)}–{num(GATE.hi, 1)} μένει· οι {phOut.length} τιμές {phOutCampaigns.length === 1 ? 'της δειγματοληψίας' : 'των δειγματοληψιών'} {phOutCampaigns.map(dateEl).join(', ')} είναι εκτός του, αλλά μένουν στο επίσημο αρχείο <b>χωρίς</b> <code>qc suspect</code> και σημαίνονται μόνο εδώ, έως επιβεβαίωση. Το αν οι τιμές 8,9–9,0 είναι πραγματικό φαινόμενο της λιμενολεκάνης ή artefact μεθόδου
+    (μέτρηση σε αποθηκευμένο δείγμα → απώλεια CO₂ → άνοδος pH) παραμένει ανοιχτό· ο πίνακας δίνει
+    και τη δηλωμένη μέθοδο ανά δειγματοληψία γι' αυτόν ακριβώς τον λόγο. Καμία κρίση εδώ — ούτε για
+    το gate ούτε για τα δεδομένα.
+  </p>
+        </div>
+      </details>
+      <h3>Σημεία και αποστάσεις</h3>
+      <details class="fold">
+        <summary>Είναι κάποιο σημείο σταθερά θερμότερο;</summary>
+        <div class="in">
+    <p data-claim="friedman-ph-chi2">
+    <b>Είναι συστηματική η διαφορά; Όχι, και το μάθαμε διορθώνοντας δικό μας λάθος.</b>
+    Το τεστ (Friedman, με μπλοκ ανά δειγματοληψία ώστε να μη μετρηθεί η εποχή ως διαφορά θέσης)
+    στις <b>{spread.temp.n}</b> δειγματοληψίες με <b>γνωστή θέση</b> δίνει για τη θερμοκρασία
+    χ² = {dec(spread.temp.chi2, 2)}, <b>p = {dec(spread.temp.p, 4)}</b> και για το pH
+    χ² = {dec(spread.ph.chi2, 2)}, <b>p = {dec(spread.ph.p, 4)}</b>: <b>καμία</b> συστηματική
+    διαφορά μεταξύ των τεσσάρων σημείων.
+  </p>
+    <p data-claim="kendall-w-ph">
+    <b>Μέχρι τις 11/9/2026 αυτή η σελίδα έλεγε το αντίθετο</b>: «p_BH = 0,0165, επιβιώνει τη
+    διόρθωση πολλαπλών ελέγχων». Το τεστ έτρεχε πάνω στο <code>station_id</code>, που είναι
+    <b>σειρά στην έκθεση, όχι ταυτότητα</b>. Στις <b>ίδιες</b> {spread.tempMatched.n} δειγματοληψίες,
+    αλλάζοντας <b>μόνο</b> την ετικέτα: θερμοκρασία p = {dec(spread.tempMatched.p, 4)} → {dec(spread.temp.p, 4)},
+    pH p = {dec(spread.phMatched.p, 4)} → {dec(spread.ph.p, 4)}· το μέγεθος (Kendall's W) πέφτει από
+    {dec(spread.tempMatched.W, 2)} σε {dec(spread.temp.W, 2)} και από {dec(spread.phMatched.W, 2)} σε
+    {dec(spread.ph.W, 2)}. <b>Το σήμα ήταν η σειρά της έκθεσης, όχι η θέση.</b>
+  </p>
+  <p><b>Η διαφορά της ίδιας ημέρας δεν αλλάζει.</b> Είναι το μέγιστο μείον το ελάχιστο και δεν χρειάζεται ταυτότητα σταθμού: <b>{dec(spread.mean, 2)} °C</b> μέσο, <b>{dec(spread.max, 2)} °C</b> μέγιστο, σε {spread.n} δειγματοληψίες.</p>
+  <p><b>Γι' αυτό δεν συγκρίνουμε σταθμούς.</b> Το <code>station_id</code> (1–4) είναι σειρά στην έκθεση, και η σειρά αλλάζει <b>πέντε φορές</b> στα 2014–2016: κάθε σύγκριση «ανά σταθμό» που διασχίζει εκείνα τα έτη συγκρίνει <b>διαφορετικά φυσικά σημεία</b>. Η ταυτότητα υπάρχει χωριστά, ως <code>station_key</code>, σε <b>{int(keyed)} από τις {int(s.rows)}</b> γραμμές, και χρησιμεύει μόνο για τη θέση στον χάρτη.</p>
+        </div>
+      </details>
+      <details class="fold" id="map-port-text">
+        <summary>Οι θέσεις στο λιμάνι, σε πίνακα</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-map-port"><table class="mon">
+          <caption id="cap-map-port" class="sr-only">Ο χάρτης του λιμανιού ως πίνακας: σταθμός, πλάτος, μήκος, πηγή θέσης και απόσταση από το σημείο αναφοράς: μέτρηση τρίτου, ΟΛΘ Α.Ε.</caption>
+          <thead><tr><th>Σημείο</th><th class="num">Πλάτος</th><th class="num">Μήκος</th><th>Πηγή θέσης</th><th class="num">Απόσταση από το σημείο αναφοράς</th></tr></thead>
+          <tbody>
+            {siteDist.map((x) => (
+              <tr>
+                <td><code>{x.key}</code></td>
+                <td class="num">{num(x.lat, 6)} N</td><td class="num">{num(x.lon, 6)} E</td>
+                <td><code>{x.coordStatus}</code> ({x.coordCampaigns}/{x.campaigns} δειγματοληψίες)</td>
+                <td class="num">{kmEl(x.m)}</td>
+              </tr>
+            ))}
+            <tr>
+              <td>2η γραφή του <code>{krip.key}</code></td>
+              <td class="num">{num(kripAlt.lat, 6)} N</td><td class="num">{num(kripAlt.lon, 6)} E</td>
+              <td><code>{kripAlt.coordStatus}</code> ({kripAlt.campaigns}/{krip.campaigns} δειγματοληψίες)</td>
+              <td class="num">{num(kripAlt.distanceM, 0)} m από την επιλεγμένη</td>
+            </tr>
+            <tr>
+              <td>Νέα Παραλία, σημείο αναφοράς</td>
+              <td class="num">{num(REF_POINT.lat, 3)} N</td><td class="num">{num(REF_POINT.lon, 3)} E</td>
+              <td>ορισμένο από εμάς, όχι δειγματοληψία</td><td class="num">—</td>
+            </tr>
+          </tbody>
+        </table></div>
+  <p><b>Ο <code>{krip.key}</code> δεν κλείνει σε σημείο.</b> Το αρχείο δίνει δύο θέσεις,
+      <b>{num(kripAlt.distanceM, 0)} m</b> μεταξύ τους: {krip.coordCampaigns} εκθέσεις γράφουν τη μία
+      ({num(krip.lat, 6)} N, {num(krip.lon, 6)} E, <code>{krip.coordStatus}</code>) και {kripAlt.campaigns}{' '}
+      την άλλη ({num(kripAlt.lat, 6)} N, {num(kripAlt.lon, 6)} E, <code>{kripAlt.coordStatus}</code>).
+      Ότι <b>και οι δύο είναι γεωμετρικά εύλογες</b>, άρα ότι η επιλογή της πλειοψηφίας είναι
+      <b>κρίση, όχι μέτρηση</b>, το κρίνει το docs/80 DA-2 (β) πάνω στη γεωμετρία των προβλητών· ο
+      κώδικας μετρά μόνο απόσταση. Ο διακεκομμένος κύκλος του χάρτη είναι ακριβώς αυτή η αβεβαιότητα,
+      στην κλίμακα. Οι άλλοι {sites.length - 1} σταθμοί
+      κλειδώνουν σε <b>±70 m</b>: εκεί οι δύο κωδικοποιήσεις των εκθέσεων απέχουν λιγότερο από ένα βήμα
+      της ίδιας της κωδικοποίησης ({num(olth.DM_STEP_M, 0)} m), άρα είναι το ίδιο σημείο γραμμένο δύο φορές.</p>
+  <p><b>Τέσσερις ακόμη δειγματοληψίες του <code>{krip.key}</code> τυπώνουν τρίτη θέση</b>, 1.781 m από
+      την επιλεγμένη και, κατά το docs/80 DA-2 (β), <b>δυτικότερα από την 5η–6η Προβλήτα</b>, δηλαδή έξω
+      από το πλέγμα των υπόλοιπων σταθμών της <b>ίδιας σελίδας</b>: αδύνατο για την 3η. Είναι
+      σημασμένη <code>refuted_outlier</code>, μένει στο αρχείο και <b>δεν σχεδιάζεται εδώ</b> (το test
+      <code>olth.test.ts</code> σπάει το build αν κάποτε περάσει σε per-station όψη).</p>
+  <p>Και η ίδια η <b>ονομασία</b> είναι διφορούμενη στην πηγή: η ίδια θέση γράφεται και «3η Προβλήτα,
+      Μπροστά από 13ο Κρηπίδωμα» και «13η Προβλήτα, Μπροστά από 3ο Κρηπίδωμα». Δεν το «διορθώνουμε».
+      <b>Το ερώτημα έχει σταλεί στον ΟΛΘ</b>: ποια από τις δύο θέσεις ισχύει.</p>
+        </div>
+      </details>
+      <details class="fold" id="map-wide-text">
+        <summary>Αποστάσεις από τη Νέα Παραλία, και το μοντέλο</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-map-wide"><table class="mon">
+          <caption id="cap-map-wide" class="sr-only">Ο χάρτης του κόλπου ως πίνακας: σημείο, σήμανση, πλάτος, μήκος και απόσταση: σταθμοί ΟΛΘ (μέτρηση), κελιά Copernicus (μοντέλο), σημείο αναφοράς</caption>
+          <thead><tr><th>Σημείο</th><th>Σήμανση</th><th class="num">Πλάτος</th><th class="num">Μήκος</th><th class="num">Απόσταση</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Νέα Παραλία, σημείο αναφοράς</td><td>ορισμένο από εμάς</td>
+              <td class="num">{num(REF_POINT.lat, 3)} N</td><td class="num">{num(REF_POINT.lon, 3)} E</td><td class="num">—</td>
+            </tr>
+            {siteDist.map((x) => (
+              <tr>
+                <td><code>{x.key}</code> {x.labelEl}</td><td>μέτρηση τρίτου, ΟΛΘ Α.Ε.</td>
+                <td class="num">{num(x.lat, 6)} N</td><td class="num">{num(x.lon, 6)} E</td><td class="num">{kmEl(x.m)}</td>
+              </tr>
+            ))}
+            {cellDist.map((c) => (
+              <tr>
+                <td><code>{c.id}</code>{c.id === NEAREST_CELL && <>, το κοντινότερο με νερό</>}</td>
+                <td>μοντέλο, Copernicus</td>
+                <td class="num">{num(c.lat, 3)} N</td><td class="num">{num(c.lon, 3)} E</td><td class="num">{kmEl(c.m)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+  <p>Οι {sites.length} σταθμοί του ΟΛΘ βρίσκονται <b>{num(ratio.lo, 1)}× έως {num(ratio.hi, 1)}×</b> πιο κοντά στη Νέα Παραλία απ' ό,τι το κοντινότερο (<code>{NEAREST_CELL}</code>, {kmEl(nearCell.m)}) από τα {cells.length} κελιά ({num(ratio.mean, 1)}× στον μέσο των {sites.length} αποστάσεων). Το κελί δεν είναι μακριά από λάθος: ο μυχός του κόλπου είναι <b>mask στεριάς</b> στο πλέγμα των 4,2 km, άρα το κοντινότερο <b>υγρό</b> κελί πέφτει στον μεσο-κόλπο.</p>
+  <p><b>Ο ΟΛΘ δεν αντικαθιστά το Copernicus.</b> Το μοντέλο δίνει <b>πυκνότητα</b>: ημερήσιες τιμές από το 1987, από τις οποίες βγαίνει εποχικός κύκλος. Οι δειγματοληψίες δίνουν <b>εγγύτητα</b>: {s.campaigns} ημέρες σε {y1 - y0} χρόνια, που δεν κάνουν κλιματολογία.</p>
+  <p><b>Ούτε ο δορυφόρος φτάνει μέσα στο λιμάνι.</b> Από το 2008 υπάρχει δορυφορική θερμοκρασία επιφάνειας σε πλέγμα <b>1 km</b>, τέσσερις φορές πυκνότερο από το μοντέλο, και στη Νέα Παραλία φτάνει: το κοντινότερο <b>υγρό</b> pixel απέχει <b>{int(sat.headPoint.nearestWetDistM)} m</b>. Στο λιμάνι όμως <b>και οι {sat.olthPoints.length} σταθμοί, μαζί και ο <code>{outsideKey}</code>, είναι mask στεριάς ακόμη και σε αυτό το πλέγμα</b>: το κοντινότερο υγρό pixel απέχει <b>{int(sat.olthDistanceRangeM.min)}–{int(sat.olthDistanceRangeM.max)} m</b>. Άρα <b>καμία σύγκριση δορυφόρου και ΟΛΘ δεν είναι σύγκριση στο ίδιο σημείο</b>. Κατακόρυφα προφίλ οργάνων του ΕΚΒΥ κοντά στις προβλήτες υπάρχουν στα <a href={to('/data')}>{label('/data')}</a>.</p>
+  <p>Στους χάρτες το μήκος είναι συμπιεσμένο κατά cos(φ), ώστε ένα τετράγωνο του χάρτη να είναι τετράγωνο και στο νερό.</p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Ποιες δειγματοληψίες καλύπτει ο χάρτης</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-coverage">
+    <table>
+      <caption id="cap-coverage" class="sr-only">Κάλυψη του χάρτη ανά ταυτότητα σταθμού: ονομασία στις εκθέσεις, γραμμές, δειγματοληψίες, περίοδος και θέση: μέτρηση τρίτου, ΟΛΘ Α.Ε.</caption>
+      <thead>
+        <tr>
+          <th>Ταυτότητα</th><th>Ονομασία στις εκθέσεις</th><th class="num">Γραμμές</th>
+          <th class="num">Δειγματοληψίες</th><th>Περίοδος</th><th>Θέση</th>
+        </tr>
+      </thead>
+      <tbody>
+        {sites.map((x) => (
+          <tr>
+            <td><code>{x.key}</code></td>
+            <td>{x.labelEl}</td>
+            <td class="num">{int(x.rows)}</td>
+            <td class="num">{x.campaigns}</td>
+            <td>{dateEl(x.first)} → {dateEl(x.last)}</td>
+            <td>
+              {num(x.lat, 6)} N, {num(x.lon, 6)} E
+              {x.exceedsEncodingStep
+                ? <><br /><span class="out-mark">δύο γραφές, {num(x.alt.distanceM, 0)} m</span>, πάνω από το βήμα της κωδικοποίησης ({num(olth.DM_STEP_M, 0)} m)· επιλέχθηκε η πλειοψηφία</>
+                : <><br /><span class="mut">δεύτερη κωδικοποίηση {num(x.alt.distanceM, 0)} m μακριά, μέσα στο βήμα της κωδικοποίησης</span></>}
+              {x.refutedCampaigns > 0 && <><br /><span class="mut">+{x.refutedCampaigns} δειγματοληψίες με θέση <code>refuted_outlier</code>, δεν σχεδιάζονται</span></>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Οι γραμμές εδώ είναι ταξινομημένες <b>κατά ταυτότητα</b>· οι δύο πίνακες των χαρτών παραπάνω
+    ταξινομούνται <b>κατά απόσταση</b>: ίδια τετράδα, άλλη σειρά.
+    Και οι {sites.length} γραμμές δίνουν <b>τα ίδια πλήθη</b>: {int(sites[0].rows)} γραμμές,{' '}
+    {sites[0].campaigns} δειγματοληψίες, ίδια περίοδος. Δεν είναι σφάλμα του πίνακα: κάθε έκθεση
+    δειγματοληπτεί <b>και τους {sites.length}</b> σταθμούς την ίδια ημέρα, οπότε η κάλυψη είναι
+    εξ ορισμού κοινή. Ό,τι διαφέρει είναι η <b>θέση</b>, όχι το πλήθος.
+  </p>
+    <p>
+      <b>{int(cover.unkeyedRows)} από τις {int(s.rows)} γραμμές δεν έχουν <code>station_key</code>, και
+      δεν εμφανίζονται ούτε στον χάρτη ούτε στον πίνακα.</b> Ο χάρτης καλύπτει{' '}
+      {cover.keyedCampaigns} από τις {s.campaigns} δειγματοληψίες. Οι υπόλοιπες, με τον λόγο τους:
+    </p>
+    <ul class="what">
+      {unkeyed.map((g) => (
+        <li>
+          <b>{int(g.rows)} γραμμές</b>, <code>{g.reason}</code>, {g.campaigns.map(dateEl).join(', ')}:
+          {' '}{UNKEYED_WHY[g.reason] ?? 'αιτία μη τεκμηριωμένη — δεν εμφανίζεται'}.
+        </li>
+      ))}
+    </ul>
+    <p>
+      Οι τιμές τους <b>μετριούνται κανονικά</b> σε κάθε άλλο σημείο της σελίδας: λείπει η θέση, όχι η
+      μέτρηση. Το να τις τοποθετούσαμε στον χάρτη «κατά σειρά έκθεσης» θα ήταν εικασία που διαβάζεται ως
+      γεγονός, και <b>το ερώτημα έχει σταλεί στον ΟΛΘ</b>: ποια σημεία είναι τα «Σημεία 1–4» των
+      εκθέσεων 2023–2024.
+    </p>
+        </div>
+      </details>
+      <details class="fold" id="stations">
+        <summary>Οι ονομασίες των σταθμών σε κάθε έκθεση</summary>
+        <div class="in">
+    <p>
+    Αυτός ο πίνακας είναι ανά <code>station_id</code>, δηλαδή <b>ανά σειρά στην έκθεση</b>: δείχνει τι
+    ονομασία γράφει η κάθε έκθεση στην κάθε θέση της λίστας, όχι πού είναι ο σταθμός. Η θέση είναι στον
+    χάρτη, ανά <code>station_key</code>. {stationsWithConflict > 0 && <>Σε {stationsWithConflict} από τους {s.stations} σταθμούς οι δύο εκθέσεις που δίνουν ονομασία περιγράφουν διαφορετική θέση: το δείχνουμε, δεν το «διορθώνουμε». </>}Καμία συντεταγμένη δεν εφευρίσκεται.
+  </p>
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-stations"><table>
+    <caption id="cap-stations" class="sr-only">Σταθμοί ανά σειρά στην έκθεση, με την ονομασία που γράφει κάθε έκθεση</caption>
+    <thead><tr><th style="width:18%">Σταθμός</th><th>Ονομασία στην έκθεση (δειγματοληψίες όπου εμφανίζεται)</th></tr></thead>
+    <tbody>
+      {olth.stations.map((st) => (
+        <tr>
+          <td><code>{st}</code></td>
+          <td>
+            {labels[st].length === 0
+              ? <span style="color:var(--mut)">μόνο αριθμός</span>
+              : labels[st].map((l, i) => (
+                  <>{i > 0 && <br />}{l.label} <span style="color:var(--mut);font-size:12.5px">({l.campaigns.map(dateEl).join(', ')})</span></>
+                ))}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+        </div>
+      </details>
+      <h3>Τι μπορεί να δει μια τέτοια σειρά</h3>
+      <details class="fold">
+        <summary>Πώς βγαίνει η μικρότερη αλλαγή που θα φαινόταν</summary>
+        <div class="in">
   <div class="tw" tabindex="0" role="region" aria-labelledby="cap-mdt">
     <table>
       <caption id="cap-mdt">Ελάχιστη τάση που θα ανιχνευόταν από τη σειρά του ΟΛΘ, ανά παράμετρο, και αν ανιχνεύθηκε τάση. <Badge kind="source" value="derived" from="in_situ" detail="ΟΛΘ Α.Ε." /></caption>
@@ -952,592 +1424,54 @@ const portMap = geoMap({
       </tbody>
     </table>
   </div>
-  <p class="sub" style="margin-top:10px">
+  <p>
     <b>Πώς υπολογίζεται</b> (docs/24 §2.8): Monte Carlo πάνω στο <b>πραγματικό ημερολόγιο</b> των{' '}
-    {s.campaigns} δειγματοληψιών και στον πραγματικό θόρυβο της σειράς — η μικρότερη μονότονη τάση που
+    {s.campaigns} δειγματοληψιών και στον πραγματικό θόρυβο της σειράς: η μικρότερη μονότονη τάση που
     το τεστ (seasonal Mann-Kendall) θα έβρισκε με 80 % power σε α = 0,05. Το οξυγόνο και ο κορεσμός
     υπολογίζονται χωρίς τις δύο δειγματοληψίες με <code>qc suspect</code>. Παράμετρος με πάνω από 5 %
-    censored δεν παίρνει MDT εδώ — το δείγμα της το ορίζει το όργανο, και πάει στον πίνακα ορίων
-    ανίχνευσης παρακάτω.
+    censored δεν παίρνει MDT εδώ: το δείγμα της το ορίζει το όργανο, και πάει στον πίνακα με τα όρια
+    ανίχνευσης.
   </p>
-  <p class="sub">
+  <p>
     <b>Πόσο σταθερός είναι ο ίδιος ο αριθμός.</b> Το Monte Carlo δίνει κάθε φορά ελαφρώς άλλη τιμή. Ο
     πίνακας δείχνει τη <b>διάμεσο {dec(mdtTemp.mcReps, 0)} ανεξάρτητων εκτελέσεων</b> και δίπλα το εύρος
     τους: για τη θερμοκρασία {dec(mdtTemp.mcLo, 1)}–{dec(mdtTemp.mcHi, 1)} °C ανά δεκαετία. Γι' αυτό
-    τυπώνεται ένα δεκαδικό — το δεύτερο δεν σημαίνει τίποτα.
+    τυπώνεται ένα δεκαδικό: το δεύτερο δεν σημαίνει τίποτα.
   </p>
-  <p class="sub">
+  <p>
     <b>Το MDT είναι ιδιότητα του ημερολογίου και του τεστ, όχι της θάλασσας.</b> Το τεστ χωρίζει τις
     δειγματοληψίες σε δύο εποχικά blocks (Απρ–Ιούλ, Οκτ–Δεκ)· μέσα στο θερμό block η ίδια η εποχική
     καμπύλη ανεβαίνει <b>{dec(mdtBlocks.num('clim_range_inside_warm_block_C'), 1)} °C</b> από τον Απρίλιο
-    στον Ιούλιο, και αυτή η άνοδος μετρά ως «θόρυβος» — έτσι βγαίνει το ±{dec(mdtBlocks.num('min_detectable_trend_per_decade'), 1)}.
+    στον Ιούλιο, και αυτή η άνοδος μετρά ως «θόρυβος»: έτσι βγαίνει το ±{dec(mdtBlocks.num('min_detectable_trend_per_decade'), 1)}.
     Αν πρώτα αφαιρεθεί η ημερήσια εποχική καμπύλη του μοντέλου (<Badge kind="source" value="model" />{' '}
     Copernicus 2019–2025) και μετά τρέξει το <b>ίδιο</b> τεστ, το MDT γίνεται{' '}
     <b>±{dec(mdtDoy.num('min_detectable_trend_per_decade'), 1)} °C ανά δεκαετία</b>. Γι' αυτό ο λόγος προς την τάση
     του μοντέλου γράφεται «{dec(Math.round(mdtRatio.lo), 0)}–{dec(Math.round(mdtRatio.hi), 0)} φορές» και όχι ένας αριθμός.
   </p>
-  <p class="sub">
+  <p>
     <b>Και το ημερολόγιο μπορεί να μετακινείται.</b> Οι θερμές δειγματοληψίες πέφτουν αργότερα μέσα
     στην άνοιξη με <b>διάμεση κλίση (Sen) {dec(design.num('sen_slope_days_per_year'), 1)} ημέρες ανά έτος</b>, σε{' '}
-    {design.num('n_warm')} θερμές δειγματοληψίες — <b>μη στατιστικά σημαντική</b>{' '}
+    {design.num('n_warm')} θερμές δειγματοληψίες, <b>μη στατιστικά σημαντική</b>{' '}
     (<Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." />, από τις ημερομηνίες των
     εκθέσεων). Με τον εαρινό ρυθμό θέρμανσης του μοντέλου ({dec(design.num('model_spring_gradient_C_per_day'), 3)} °C την ημέρα,{' '}
-    <Badge kind="source" value="model" />) μια τέτοια μετατόπιση θα άξιζε <b>{dec(design.num('artefact_C_per_decade'), 1)} °C ανά δεκαετία</b>
-    — δηλαδή, <b>ως δυνατότητα και όχι ως εύρημα</b>, η σειρά θα μπορούσε να «κατασκευάσει» τάση ίση
+    <Badge kind="source" value="model" />) μια τέτοια μετατόπιση θα άξιζε <b>{dec(design.num('artefact_C_per_decade'), 1)} °C ανά δεκαετία</b>.
+    Δηλαδή, <b>ως δυνατότητα και όχι ως εύρημα</b>, η σειρά θα μπορούσε να «κατασκευάσει» τάση ίση
     με το MDT της χωρίς να αλλάξει τίποτα στο νερό. Είναι ο δεύτερος λόγος που καμία τάση της δεν
     διαβάζεται ως τάση της θάλασσας.
   </p>
-  <p class="sub" data-claim="olth-do-p-perm">
-    <b>Και ο δεύτερος δρόμος λέει το ίδιο.</b> Στα τέσσερα εκτιμήσιμα tests <b>καμία τάση δεν
+  <p data-claim="olth-do-p-perm">
+    <b>Το ίδιο λέει και ο έλεγχος της τάσης.</b> Στα τέσσερα εκτιμήσιμα tests <b>καμία τάση δεν
     επιβιώνει</b> τη διόρθωση Benjamini-Hochberg στο q = 0,05· η μικρότερη είναι το διαλυμένο οξυγόνο,
-    με p_perm = {dec(mdtDo.num('p_perm'), 3)} → <b>p_BH = {dec(mdtDo.num('p_BH'), 3)}</b>. Δύο
-    ανεξάρτητοι δρόμοι — MDT και FDR — δίνουν το ίδιο συμπέρασμα: <b>καμία ανιχνεύσιμη τάση</b>. Αυτό
-    είναι δήλωση για <b>την ικανότητα της σειράς</b>, όχι για τη θάλασσα.
+    με p_perm = {dec(mdtDo.num('p_perm'), 3)} → <b>p_BH = {dec(mdtDo.num('p_BH'), 3)}</b>. Δεν
+    είναι δεύτερο τεκμήριο: το MDT είναι η ισχύς αυτού ακριβώς του τεστ. Είναι δήλωση για <b>την ικανότητα της
+    σειράς</b>, όχι για τη θάλασσα.
   </p>
-
-  </details>
-  <h2 id="series">Θερμοκρασία και διαλυμένο οξυγόνο — δίπλα στην κλιματολογία {referencePeriodEl} του Copernicus</h2>
-  <dl class="wsw">
-    <div><dt>ΤΙ ΔΕΙΧΝΕΙ</dt><dd>Κάθε δειγματοληψία του λιμανιού δίπλα στο εποχικό εύρος του μοντέλου.</dd></div>
-    <div><dt>ΤΙ ΔΕΝ ΜΠΟΡΕΙ ΝΑ ΔΕΙΞΕΙ</dt><dd>Τάση ή απόκλιση του λιμανιού: το εύρος είναι άλλης περιοχής και η σειρά πολύ αραιή.</dd></div>
-  </dl>
-  <details class="fold rail r-mod">
-    <summary>Τι πρέπει να διαβαστεί μαζί με τη ζώνη, τα δύο γραφήματα, και η επιφύλαξη της περιοχής</summary>
-  <p class="sub">
-    Το σκιασμένο εύρος είναι ο μηνιαίος μέσος ± μία τυπική απόκλιση της <b>κλιματολογίας {referencePeriodEl}</b> του
-    προϊόντος Copernicus, <b>μέσος των {clim.cellIds.length} κελιών</b> {cellIdsEl} στα {num(clim.cellLat, 3)} N,
-    βάθος {num(clim.depthM, 3)} m — <b>μεσο-κόλπος, {cellRangeEl} από το σημείο αναφοράς</b>.
-    Τέσσερα πράγματα που πρέπει να διαβαστούν μαζί της:
-  </p>
-  <ul class="what" style="color:var(--mut);font-size:13.5px;margin-bottom:10px">
-    <li><b>Είναι μοντέλο, όχι μέτρηση.</b> Reanalysis — ένα μοντέλο που αναπαράγει το παρελθόν αφομοιώνοντας παρατηρήσεις, όχι όργανο στο νερό.</li>
-    <li><b>Είναι άλλο σημείο.</b> Ο εσωτερικός μυχός και το λιμάνι είναι mask στεριάς στο πλέγμα των 4,2 km (docs/70 §7.1). Άρα το εύρος είναι <b>περιφερειακό context</b>, όχι το baseline του λιμανιού, και η σύγκριση δεν παράγει verdict — δεν είναι «ζώνη» σκορ του docs/21.</li>
-    <li><b>Είναι άλλη περίοδος.</b> Η ζώνη είναι η κλιματολογία {referencePeriodEl}· <b>στα 2019–2025 το μοντέλο δίνει τον κόλπο κατά μέσο όρο +{dec(biasVsReference('thetao'), 2)} °C πάνω από αυτή τη ζώνη</b> (ΜΟΝΤΕΛΟ). Η διαφορά είναι διαφορά περιόδου, όχι σφάλμα — και δεν κάνει τη ζώνη «το κανονικό του σήμερα».</li>
-    <li><b>Το ± δείχνει πόσο διαφέρουν οι χρονιές, όχι οι ημέρες.</b> Μία ημέρα έξω από τη ζώνη δεν σημαίνει τίποτα.</li>
-  </ul>
-  <p class="sub">
-    Οι κουκκίδες είναι τα δείγματα ΟΛΘ όλων των ετών, τοποθετημένα στην ημερομηνία τους — μία
-    ανά σταθμό και δειγματοληψία, με μικρή οριζόντια μετατόπιση ανά σταθμό για να μη συμπίπτουν.
-  </p>
-
-  <div class="grid g2">
-    {charts.map((c) => (
-      <div class="chart" tabindex="0">
-        <h3>{c.title} <span style="color:var(--mut);font-weight:400">{c.unit}</span></h3>
-        <div class="r" data-claim={`band-${c.id}`}>
-          ΟΛΘ {num(c.okLo, c.d)} – {num(c.okHi, c.d)} ({c.okN} δείγματα{c.susN > 0 && <> + {c.susN} suspect</>})
-          · Copernicus μηνιαίοι μέσοι {num(c.bandLo, c.d)} – {num(c.bandHi, c.d)}
         </div>
-        <Fragment set:html={c.svg} />
-        <p class="legend">
-          <span class="sw" style={`background:${c.colour};opacity:.85`}></span> δείγμα ΟΛΘ (qc ok)
-          {c.susN > 0 && <>&ensp;<span class="sw hollow"></span> qc suspect{c.offN > 0 && <> (τα {c.offN} εκτός κλίμακας ως <span class="sw tri"></span>, τιμές στον πίνακα)</>}</>}
-          &ensp;<span class="sw sw-band"></span> εύρος κλιματολογίας {referencePeriodEl} Copernicus, μέση ± σ (ΜΟΝΤΕΛΟ)
-          {c.conversion && <><br />Μετατροπή μονάδας Copernicus: {c.conversion}.</>}
-        </p>
-        {c.id === 'do' && (
-          <p class="legend">
-            <b>Από το 2023 κάθε τιμή οξυγόνου είναι χαμηλότερη από κάθε μη σημασμένη τιμή των
-            προηγούμενων ετών</b> — ταυτόχρονα με αλλαγή εργαστηριακής μεθόδου. Δεν ξέρουμε αν άλλαξε
-            το νερό ή η μέτρηση (docs/24 C3).
-          </p>
-        )}
-        <details id={`${c.id}-summary`}>
-          <summary>Σύνοψη ανά μήνα (κείμενο)</summary>
-          <div class="tw" tabindex="0" role="region" aria-labelledby={`cap-mon-${c.id}`}><table class="mon">
-            <caption id={`cap-mon-${c.id}`} class="sr-only">Σύνοψη ανά μήνα για την παράμετρο «{c.title}»: Copernicus μέση ± σ (ΜΟΝΤΕΛΟ, Copernicus reanalysis) και δείγματα ΟΛΘ με το εύρος τους (ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ, ΟΛΘ Α.Ε.)</caption>
-            <thead><tr><th>Μήνας</th><th>Copernicus μέση ± σ</th><th>Δείγματα ΟΛΘ</th><th>Εύρος ΟΛΘ</th>{c.susN > 0 && <th>qc suspect</th>}</tr></thead>
-            <tbody>
-              {c.rows.map((r) => (
-                <tr>
-                  <td>{monthsFull[r.month - 1]}</td>
-                  <td>{num(r.avg, c.d)} ± {num(r.std, c.d)} {c.unit}</td>
-                  <td>{r.n === 0 ? 'κανένα' : r.n}</td>
-                  <td>{r.n === 0 ? '—' : r.lo === r.hi ? num(r.lo, c.d) : `${num(r.lo, c.d)} – ${num(r.hi, c.d)}`}</td>
-                  {/* «—» μόνο όπου δεν υπάρχει κανένα δείγμα· σε μήνα ΜΕ δείγματα το μετρημένο μηδέν είναι «0» (claim audit 132). */}
-                  {c.susN > 0 && <td>{r.nSus > 0
-                    ? `${r.nSus} (${num(r.susLo, c.d)} – ${num(r.susHi, c.d)})`
-                    : r.n > 0
-                      ? valueText({ value: 0, complete: true, scope: `qc suspect στα δείγματα ΟΛΘ του μήνα ${monthsFull[r.month - 1]}` }).text
-                      : '—'}</td>}
-                </tr>
-              ))}
-            </tbody>
-          </table></div>
-        </details>
-      </div>
-    ))}
-  </div>
-
-  <blockquote class="note">
-    <Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." />
-    <p style="margin:8px 0 0">
-      <b>Γιατί υπάρχουν κούφιες κουκκίδες στο οξυγόνο.</b> Από το docs/80 §4.1: «Το <code>qc</code> σημαίνει,
-      δεν σβήνει. Παράδειγμα από τα πραγματικά δεδομένα: <b>δύο ολόκληρες δειγματοληψίες του ΟΛΘ</b> δίνουν διαλυμένο οξυγόνο <b>17–23 mg/L</b> και{' '}
-      <b>186–250 % κορεσμού όπως το αναφέρει το αρχείο</b> (ποσοστό υπολογισμένο σε πίνακα γλυκού νερού — βλ. τις δύο αναγνώσεις παρακάτω) σε <b>όλους</b> τους τέσσερις σταθμούς. Ο κορεσμός θαλασσινού νερού στις θερμοκρασίες
-      των δύο δειγματοληψιών (15–22 °C) είναι ~7–8 mg/L. Είναι
-      συστηματικό σφάλμα, όχι θόρυβος. Οι 16 τιμές μένουν στο dataset με <code>qc='suspect'</code> και
-      εξαιρούνται από κάθε baseline.» Στο CSV: {s.suspect} γραμμές suspect, δειγματοληψίες {charts[1].susCampaigns.map(dateEl).join(' και ')}.
-    </p>
-    <p>
-      <b>Τι σημαίνει «16».</b> Είναι {sus.rows} γραμμές <code>do_mg_l</code> + {sus.rows} γραμμές
-      <code>do_pct</code> — δηλαδή {sus.campaigns} δειγματοληψίες × {s.stations} σταθμοί, καταγραμμένες
-      δύο φορές: μία ως συγκέντρωση και μία ως ποσοστό. Στο διάγραμμα σχεδιάζονται οι{' '}
-      {sus.rows} τιμές <code>mg/L</code>, ως κούφιες κουκκίδες.
-    </p>
-    <p>
-      <b>Και γιατί «×2».</b> Ξαναϋπολογισμένες από τα mg/L, οι τιμές αυτές αντιστοιχούν σε{' '}
-      <b>{dec(sus.freshLo, 0)}–{dec(sus.freshHi, 0)} %</b> του οξυγόνου που χωράει το νερό —{' '}
-      <b>ακόμη κι αν ήταν γλυκό</b>, δηλαδή στην πιο γενναιόδωρη παραδοχή (σε θαλασσινό νερό ο λόγος
-      προς το φυσικό μέγιστο είναι μεγαλύτερος, ~2,4–2,8). Διαιρεμένες <b>διά 2</b> πέφτουν μέσα στη
-      ζώνη των μη σημασμένων προ-2023 δειγματοληψιών <b>{sus.halvedS38} από {sus.rows}</b> στη μία
-      ανάγνωση του κορεσμού και <b>{sus.halvedH2} από {sus.rows}</b> στην άλλη (οι δύο αναγνώσεις
-      παρακάτω). Το «×2» είναι ως προς <b>την υπόλοιπη σειρά</b> και τον πίνακα που χρησιμοποιεί το
-      εργαστήριο· ένας παράγοντας περίπου 2 είναι κλασικό σφάλμα ογκομέτρησης ή μονάδας.
-    </p>
-    <p>
-      Είναι εύρημα για <b>το αρχείο</b>, όχι για τη θάλασσα. Δεν διορθώνουμε τιμές τρίτων και δεν
-      δημοσιεύουμε «διορθωμένες» τιμές ως τις σωστές: δείχνουμε τι λέει το αρχείο, το σημαίνουμε, δεν
-      το χρησιμοποιούμε πουθενά. Το ερώτημα προς τον ΟΛΘ <b>έχει καταγραφεί και δεν έχει σταλεί
-      ακόμη</b>.
-    </p>
-  </blockquote>
-
-  </details>
-  <h2 id="saturation">Ο κορεσμός οξυγόνου: δύο αναγνώσεις του ίδιου αρχείου</h2>
-  <dl class="wsw">
-    <div><dt>ΤΙ ΔΕΙΧΝΕΙ</dt><dd>Δύο εύλογες αναγνώσεις της ίδιας στήλης κορεσμού.</dd></div>
-    <div><dt>ΤΙ ΔΕΝ ΜΠΟΡΕΙ ΝΑ ΔΕΙΞΕΙ</dt><dd>Ποια από τις δύο ισχύει — το αρχείο μόνο του δεν τις ξεχωρίζει.</dd></div>
-  </dl>
-  <details class="fold rail r-inst">
-    <summary>Οι δύο αναγνώσεις μία προς μία, και τι θα τις ξεχώριζε</summary>
-  <p class="sub">
-    <Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /> <b>ισχύς: suggestive — αναπάντητο</b><br />
-    Κάθε γραμμή του αρχείου δίνει <b>και</b> συγκέντρωση σε <code>mg/L</code> <b>και</b> ποσοστό
-    κορεσμού. Τα δύο <b>δεν συμφωνούν μεταξύ τους</b>, και το αρχείο δεν λέει ποιο από τα δύο είναι η
-    πρωτογενής ποσότητα. Δύο εξηγήσεις είναι συμβατές με τα ίδια δεδομένα — δείχνουμε <b>και τις δύο</b>:
-  </p>
-  <div class="grid g2">
-    <div class="card">
-      <div class="k">Ανάγνωση 1 — το ποσοστό βγήκε από πίνακα γλυκού νερού</div>
-      <p class="rd">
-        Τα <code>mg/L</code> είναι η πρωτογενής μέτρηση και σωστά· το ποσοστό υπολογίστηκε σε πίνακα
-        κορεσμού <b>γλυκού</b> νερού. Τότε ο κορεσμός, ξαναϋπολογισμένος για <b>θαλασσινό</b> νερό,
-        δίνει χειμερινό υπερκορεσμό <b>{dec(cold.num('H1_sat_median'), 0)} %</b> (διάμεσος{' '}
-        {cold.num('n_campaigns')} ψυχρών δειγματοληψιών) — <b>που δεν εξηγείται</b>.
-      </p>
-    </div>
-    <div class="card">
-      <div class="k">Ανάγνωση 2 — τα ποσοστά ισχύουν ως έχουν</div>
-      <p class="rd">
-        Τα ποσοστά του αρχείου είναι σωστά· τότε οι τιμές <code>mg/L</code> είναι <b>~25 %
-        υπερεκτιμημένες</b>. Με αυτή την ανάγνωση ο διάμεσος κορεσμός πέφτει κοντά στο 100 % και ο
-        ανεξήγητος χειμερινός υπερκορεσμός εξαφανίζεται — αλλά τότε <b>κάθε</b> συγκέντρωση της σειράς
-        είναι φουσκωμένη.
-      </p>
-    </div>
-  </div>
-  <p class="sub" style="margin-top:10px">
-    <b>Ποια από τις δύο ισχύει; Τα δεδομένα του αρχείου δεν το ξεχωρίζουν.</b> Ο μόνος διαχωριστής
-    είναι πόσο αλλάζει ο λόγος των δύο πινάκων κορεσμού με τη θερμοκρασία, και το ίδιο το διαγνωστικό
-    το λέει: «{discriminator}». Άρα <b>δεν διαλέγουμε</b>: δείχνουμε και τις δύο. Το ερώτημα προς τον
-    ΟΛΘ — <b>ποια ποσότητα είναι η πρωτογενής</b> και σε ποια αλατότητα υπολογίστηκε το ποσοστό —{' '}
-    <b>έχει καταγραφεί και δεν έχει σταλεί ακόμη</b>. Μέχρι να απαντηθεί, καμία δήλωση για υποκορεσμό ή
-    υπερκορεσμό του λιμανιού δεν βγαίνει από αυτή τη σελίδα.
-  </p>
-
-  </details>
-  <h2 id="ph">pH — χωρίς κλιματολογία, άρα πίνακας</h2>
-  <dl class="wsw">
-    <div><dt>ΤΙ ΔΕΙΧΝΕΙ</dt><dd>Κάθε τιμή pH, ανά δειγματοληψία και σταθμό.</dd></div>
-    <div><dt>ΤΙ ΔΕΝ ΜΠΟΡΕΙ ΝΑ ΔΕΙΞΕΙ</dt><dd>Αν το pH είναι «συνηθισμένο»: δεν υπάρχει εύρος αναφοράς για σύγκριση.</dd></div>
-  </dl>
-  <details class="fold rail r-inst">
-    <summary>Ο πίνακας κάθε τιμής pH, ανά δειγματοληψία και σταθμό</summary>
-  <p class="sub">
-    Η κλιματολογία που κατεβάσαμε δεν έχει pH (docs/70 §3.2: thetao, so, mlotst, chl, no3, o2), οπότε
-    δεν υπάρχει εύρος αναφοράς να συγκρίνουμε — και δεν το εφευρίσκουμε. Παρακάτω, κάθε τιμή pH του ΟΛΘ: {phMeasured.length} τιμές σε {phCampaignsWith} από {s.campaigns} δειγματοληψίες, εύρος {num(phLo, 2)} – {num(phHi, 2)}{phSuspect > 0 && <> (+ {phSuspect} με qc suspect, εκτός μετρήματος)</>}.
-    Με <span class="out-mark">διακεκομμένη υπογράμμιση</span> οι τιμές <b>έξω από το QC gate G2 {num(GATE.lo, 1)}–{num(GATE.hi, 1)}</b> (docs/24 §2.106· το DA-4 έκλεισε 06/09/2026: το gate μένει και οι τιμές δεν σημαίνονται suspect — εκκρεμεί επιβεβαίωση): {phOut.length} από {phMeasured.length}, {phOutAbove} πάνω από {num(GATE.hi, 1)} και {phOut.length - phOutAbove} κάτω από {num(GATE.lo, 1)}. Η σήμανση δεν είναι κρίση για την τιμή.
-  </p>
-  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-ph">
-    <table class="ph">
-      <caption id="cap-ph">Κάθε τιμή pH του ΟΛΘ, ανά δειγματοληψία και σταθμό, με τη μέθοδο. <Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /></caption>
-      <thead>
-        <tr>
-          <th>Δειγματοληψία</th>
-          {olth.stations.map((st) => <th class="num">{st}</th>)}
-          <th>Μέθοδος</th>
-        </tr>
-      </thead>
-      <tbody>
-        {phRows.map((r) => (
-          <tr>
-            <td>{dateEl(r.t)}</td>
-            {r.cells.map((c) => (
-              c && c.value !== null
-                ? <td class:list={['num', { out: c.qc !== 'suspect' && outsideGate(c.value), sus: c.qc === 'suspect' }]}
-                      title={c.qc === 'suspect' ? 'qc: suspect — εκτός μετρήματος gate' : outsideGate(c.value) ? 'εκτός gate G2 (DA-4)' : undefined}>
-                    {num(c.value, 2)}{c.qc === 'suspect' && <span class="qc"> qc: suspect</span>}
-                  </td>
-                : <td class="num miss">—</td>
-            ))}
-            <td class="meth">{r.methods.length ? r.methods.join(' · ') : (r.cells.some(Boolean) ? '—' : 'χωρίς pH στο CSV')}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-  <p class="sub" style="margin-top:10px">
-    <b>Τεκμήριο του DA-4</b> (docs/80 §8, docs/70 §8.2). Το gate G2 {num(GATE.lo, 1)}–{num(GATE.hi, 1)} μένει· οι {phOut.length} τιμές {phOutCampaigns.length === 1 ? 'της δειγματοληψίας' : 'των δειγματοληψιών'} {phOutCampaigns.map(dateEl).join(', ')} είναι εκτός του, αλλά μένουν στο επίσημο αρχείο <b>χωρίς</b> <code>qc suspect</code> και σημαίνονται μόνο εδώ, έως επιβεβαίωση. Το αν οι τιμές 8,9–9,0 είναι πραγματικό φαινόμενο της λιμενολεκάνης ή artefact μεθόδου
-    (μέτρηση σε αποθηκευμένο δείγμα → απώλεια CO₂ → άνοδος pH) παραμένει ανοιχτό· ο πίνακας δίνει
-    και τη δηλωμένη μέθοδο ανά δειγματοληψία γι' αυτόν ακριβώς τον λόγο. Καμία κρίση εδώ — ούτε για
-    το gate ούτε για τα δεδομένα.
-  </p>
-
-  </details>
-  <h2 id="spread">Η θερμοκρασία του λιμανιού δεν είναι ένας αριθμός</h2>
-  <div class="hero rail r-inst">
-    <Badge kind="source" value="derived" from="in_situ" detail="ΟΛΘ Α.Ε." />
-    <div class="big">{dec(spread.max, 1)} <span class="u">°C διαφορά, την ίδια ημέρα</span></div>
-    <p>
-      Οι τέσσερις δειγματοληπτικές θέσεις του <b>ίδιου</b> λιμανιού διαφέρουν έως
-      <b>{dec(spread.max, 1)} °C</b> μέσα στην ίδια δειγματοληψία ({dateEl(widest.t)}:
-      {dec(widest.lo, 1)} → {dec(widest.hi, 1)} °C). Κατά μέσο όρο η διαφορά είναι
-      <b>{dec(spread.mean, 2)} °C</b> στις {spread.n} δειγματοληψίες.
-    </p>
-    <p><b>Δεν γνωρίζουμε την ώρα κάθε δείγματος</b>, άρα η διαφορά μπορεί να είναι και της ώρας.</p>
-  </div>
-  <details class="fold rail r-inst">
-    <summary>Από πού βγαίνει η διαφορά, και γιατί δεν γίνεται μέσος όρος</summary>
-  <p class="sub" data-claim="friedman-ph-chi2">
-    <b>Είναι συστηματική η διαφορά;</b> <b>Όχι — και αυτό το μάθαμε διορθώνοντας δικό μας λάθος.</b>
-    Το τεστ (Friedman, με μπλοκ ανά δειγματοληψία ώστε να μη μετρηθεί η εποχή ως διαφορά θέσης)
-    στις <b>{spread.temp.n}</b> δειγματοληψίες με <b>γνωστή θέση</b> δίνει για τη θερμοκρασία
-    χ² = {dec(spread.temp.chi2, 2)}, <b>p = {dec(spread.temp.p, 4)}</b> και για το pH
-    χ² = {dec(spread.ph.chi2, 2)}, <b>p = {dec(spread.ph.p, 4)}</b> — <b>καμία</b> συστηματική
-    διαφορά μεταξύ των τεσσάρων σημείων.
-  </p>
-  <p class="sub" data-claim="kendall-w-ph">
-    <b>Μέχρι τις 11/9/2026 αυτή η σελίδα έλεγε το αντίθετο</b> — «p_BH = 0,0165, επιβιώνει τη
-    διόρθωση πολλαπλών ελέγχων». Το τεστ έτρεχε πάνω στο <code>station_id</code>, που είναι
-    <b>σειρά στην έκθεση, όχι ταυτότητα</b>. Στις <b>ίδιες</b> {spread.tempMatched.n} δειγματοληψίες,
-    αλλάζοντας <b>μόνο</b> την ετικέτα: θερμοκρασία p = {dec(spread.tempMatched.p, 4)} → {dec(spread.temp.p, 4)},
-    pH p = {dec(spread.phMatched.p, 4)} → {dec(spread.ph.p, 4)}· το μέγεθος (Kendall's W) πέφτει από
-    {dec(spread.tempMatched.W, 2)} σε {dec(spread.temp.W, 2)} και από {dec(spread.phMatched.W, 2)} σε
-    {dec(spread.ph.W, 2)}. <b>Το σήμα ήταν η σειρά της έκθεσης, όχι η θέση.</b>
-  </p>
-  <p class="sub">
-    <b>Τι ΔΕΝ αλλάζει:</b> το same-day spread. Είναι max − min της <b>ίδιας ημέρας</b> και δεν
-    χρειάζεται ταυτότητα σταθμού — <b>{dec(spread.mean, 2)} °C</b> μέσο, <b>{dec(spread.max, 2)} °C</b>
-    μέγιστο, σε {spread.n} δειγματοληψίες. Η διαφορά μεταξύ των σημείων της ίδιας μέρας υπάρχει και
-    είναι μεγάλη· αυτό που <b>δεν</b> στέκει είναι ότι κάποιο συγκεκριμένο σημείο είναι σταθερά
-    θερμότερο.
-  </p>
-  <blockquote class="note">
-    <b>Και γι' αυτό δεν λέμε ποια θέση είναι θερμότερη.</b> Ο λόγος δεν είναι η στατιστική: το
-    <code>station_id</code> (1–4) είναι <b>σειρά στην έκθεση, όχι ταυτότητα</b>, και η σειρά αλλάζει
-    <b>πέντε φορές</b> στα 2014–2016 — άρα κάθε σύγκριση «ανά σταθμό» που διασχίζει εκείνα τα έτη
-    συγκρίνει <b>διαφορετικά φυσικά σημεία</b>. Η ταυτότητα υπάρχει χωριστά, ως
-    <code>station_key</code> (S_1_2 / S_5_6 / S_KRIP / S_BREAK), σε <b>{int(keyed)} από τις {int(s.rows)}</b> γραμμές.
-    <b>Η απαγόρευση της σύγκρισης τιμών μένει ως έχει</b> — και δεν χαλαρώνει επειδή υπάρχει πλέον
-    ταυτότητα: το μέγεθος της συστηματικής διαφοράς είναι μικρότερο από τη διαφορά της ίδιας ημέρας.
-    Αυτό που άλλαξε στις 07/09/2026 είναι μόνο η <b>θέση</b>: ο χάρτης παρακάτω δείχνει πού βρίσκονται
-    οι σταθμοί, ποτέ τι μετράει ο καθένας.
-  </blockquote>
-
-  </details>
-  <h2 id="where">Πού μετρήθηκαν αυτά — και πόσο πιο κοντά είναι από το μοντέλο</h2>
-  <div class="hero rail r-mod">
-    <Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." /> <Badge kind="source" value="model" detail="Copernicus reanalysis" />
-    <div class="big">{stRangeEl} <span class="u">οι σταθμοί ΟΛΘ από το σημείο αναφοράς · {kmEl(nearCell.m)} το κοντινότερο κελί του μοντέλου</span></div>
-    <p>
-      Οι <b>{sites.length} σταθμοί του ΟΛΘ</b> — πραγματικές δειγματοληψίες μέσα στο νερό — βρίσκονται
-      <b>{num(ratio.lo, 1)}× έως {num(ratio.hi, 1)}×</b> πιο κοντά στο σημείο αναφοράς, μπροστά στη
-      Νέα Παραλία, απ' ό,τι το κοντινότερο (<code>{NEAREST_CELL}</code>, {kmEl(nearCell.m)}) από τα{' '}
-      {cells.length} κελιά Copernicus που δίνουν το εποχικό baseline αυτής της σελίδας
-      ({num(ratio.mean, 1)}× στον μέσο των {sites.length} αποστάσεων).
-    </p>
-  </div>
-  <details class="fold rail r-mod">
-    <summary>Οι δύο χάρτες, ο πίνακας κάλυψης, και οι γραμμές χωρίς θέση</summary>
-  <p class="sub">Το κελί δεν είναι μακριά από λάθος: ο μυχός του κόλπου είναι <b>mask στεριάς</b> στο πλέγμα των 4,2 km, άρα το κοντινότερο
-    <b>υγρό</b> κελί πέφτει στον μεσο-κόλπο.</p>
-  <p class="sub">
-      <b>Αυτό ΔΕΝ σημαίνει ότι ο ΟΛΘ αντικαθιστά το Copernicus.</b> Οι δύο πηγές δίνουν διαφορετικό
-      πράγμα, και καμία δεν καλύπτει το κενό της άλλης: το μοντέλο δίνει <b>πυκνότητα</b> — ημερήσιες
-      τιμές από το 1987, από τις οποίες βγαίνει εποχικός κύκλος· οι δειγματοληψίες δίνουν
-      <b>εγγύτητα</b> — {s.campaigns} ημέρες σε {Number(s.last.slice(0, 4)) - Number(s.first.slice(0, 4))}{' '}
-      χρόνια, που δεν κάνουν κλιματολογία. Ο χάρτης εξηγεί γιατί το baseline της σελίδας φέρει επιφύλαξη,
-      όχι γιατί θα έπρεπε να αντικατασταθεί.
-    </p>
-  {/*
-    ΝΕΟ 2026-09-08 — docs/24 §5.6 κανόνας 3, §2.19. Υπάρχει πλέον δορυφορικό SST σε πλέγμα 1 km:
-    πηγή πεδίου τέσσερις φορές πυκνότερη από το μοντέλο. Μπαίνει σε ΑΥΤΗ τη σελίδα για έναν μόνο
-    λόγο, και είναι αρνητικός: **ούτε αυτή βλέπει τη λιμενολεκάνη**. Δεν αδυνατίζει τα δεδομένα του
-    ΟΛΘ — είναι ακριβώς ο λόγος που δεν αντικαθίστανται από πηγή πεδίου.
-
-    ΓΙΑΤΙ ΕΞΩ ΑΠΟ ΤΟ `.hero` ΚΑΙ ΟΧΙ ΜΕΣΑ ΤΟΥ: το hero φέρει τα badges ΜΕΤΡΗΣΗ (ΟΛΘ) και ΜΟΝΤΕΛΟ
-    (Copernicus reanalysis). Ο δορυφόρος είναι **τρίτη κατηγορία** (§5.6) και δεν επιτρέπεται να
-    κάθεται κάτω από badge που δεν είναι το δικό του — παίρνει δικό του στοιχείο με δικό του badge.
-
-    ΓΙΑΤΙ ΜΟΝΟ ΑΠΟΣΤΑΣΕΙΣ, ΚΑΜΙΑ ΘΕΡΜΟΚΡΑΣΙΑ: μια δορυφορική τιμή εδώ θα έμπαινε δίπλα στα σημεία
-    ΟΛΘ (ρητή απαγόρευση του §5.6) και θα υποχρέωνε τη σελίδα στην επιφύλαξη skin ≠ 1 m. Οι
-    αποστάσεις δεν ενεργοποιούν κανένα από τα δύο και λένε όλο το επιχείρημα.
-  */}
-  <p class="sub sat-note">
-    <Badge kind="source" value="satellite" detail="Copernicus SST" />{' '}
-    <b>Ούτε ο δορυφόρος φτάνει μέσα στο λιμάνι.</b> Από το 2008 υπάρχει δορυφορική θερμοκρασία
-    επιφάνειας σε πλέγμα <b>1 km</b> — τέσσερις φορές πυκνότερο από το μοντέλο — και στο
-    σημείο αναφοράς φτάνει: το κοντινότερο <b>υγρό</b> pixel απέχει{' '}
-    <b>{int(sat.headPoint.nearestWetDistM)} m</b> από τη Νέα Παραλία. Στο λιμάνι όμως{' '}
-    <b>και οι {sat.olthPoints.length} σταθμοί του ΟΛΘ — μαζί και ο <code>{outsideKey}</code>, έξω από τη
-    λιμενολεκάνη — παραμένουν mask στεριάς ακόμη και σε αυτό το πλέγμα</b>: το κοντινότερο υγρό pixel
-    απέχει <b>{int(sat.olthDistanceRangeM.min)}–{int(sat.olthDistanceRangeM.max)} m</b>. Άρα <b>καμία
-    σύγκριση δορυφόρου–ΟΛΘ δεν είναι σύγκριση στο ίδιο σημείο</b>, και οι {s.campaigns}{' '}
-    δειγματοληψίες είναι η μόνη πηγή <b>αυτής της σελίδας</b> που έχει μπει στο νερό του λιμανιού·
-    κατακόρυφα προφίλ οργάνων του ΕΚΒΥ κοντά στις προβλήτες υπάρχουν στα{' '}
-    <a href={to('/data')}>Δεδομένα</a>. Πόσο κοστίζει η απόσταση των {kmEl(nearCell.m)} που χωρίζει το κελί από το σημείο
-    αναφοράς είναι πλέον μετρημένο: <a href={to('/sea#bay')}>{label('/sea')}</a>.
-  </p>
-  <p class="sub">
-    Οι δύο χάρτες έχουν <b>διαφορετική κλίμακα</b>: στην πρώτη οι {sites.length} σταθμοί είναι ένα σημείο,
-    στη δεύτερη ανοίγουν. Και στις δύο το μήκος είναι συμπιεσμένο κατά cos(φ), ώστε ένα τετράγωνο του
-    χάρτη να είναι τετράγωνο και στο νερό. <b>Δεν υπάρχει ακτογραμμή</b>: δεν έχουμε αδειοδοτημένο
-    υπόβαθρο και δεν σχεδιάζουμε γεωγραφία που δεν έχουμε — ό,τι βλέπετε είναι σημεία, αποστάσεις και
-    κλίμακα.
-  </p>
-
-  <div class="grid g2">
-    <div class="chart" tabindex="0">
-      <h3>Ο κόλπος <span style="color:var(--mut);font-weight:400">μέτρηση έναντι μοντέλου</span></h3>
-      <div class="r">σημείο αναφοράς → σταθμοί ΟΛΘ {stRangeEl} · → κελί {NEAREST_CELL} {kmEl(nearCell.m)}</div>
-      <Fragment set:html={wideMap} />
-      <p class="legend">
-        <span class="sw" style="background:#137F8E;opacity:.92"></span> οι {sites.length} σταθμοί ΟΛΘ, ως ένα σύμπλεγμα (ΜΕΤΡΗΣΗ)
-        &ensp;<span class="sw sw-band" style="background:#3E6C88;opacity:.5"></span> κελιά Copernicus 4,2 km (ΜΟΝΤΕΛΟ) — έντονο περίγραμμα: <code>{NEAREST_CELL}</code>, το κοντινότερο υγρό
-        &ensp;<span class="sw hollow"></span> σημείο αναφοράς, Νέα Παραλία
-      </p>
-      <details id="map-wide-text">
-        <summary>Ο χάρτης ως πίνακας (κείμενο)</summary>
-        <div class="tw" tabindex="0" role="region" aria-labelledby="cap-map-wide"><table class="mon">
-          <caption id="cap-map-wide" class="sr-only">Ο χάρτης του κόλπου ως πίνακας: σημείο, σήμανση, πλάτος, μήκος και απόσταση — σταθμοί ΟΛΘ (ΜΕΤΡΗΣΗ), κελιά Copernicus (ΜΟΝΤΕΛΟ), σημείο αναφοράς</caption>
-          <thead><tr><th>Σημείο</th><th>Σήμανση</th><th class="num">Πλάτος</th><th class="num">Μήκος</th><th class="num">Απόσταση</th></tr></thead>
-          <tbody>
-            <tr>
-              <td>σημείο αναφοράς, Νέα Παραλία</td><td>ορισμένο από εμάς</td>
-              <td class="num">{num(REF_POINT.lat, 3)} N</td><td class="num">{num(REF_POINT.lon, 3)} E</td><td class="num">—</td>
-            </tr>
-            {siteDist.map((x) => (
-              <tr>
-                <td><code>{x.key}</code> {x.labelEl}</td><td>ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ, ΟΛΘ Α.Ε.</td>
-                <td class="num">{num(x.lat, 6)} N</td><td class="num">{num(x.lon, 6)} E</td><td class="num">{kmEl(x.m)}</td>
-              </tr>
-            ))}
-            {cellDist.map((c) => (
-              <tr>
-                <td><code>{c.id}</code>{c.id === NEAREST_CELL && <> — <code>inner_nearest</code></>}</td>
-                <td>ΜΟΝΤΕΛΟ, Copernicus</td>
-                <td class="num">{num(c.lat, 3)} N</td><td class="num">{num(c.lon, 3)} E</td><td class="num">{kmEl(c.m)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table></div>
       </details>
-    </div>
-
-    <div class="chart" tabindex="0">
-      <h3>Το λιμάνι <span style="color:var(--mut);font-weight:400">ανά <code>station_key</code></span></h3>
-      <div class="r">{sites.length} σταθμοί με ταυτότητα · {cover.keyedCampaigns} από τις {s.campaigns} δειγματοληψίες · ο {krip.key} με {num(kripAlt.distanceM, 0)} m αβεβαιότητα</div>
-      <Fragment set:html={portMap} />
-      <p class="legend">
-        <span class="sw" style="background:#137F8E;opacity:.92"></span> σταθμός ΟΛΘ στη θέση που δίνουν οι εκθέσεις (ΜΕΤΡΗΣΗ)
-        &ensp;<span class="sw hollow" style="border-color:#137F8E"></span> η <b>δεύτερη</b> θέση που δίνει το αρχείο για τον <code>{krip.key}</code>· ο διακεκομμένος κύκλος έχει ακτίνα {num(kripAlt.distanceM, 0)} m
-        &ensp;<span class="sw hollow"></span> σημείο αναφοράς, Νέα Παραλία
-      </p>
-      <details id="map-port-text">
-        <summary>Ο χάρτης ως πίνακας (κείμενο)</summary>
-        <div class="tw" tabindex="0" role="region" aria-labelledby="cap-map-port"><table class="mon">
-          <caption id="cap-map-port" class="sr-only">Ο χάρτης του λιμανιού ως πίνακας: σταθμός, πλάτος, μήκος, πηγή θέσης και απόσταση από το σημείο αναφοράς — ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ, ΟΛΘ Α.Ε.</caption>
-          <thead><tr><th>Σημείο</th><th class="num">Πλάτος</th><th class="num">Μήκος</th><th>Πηγή θέσης</th><th class="num">Απόσταση από το σημείο αναφοράς</th></tr></thead>
-          <tbody>
-            {siteDist.map((x) => (
-              <tr>
-                <td><code>{x.key}</code></td>
-                <td class="num">{num(x.lat, 6)} N</td><td class="num">{num(x.lon, 6)} E</td>
-                <td><code>{x.coordStatus}</code> ({x.coordCampaigns}/{x.campaigns} δειγματοληψίες)</td>
-                <td class="num">{kmEl(x.m)}</td>
-              </tr>
-            ))}
-            <tr>
-              <td>2η γραφή του <code>{krip.key}</code></td>
-              <td class="num">{num(kripAlt.lat, 6)} N</td><td class="num">{num(kripAlt.lon, 6)} E</td>
-              <td><code>{kripAlt.coordStatus}</code> ({kripAlt.campaigns}/{krip.campaigns} δειγματοληψίες)</td>
-              <td class="num">{num(kripAlt.distanceM, 0)} m από την επιλεγμένη</td>
-            </tr>
-            <tr>
-              <td>σημείο αναφοράς, Νέα Παραλία</td>
-              <td class="num">{num(REF_POINT.lat, 3)} N</td><td class="num">{num(REF_POINT.lon, 3)} E</td>
-              <td>ορισμένο από εμάς, όχι δειγματοληψία</td><td class="num">—</td>
-            </tr>
-          </tbody>
-        </table></div>
-      </details>
-    </div>
-  </div>
-
-  <blockquote class="note">
-    <b>ΚΡΙΣΗ, ΟΧΙ ΜΕΤΡΗΣΗ</b>
+      <details class="fold">
+        <summary>Τα όρια ανίχνευσης ανά παράμετρο</summary>
+        <div class="in">
     <p>
-      <b>Ο <code>{krip.key}</code> δεν κλείνει σε σημείο.</b> Το αρχείο δίνει δύο θέσεις,
-      <b>{num(kripAlt.distanceM, 0)} m</b> μεταξύ τους: {krip.coordCampaigns} εκθέσεις γράφουν τη μία
-      ({num(krip.lat, 6)} N, {num(krip.lon, 6)} E, <code>{krip.coordStatus}</code>) και {kripAlt.campaigns}{' '}
-      την άλλη ({num(kripAlt.lat, 6)} N, {num(kripAlt.lon, 6)} E, <code>{kripAlt.coordStatus}</code>).
-      Ότι <b>και οι δύο είναι γεωμετρικά εύλογες</b> — άρα ότι η επιλογή της πλειοψηφίας είναι
-      <b>κρίση, όχι μέτρηση</b> — το κρίνει το docs/80 DA-2 (β) πάνω στη γεωμετρία των προβλητών· ο
-      κώδικας μετρά μόνο απόσταση. Ο διακεκομμένος κύκλος του χάρτη είναι ακριβώς αυτή η αβεβαιότητα,
-      στην κλίμακα. Οι άλλοι {sites.length - 1} σταθμοί
-      κλειδώνουν σε <b>±70 m</b>: εκεί οι δύο κωδικοποιήσεις των εκθέσεων απέχουν λιγότερο από ένα βήμα
-      της ίδιας της κωδικοποίησης ({num(olth.DM_STEP_M, 0)} m), άρα είναι το ίδιο σημείο γραμμένο δύο φορές.
-    </p>
-    <p>
-      <b>Τέσσερις ακόμη δειγματοληψίες του <code>{krip.key}</code> τυπώνουν τρίτη θέση</b> — 1.781 m από
-      την επιλεγμένη και, κατά το docs/80 DA-2 (β), <b>δυτικότερα από την 5η–6η Προβλήτα</b>, δηλαδή έξω
-      από το πλέγμα των υπόλοιπων σταθμών της <b>ίδιας σελίδας</b> — αδύνατο για την 3η. Είναι
-      σημασμένη <code>refuted_outlier</code>, μένει στο αρχείο και <b>δεν σχεδιάζεται εδώ</b> (το test
-      <code>olth.test.ts</code> σπάει το build αν κάποτε περάσει σε per-station όψη).
-    </p>
-    <p>
-      Και η ίδια η <b>ονομασία</b> είναι διφορούμενη στην πηγή: η ίδια θέση γράφεται και «3η Προβλήτα —
-      Μπροστά από 13ο Κρηπίδωμα» και «13η Προβλήτα — Μπροστά από 3ο Κρηπίδωμα». Δεν το «διορθώνουμε».
-      <b>Το ερώτημα έχει σταλεί στον ΟΛΘ</b>: ποια από τις δύο θέσεις ισχύει.
-    </p>
-  </blockquote>
-
-  <h3 style="font-size:16px;margin:22px 0 8px">Τι καλύπτει ο χάρτης, ανά <code>station_key</code></h3>
-  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-coverage">
-    <table>
-      <caption id="cap-coverage" class="sr-only">Κάλυψη του χάρτη ανά ταυτότητα σταθμού: ονομασία στις εκθέσεις, γραμμές, δειγματοληψίες, περίοδος και θέση — ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ, ΟΛΘ Α.Ε.</caption>
-      <thead>
-        <tr>
-          <th>Ταυτότητα</th><th>Ονομασία στις εκθέσεις</th><th class="num">Γραμμές</th>
-          <th class="num">Δειγματοληψίες</th><th>Περίοδος</th><th>Θέση</th>
-        </tr>
-      </thead>
-      <tbody>
-        {sites.map((x) => (
-          <tr>
-            <td><code>{x.key}</code></td>
-            <td>{x.labelEl}</td>
-            <td class="num">{int(x.rows)}</td>
-            <td class="num">{x.campaigns}</td>
-            <td>{dateEl(x.first)} → {dateEl(x.last)}</td>
-            <td>
-              {num(x.lat, 6)} N, {num(x.lon, 6)} E
-              {x.exceedsEncodingStep
-                ? <><br /><span class="out-mark">δύο γραφές, {num(x.alt.distanceM, 0)} m</span> — πάνω από το βήμα της κωδικοποίησης ({num(olth.DM_STEP_M, 0)} m)· επιλέχθηκε η πλειοψηφία</>
-                : <><br /><span class="mut">δεύτερη κωδικοποίηση {num(x.alt.distanceM, 0)} m μακριά — μέσα στο βήμα της κωδικοποίησης</span></>}
-              {x.refutedCampaigns > 0 && <><br /><span class="mut">+{x.refutedCampaigns} δειγματοληψίες με θέση <code>refuted_outlier</code> — δεν σχεδιάζονται</span></>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-  <p class="sub" style="margin-top:8px">
-    Οι γραμμές εδώ είναι ταξινομημένες <b>κατά ταυτότητα</b>· οι δύο πίνακες των χαρτών παραπάνω
-    ταξινομούνται <b>κατά απόσταση</b> — ίδια τετράδα, άλλη σειρά.
-    Και οι {sites.length} γραμμές δίνουν <b>τα ίδια πλήθη</b>: {int(sites[0].rows)} γραμμές,{' '}
-    {sites[0].campaigns} δειγματοληψίες, ίδια περίοδος. Δεν είναι σφάλμα του πίνακα — κάθε έκθεση
-    δειγματοληπτεί <b>και τους {sites.length}</b> σταθμούς την ίδια ημέρα, οπότε η κάλυψη είναι
-    εξ ορισμού κοινή. Ό,τι διαφέρει είναι η <b>θέση</b>, όχι το πλήθος.
-  </p>
-
-  <blockquote class="note">
-    <p>
-      <b>{int(cover.unkeyedRows)} από τις {int(s.rows)} γραμμές δεν έχουν <code>station_key</code> — και
-      δεν εμφανίζονται ούτε στον χάρτη ούτε στον παραπάνω πίνακα.</b> Ο χάρτης καλύπτει{' '}
-      {cover.keyedCampaigns} από τις {s.campaigns} δειγματοληψίες. Οι υπόλοιπες, με τον λόγο τους:
-    </p>
-    <ul class="what">
-      {unkeyed.map((g) => (
-        <li>
-          <b>{int(g.rows)} γραμμές</b> · <code>{g.reason}</code> · {g.campaigns.map(dateEl).join(', ')} —
-          {' '}{UNKEYED_WHY[g.reason] ?? 'αιτία μη τεκμηριωμένη — δεν εμφανίζεται'}.
-        </li>
-      ))}
-    </ul>
-    <p>
-      Οι τιμές τους <b>μετριούνται κανονικά</b> σε κάθε άλλο σημείο της σελίδας: λείπει η θέση, όχι η
-      μέτρηση. Το να τις τοποθετούσαμε στον χάρτη «κατά σειρά έκθεσης» θα ήταν εικασία που διαβάζεται ως
-      γεγονός — και <b>το ερώτημα έχει σταλεί στον ΟΛΘ</b>: ποια σημεία είναι τα «Σημεία 1–4» των
-      εκθέσεων 2023–2024.
-    </p>
-  </blockquote>
-
-  </details>
-  <h2 id="stations">Σταθμοί</h2>
-  <details class="fold">
-    <summary>Δείτε τον πίνακα ανά σειρά έκθεσης</summary>
-  <p class="sub">
-    Αυτός ο πίνακας είναι ανά <code>station_id</code>, δηλαδή <b>ανά σειρά στην έκθεση</b> — δείχνει τι
-    ονομασία γράφει η κάθε έκθεση στην κάθε θέση της λίστας, όχι πού είναι ο σταθμός. Η θέση είναι στον
-    χάρτη παραπάνω, ανά <code>station_key</code>. {stationsWithConflict > 0 && <>Σε {stationsWithConflict} από τους {s.stations} σταθμούς οι δύο εκθέσεις που δίνουν ονομασία περιγράφουν διαφορετική θέση — το δείχνουμε, δεν το «διορθώνουμε». </>}Καμία συντεταγμένη δεν εφευρίσκεται.
-  </p>
-  {/* Η ΜΟΝΗ ΠΤΥΣΣΟΜΕΝΗ ΕΝΟΤΗΤΑ ΤΗΣ ΣΕΛΙΔΑΣ (2026-09-11, `24` §2.80).
-      Ίδιο κριτήριο με το `/method` §13: πτύσσεται ΜΟΝΟ ευρετήριο αντιστοίχισης — εδώ
-      «σειρά έκθεσης → ονομασία ανά δειγματοληψία». Το ΕΥΡΗΜΑ (ότι το `station_id` είναι σειρά
-      στην έκθεση και όχι ταυτότητα) ζει στην πρόζα από πάνω και ΜΕΝΕΙ ΟΡΑΤΟ — αυτό που
-      πτύσσεται είναι η αναζήτηση, όχι το συμπέρασμα. Η αναφορά άδειας ΟΛΘ/ODbL ζει στην
-      ενότητα «Προέλευση και άδειες» και δεν αγγίζεται (`24` §2.39).
-      Το <h2> μένει ΕΞΩ από το <details> (`30` §11.2, Semantics). */}
-  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-stations"><table>
-    <caption id="cap-stations" class="sr-only">Σταθμοί ανά σειρά στην έκθεση, με την ονομασία που γράφει κάθε έκθεση</caption>
-    <thead><tr><th style="width:18%">Σταθμός</th><th>Ονομασία στην έκθεση (δειγματοληψίες όπου εμφανίζεται)</th></tr></thead>
-    <tbody>
-      {olth.stations.map((st) => (
-        <tr>
-          <td><code>{st}</code></td>
-          <td>
-            {labels[st].length === 0
-              ? <span style="color:var(--mut)">μόνο αριθμός</span>
-              : labels[st].map((l, i) => (
-                  <>{i > 0 && <br />}{l.label} <span style="color:var(--mut);font-size:12.5px">({l.campaigns.map(dateEl).join(', ')})</span></>
-                ))}
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table></div>
-  </details>
-
-  <h2 id="limits">Τι δεν μπόρεσε να δει η επίσημη παρακολούθηση</h2>
-  <p>Κάθε εργαστηριακή μέθοδος έχει ένα όριο ανίχνευσης. Όταν το όριο αλλάζει, αλλάζει και το τι μπορεί να φανεί, ό,τι κι αν κάνει το νερό.</p>
-  <div class="hero rail r-inst">
-    <Badge kind="source" value="in_situ" thirdParty detail="ΟΛΘ Α.Ε." />
-    <div class="big">{q(arsenic.num('dl_min'))}–{q(arsenic.num('dl_max'))} <span class="u">µg/L — το όριο ανίχνευσης πίσω από κάθε «κάτω από όριο» του αρσενικού</span></div>
-    <p>
-      Στις δειγματοληψίες {dateEl(asBlind.str('first'))} → {dateEl(asBlind.str('last'))} (μέθοδος{' '}
-      <code>{asBlind.str('method')}</code>) η επίσημη παρακολούθηση <b>δεν ανίχνευσε αρσενικό σε καμία
-      τιμή</b>: το όριο ανίχνευσης ήταν {q(asBlind.num('dl_min'))}–{q(asBlind.num('dl_max'))} µg/L, και
-      ούτε η μέθοδος των επόμενων ετών ανίχνευσε κάτι. Όλες οι ανιχνεύσεις της σειράς — με τις
-      παλαιότερες μεθόδους, και με ICP-MS στις {dateEl(asIcp.str('first'))} — είναι{' '}
-      <b>{dec(arsenic.num('detect_min'), 1)}–{dec(arsenic.num('detect_max'), 1)} µg/L</b>. Άρα «κάτω από
-      όριο ανίχνευσης» εδώ σημαίνει «κάτω από ένα όριο που κάθεται πάνω από κάθε τιμή που μέτρησε ποτέ
-      το ίδιο εργαστήριο» — στο {q(arsenic.num('pct_DL_above_max_detect'))} % των «&lt;». Δεν είναι
-      ένδειξη για την ποιότητα του νερού· <b>είναι τυφλή μέτρηση</b>. Δεν λέει τίποτα — ούτε προς τα
-      πάνω, ούτε προς τα κάτω.
-    </p>
-  </div>
-  <details class="fold rail r-inst">
-    <summary>Τα όρια ανίχνευσης ανά παράμετρο, και οι μέθοδοι ανά περίοδο</summary>
-  <p class="sub">
-    Πρώτα το πλαίσιο: <b>έτσι δουλεύει κάθε ρουτίνα παρακολούθησης</b>. Κάθε εργαστηριακή μέθοδος έχει
-    ένα <b>όριο ανίχνευσης</b>, και κάτω από αυτό το αποτέλεσμα γράφεται «&lt; όριο» αντί για αριθμό.
-    Αυτό δεν είναι παράλειψη του εργαστηρίου και δεν είναι κατηγορία προς κανέναν. Είναι όμως ο λόγος
-    που <b>μια χρονοσειρά από αυτήν δεν είναι χρονοσειρά</b>: όταν το όριο αλλάζει, αλλάζει και το τι
-    μπορεί να φανεί — ανεξάρτητα από το νερό.
-  </p>
-  <p class="sub">
     Ο πίνακας δίνει, ανά παράμετρο: πόσες τιμές είναι «κάτω από όριο», πού κάθεται το όριο σε σχέση με
     ό,τι μετρήθηκε ποτέ, και πόσο άλλαξε το ίδιο το όριο. Η κρίσιμη στήλη είναι η τελευταία:
     <b>ποσοστό των «&lt;» των οποίων το όριο κάθεται πάνω από τη μεγαλύτερη τιμή που μετρήθηκε ποτέ</b>.
@@ -1576,24 +1510,26 @@ const portMap = geoMap({
       </tbody>
     </table>
   </div>
-  <p class="sub" style="margin-top:10px">
+  <p>
     Συνολικά: <b>{int(censNoDL)} από {int(censTotal)}</b> λογοκριμένες γραμμές <b>δεν αναφέρουν καν
     ποιο είναι το όριο</b>. Στους υδρογονάνθρακες το όριο πηγαίνει από {q(tph.dlLo)} σε
-    <b>{q(tph.dlHi)} {tph.unit}</b> — ×{q(tph.dlRatio)} μεταξύ δειγματοληψιών. Με <span class="out-mark">διακεκομμένη υπογράμμιση</span> οι{' '}
+    <b>{q(tph.dlHi)} {tph.unit}</b>, ×{q(tph.dlRatio)} μεταξύ δειγματοληψιών. Με <span class="out-mark">διακεκομμένη υπογράμμιση</span> οι{' '}
     παράμετροι όπου κάποια «&lt;» κάθονται πάνω από τη μεγαλύτερη τιμή που μετρήθηκε ποτέ. Η σήμανση
     δεν είναι κρίση για την τιμή ή για το εργαστήριο.
   </p>
-  <blockquote class="note">
-    <b>Γι' αυτό δεν εμφανίζεται καμία τάση μετάλλων — και δεν πρόκειται.</b> Ακόμη και οι{' '}
+  <p><b>Το αρσενικό.</b> Στις δειγματοληψίες {dateEl(asBlind.str('first'))} → {dateEl(asBlind.str('last'))} (μέθοδος <code>{asBlind.str('method')}</code>) το όριο ήταν {q(asBlind.num('dl_min'))}–{q(asBlind.num('dl_max'))} µg/L και δεν ανιχνεύθηκε αρσενικό σε καμία τιμή· ούτε η μέθοδος των επόμενων ετών ανίχνευσε κάτι. Όλες οι ανιχνεύσεις είναι με τις παλαιότερες μεθόδους, και με ICP-MS στις {dateEl(asIcp.str('first'))}. Το όριο κάθεται πάνω από κάθε τιμή που μετρήθηκε ποτέ στο {q(arsenic.num('pct_DL_above_max_detect'))} % των «&lt;».</p>
+  <p><b>Γι' αυτό δεν εμφανίζεται καμία τάση μετάλλων, και δεν πρόκειται.</b> Ακόμη και οι{' '}
     {pooled.length} παράμετροι που θα επέτρεπαν μια συνολική περιγραφική εκτίμηση
-    ({pooled.join(' · ')}) <b>δεν παίρνουν ποτέ ετήσια τιμή ή τάση</b>: ο μηχανισμός λογοκρισίας είναι
-    <b>συνάρτηση του έτους</b>, όχι της συγκέντρωσης — η μέθοδος αλλάζει με το έτος και το όριο με τη
+    ({pooled.join(', ')}) <b>δεν παίρνουν ποτέ ετήσια τιμή ή τάση</b>: ο μηχανισμός λογοκρισίας είναι
+    <b>συνάρτηση του έτους</b>, όχι της συγκέντρωσης: η μέθοδος αλλάζει με το έτος και το όριο με τη
     μέθοδο. Το νικέλιο πάει από <b>0 % σε 96 %</b> «κάτω από όριο» με μία αλλαγή μεθόδου, χωρίς καμία
-    ένδειξη ότι άλλαξε το νερό. Μια «πτώση» σε αυτές τις σειρές μπορεί να είναι αλλαγή οργάνου.
-  </blockquote>
-  <details>
-    <summary>Μέθοδοι και ανιχνεύσεις ανά περίοδο, ανά παράμετρο (κείμενο)</summary>
-    <dl class="eras">
+    ένδειξη ότι άλλαξε το νερό. Μια «πτώση» σε αυτές τις σειρές μπορεί να είναι αλλαγή οργάνου.</p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Μέθοδοι και ανιχνεύσεις ανά περίοδο</summary>
+        <div class="in">
+  <dl class="eras">
       {cens.map((c) => (
         <>
           <dt>{c.name}</dt>
@@ -1601,39 +1537,39 @@ const portMap = geoMap({
         </>
       ))}
     </dl>
-  </details>
-
-  </details>
-  <h2 id="provenance">Προέλευση και άδειες</h2>
-  <details class="fold">
-    <summary>Ο πίνακας προέλευσης και αδειών, πεδίο προς πεδίο</summary>
+        </div>
+      </details>
+      <h3>Προέλευση και άδειες</h3>
+      <details class="fold" id="provenance">
+        <summary>Από πού έρχεται κάθε στοιχείο της σελίδας</summary>
+        <div class="in">
   <div class="tw" tabindex="0" role="region" aria-labelledby="cap-provenance"><table>
     <caption id="cap-provenance" class="sr-only">Προέλευση και άδειες των δεδομένων αυτής της σελίδας, ανά πεδίο</caption>
     <tbody>
       <tr>
         <th style="width:26%">Μετρήσεις</th>
         <td>
-          <b>ΟΛΘ Α.Ε. — Φυσικοχημικές παράμετροι Θερμαϊκού</b>, μέσω Thessaloniki Data Space
-          (<code>tds.okfn.gr</code>, docs/70 §4.1). Άδεια <b>{s.licence}</b>. Ανακτήθηκε {s.retrievedAt.map(dateEl).join(' · ')}. {s.sourceFiles.length} αρχεία: {srcXlsx.length} xlsx (<code>{srcXlsx[0]}</code> … <code>{srcXlsx[srcXlsx.length - 1]}</code>) και {srcPdf.length} pdf,
+          <b>ΟΛΘ Α.Ε., Φυσικοχημικές παράμετροι Θερμαϊκού</b>, μέσω Thessaloniki Data Space
+          (<code>tds.okfn.gr</code>, docs/70 §4.1). Άδεια <b>{s.licence}</b>. Ανακτήθηκε {s.retrievedAt.map(dateEl).join(', ')}. {s.sourceFiles.length} αρχεία: {srcXlsx.length} xlsx (<code>{srcXlsx[0]}</code> … <code>{srcXlsx[srcXlsx.length - 1]}</code>) και {srcPdf.length} pdf,
           εισαγωγή με <code>tools/import/import_olth.py</code> → <code>data/curated/observations.csv</code>.
         </td>
       </tr>
       <tr>
         <th>Κλιματολογία</th>
         <td>
-          <b>{clim.source}</b> — προϊόντα <code>cmems_mod_med_phy_my_4.2km-climatology_P1M-m</code> (thetao)
+          <b>{clim.source}</b>, προϊόντα <code>cmems_mod_med_phy_my_4.2km-climatology_P1M-m</code> (thetao)
           και <code>cmems_mod_med_bgc_my_4.2km-climatology_P1M-m</code> (o2), μέσος των {clim.cellIds.length} κελιών{' '}
           {cellIdsEl} στα {num(clim.cellLat, 3)} N ({cellRangeEl} από το σημείο αναφοράς),
           βάθος {num(clim.depthM, 3)} m, ανακτήθηκε {dateEl(clim.retrievedAt)}.
-          <b>Περίοδος αναφοράς {referencePeriodEl}</b> — {clim.referencePeriodSource}. Όροι Copernicus Marine Service — <b>απαιτείται αναφορά</b> σε κάθε χρήση: «Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.25423/CMCC/MEDSEA_MULTIYEAR_PHY_006_004_E3R1; https://doi.org/10.25423/CMCC/MEDSEA_MULTIYEAR_BGC_006_008_MEDBFM3».
+          <b>Περίοδος αναφοράς {referencePeriodEl}</b>: {clim.referencePeriodSource}. Όροι Copernicus Marine Service: <b>απαιτείται αναφορά</b> σε κάθε χρήση: «Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.25423/CMCC/MEDSEA_MULTIYEAR_PHY_006_004_E3R1; https://doi.org/10.25423/CMCC/MEDSEA_MULTIYEAR_BGC_006_008_MEDBFM3».
           Το o2 δόθηκε σε mmol/m³ και μετατράπηκε σε mg/L ({BAND_CONVERSION.o2}).
         </td>
       </tr>
       <tr>
         <th>Διαγνωστικά</th>
         <td>
-          Τα πέντε στοιχεία που δεν είναι η ίδια η σειρά — <b>όρια ανίχνευσης</b>, <b>same-day spread</b>,
-          <b>MDT</b>, οι <b>δύο αναγνώσεις του κορεσμού</b>, οι τιμές <code>qc suspect</code> —
+          Τα πέντε στοιχεία που δεν είναι η ίδια η σειρά (<b>όρια ανίχνευσης</b>, <b>same-day spread</b>,
+          <b>MDT</b>, οι <b>δύο αναγνώσεις του κορεσμού</b>, οι τιμές <code>qc suspect</code>)
           υπολογίζονται από το <code>tools/analysis/a5_olth_deep.py</code> πάνω στο <b>ίδιο</b>
           <code>data/curated/observations.csv</code> και διαβάζονται από τα
           <code>data/derived/patterns/a5_*.csv</code>. Κάθε αριθμός τους έχει γραμμή στο
@@ -1650,10 +1586,8 @@ const portMap = geoMap({
       <tr>
         <th>Αναδιανομή</th>
         <td>
-          Το ίδιο το <code>observations.csv</code> <b>δεν αναδιανέμεται</b> από αυτή τη σελίδα: η άδεια του ΟΛΘ
-          είναι share-alike, και οι πηγές τρίτων αναφέρονται, δεν αντιγράφονται (docs/80 §8).
-          Εδώ εμφανίζονται τιμές με αναφορά πηγής και άδειας· το πρωτότυπο βρίσκεται στον ΟΛΘ και στο
-          Thessaloniki Data Space.
+          Η άδεια του ΟΛΘ είναι share-alike: το <code>observations.csv</code> και ό,τι βγαίνει από αυτό είναι στο δημόσιο repo με την
+          <b>ίδια άδεια</b>, {s.licence}. Τα πρωτότυπα αρχεία βρίσκονται στον ΟΛΘ και στο Thessaloniki Data Space.
         </td>
       </tr>
       <tr>
@@ -1667,107 +1601,9 @@ const portMap = geoMap({
       </tr>
     </tbody>
   </table></div>
-  </details>
+        </div>
+      </details>
+    </div>
+  </section>
+  <script is:inline src="/js/chart.js" defer></script>
 </Base>
-
-<style>
-  .what{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
-  .what li{margin:4px 0}
-  .legend{font-size:12.5px;color:var(--mut);margin:6px 0 4px;line-height:1.5}
-  .sw{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:3px}
-  .sw.hollow{background:#fff;border:1.5px solid #8E98AA}
-  /* Εκτός κλίμακας: ΤΡΙΓΩΝΟ, ίδιο σχήμα με το mark του γραφήματος (`24` §2.51). Διαφορετικό
-     σχήμα από κουκκίδα ώστε να μη διαβαστεί ποτέ ως τιμή στο ύψος όπου σχεδιάζεται. */
-  .sw.tri{background:none;border:none;border-radius:0;width:0;height:0;
-    border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #8E98AA}
-  /* ΤΟ ΔΕΙΓΜΑ ΤΗΣ ΖΩΝΗΣ (2026-09-13, UX audit mobile). Λεγόταν `.sw.band` και έπαιρνε ΚΑΙ το καθολικό
-     `.band{padding:var(--s-7) 0 var(--s-6)}` του `app.css` (η ζώνη πλάτους σελίδας): ένα δείγμα 16 px
-     γινόταν ψηλό γκρι ορθογώνιο. Νέο όνομα, κανένα κοινό token με το layout. Και το χρώμα είναι πια
-     το ΓΚΡΙ της ζώνης του γραφήματος (`BAND` στο `bandChart`), όχι το χρώμα της σειράς ΟΛΘ: η ζώνη
-     είναι ΜΟΝΤΕΛΟ και δεν μοιράζεται χρώμα με τη ΜΕΤΡΗΣΗ (`24` §2.49). */
-  .sw.sw-band{border-radius:2px;width:16px;height:10px;padding:0;background:#8E98AA;opacity:.45}
-  details{margin-top:6px;font-size:13px}
-  /* ΣΤΟΧΟΣ ΑΦΗΣ ≥44 px (`30` §11.2) — ΥΠΟΛΟΓΙΣΜΕΝΟ, ΟΧΙ ΕΚΤΙΜΗΜΕΝΟ.
-     Μετά την προοδευτική αποκάλυψη το `<summary>` είναι Η αλληλεπίδραση αυτής της σελίδας, σε
-     δεκάδες σημεία — δεν επιτρέπεται να μείνει στο προεπιλεγμένο ύψος γραμμής.
-       `details` (13 px × line-height 1,4 = 18,2) + 13 + 13 = **44,2 px**
-       `details.fold` (14 px × 1,4 = 19,6)      + 13 + 13 = **45,6 px**
-     Το προηγούμενο `padding:12px 0` του `.fold` έδινε **43,6 px** — οριακά ΚΑΤΩ από το κατώφλι.
-     ΧΡΩΜΑ: var(--gulf) #175A8C = 6,26:1 σε --foam, 7,30:1 σε --paper (WCAG 1.4.3 ✓).
-     Το focus ring είναι το καθολικό `:focus-visible` 2 px σε --ink = 13,82:1 (WCAG 1.4.11 ✓). */
-  /* Μόνο τα γυμνά πτυσσόμενα: το `.fold` κρατά τη θέση του δείκτη από το app.css, αλλιώς το τρίγωνο κολλά στο περίγραμμα. */
-  details:not(.fold) > summary{padding:13px 0;line-height:1.4}
-  /* Πτυσσόμενο ευρετήριο (`24` §2.80): κανονικό σώμα, όχι 13 px — μέσα ζει πίνακας.
-     Στόχος αφής ≥44 px κατά `30` §11.2. */
-  details.fold{font-size:14px;margin-top:10px}
-  /* ΠΡΟΣΟΧΗ: ΚΑΜΙΑ αλλαγή του `display` εδώ. Το <summary> είναι `display:list-item` και το
-     τρίγωνο είναι το `::marker` του — ένα `display:flex` το ΣΒΗΝΕΙ σε Chromium και WebKit, και
-     τότε το μόνο στοιχείο του site που θέλει κλικ για να αποκαλύψει περιεχόμενο μοιάζει με
-     απλό έντονο κείμενο. Το ύψος αφής των 44 px (`30` §11.2) βγαίνει από padding + line-height. */
-  details.fold > summary{font-weight:600}
-
-  /* ── Η ΡΑΓΑ ΤΗΣ ΑΠΟΣΤΑΣΗΣ ────────────────────────────────────────────────────────────────
-     Ταυτόσημη με του `/method` — docs/design/IDENTITY.md: «κάθε αριθμός κάθεται σε γνωστή
-     απόσταση από το νερό, και η απόσταση φαίνεται». Το ΣΤΥΛ της ράγας είναι η απόσταση:
-     συμπαγής = όργανο μέσα στο νερό, διάστικτη = δορυφόρος, αραιή = μοντέλο.
-     (Ο διπλασιασμός με το `/method` είναι σκόπιμος: το `app.css` το γράφει άλλος αυτή τη
-     στιγμή, και ένας κοινός κανόνας εκεί θα ήταν σύγκρουση merge. Ανήκει στο `app.css` μόλις
-     καθαρίσει — σημειωμένο στην αναφορά.)
-
-     ΧΡΩΜΑ: --silt #8A5A22. ΜΕΤΡΗΜΕΝΟΙ ΛΟΓΟΙ ΑΝΤΙΘΕΣΗΣ (WCAG relative luminance, υπολογισμένοι):
-       #8A5A22 έναντι --foam #E9EEF6 = **5,05:1**   ·   έναντι --paper #ffffff = **5,89:1**
-     Πάνω από το 3:1 του WCAG 1.4.11 και πάνω από το 4,5:1 του 1.4.3.
-     WCAG 1.4.1: η διάκριση ΔΕΝ στηρίζεται σε χρώμα — τη φέρει το στυλ, και το όνομα της
-     κατηγορίας λέγεται με λέξεις στο chip ΜΕΤΡΗΣΗ / ΜΟΝΤΕΛΟ δίπλα. */
-  .card.rail{padding-left:13px}
-  table.mon{margin-top:6px;font-size:13px}
-  table.mon th,table.mon td{padding:5px 8px}
-  .note{margin:16px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line);
-    border-left:4px solid #8E98AA;border-radius:5px;font-size:14px;line-height:1.5}
-  .tw{overflow-x:auto}
-  table.ph td.num,table.ph th.num{text-align:right}
-  /* Εκτός gate: ΟΥΔΕΤΕΡΟΣ marker (bold + διακεκομμένη υπογράμμιση στο γκρι της σελίδας), όχι το κόκκινο
-     του offline/poor — σε πραγματικά δεδομένα το χρώμα θα διάβαζε ως verdict (docs/24 §5.3). */
-  table.ph td.out,.out-mark{font-weight:700;text-decoration:underline dashed var(--mut);text-underline-offset:3px}
-  table.ph td.sus{color:var(--mut);font-style:italic}
-  table.ph td.sus .qc{font-size:11px;font-style:normal;white-space:nowrap}
-  table.ph td.miss{color:var(--mut)}
-  table.ph td.meth{color:var(--mut);font-size:12.5px}
-  code{font-size:.92em}
-
-  /* ---- Τα διαγνωστικά του docs/24 §7.3 ---- */
-  /* Badge ΜΕΣΑ στο στοιχείο, όχι μόνο στη σελίδα (docs/24 §5.2 #1): η μονάδα που ταξιδεύει σε
-     screenshot είναι η κάρτα. Από 2026-09-13 (ia_plan 02) τα badges είναι `components/Badge.astro`:
-     οι τοπικές `.tag` / `.tag.model` / `.tag.sat` διαγράφηκαν, και τα δύο chips που ΔΕΝ ήταν τύπος
-     πηγής («ισχύς: suggestive — αναπάντητο», «ΚΡΙΣΗ, ΟΧΙ ΜΕΤΡΗΣΗ») έγιναν απλή έμφαση. */
-  .sat-note{border-left:3px solid #C9BEDD;padding-left:12px}
-  /* Το ισχυρότερο εύρημα της σελίδας παίρνει μέγεθος, όχι χρώμα — καμία ζώνη, κανένα verdict. */
-  /* ΤΟ ΜΕΛΑΝΙ ΕΙΝΑΙ ΡΗΤΟ, ΚΑΙ ΕΙΝΑΙ ΜΕΤΡΗΜΕΝΟ ΓΙΑΤΙ (2026-09-13). Το `app.css` ορίζει ΚΑΘΟΛΙΚΑ
-     `.hero{background:var(--ink);color:#EBF0FC}` για τον ήρωα της αρχικής. Εδώ άλλαζε μόνο το
-     φόντο (λευκό) και το χρώμα κειμένου διέρρεε: #EBF0FC σε #fff = **1,14:1** σε 33 στοιχεία, μαζί
-     με τον τίτλο-αριθμό. Με --tx: **16,10:1**· οι σύνδεσμοι σε --gulf **7,30:1** (το καθολικό
-     `.hero a` είναι --mark, **2,11:1** σε λευκό). */
-  .hero{background:var(--paper);color:var(--tx);border:1px solid var(--line);border-left:4px solid var(--gulf);
-    border-radius:5px;padding:14px 18px;margin:10px 0 14px}
-  .hero a{color:var(--gulf)}
-  .hero a:hover{color:var(--deep)}
-  /* Το `.hero` ΕΙΝΑΙ ο αριθμός της ενότητας — άρα εκεί ανήκει η ράγα της απόστασης, και
-     αντικαθιστά το παλιό teal αριστερό περίγραμμα. Δύο διαφορετικές γλώσσες αριστερού
-     περιγράμματος στην ίδια σελίδα ακυρώνουν η μία την άλλη (IDENTITY: «ένα τολμηρό πράγμα»).
-     Χρειάζεται ρητή γραφή εδώ γιατί ο κανόνας `.hero` ορίζεται ΜΕΤΑ το μπλοκ `.rail`. */
-  .hero .big{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:6px}
-  .hero .big .u{font-size:15px;font-weight:400;color:var(--mut);letter-spacing:0}
-  .hero p{margin:10px 0 0;font-size:14px;line-height:1.55}
-  @media(max-width:560px){.hero .big{font-size:30px}}
-  .mut{color:var(--mut)}
-  th.num,td.num{text-align:right}
-  table.dl td.num{white-space:nowrap}
-  table.dl td.out{font-weight:700;text-decoration:underline dashed var(--mut);text-underline-offset:3px}
-  .card .rd{margin:6px 0 0;font-size:14px;line-height:1.55}
-  .note p{margin:10px 0 0}
-  .note p:first-of-type{margin-top:8px}
-  dl.eras{margin:8px 0 0;font-size:13px}
-  dl.eras dt{font-weight:600;margin-top:8px}
-  dl.eras dd{margin:2px 0 0}
-  dl.eras ul{margin:0;padding-left:18px;color:var(--mut);line-height:1.5}
-</style>

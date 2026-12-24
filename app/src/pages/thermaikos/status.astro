@@ -1,7 +1,8 @@
 ---
 /**
- * ΚΑΤΑΣΤΑΣΗ ΠΗΓΩΝ (Φάση 3, D-63). Μία ερώτηση: ήρθε κάθε πηγή στην ώρα της; Μία γραμμή ανά πηγή, και πρόταση ΜΟΝΟ όπου κάτι έχει
- * μείνει πίσω ή λείπει. Τα τεχνικά στοιχεία κλείνουν κάτω από τη γραμμή τους.
+ * ΚΑΤΑΣΤΑΣΗ ΠΗΓΩΝ (Φάση 3, D-63· σχήμα D-68). Μία ερώτηση: ήρθε κάθε πηγή στην ώρα της; Μία γραμμή ανά πηγή πάνω σε κοινό ημερολόγιο
+ * πέντε εβδομάδων: η ζώνη λέει ως πότε την περιμένουμε, η κουκκίδα πότε ήρθε. Πρόταση ΜΟΝΟ όπου κάτι έχει μείνει πίσω ή λείπει, και
+ * τα τεχνικά στοιχεία μέσα στη γραμμή, που ανοίγει όπως στο /data.
  *
  * Τι έφυγε από εδώ γιατί ζει αλλού: άδειες και όροι (/data#licences), επιστημονική ετοιμότητα ανά θέμα (/method#readiness), οι πηγές
  * που είναι αρχεία (/data#sources).
@@ -12,11 +13,10 @@
 import Base from '../../layouts/Base.astro';
 import { label, to, BATHING } from '../../lib/nav';
 import { REF_POINT } from '../../lib/config';
-import Badge from '../../components/Badge.astro';
 import { fmtAsOf } from '../../lib/badge';
 import { num } from '../../lib/format';
 import { fmtDate, fmtLocal, fmtStamp } from '../../lib/ui/time';
-import { officialSyncNotice, OFFICIAL_SYNC_NOTICE_DAYS } from '../../lib/freshness';
+import { OFFICIAL_SYNC_NOTICE_DAYS } from '../../lib/freshness';
 import { SOURCES } from '../../lib/reference/provenance';
 import { latestOf } from '../../lib/reference/latest';
 import { conclusions, behind } from '../../lib/reference/conclusions';
@@ -41,13 +41,13 @@ const mute = said.filter((c) => !c.speaks);
 type Fact = { k: string; v: string; claim?: string };
 const int = (n: number) => new Intl.NumberFormat('el-GR').format(n);
 const wx = forecastMeta(HOME)!, waves = copernicusWaves(), s2 = sentinel2Latest(), oc = oceanColourLatest(), ef = efasForcingLatest(), cams = camsAirLatest(HOME), o = official();
-const sync = officialSyncNotice(o.syncedAt, now);
 const satDay = latestSatelliteDay();
 const ocDays = oc ? oc.window.days.filter((d) => d.valid_pixels > 0) : [];
 const REFRESH_LATE_H = 24;
 
 /** Τι σημαίνει το «πίσω» για κάθε πηγή. Γράφεται μόνο όταν η πηγή δεν είναι στην ώρα της. */
 const WHY: Record<string, string> = {
+  diavgeia: `Ο έλεγχος στη Διαύγεια έχει να γίνει πάνω από ${OFFICIAL_SYNC_NOTICE_DAYS} ημέρες. Δεν αλλάζει το καθεστώς καμίας ζώνης.`,
   'icon-eu': 'Δεν έχει έρθει νεότερη πρόγνωση.',
   cams: 'Δεν έχει έρθει ο σημερινός κύκλος του μοντέλου.',
   waves: 'Δεν έχει έρθει νεότερη πρόγνωση.',
@@ -133,94 +133,120 @@ const ORDER = ['sst', 'icon-eu', 'cams', 'waves', 'diavgeia', 's2', 'oc', 'efas'
 const live = SOURCES.filter((s) => s.cadence !== 'archive');
 if ([...ORDER].sort().join() !== live.map((s) => s.key).sort().join()) throw new Error('status: οι πηγές που ανανεώνονται δεν ταιριάζουν με τις γραμμές της σελίδας');
 const rows = ORDER.map((key) => {
-  const s = live.find((x) => x.key === key)!, l = latest[key], late = l.verdict.value !== 'CURRENT';
-  return { s, l, late, why: late ? WHY[key] : null, facts: FACTS[key] };
+  const s = live.find((x) => x.key === key)!, l = latest[key];
+  return { s, l, day: l.iso ? fmtDate(l.iso.slice(0, 10)) : 'δεν υπάρχει ακόμη', why: l.late ? WHY[key] : null, facts: FACTS[key] };
 });
-const nLate = rows.filter((r) => r.late).length;
+const nFresh = rows.filter((r) => !r.l.late).length;
+
+/* Το ημερολόγιο: πέντε εβδομάδες ως τη στιγμή που χτίστηκε η σελίδα. Οι ημερομηνίες είναι γραμμένες, άρα δεν λένε ποτέ «σήμερα» ψέματα. */
+const WEEK = 7 * 86_400_000, T1 = now.getTime(), T0 = T1 - 5 * WEEK;
+const pct = (t: number) => `${(Math.max(0, Math.min(1, (t - T0) / (T1 - T0))) * 100).toFixed(1)}%`;
+const ticks = [4, 3, 2, 1, 0].map((w) => ({ at: pct(T1 - w * WEEK), day: fmtDate(new Date(T1 - w * WEEK).toISOString().slice(0, 10)).replace(/ \d{4}$/, '') }));
+const grid = `linear-gradient(90deg,${ticks.map(({ at }) => `transparent calc(${at} - 1px),var(--line) calc(${at} - 1px),var(--line) ${at},transparent ${at}`).join(',')})`;
 const ARCHIVES = [
   { id: 'noaa-ghcnh', name: 'Σταθμοί ξηράς γύρω από τον κόλπο', who: 'NOAA GHCNh', h: ghcnhHealth(), extra: 'Με το αεροδρόμιο ελέγχουμε τις προτάσεις για άνεμο και βροχή.' },
   { id: 'noaa-icoads', name: 'Θερμόμετρα πλοίων', who: 'NOAA ICOADS', h: icoadsHealth(), extra: 'Μόνο για να ελέγχουμε το μοντέλο θερμοκρασίας.' },
 ];
 const wave = behind('wave', now, HOME);
 ---
-<Base title="Κατάσταση" path="/status">
+<Base title="Κατάσταση" path="/status" bare>
   <Fragment slot="head">
     <h1>Κατάσταση πηγών</h1>
     <p class="lede">Ποια πηγή ήρθε, πότε, και ποια λείπει.</p>
   </Fragment>
 
   {/* REDIRECT-TO-AUTHORITY ΠΡΩΤΟ (docs/24 §2.64, §5.4) — ΠΟΙΟΣ και ΠΟΥ, ποτέ τι. */}
-  <section aria-labelledby="kolymvisi">
+  <section class="ask" aria-labelledby="kolymvisi">
     <h2 id="kolymvisi">Μπορώ να κολυμπήσω;</h2>
     <p>Αυτό το αξιολογεί το <b>{BATHING.body}</b>, ακτή ακτή. Εμείς δεν έχουμε μετρήσεις μικροβίων. <a href={BATHING.href} rel="noopener">{BATHING.site}</a></p>
   </section>
 
-  <h2 id="pigi">Πηγές που ανανεώνονται</h2>
-  <p>{nLate === 0
-    ? <>Και οι {rows.length} πηγές είναι στην ώρα τους.</>
-    : <>{rows.length - nLate} από τις {rows.length} πηγές είναι στην ώρα τους.</>}
-    {' '}{mute.length === 0
-    ? 'Και τα πέντε θέματα της αρχικής έχουν πρόταση.'
-    : `Χωρίς πρόταση στην αρχική: ${mute.map((c) => c.label.toLocaleLowerCase('el')).join(', ')}.`}</p>
-  <p class="small" data-valid-until={new Date(Date.parse(wx.fetched_at) + REFRESH_LATE_H * 3_600_000).toISOString()}
-     data-expired={`Η αυτόματη ανανέωση έχει σταματήσει. Ό,τι γράφει αυτή η σελίδα είναι από τις ${fmtLocal(wx.fetched_at)}.`}><span class="cn-s">Τελευταία ανανέωση: {fmtLocal(wx.fetched_at)}.</span></p>
+  <section class="pt" aria-labelledby="pigi">
+    <div class="pt-say">
+      <div class="until" data-valid-until={new Date(Date.parse(wx.fetched_at) + REFRESH_LATE_H * 3_600_000).toISOString()}>
+        <h2 id="pigi">
+          <span class="until-now">{nFresh === rows.length ? <>Και οι {rows.length} πηγές έχουν πρόσφατα στοιχεία</> : <>{nFresh} από τις {rows.length} πηγές έχουν πρόσφατα στοιχεία</>}</span>
+          <span class="until-old">Η αυτόματη ανανέωση έχει σταματήσει</span>
+        </h2>
+        <p class="until-now">{mute.length === 0
+          ? 'Και τα πέντε θέματα της αρχικής έχουν πρόταση.'
+          : `Χωρίς πρόταση στην αρχική: ${mute.map((c) => c.label.toLocaleLowerCase('el')).join(', ')}.`}</p>
+        <p class="until-old">Ό,τι γράφει αυτή η σελίδα είναι από την τελευταία.</p>
+      </div>
+      <p>Τελευταία ανανέωση: {fmtLocal(wx.fetched_at)}.</p>
+      <ul class="ckey">
+        <li><i class="ck-due"></i>ως πότε την περιμένουμε</li>
+        <li><i class="ck-at"></i>πότε ήρθε η νεότερη</li>
+        <li><i class="ck-at late"></i>έχει μείνει πίσω</li>
+      </ul>
+    </div>
+    <div class="pt-see srct" style={`--grid:${grid}`}>
+      <div class="sg-h sg-h--one"><p class="sg-ax" aria-hidden="true">{ticks.map((t) => <><span style={`left:${t.at}`}>{t.day}</span>{' '}</>)}</p></div>
+      <ul class="sg-s">
+        {rows.map(({ s, l, day, why, facts }) => (
+          <li id={s.key}>
+            <details class="srow">
+              <summary>
+                <span class="sx-n"><b>{s.title}</b> <span>{s.who}</span></span>
+                <span class="sx-w">{l.k}: <b>{day}</b></span>
+                <span class:list={['sx-b due', { late: l.late, early: l.clock === null || l.clock < T0 }]} aria-hidden="true" style={`--a:${pct(l.due)};--d:${pct(l.clock ?? T0)}`}><i></i></span>
+                {(why || s.key === 'diavgeia') && (
+                  <span class="sx-y">
+                    {why}{' '}
+                    {s.key === 'diavgeia' && <>{o.restricted.length ? `Σε ισχύ περιορισμός: ${o.restricted.map((z) => z.zone).join(', ')}.` : 'Κανένας ενεργός περιορισμός στο αρχείο μας.'} Αφορά όστρακα, όχι κολύμβηση.</>}
+                  </span>
+                )}
+              </summary>
+              <div class="sx-in"><dl class="kvs">{facts.map((f) => <div><dt>{f.k}</dt><dd data-claim={f.claim}>{f.v}</dd></div>)}</dl></div>
+            </details>
+          </li>
+        ))}
+      </ul>
 
-  <ul class="sts">
-    {rows.map(({ s, l, late, why, facts }) => (
-      <li id={s.key} class:list={[late && 'is-late']}>
-        <p class="src-n"><b>{s.title}</b><span>{s.who}</span></p>
-        <div class="sts-s">
-          <p><Badge kind="availability" {...l.verdict} /></p>
-          {why && <p class="small">{why}</p>}
-          {s.key === 'diavgeia' && <p class="small">{o.restricted.length ? `Σε ισχύ περιορισμός: ${o.restricted.map((z) => z.zone).join(', ')}.` : 'Κανένας ενεργός περιορισμός στο αρχείο μας.'} Αφορά όστρακα, όχι κολύμβηση.</p>}
-          {s.key === 'diavgeia' && sync.notice && <p class="small"><b>Ο έλεγχος στη Διαύγεια έχει να γίνει πάνω από {OFFICIAL_SYNC_NOTICE_DAYS} ημέρες.</b> Δεν αλλάζει το καθεστώς καμίας ζώνης.</p>}
-        </div>
-        {facts.length > 0 && (
-          <details class="dg-d">
-            <summary>Τεχνικά στοιχεία της πηγής</summary>
-            <dl class="kvs">{facts.map((f) => <div><dt>{f.k}</dt><dd data-claim={f.claim}>{f.v}</dd></div>)}</dl>
-          </details>
-        )}
-      </li>
-    ))}
-  </ul>
+      <h3 id="archeia">Αρχεία που ξαναελέγχουμε</h3>
+      <p>Τα κρατάμε για να ελέγχουμε όσα λέμε. Κάθε μέρα κοιτάμε αν η NOAA άλλαξε κάτι.</p>
+      <ul class="sg-s">
+        {ARCHIVES.map(({ id, name, who, h, extra }) => (
+          <li id={id}>
+            <details class="srow flat">
+              <summary>
+                <span class="sx-n"><b>{name}</b> <span>{who}</span></span>
+                <span class="sx-w">{h ? <>{h.ok ? 'Εντάξει στον έλεγχο' : 'Απέτυχε ο έλεγχος'}: <b>{fmtDate(h.lastCheck.slice(0, 10))}</b></> : 'Δεν έχει κατέβει ακόμη'}</span>
+                <span class="sx-y">{extra}</span>
+              </summary>
+              {h && (
+                <div class="sx-in"><dl class="kvs">
+                  {h.latestObservation && <div><dt>Τελευταία παρατήρηση</dt><dd>{fmtStamp(h.latestObservation + 'Z')}</dd></div>}
+                  <div><dt>Τελευταίος έλεγχος</dt><dd>{fmtStamp(h.lastCheck)}</dd></div>
+                  <div><dt>Τελευταίος επιτυχής έλεγχος</dt><dd>{h.lastSuccess ? fmtStamp(h.lastSuccess) : 'κανένας'}</dd></div>
+                  <div><dt>Τι ελέγχθηκε</dt><dd>{h.window}</dd></div>
+                  <div><dt>Αν η NOAA αποσύρει παρατηρήσεις</dt><dd>το αρχείο τις κρατά και γράφει την απόκλιση</dd></div>
+                </dl></div>
+              )}
+            </details>
+          </li>
+        ))}
+      </ul>
+      <p class="small">Οι υπόλοιπες πηγές είναι αρχεία που κατέβηκαν μία φορά: <a href={to('/data#sources')}>όλες οι πηγές</a>.</p>
+    </div>
+  </section>
 
-  <h2 id="archeia">Αρχεία που ξαναελέγχουμε</h2>
-  <p>Τα κρατάμε για να ελέγχουμε όσα λέμε. Κάθε μέρα κοιτάμε αν η NOAA άλλαξε κάτι.</p>
-  <ul class="sts">
-    {ARCHIVES.map(({ id, name, who, h, extra }) => (
-      <li id={id} class:list={[h && !h.ok && 'is-late']}>
-        <p class="src-n"><b>{name}</b><span>{who}</span></p>
-        <div class="sts-s">
-          <p>{h ? <>{h.ok ? 'Εντάξει στον έλεγχο της' : 'Απέτυχε ο έλεγχος της'} <b>{fmtDate(h.lastCheck.slice(0, 10))}</b></> : 'Δεν έχει κατέβει ακόμη.'}</p>
-          <p class="small">{extra}</p>
-        </div>
-        {h && (
-          <details class="dg-d">
-            <summary>Τεχνικά στοιχεία του αρχείου</summary>
-            <dl class="kvs">
-              {h.latestObservation && <div><dt>Τελευταία παρατήρηση</dt><dd>{fmtStamp(h.latestObservation + 'Z')}</dd></div>}
-              <div><dt>Τελευταίος έλεγχος</dt><dd>{fmtStamp(h.lastCheck)}</dd></div>
-              <div><dt>Τελευταίος επιτυχής έλεγχος</dt><dd>{h.lastSuccess ? fmtStamp(h.lastSuccess) : 'κανένας'}</dd></div>
-              <div><dt>Τι ελέγχθηκε</dt><dd>{h.window}</dd></div>
-              <div><dt>Αν η NOAA αποσύρει παρατηρήσεις</dt><dd>το αρχείο τις κρατά και γράφει την απόκλιση</dd></div>
-            </dl>
-          </details>
-        )}
-      </li>
-    ))}
-  </ul>
-  <p class="small">Οι υπόλοιπες πηγές είναι αρχεία που κατέβηκαν μία φορά: <a href={to('/data#sources')}>όλες οι πηγές</a>.</p>
-
-  <h2 id="leipei">Τι λείπει</h2>
-  <ul class="miss">
-    <li><b>Μέτρηση μέσα στο νερό, τώρα.</b> Καμία πηγή μας δεν δίνει τρέχουσα μέτρηση από τον κόλπο. Το δίκτυο POSEIDON του ΕΛΚΕΘΕ μάς έδωσε πρόσβαση,
-      αλλά η κοντινότερη σημαδούρα, στον Άθω, απέχει 168&nbsp;km.</li>
-    <li><b>Κύμα στον μέσα κόλπο.</b> Το μοντέλο που διαβάζουμε {wave ? 'καλύπτει μόνο τον έξω' : 'δεν φτάνει ως εκεί'}. Ειδικό μοντέλο για τον
-      Θερμαϊκό έχει το Wave4Us του ΑΠΘ· δεν έχουμε ακόμη πρόσβαση στα δεδομένα του.</li>
-  </ul>
-  <p>Τι στέκει επιστημονικά για κάθε θέμα, και τι όχι ακόμη: <a href={to('/method#readiness')}>{label('/method')}</a>.</p>
-  <p class="small">Οι αποστάσεις μετριούνται από τη {REF_POINT.label}, {num(REF_POINT.lat, 3)} N, {num(REF_POINT.lon, 3)} E.</p>
+  <section class="pt" aria-labelledby="leipei">
+    <div class="pt-say">
+      <h2 id="leipei">Τι λείπει</h2>
+      <p>Δύο πράγματα που θα θέλαμε να δείχνουμε και δεν μπορούμε.</p>
+      <p>Τι στέκει επιστημονικά για κάθε θέμα, και τι όχι ακόμη: <a href={to('/method#readiness')}>{label('/method')}</a>.</p>
+    </div>
+    <div class="pt-see">
+      <h3>Μέτρηση μέσα στο νερό, τώρα</h3>
+      <p>Καμία πηγή μας δεν δίνει τρέχουσα μέτρηση από τον κόλπο. Το δίκτυο POSEIDON του ΕΛΚΕΘΕ μάς έδωσε πρόσβαση, αλλά η κοντινότερη
+        σημαδούρα, στον Άθω, απέχει 168&nbsp;km.</p>
+      <h3>Κύμα στον μέσα κόλπο</h3>
+      <p>Το μοντέλο που διαβάζουμε {wave ? 'καλύπτει μόνο τον έξω' : 'δεν φτάνει ως εκεί'}. Ειδικό μοντέλο για τον Θερμαϊκό έχει το Wave4Us
+        του ΑΠΘ· δεν έχουμε ακόμη πρόσβαση στα δεδομένα του.</p>
+      <p class="small">Οι αποστάσεις μετριούνται από τη {REF_POINT.label}, {num(REF_POINT.lat, 3)} N, {num(REF_POINT.lon, 3)} E.</p>
+    </div>
+  </section>
 
   <script is:inline src="/js/fresh.js" defer></script>
 </Base>

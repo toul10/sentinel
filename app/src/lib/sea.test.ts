@@ -32,7 +32,7 @@ test('§5.6.2 — κάθε badge δορυφόρου λέει ΤΙ είναι: L3
   const badges = [...html.matchAll(/<span class="bdg bdg-src bdg-src--satellite"[^>]*>((?:<span[^>]*>[^<]*<\/span>)*)<\/span>/g)]
     .map((m) => /<span class="bdg-p">([^<]*)<\/span>/.exec(m[1])?.[1].trim() ?? null);
   assert.ok(badges.length >= 4, `${badges.length} badges δορυφόρου — ο έλεγχος τυφλώθηκε`);
-  for (const b of badges) assert.ok(b === 'L3S (ΠΑΡΑΤΗΡΗΣΗ)' || b === 'L4 (ΑΝΑΛΥΣΗ)', `badge δορυφόρου χωρίς προϊόν: «${b}»`);
+  for (const b of badges) assert.ok(b === 'L3S (παρατήρηση)' || b === 'L4 (ανάλυση)', `badge δορυφόρου χωρίς προϊόν: «${b}»`);
 });
 
 test('§5.6.2 — ημέρες πάνω από κατώφλι: «τουλάχιστον», από το L4, δίπλα στον αριθμό', () => {
@@ -40,12 +40,12 @@ test('§5.6.2 — ημέρες πάνω από κατώφλι: «τουλάχι�
   assert.equal(x.meanDaysPerYear.isLowerBound, true);
   const f = fact(`${x.thresholdC} °C`);
   assert.ok(f.text.includes(`τουλάχιστον ${d(x.meanDaysPerYear.value, 1)} ημέρες τον χρόνο`), f.text);
-  assert.match(f.html, /L4 \(ΑΝΑΛΥΣΗ\)/);
+  assert.match(f.html, /L4 \(ανάλυση\)/);
 });
 
 test('§5.6.3 — η κάλυψη λέγεται αυτούσια, με την αιτία της, δίπλα σε badge παρατήρησης', () => {
   // Η παρατήρηση σε ένα σημείο είναι αραιή επειδή έχει σύννεφα. Ποτέ «ο δορυφόρος απέτυχε» (§2.90).
-  assert.match(fact(sat.COVERAGE_SENTENCE).html, /L3S \(ΠΑΡΑΤΗΡΗΣΗ\)/);
+  assert.match(fact(sat.COVERAGE_SENTENCE).html, /L3S \(παρατήρηση\)/);
   assert.match(sat.COVERAGE_SENTENCE, /σύννεφα/);
 });
 
@@ -67,7 +67,11 @@ test('καμία κρίση για το νερό, καμία αξιολόγησ�
 });
 
 test('κύμα: μόνο η πρόταση «έως Χ m», καμία άλλη τιμή ή χάρτης του (D-44, D-62)', () => {
-  // Η λεζάντα των εικόνων ονομάζει το κύμα μόνο για να πει ότι ΔΕΝ το δείχνουν (D-67). Εξαιρείται αυτή η φράση, όχι ολόκληρη η λεζάντα.
-  const out = visible(html.replace(/<ul class="cn[\s\S]*?<\/ul>/, ' ')).replace('όχι τον σημερινό καιρό ή το κύμα', '');
+  // Μένουν έξω η πρόταση, η εικόνα της περιοχής της, που δεν έχει αριθμό (D-68), και οι δύο λεζάντες που λένε ότι οι εικόνες (D-67) και οι
+  // ρυτίδες στο νερό της σκηνής (D-68) ΔΕΝ το δείχνουν.
+  const says = /<article class="pt-say[^"]*" data-topic="wave"[\s\S]*?<\/article>/.exec(html);
+  assert.ok(says, 'χωρίς την πρόταση του κύματος ο έλεγχος τυφλώνεται');
+  assert.doesNotMatch(visible(html.slice(says!.index + says![0].length).split('</section>')[0]), /\d/, 'τιμή δίπλα στην πρόταση του κύματος');
+  const out = visible(html.replace(says![0], ' ')).replace('δεν δείχνει τον σημερινό καιρό ή το κύμα', '').replace('Οι ρυτίδες είναι σχέδιο, δεν δείχνουν κύμα.', '');
   assert.doesNotMatch(out, /κύμα|κυματισμ/i, 'το κύμα εμφανίζεται έξω από την πρότασή του');
 });

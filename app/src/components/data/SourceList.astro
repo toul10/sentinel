@@ -1,23 +1,25 @@
 ---
 /**
- * ΟΙ ΠΗΓΕΣ, ΜΙΑ ΓΡΑΜΜΗ Η ΚΑΘΕΜΙΑ (2026-11-02): να καταλαβαίνει ο καθένας τι δεδομένα έχουμε και από πού
- * τα πήραμε. Ως τις 2026-12-23 ήταν κάρτες, τέσσερις οθόνες ύψος. Το περιεχόμενο κάθε πηγής είναι το ίδιο:
- * τι μας δίνει, ποιος την παράγει, πόσο πρόσφατη είναι, η άδειά της και ο σύνδεσμος ΑΚΡΙΒΩΣ εκεί απ' όπου την πήραμε
- * (`lib/reference/provenance.ts`). Οι χρονοσειρές μιας πηγής ανοίγουν επί τόπου (owner 2026-09-14).
+ * ΟΙ ΠΗΓΕΣ ΠΑΝΩ ΣΤΗ ΓΡΑΜΜΗ ΤΟΥ ΧΡΟΝΟΥ (D-68): μία μπάρα η καθεμία, από το πρώτο έτος που κρατάμε ως το τελευταίο. Να
+ * καταλαβαίνει ο καθένας τι δεδομένα έχουμε και από πού τα πήραμε (2026-11-02). Η γραμμή ανοίγει και λέει όσα έλεγε πάντα: τι μας
+ * δίνει, η άδειά της, πού φαίνεται, και ο σύνδεσμος ΑΚΡΙΒΩΣ εκεί απ' όπου την πήραμε (`lib/reference/provenance.ts`). Οι
+ * χρονοσειρές μιας πηγής ανοίγουν επί τόπου (owner 2026-09-14).
+ *
+ * Η ΜΠΑΡΑ ΕΙΝΑΙ ΤΟΥ ΜΗΤΡΩΟΥ: αρχή και τέλος από το `temporal`. Όποια πηγή ανανεώνεται φτάνει ως σήμερα και έχει κουκκίδα στην
+ * άκρη· όποια κρατά μόνο το νεότερο στοιχείο είναι σκέτη κουκκίδα. Η ημερομηνία γράφεται πάντα δίπλα.
  *
  * ΤΟ BADGE ΜΠΑΙΝΕΙ ΣΤΗΝ ΟΜΑΔΑ, όχι σε κάθε γραμμή: μια ομάδα είναι μία κατηγορία πηγής, και αν ποτέ δεν είναι σπάει
  * το build.
  *
- * Η ΑΔΕΙΑ ΚΑΙ Η ΠΕΡΙΟΔΟΣ ΕΡΧΟΝΤΑΙ ΑΠΟ ΤΟ ΜΗΤΡΩΟ (`data/catalog/sources.json`), όχι από δική μας διατύπωση: η άδεια ως
- * το πρώτο « — » (ό,τι ακολουθεί είναι σημείωση του μητρώου), η περίοδος σε έτη. Για ό,τι ανανεώνεται, η ημερομηνία
+ * Η ΑΔΕΙΑ ΚΑΙ Η ΠΕΡΙΟΔΟΣ ΕΡΧΟΝΤΑΙ ΑΠΟ ΤΟ ΜΗΤΡΩΟ (`data/catalog/sources.json`), όχι από δική μας διατύπωση. Εδώ γράφεται το όνομα
+ * της άδειας, δηλαδή ως το πρώτο « — », «: » ή «, »· ολόκληροι οι όροι είναι ΜΙΑ φορά, στις Άδειες πιο κάτω. Για ό,τι ανανεώνεται, η ημερομηνία
  * βγαίνει από το ίδιο αρχείο που διαβάζει η σελίδα της πηγής — όχι από το μητρώο, που γράφτηκε τη μέρα της πρώτης
  * λήψης.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Badge from '../Badge.astro';
-import { ICON } from '../../lib/icons';
-import { LABEL, to } from '../../lib/nav';
+import { LABEL, label, to } from '../../lib/nav';
 import { families, seriesDate, thirdParty } from '../../lib/reference/families';
 import { SOURCES, GROUPS, NOT_SHOWN, BASEMAP, CADENCE_EL, type SourceCard } from '../../lib/reference/provenance';
 import { PRODUCTS } from '../../lib/reference/sat';
@@ -32,7 +34,7 @@ const regOf = (id: string) => {
   if (!r) throw new Error(`data: η πηγή «${id}» λείπει από το data/catalog/sources.json`);
   return r;
 };
-const licenceOf = (s: SourceCard) => regOf(s.registry[0]).licence.split(' — ')[0];
+const licenceOf = (s: SourceCard) => regOf(s.registry[0]).licence.split(/ — |: |, /)[0];
 const yearsOf = (s: SourceCard) => {
   const t = s.registry.map((id) => regOf(id).temporal ?? {});
   const ys = (k: 'start' | 'end') => t.map((x) => Number(String(x[k] ?? '').slice(0, 4))).filter((y) => y > 1800);
@@ -42,7 +44,8 @@ const yearsOf = (s: SourceCard) => {
 };
 
 /* Η ημερομηνία κάθε πηγής που ανανεώνεται: η ίδια με το /status (`latest.ts`). Χωρίς αρχείο, «δεν υπάρχει ακόμη», ποτέ κενή γραμμή. */
-const latest = latestOf(new Date());
+const now = new Date();
+const latest = latestOf(now);
 const whenOf = (s: SourceCard) => {
   if (s.cadence === 'archive') return { k: CADENCE_EL.archive, v: yearsOf(s) };
   const l = latest[s.key];
@@ -63,55 +66,99 @@ for (const s of SOURCES) for (const n of s.families ?? []) {
   if (Boolean(s.thirdParty) !== thirdParty(families.of(n).head)) throw new Error(`data: «${s.key}» και πίνακας διαφωνούν για το «τρίτος»`);
 }
 const nLive = SOURCES.filter((s) => s.cadence !== 'archive').length;
----
-<p class="src-sum">{SOURCES.length} πηγές. Οι {nLive} ανανεώνονται μόνες τους, οι υπόλοιπες είναι αρχεία που κατεβάσαμε μία φορά.</p>
-{groups.map((g) => (
-  <section class="srcg" aria-labelledby={`k-${g.kind}`}>
-    <h3 id={`k-${g.kind}`}><Fragment set:html={ICON[g.icon]} />{g.title}</h3>
-    <p class="srcg-l"><Badge kind="source" value={g.kind} thirdParty={g.list[0].thirdParty} />{g.lede}</p>
-    <ul class="srcs">
-      {g.list.map((s) => {
-        const when = whenOf(s);
-        return (
-          <li id={`src-${s.key}`}>
-            <p class="src-n"><b>{s.title}</b><span>{s.who}</span></p>
-            <div class="src-t">
-              <p>{s.what}{s.cadenceNote && <> {s.cadenceNote}</>}</p>
-              {(s.families ?? []).map((n) => (
-                <details class="dg-d">
-                  <summary>Οι χρονοσειρές αυτής της πηγής</summary>
-                  <ul class="dg-list">
-                    {families.of(n).rows.map((d) => <li><b>{d.label}</b>{' '}<span class="dg-loc">{d.location}</span>{' '}<span class="dg-per">{seriesDate(d, 'start')} – {seriesDate(d, 'end')}</span></li>)}
-                  </ul>
-                </details>
-              ))}
-            </div>
-            <div class="src-m">
-              <p>{when.k}: <b>{when.v}</b></p>
-              <p>Άδεια: {licenceOf(s)}</p>
-              <p>Στο site: {s.where.map((w, i) => { const p = placeOf(w); return <>{i > 0 && ', '}<a href={p.href}>{p.label}</a></>; })}</p>
-              <p class="src-go">{s.links.map((l) => <a class="src-link" href={l.href} rel="noopener">{l.label}<span class="sr-only"> (εξωτερικός σύνδεσμος)</span><span aria-hidden="true"> ↗</span></a>)}</p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  </section>
-))}
 
-<details class="fold" id="archive-only">
-  <summary>Στο αρχείο μας, χωρίς τιμές στο site</summary>
-  <p>Τα κρατάμε για ελέγχους, ή δεν είναι αξιόπιστα για τον μέσα κόλπο.</p>
-  <ul class="src-off">
-    {NOT_SHOWN.map((n) => (
-      <li>
-        <b>{n.title}</b>
-        <span>{n.why}</span>
-        <a class="src-link" href={n.link.href} rel="noopener">{n.link.label}<span class="sr-only"> (εξωτερικός σύνδεσμος)</span><span aria-hidden="true"> ↗</span></a>
-      </li>
+/* Ο άξονας αρχίζει από το 1985: μία μόνο πηγή είναι παλιότερη, και η μπάρα της έχει βέλος στην άκρη. */
+const T0 = 1985, DECADES = [1990, 2000, 2010, 2020];
+const yearOf = (iso: string) => { const [y, m = '1', d = '1'] = iso.split('-'); return Number(y) + (Number(m) - 1) / 12 + (Number(d) - 1) / 365; };
+const T1 = yearOf(now.toISOString().slice(0, 10));
+const pct = (t: number) => `${(Math.max(0, Math.min(1, (t - T0) / (T1 - T0))) * 100).toFixed(1)}%`;
+const spanOf = (s: SourceCard) => {
+  const t = s.registry.map((id) => regOf(id).temporal ?? {}), live = s.cadence !== 'archive';
+  const from = Math.min(...t.map((x) => yearOf(String(x.start))));
+  // Σκέτο έτος στο τέλος σημαίνει ως το τέλος εκείνου του έτους.
+  const until = live ? T1 : Math.max(...t.map((x) => { const e = String(x.end); return /^\d{4}$/.test(e) ? Number(e) + 1 : yearOf(e); }));
+  if (!Number.isFinite(from) || !Number.isFinite(until) || until < from) throw new Error(`data: χωρίς περίοδο για τη γραμμή του χρόνου — ${s.key}`);
+  return { from, until: Math.min(until, T1), live, point: live && until - from < 1, early: from < T0 };
+};
+/* Μία λέξη ανά μεταβλητή, με τα έτη της. Ο τόπος κάθε σειράς γράφεται στον πίνακα διαθεσιμότητας. */
+const seriesOf = (n: string) => {
+  const m = new Map<string, [number, number]>();
+  for (const d of families.of(n).rows) {
+    const k = d.label.replace(' — ', ', '), a = Number(seriesDate(d, 'start').slice(-4)), b = Number(seriesDate(d, 'end').slice(-4)), e = m.get(k);
+    m.set(k, e ? [Math.min(e[0], a), Math.max(e[1], b)] : [a, b]);
+  }
+  return [...m].map(([k, [a, b]]) => [k, a, b] as const);
+};
+const grid = `linear-gradient(90deg,${DECADES.map((y) => `transparent calc(${pct(y)} - .5px),var(--line) calc(${pct(y)} - .5px),var(--line) calc(${pct(y)} + .5px),transparent calc(${pct(y)} + .5px)`).join(',')})`;
+---
+<section class="pt" id="sources" aria-labelledby="datasets">
+  <div class="pt-say">
+    <h2 id="datasets">{SOURCES.length} πηγές, οι {nLive} ανανεώνονται μόνες τους</h2>
+    <p>Καμία μέτρηση δεν είναι δική μας. Πατήστε μια πηγή για να δείτε τι δίνει, με ποια άδεια, και πού ακριβώς τη βρήκαμε.</p>
+    <ul class="ckey">
+      <li><i class="ck-live"></i>ανανεώνεται μόνη της</li>
+      <li><i class="ck-arch"></i>αρχείο που κατεβάσαμε μία φορά</li>
+    </ul>
+    <ul class="go" id="check">
+      <li><a href={to('/method')}>{label('/method')}</a><span>Πώς βγαίνει κάθε συμπέρασμα, και πόσο σωστό βγήκε σε παλιές ημέρες.</span></li>
+      <li><a href={to('/status')}>{label('/status')}</a><span>Ποια πηγή ήρθε, πότε, και ποια λείπει.</span></li>
+    </ul>
+  </div>
+  <div class="pt-see srct" style={`--grid:${grid}`}>
+    {groups.map((g) => (
+      <section class={`sg sg--${g.kind}`} aria-labelledby={`k-${g.kind}`}>
+        <div class="sg-h">
+          <h3 id={`k-${g.kind}`}>{g.title}</h3>
+          <p class="sg-l"><Badge kind="source" value={g.kind} thirdParty={g.list[0].thirdParty} /> {g.lede}</p>
+          <p class="sg-ax" aria-hidden="true">{DECADES.map((y) => <><span style={`left:${pct(y)}`}>{y}</span>{' '}</>)}</p>
+        </div>
+        <ul class="sg-s">
+          {g.list.map((s) => {
+            const when = whenOf(s), at = spanOf(s);
+            return (
+              <li id={`src-${s.key}`}>
+                <details class="srow">
+                  <summary>
+                    <span class="sx-n"><b>{s.title}</b> <span>{s.who}</span></span>
+                    <span class="sx-w">{when.k}: <b>{when.v}</b></span>
+                    <span class:list={['sx-b', { live: at.live, point: at.point, early: at.early }]} aria-hidden="true" style={`--a:${pct(at.from)};--b:${pct(at.until)}`}><i></i></span>
+                  </summary>
+                  <div class="sx-in">
+                    <p>{s.what}{s.cadenceNote && <> {s.cadenceNote}</>}</p>
+                    <dl>
+                      <div><dt>Από πού την πήραμε</dt><dd>{s.links.map((l) => <a class="src-link" href={l.href} rel="noopener">{l.label}<span class="sr-only"> (εξωτερικός σύνδεσμος)</span><span aria-hidden="true"> ↗</span></a>)}</dd></div>
+                      <div><dt>Άδεια</dt><dd>{licenceOf(s)}. <a href="#licences">Όλοι οι όροι</a></dd></div>
+                      <div><dt>Στο site</dt><dd>{s.where.map((w, i) => { const p = placeOf(w); return <>{i > 0 && ', '}<a href={p.href}>{p.label}</a></>; })}</dd></div>
+                      {s.families && <div class="all"><dt>Χρονοσειρές</dt><dd><ul>{s.families.flatMap(seriesOf).map(([k, a, b]) => <li>{k} {a}–{b}</li>)}</ul> <a href="#avail-table">Κάθε σειρά, με τον τόπο της</a></dd></div>}
+                    </dl>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     ))}
-  </ul>
-</details>
-<p class="small">
-  Για όσα έρχονται από το Copernicus Marine: {PRODUCTS.attribution}, με το DOI που ανοίγει ο σύνδεσμος κάθε πηγής. Υπόβαθρο του χάρτη: <a href={BASEMAP.href} rel="noopener">{BASEMAP.label}</a>, άδεια {BASEMAP.licence}.
-</p>
+    <div class="rows">
+      <details class="fold" id="archive-only">
+        <summary>Στο αρχείο μας, χωρίς τιμές στο site</summary>
+        <div class="in">
+          <p>Τα κρατάμε για ελέγχους, ή δεν είναι αξιόπιστα για τον μέσα κόλπο.</p>
+          <ul class="src-off">
+            {NOT_SHOWN.map((n) => (
+              <li>
+                <b>{n.title}</b>
+                <span>{n.why}</span>
+                <a class="src-link" href={n.link.href} rel="noopener">{n.link.label}<span class="sr-only"> (εξωτερικός σύνδεσμος)</span><span aria-hidden="true"> ↗</span></a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    </div>
+    <p class="small">
+      Για όσα έρχονται από το Copernicus Marine: {PRODUCTS.attribution}, με το DOI που ανοίγει ο σύνδεσμος κάθε πηγής. Υπόβαθρο του χάρτη:{' '}
+      <a href={BASEMAP.href} rel="noopener">{BASEMAP.label}</a>, άδεια {BASEMAP.licence}.
+    </p>
+  </div>
+</section>

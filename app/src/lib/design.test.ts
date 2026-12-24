@@ -200,110 +200,17 @@ test('app.css: κείμενο πάνω σε σκούρο, και το πορτο
   for (const bg of ['ink']) assert.ok(contrast(t.flesh, t[bg]) >= 4.5, `--flesh σε --${bg}`);
 });
 
-test('app.css: τα δύο χρώματα απόστασης ορίζονται και περνούν το 3:1 (WCAG 1.4.11)', () => {
-  const t = tokens(css());
-  // Η ράγα είναι μη-κειμενικό περιεχόμενο: το κατώφλι είναι 3:1. Ελέγχεται ΚΑΙ στο 4,5:1
-  // επειδή τα ίδια hex μπορεί αύριο να γίνουν χρώμα κειμένου σε ετικέτα υπομνήματος.
-  for (const name of ['silt', 'orbit', 'teal']) {
-    assert.ok(t[name], `λείπει το token --${name} — η ράγα απόστασης δεν έχει χρώμα`);
-    for (const bg of ['foam', 'paper', 'sand']) {
-      const r = contrast(t[name], t[bg]);
-      assert.ok(r >= 4.5, `--${name} σε --${bg}: ${r.toFixed(2)}:1 — κάτω από 4,5:1`);
-    }
-  }
-});
+// ── 3. Κανένα χρωματιστό αριστερό άκρο ─────────────────────────────────────────────────────
 
-// ── 3. Η ράγα: τρεις ΠΥΚΝΟΤΗΤΕΣ, όχι τρία χρώματα ────────────────────────────────────────────
-
-test('app.css: οι τρεις ράγες διαφέρουν σε ΠΥΚΝΟΤΗΤΑ, όχι μόνο σε χρώμα (WCAG 1.4.1)', () => {
-  const source = css();
-  // ΓΙΑΤΙ ΟΧΙ `border-left:dashed/dotted`: το μήκος της παύλας ενός border το διαλέγει ο browser
-  // από το ΥΨΟΣ του στοιχείου, ώστε να κλείνει ακέραιος αριθμός παυλών. Σε κοντό μπλοκ
-  // «διάστικτη» και «διακεκομμένη» βγαίνουν ΙΔΙΕΣ — δηλαδή η ράγα θα δήλωνε άλλη πηγή ανάλογα με
-  // το πόσο κείμενο έχει δίπλα της. Ο έλεγχος απαιτεί ρητή περίοδο σε pixels, όχι border-style.
-  const rail = rule(source, '.rail');
-  assert.ok(rail, 'λείπει ο κανόνας .rail');
-  assert.match(rail!, /repeating-linear-gradient/,
-    'η ράγα δεν είναι gradient — ένα border-style αλλάζει πυκνότητα με το ύψος του στοιχείου');
-  assert.ok(!/border-left/.test(rail!), 'η ράγα δεν επιτρέπεται να είναι border-left');
-
-  const density = new Map<string, number>();
-  for (const cls of ['.r-sat', '.r-inst', '.r-mod']) {
-    const body = rule(source, cls);
-    assert.ok(body, `λείπει ο κανόνας ${cls} — η απόσταση δεν φαίνεται`);
-    const on = /--rail-on:\s*(\d+)px/.exec(body!);
-    const period = /--rail-period:\s*(\d+)px/.exec(body!);
-    const col = /--rail-color:\s*([^;]+)/.exec(body!);
-    assert.ok(on && period, `${cls} χωρίς ρητή περίοδο σε px`);
-    assert.ok(col, `${cls} χωρίς --rail-color`);
-    density.set(cls, Number(on![1]) / Number(period![1]));
-  }
-  assert.equal(new Set(density.values()).size, 3,
-    `οι τρεις ράγες έχουν ${new Set(density.values()).size} πυκνότητες: ` +
-    `${[...density].map(([k, v]) => `${k}=${(v * 100).toFixed(0)}%`).join(', ')} — ` +
-    'με αχρωματοψία γίνονται μία');
-  // Και οι πυκνότητες πρέπει να είναι ΔΙΑΚΡΙΤΕΣ στο μάτι, όχι απλώς άνισοι αριθμοί: κάθε ζεύγος
-  // χωρίζεται τουλάχιστον κατά το ένα τρίτο της μικρότερης. Χωρίς αυτό, «8 % και 9 %» θα
-  // περνούσαν τον έλεγχο και θα ήταν το ίδιο πράγμα στην οθόνη.
-  const v = [...density.values()].sort((a, b) => a - b);
-  for (let i = 1; i < v.length; i++) {
-    assert.ok(v[i] - v[i - 1] >= v[i - 1] / 3,
-      `πυκνότητες πολύ κοντά: ${(v[i - 1] * 100).toFixed(0)}% και ${(v[i] * 100).toFixed(0)}%`);
-  }
-});
-
-test('app.css: καμία επιφάνεια με ράγα δεν σβήνει το background-image με shorthand', () => {
-  // ΜΕΤΡΗΜΕΝΗ ΠΑΓΙΔΑ: το `background:var(--paper)` είναι shorthand και **μηδενίζει το
-  // `background-image`**. Η `.card` ορίζεται ΜΕΤΑ το `.rail` — άρα με shorthand η ράγα θα
-  // εξαφανιζόταν από κάθε κάρτα, σιωπηλά, χωρίς καμία ένδειξη στο build. Ο έλεγχος καλύπτει
-  // κάθε επιλογέα που μπορεί να συνυπάρχει με ράγα.
-  const RAILABLE = ['.card', '.note', '.fold'];
-  const bad: string[] = [];
-  for (const sel of RAILABLE) {
-    const body = rule(css(), sel);
-    assert.ok(body, `λείπει ο κανόνας ${sel} — ο έλεγχος τυφλώθηκε`);
-    if (/(^|;)\s*background:/.test(body!)) bad.push(sel);
-  }
-  assert.deepEqual(bad, [],
-    `shorthand \`background:\` σε επιφάνεια που φοράει ράγα — σβήνει τη ράγα: ${bad.join(', ')}`);
-});
-
-test('dist/ «/»: όπου υπάρχει chip προέλευσης, υπάρχει και η ράγα του — σε όλες τις σελίδες', () => {
-  // Ο κανόνας δεν άλλαξε· άλλαξε το ΠΕΔΙΟ. Η σελίδα εισόδου δεν έχει πια κάρτες τιμών, οπότε
-  // ο έλεγχος θα περνούσε κενός. Εφαρμόζεται πλέον σε ΚΑΘΕ σελίδα που έχει τέτοιο chip.
-  const bad: string[] = [];
-  for (const { page: route, file } of distPages()!) {
-    const html = readFileSync(file, 'utf8');
-    const cards = html.match(/<div class="card[^"]*"[\s\S]*?<\/div>/g) ?? [];
-    for (const c of cards) {
-      if (/\bΜΟΝΤΕΛΟ\b/.test(c) && !/\br-mod\b/.test(c)) bad.push(`${route}: chip ΜΟΝΤΕΛΟ χωρίς .r-mod`);
-    }
-  }
-  assert.deepEqual(bad, [], bad.join('\n  '));
-});
-
-
-test('app.css: το χρωματιστό αριστερό άκρο ανήκει ΜΟΝΟ στη ράγα — μία έννοια ανά κανάλι', () => {
-  // Το προηγούμενο CSS έβαζε `border-left:4px solid var(--teal)` στο `.onpage`, `--deep` στο
-  // `.note`, `--shoal` στο `.fold` και `#B98F16` στη λωρίδα φάσης — τέσσερα άσχετα στοιχεία με
-  // την ίδια χειρονομία, ως γενική διακόσμηση «κουτιού με έμφαση». Η ράγα κάνει αυτή τη
-  // χειρονομία **σήμανση πηγής**. Δύο γλώσσες στο ίδιο κανάλι σημαίνει ότι ο αναγνώστης μαθαίνει
-  // «τιρκουάζ αριστερή γραμμή = όργανο μέσα στο νερό» και τη βλέπει σε ένα ευρετήριο.
-  const bad = cssRules(css())
-    .filter((r) => {
-      const m = /border-left:\s*([^;]+)/.exec(r.body);
-      if (!m) return false;
-      const w = /(\d+)px|var\(--rail\)/.exec(m[1]);
-      const thick = m[1].includes('var(--rail)') || (w && Number(w[1]) >= 3);
-      return thick && !/\brail\b/.test(r.sel);
-    })
-    .map((r) => r.sel);
-  assert.deepEqual(bad, [],
-    `χρωματιστό αριστερό άκρο εκτός ράγας: ${bad.join(', ')} — η έμφαση κουτιού πάει στο πάνω άκρο`);
-  // Και ο σαρωτής πρέπει να ΒΛΕΠΕΙ αριστερά άκρα, αλλιώς περνά σε κενό αρχείο: τα λεπτά
-  // ουδέτερα (1–2 px) επιτρέπονται και είναι στίξη, όχι σήμανση πηγής.
-  assert.ok(cssRules(css()).some((r) => /border-left:\s*[12]px/.test(r.body)),
-    'κανένα αριστερό άκρο πουθενά — ο έλεγχος τυφλώθηκε');
+test('κανένα κουτί με χρωματιστό αριστερό άκρο, ούτε στο app.css ούτε σε σελίδα', () => {
+  // Ως τις 24/12/2026 το αριστερό άκρο ήταν η «ράγα» της πηγής (D-68 την αποσύρει). Ο κανόνας μένει, χωρίς την εξαίρεση: η πηγή λέγεται με λέξη,
+  // και μια γραμμή αριστερά από κάθε κουτί είναι η πιο συνηθισμένη διακόσμηση που δεν λέει τίποτα. Τα λεπτά ουδέτερα (1–2 px) είναι στίξη.
+  const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const files = ['pages', 'components', 'layouts'].flatMap((d) => (readdirSync(join(SRC, d), { recursive: true }) as string[]).map((n) => join(SRC, d, n)));
+  const sheets = [css(), ...files.filter((n) => n.endsWith('.astro')).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]))];
+  const bad = sheets.flatMap((x) => cssRules(x)).filter((r) => Number(/border-left:\s*(\d+)px/.exec(r.body)?.[1] ?? 0) >= 3 && !/transparent/.test(/border-left:([^;]+)/.exec(r.body)![1])).map((r) => r.sel);
+  assert.deepEqual(bad, [], `χρωματιστό αριστερό άκρο: ${bad.join(', ')}`);
+  assert.ok(files.length > 30 && cssRules(css()).some((r) => /border-left:\s*[12]px/.test(r.body)), 'κανένα αριστερό άκρο πουθενά: ο έλεγχος τυφλώθηκε');
 });
 
 // ── 4. Κανένα nowrap πάνω σε πρόζα ───────────────────────────────────────────────────────────
@@ -382,6 +289,8 @@ test('app.css: η πρόζα του main κόβεται στο μέτρο ανά
   // Χωρίς τα σχόλια: η ίδια η εξήγηση από πάνω αναφέρει το `main > p` ως το λάθος που αποφεύγεται.
   assert.ok(!cssRules(source).some((r) => /main\s*>\s*p\b/.test(r.sel)),
     'ο επιλογέας του μέτρου είναι «άμεσο παιδί του main» — δεν φτάνει την πρόζα μέσα σε <details>');
+  // Το κουτί κύλισης ενός πίνακα δεν ξεπερνά ποτέ την κάρτα του: αλλιώς κυλά η σελίδα και όχι ο πίνακας (βρέθηκε 2026-12-24, 107 px σε οθόνη 320).
+  for (const r of cssRules(source)) if (/\.tw(?![\w-])[^,>+~ ]*$/.test(r.sel)) assert.ok(!/max-width:\s*none/.test(r.body), `${r.sel}: το .tw μπορεί να βγει από την κάρτα του`);
   // Και ο πίνακας ΔΕΝ κόβεται — αλλιώς η διόρθωση της πρόζας θα έσπαγε τα δεδομένα.
   const table = rule(source, 'table');
   assert.ok(table && /width:\s*100%/.test(table!) && !/max-width/.test(table!),
@@ -414,12 +323,25 @@ test('ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ JS: μόνο όσα routes γράφονται
   // τιμής κρίνεται ΤΗ ΣΤΙΓΜΗ ΤΗΣ ΑΝΑΓΝΩΣΗΣ, όχι μόνο στο build. Χωρίς JS η κάρτα λέει «ΤΕΛΕΥΤΑΙΑ ΔΙΑΘΕΣΙΜΗ ΤΙΜΗ».
   // D-67 (2026-12-23): η αρχική πάει από 2 σε 14 KB, για τη σκηνή (`lib/scene/`, χωρίς βιβλιοθήκη). Τα αρχεία
   // που φέρνει μετά το load έχουν δικό τους ταβάνι στο `reference/scene.test.ts`.
+  // D-68 (2026-12-24): το `/climate` παίρνει τα ίδια 2 KB για το `/js/chart.js`, που δείχνει την τιμή κάτω από το ποντίκι ή το δάχτυλο.
+  // Το `/method` το ίδιο, μαζί με το `/js/deeplink.js`: οι έλεγχοί του παραπέμπουν ο ένας στον άλλον, και ο σύνδεσμος ανοίγει τη γραμμή όπου πάει.
+  // Το `/sea` πάει από 2 σε 8 KB για το χειριστήριο της σκηνής του (`lib/scene/film.js`: ημέρες, άγγιγμα, στροφή). Η μηχανή και τα στοιχεία
+  // κατεβαίνουν μόνο αν ο αναγνώστης φτάσει στην ενότητα, με δικό τους ταβάνι στο `reference/scene.test.ts`.
+  // Από τότε μετρά και ό,τι φέρνει ΣΤΑΤΙΚΑ κάθε script: η μηχανή έγινε κοινή για δύο σελίδες, άρα βγήκε σε δικό της αρχείο, και χωρίς αυτό
+  // η αρχική θα έδειχνε 4 KB ενώ κατεβάζει 12.
   const ALLOWED: Record<string, number> = {
-    '/': 14 * 1024, '/map': 80 * 1024, '/data': 60 * 1024, '/sea': 2 * 1024, '/weather': 2 * 1024, '/status': 2 * 1024,
+    '/method': 2 * 1024, '/climate': 2 * 1024, '/history': 2 * 1024, '/': 14 * 1024, '/map': 80 * 1024, '/data': 60 * 1024, '/sea': 8 * 1024, '/weather': 2 * 1024, '/status': 2 * 1024,
   };
   const bad: string[] = [];
   const jsDir = join(DIST, '_astro');
   const gz = (f: string) => gzipSync(readFileSync(f)).length;
+  /** Το script και κάθε αρχείο που φέρνει με στατικό `import`· τα `import()` είναι μετά, και έχουν δικό τους ταβάνι. */
+  const closure = (f: string, seen = new Set<string>()): Set<string> => {
+    if (seen.has(f)) return seen;
+    seen.add(f);
+    for (const m of readFileSync(f, 'utf8').matchAll(/(?:^|[;}\s])import\s*(?:[\w$*{][^'"()]*?from\s*)?["'](\.[^"']+\.js)["']/g)) closure(join(f, '..', m[1]), seen);
+    return seen;
+  };
 
   for (const { page: route, file } of distPages()!) {
     const html = readFileSync(file, 'utf8');
@@ -433,7 +355,10 @@ test('ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ JS: μόνο όσα routes γράφονται
     }
     if (!scripts.length) continue;
     let total = 0;
-    for (const src of scripts) total += gz(join(DIST, src.replace(/^\//, '')));
+    const files = new Set<string>();
+    for (const src of scripts) closure(join(DIST, src.replace(/^\//, '')), files);
+    for (const file of files) total += gz(file);
+    if (route === '/') assert.ok(total > 10 * 1024, `η αρχική μετρά ${total} B: ο έλεγχος έχασε τη μηχανή της σκηνής`);
     if (total > budget!) bad.push(`${route}: ${total} B gz > ταβάνι ${budget} B`);
   }
   assert.deepEqual(bad, [], bad.join('\n  '));
@@ -484,7 +409,7 @@ test('ΚΛΕΙΔΩΜΑ: στην αρχική, κάθε τιμή με μονάδ
     const text = sec.replace(/<[^>]+>/g, ' ');
     const used = UNITS.filter((u) => text.includes(u));
     if (!used.length) continue;
-    const declares = /ΜΟΝΤΕΛΟ|ΔΟΡΥΦΟΡΟΣ|ΜΕΤΡΗΣΗ|ΕΠΙΣΗΜΟ|(Μοντέλο|Δορυφόρος|Επίσημη πηγή):/.test(text);
+    const declares = /(Μοντέλο|Δορυφόρος|Παρατήρηση δορυφόρου|Μέτρηση|Επίσημη πηγή)/.test(text);
     assert.ok(declares,
       `ενότητα με μονάδες ${used.join(', ')} χωρίς κατηγορία πηγής — ο αναγνώστης δεν ξέρει τι βλέπει`);
   }
@@ -507,53 +432,6 @@ test('ΚΛΕΙΔΩΜΑ (δεν πυροδοτήθηκε): το focus ring μέν
   }
 });
 
-/**
- * ΦΥΛΑΚΑΣ MERGE: η ράγα ζει ΜΟΝΟ στο `app.css`.
- *
- * ΓΙΑΤΙ ΥΠΑΡΧΕΙ, ΚΑΙ ΓΙΑΤΙ ΔΕΝ ΠΥΡΟΔΟΤΕΙΤΑΙ ΣΕ ΑΥΤΟ ΤΟ worktree. Όσο το `app.css` γραφόταν, οι
- * ειδικοί των υπόλοιπων σελίδων **αναγκάστηκαν να γράψουν τη ράγα τοπικά**, σε `<style>` της κάθε
- * σελίδας. Στο merge οι δύο εκδοχές **δεν συγκρούονται ορατά**: τα scoped styles του Astro
- * μεταγλωττίζονται σε `.r-mod[data-astro-cid-…]`, δηλαδή **κερδίζουν σε specificity** από το
- * global. Άρα μια σελίδα μπορεί να δείχνει ράγα άλλης πυκνότητας ή άλλου χρώματος από τη διπλανή
- * της, και κανένα build, κανένα warning και καμία άλλη δοκιμή δεν θα το πει. Η ίδια η ιδέα —
- * «ίδια γραμμή, ίδια απόσταση, σε κάθε σελίδα» — θα έσπαγε σιωπηλά.
- *
- * Ο έλεγχος περνά εδώ επειδή σε αυτό το worktree καμία σελίδα δεν έχει ακόμη ράγα στο `<style>`
- * της. Πυροδοτείται **στο merge**, που είναι ακριβώς όπου χρειάζεται.
- */
-test('ΚΛΕΙΔΩΜΑ MERGE (δεν πυροδοτήθηκε εδώ): καμία σελίδα δεν ξαναγράφει τη ράγα τοπικά', () => {
-  const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const OWNED = ['rail', 'r-inst', 'r-sat', 'r-mod', 'raillegend'];
-  const bad: string[] = [];
-  let scanned = 0;
-  const files = ['pages', 'components', 'layouts'].flatMap((d) => (readdirSync(join(SRC, d), { recursive: true }) as string[]).map((n) => join(d, n)));
-  for (const f of files.filter((n) => n.endsWith('.astro'))) {
-    const src = readFileSync(join(SRC, f), 'utf8');
-    for (const m of src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {
-      scanned++;
-      const naked = m[1].replace(/\/\*[\s\S]*?\*\//g, '\n');
-      // ΤΙ ΕΙΝΑΙ ΠΡΑΓΜΑΤΙΚΑ ΕΠΙΚΙΝΔΥΝΟ — και τι όχι. Η πρώτη γραφή σήμαινε **κάθε** αναφορά
-      // στις κλάσεις της ράγας, και χτύπησε σε `.chart.rail{padding-left:22px}`: μια σελίδα
-      // που απλώς ρυθμίζει το κενό της δικής της κάρτας. Αυτό είναι **σύνθεση**, όχι
-      // αναορισμός — δεν αλλάζει ούτε πυκνότητα, ούτε χρώμα, ούτε μηχανισμό, άρα δεν μπορεί
-      // να κάνει δύο σελίδες να δείχνουν διαφορετική ράγα. Επικίνδυνο είναι μόνο να
-      // ξαναγραφτεί η **εμφάνιση**: `background-image`, `border-left`, ή τα ίδια τα tokens.
-      for (const m2 of naked.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
-        const sel = m2[1], body = m2[2];
-        const touches = OWNED.some((c) => new RegExp(String.raw`\.${c}(?![\w-])`).test(sel));
-        if (!touches) continue;
-        if (/background-image|border-left|--rail-/.test(body)) {
-          bad.push(`${f}: ${sel.trim().slice(0, 40)}`);
-        }
-      }
-    }
-  }
-  assert.ok(files.length > 30 && scanned >= 3, `${files.length} αρχεία, ${scanned} μπλοκ <style> — ο έλεγχος τυφλώθηκε`);
-  assert.deepEqual(bad, [],
-    'η ράγα ξαναγράφεται τοπικά και τα scoped styles ΚΕΡΔΙΖΟΥΝ σε specificity — διαγράψτε τα ' +
-    `τοπικά μπλοκ και αφήστε το app.css: ${bad.join(', ')}`);
-});
-
 test('ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ: κανένα token κειμένου-σε-λευκό πάνω σε σκούρο φόντο', () => {
   // ΓΙΑΤΙ ΥΠΑΡΧΕΙ — ΚΑΙ ΓΙΑΤΙ ΤΟ ΕΓΡΑΨΑ ΜΟΝΟ ΑΦΟΥ ΤΟ ΕΠΑΘΑ. Έγραψα `.asof b{color:var(--tx)}`
   // για μια γραμμή που ζει ΜΕΣΑ στο hero (--ink #06222B). Το `--tx` είναι το token κειμένου σε
@@ -573,8 +451,9 @@ test('ΣΚΟΤΕΙΝΕΣ ΕΠΙΦΑΝΕΙΕΣ: κανένα token κειμένο
   // μέχρι να μπει εδώ.
   // owner 2026-09-14 (design sprint): δύο νέες σκοτεινές οικογένειες, `.console*` (hero κονσόλα) και `.hm*`
   // (στατικός χάρτης). Μπαίνουν ΕΔΩ ώστε και τα δύο σκέλη του ελέγχου να τις βλέπουν — δεν χαλαρώνει τίποτα.
-  // owner 2026-09-14 (live-data Phase 7): ο γεμάτος ρόμβος της φόρτισης EFAS (`.efk`, `.mk-efas`) — σχήμα χωρίς κείμενο.
-  const DARK = /^(header\.site|\.hero|\.tally|\.asof|\.notswim|\.zlist|\.zst|\.zdate|\.sync|\.kicker|\.pips?|\.skip|\.phead|\.cta:hover|\.refpin span|\.z\b|\.maplegend \.ref|\.console|\.hm|\.now-id|\.sc-(?:bar|tools|back)|\.hs-l3|\.efk\.efk-ELEVATED|\.mk-efas\.efk-ELEVATED span|\.aq \.is-now)\b/;
+  // owner 2026-09-14 (live-data Phase 7): ο γεμάτος ρόμβος της φόρτισης EFAS (`.efk`, `.mk-efas`) — σχήμα χωρίς κείμενο. Το ίδιο η κουκκίδα
+  // του υπομνήματος `.ck-late` (D-68).
+  const DARK = /^(header\.site|\.hero|\.tally|\.asof|\.notswim|\.zlist|\.zst|\.zdate|\.sync|\.kicker|\.pips?|\.skip|\.phead|\.cta:hover|\.refpin span|\.z\b|\.maplegend \.ref|\.console|\.hm|\.now-id|\.sc-(?:bar|tools|back)|\.hs-l3|\.efk\.efk-ELEVATED|\.mk-efas\.efk-ELEVATED span|\.aq \.is-now|\.tip|\.ckey \.ck-late)\b/;
   // Σκούρο = ένα από τα τρία σκούρα tokens, ή hex όπου το λευκό διαβάζεται τουλάχιστον 7:1. Ως το D-67 έψαχνε «#0…», δηλαδή μόνο την παλιά παλέτα.
   const DARK_BG = { test: (body: string) => /background(?:-color)?\s*:\s*var\(\s*--(?:ink|bay|deep)\s*\)/.test(body)
     || [...body.matchAll(/background(?:-color)?\s*:\s*(#[0-9a-fA-F]{6})\b/g)].some((m) => contrast(m[1], '#FFFFFF') >= 7) };

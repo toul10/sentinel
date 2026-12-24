@@ -6,21 +6,23 @@ import { to, BATHING } from '../../lib/nav';
 import { HOME } from '../../lib/regions';
 import { num } from '../../lib/format';
 import { valueText } from '../../lib/badge';
-import { official, reasonLabel, isStale, STATE_EL } from '../../lib/reference/official';
+import { official, reasonLabel, isStale, zoneMark, STATE_EL } from '../../lib/reference/official';
 import { officialSyncNotice, OFFICIAL_SYNC_NOTICE_DAYS } from '../../lib/freshness';
 import { toxic } from '../../lib/reference/hab';
-import { sentinel2Latest } from '../../lib/reference/sentinel2';
-import { oceanColourLatest } from '../../lib/reference/oceanColour';
+import { sentinel2Img, sentinel2Latest } from '../../lib/reference/sentinel2';
+import { oceanColourLatest, ocLayers } from '../../lib/reference/oceanColour';
 import { fmtDate, fmtLocal, MON } from '../../lib/ui/time';
+import { view, zoneShot } from '../../lib/reference/scene';
+import { zones as places } from '../../lib/ui/geo';
 import * as sat from '../../lib/reference/sat';
 import * as ekby from '../../lib/reference/ekby';
 import * as chl from '../../lib/reference/chl';
 import * as olth from '../../lib/reference/olth';
 
 /**
- * ΘΑΛΑΣΣΑ & ΝΕΡΑ, ΣΤΟΝ ΘΕΡΜΑΪΚΟ (Φάση 3, D-63). Οι προτάσεις και η θερμοκρασία είναι στην κοινή σελίδα (`components/region/Sea.astro`).
- * Εδώ μόνο ό,τι έχει αυτός ο κόλπος, με τη σειρά που το ψάχνει ο κόσμος — όστρακα, τοξικό φυτοπλαγκτόν — και στο τέλος τι ξέρουμε για
- * τον μυχό (από την παλιά σελίδα «Το σημείο»).
+ * ΘΑΛΑΣΣΑ & ΝΕΡΑ, ΣΤΟΝ ΘΕΡΜΑΪΚΟ (D-63, D-68). Οι προτάσεις και η θερμοκρασία είναι στην κοινή σελίδα (`components/region/Sea.astro`).
+ * Εδώ μόνο ό,τι έχει αυτός ο κόλπος, με τη σειρά που το ψάχνει ο κόσμος: οι ζώνες οστράκων, το τοξικό φυτοπλαγκτόν, και τι ξέρουμε για τον
+ * μυχό (από την παλιά σελίδα «Το σημείο»).
  *
  * ΟΣΤΡΑΚΑ: η διατύπωση είναι απόφαση, όχι στυλ. Μηδέν περιορισμοί = «δεν εντοπίστηκε», ποτέ «όλα καλά», και πάντα «Δεν αφορά κολύμβηση».
  * ΔΟΡΥΦΟΡΟΣ (docs/24 §5.6): η πρόταση κάλυψης γράφεται αυτούσια, μία φορά.
@@ -41,23 +43,40 @@ const d = (n: number, k = 2) => num(n, k);
 const span = `${sat.SPAN.uhr.first.slice(0, 4)}–${Number(sat.SPAN.uhr.first.slice(0, 4)) + t.t26.nYears - 1}`;
 const month = (iso: string) => `${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 const EKBY = 'ΕΚΒΥ / Δήμος Θεσσαλονίκης';
+/* Οι ζώνες με ενεργό περιορισμό πρώτες: είναι ό,τι ψάχνει όποιος ανοίγει τη λίστα. */
+const rows = [...o.restricted, ...o.zones.filter((z) => z.status !== 'RESTRICTED')];
+/* Τα ίδια σημάδια με την αρχική και τον χάρτη, πάνω σε εικόνα που δεν τα έχει τυπωμένα: η κατάσταση αλλάζει, η εικόνα όχι. */
+const cfg = HOME.scene!.box, inside = (z: { lat: number | null; lon: number | null }) => z.lat !== null && z.lon! >= cfg.west && z.lon! <= cfg.east && z.lat >= cfg.south && z.lat <= cfg.north;
+const zs = zoneShot(HOME, places.filter(inside).map((z) => ({ lat: z.lat!, lon: z.lon! })));
+const mark = Object.fromEntries(o.zones.map((z) => [z.zone, zoneMark(z, o.staleThreshold)]));
+const off = o.zones.filter((z) => !zs?.at[z.zone]).map((z) => z.zone);
+const s2img = s2 && sentinel2Img(s2);
 ---
 <Sea region={HOME}>
   {/* ═══ ΟΣΤΡΑΚΑ ═══ */}
-  <section class="sec" aria-labelledby="shellfish">
-    <div class="wrap">
-      <h2 id="shellfish">Όστρακα: τι ισχύει σε κάθε ζώνη</h2>
+  <p class="scope" slot="shellfish-note">Για κολύμβηση: <a href={BATHING.href} rel="noopener">{BATHING.site}</a> ({BATHING.body}).</p>
+  <div class="pt-see pt-pic" slot="shellfish">
+    {zs && (
+      <div class="pic">
+        <img src={zs.src} width="1280" height="800" loading="lazy" alt="Οι ζώνες οστράκων του Θερμαϊκού πάνω στον κόλπο" />
+        <span class="hm-marks" aria-hidden="true">
+          {Object.entries(zs.at).map(([name, [x, y]]) => <span class:list={['hm-zone', x < 52 && 'hm-flip']} style={`left:${x}%;top:${y}%`}><i class={`mk-ring zs-${mark[name] ?? 'UNKNOWN'}`}></i><em>{name}</em></span>)}
+        </span>
+      </div>
+    )}
+    <div class="pt-in">
+      <h3>Τι ισχύει σε κάθε ζώνη</h3>
       {o.restricted.length === 0 && <p><b>Δεν εντοπίστηκε ενεργός περιορισμός στις πιο πρόσφατες διαθέσιμες επίσημες αποφάσεις.</b> Δεν είναι βεβαίωση ασφάλειας.</p>}
       <p class="zsum"><b data-claim="zones-restricted">{o.restricted.length}</b> <span data-claim="zones-total">{o.restricted.length === 1 ? 'ενεργός περιορισμός' : 'ενεργοί περιορισμοί'} διάθεσης οστράκων σε {o.zones.length} ζώνες</span>
         καλλιέργειας και αλιείας. <Badge kind="source" value="official" detail="ΔΑΟΚ μέσω Διαύγειας" /></p>
-      <p class="scope"><b>Αφορά διάθεση οστράκων. Δεν αφορά κολύμβηση.</b> Για κολύμβηση: <a href={BATHING.href} rel="noopener">{BATHING.site}</a> ({BATHING.body}).</p>
       <ul class="zrows">
-        {o.zones.map((z) => (
+        {rows.map((z) => (
           <li class:list={['zrow', z.status.toLowerCase().replace('_', '-'), isStale(z, o.staleThreshold) && 'stale']}>
+            <i class={`mk-ring zs-${mark[z.zone]}`} aria-hidden="true"></i>
             <b>{z.zone}</b>
             <span class="zs">{STATE_EL[z.status]}{z.reason && <> ({reasonLabel(z.reason)})</>}</span>
             <span class="zd">Τελευταία επίσημη απόφαση: <b>{fmtDate(z.latest_decision_date)}</b>{isStale(z, o.staleThreshold) && <em>, το διοικητικό αρχείο είναι παλιό</em>}</span>
-            <a href={z.source_url} rel="noopener">ΑΔΑ</a>
+            <a href={z.source_url} rel="noopener" aria-label={`Η απόφαση στη Διαύγεια: ${z.zone}`}>ΑΔΑ</a>
           </li>
         ))}
       </ul>
@@ -65,63 +84,68 @@ const EKBY = 'ΕΚΒΥ / Δήμος Θεσσαλονίκης';
         Η πιο πρόσφατη απόφαση στο αρχείο μας είναι της <b>{fmtDate(o.asOf)}</b>. Συγχρονισμός πηγής: <b>{fmtLocal(o.syncedAt)}</b>, πότε διαβάσαμε
         τη Διαύγεια. Δεν είναι πότε δειγματολήφθηκε το νερό.
         {stale.length > 0 && <> «Παλιό» σημαίνει καμία απόφαση εδώ και πάνω από {o.staleThreshold} ημέρες.</>}
+        {zs && off.length > 0 && <> Χωρίς θέση στην πηγή, άρα έξω από την εικόνα: {off.join(', ')}.</>}
         {sync.notice && <> <b>Ο τελευταίος συγχρονισμός είναι παλαιότερος των {OFFICIAL_SYNC_NOTICE_DAYS} ημερών.</b> Δεν αλλάζει το καθεστώς καμίας ζώνης.</>}
       </p>
     </div>
-  </section>
+  </div>
 
   {/* ═══ ΤΟΞΙΚΟ ΦΥΤΟΠΛΑΓΚΤΟΝ ═══ */}
-  <section class="sec sec--paper" aria-labelledby="hab">
-    <div class="wrap">
+  <section class="pt" aria-labelledby="hab">
+    <div class="pt-say">
       <h2 id="hab">Τοξικό φυτοπλαγκτόν, {Math.min(...years)}–{Math.max(...years)}</h2>
       <p><b data-claim="toxic-episodes">{tox.length}</b> επεισόδια, στον μήνα της πρώτης επίσημης απόφασης. Χρόνος διοικητικής απόφασης ≠ χρόνος
         βιολογικής δειγματοληψίας. <Badge kind="source" value="derived" from="official" /></p>
-      <EpisodeHeatStrip />
       <p><a href={to('/data#episodes')}>Όλα τα επεισόδια, με ζώνη και απόφαση</a></p>
     </div>
+    <div class="pt-see"><EpisodeHeatStrip /></div>
   </section>
 
   {/* ═══ Ο ΜΥΧΟΣ ═══ */}
-  <section class="sec" aria-labelledby="bay">
-    <div class="wrap">
+  <section class="pt" aria-labelledby="bay">
+    <div class="pt-say">
       <h2 id="bay">Τι ξέρουμε για τον μυχό</h2>
+      <p>Από δορυφόρους, από το μοντέλο του κλίματος και από όσα μέτρησε το ΕΚΒΥ μέσα στο νερό.</p>
+    </div>
+    <div class="pt-see">
       <ul class="facts">
-        <li><p>{sat.COVERAGE_SENTENCE}</p><Badge kind="source" value="satellite" product="L3S" detail="Copernicus SST" /></li>
         <li><p>Η επιφάνεια φτάνει τους {t.t26.thresholdC}&nbsp;°C <b>τουλάχιστον {d(t.t26.meanDaysPerYear.value, 1)} ημέρες τον χρόνο</b>, μέσος όρος {span}. Τους {t.t30.thresholdC}&nbsp;°C
           τους έφτασε πρώτη φορά στη σειρά το <b>{t.t30.yearsExceeded[0]}</b>.</p><Badge kind="source" value="satellite" product="L4" detail="Copernicus SST" /></li>
-        <li><p>Το κοντινότερο σημείο του μοντέλου που έχουμε για το κλίμα απέχει {d(sat.MODEL_CELL.distanceKm, 1)}&nbsp;km. Την ίδια ημέρα η θερμοκρασία του διαφέρει από ό,τι βλέπει ο δορυφόρος στον μυχό κατά
-          {' '}<b>{d(sat.diffTotal.mad.value)}&nbsp;°C</b>, μέσος όρος.</p><Badge kind="source" value="satellite" product="L3S" involvesModel detail="Copernicus" /></li>
         <li id="insitu"><p>Το ΕΚΒΥ έχει μετρήσει μέσα στο νερό, <span data-claim="ekby-station-km-range">{d(near.km)} ως {d(near.farthestKm)}&nbsp;km</span> από τη Νέα Παραλία. Σε <b data-claim="ekby-hypoxic-profiles">{o2.hypoxic}</b> από τα
           {' '}<span data-claim="ekby-bottom-profiles">{int(cov.profiles)}</span> προφίλ βρήκε υποξία στον πυθμένα, <span data-claim="ekby-bottom-o2-min">{d(o2.minMgL)}&nbsp;mg/L</span>.
           {' '}<a href={to('/method#oxygen')}>Τι δεν έδειξε το μοντέλο</a></p><Badge kind="source" value="in_situ" thirdParty detail={EKBY} /></li>
+        <li><p>Το κοντινότερο σημείο του μοντέλου που έχουμε για το κλίμα απέχει {d(sat.MODEL_CELL.distanceKm, 1)}&nbsp;km. Την ίδια ημέρα η θερμοκρασία του διαφέρει από ό,τι βλέπει ο δορυφόρος στον μυχό κατά
+          {' '}<b>{d(sat.diffTotal.mad.value)}&nbsp;°C</b>, μέσος όρος.</p><Badge kind="source" value="satellite" product="L3S" involvesModel detail="Copernicus" /></li>
+        <li><p>{sat.COVERAGE_SENTENCE}</p><Badge kind="source" value="satellite" product="L3S" detail="Copernicus SST" /></li>
       </ul>
-      <details class="fold">
-        <summary>Τι μέτρησαν τα όργανα του ΕΚΒΥ, και τι χλωροφύλλη υπάρχει</summary>
-        <div class="in">
-          <div class="tw" tabindex="0" role="region" aria-labelledby="cap-insitu"><table>
-            <caption id="cap-insitu" class="sr-only">Τι μετρήθηκε από όργανα τρίτου κοντά στη Νέα Παραλία — ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ, {EKBY}</caption>
-            <thead><tr><th>Τι</th><th class="num">Πόσο</th><th>Σημείωση</th></tr></thead>
-            <tbody>
-              <tr><td>Σταθμοί με συντεταγμένες</td><td class="num">{int(cov.stations)}</td><td data-claim="ekby-station-km-range">{d(near.km)} – {d(near.farthestKm)} km από τη Νέα Παραλία</td></tr>
-              <tr><td>Προφίλ βάθους με οξυγόνο</td><td class="num">{int(cov.profiles)}</td><td>{month(per.ctdFirst)} ως {month(per.ctdLast)}· πυθμένας, διάμεσος {d(cov.depthMedianM, 1)} m, μέγιστο {d(cov.depthMaxM, 1)} m</td></tr>
-              <tr><td>Οξυγόνο πυθμένα</td><td class="num">{d(o2.medianMgL)} mg/L</td><td>διάμεσος· ελάχιστο {d(o2.minMgL)}. {valueText({ value: o2.hypoxic, complete: true, scope: 'προφίλ πυθμένα ΕΚΒΥ', format: int }).text} προφίλ κάτω από το κατώφλι υποξίας 2,0 mg/L, {valueText({ value: o2.below5, complete: true, scope: 'προφίλ πυθμένα ΕΚΒΥ', format: int }).text} κάτω από 5,0</td></tr>
-              <tr><td>Χλωροφύλλη</td><td class="num" data-claim="ekby-chl-measurements">{int(cov.chlN)}</td><td data-claim="chl-range chl-median chl-surface-median chl-bottom-median">{d(ch.minUgL)} – {d(ch.maxUgL)} µg/L, διάμεσος {d(ch.medianUgL)} · επιφάνεια {d(ch.surfaceMedian)} έναντι πυθμένα {d(ch.bottomMedian)}</td></tr>
-            </tbody>
-          </table></div>
-          <p>{chl.availabilitySentence()}</p>
-        </div>
-      </details>
     </div>
   </section>
 
-  <section class="sec sec--paper" aria-labelledby="more">
-    <div class="wrap">
-      <h2 id="more">Πιο βαθιά</h2>
-      <ul class="go">
-        <li><a href={to('/climate')}>Κλίμα</a><span>Πώς άλλαξε ο κόλπος από το 1987, κατά το μοντέλο.</span></li>
-        <li><a href={to('/history')}>Λιμάνι (ΟΛΘ)</a><span>{olth.summary.campaigns} ημέρες δειγματοληψίας νερού, {olth.summary.first.slice(0, 4)}–{olth.summary.last.slice(0, 4)}.</span></li>
-        {oc?.image && <li><a href={to('/map#oc-tur')}>Χρώμα νερού στον χάρτη</a><span>Η τελευταία εικόνα των 100 m από τον Sentinel-2.</span></li>}
-        {s2 && <li><a href={to('/map#s2')}>Ο κόλπος σε φυσικά χρώματα</a><span>Η τελευταία καθαρή λήψη, {fmtDate(s2.acquired_at)}.</span></li>}
+  <details class="fold" slot="how">
+    <summary>Τι μέτρησαν τα όργανα του ΕΚΒΥ, και τι χλωροφύλλη υπάρχει</summary>
+    <div class="in">
+      <div class="tw" tabindex="0" role="region" aria-labelledby="cap-insitu"><table>
+        <caption id="cap-insitu" class="sr-only">Τι μετρήθηκε από όργανα τρίτου κοντά στη Νέα Παραλία — ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ, {EKBY}</caption>
+        <thead><tr><th>Τι</th><th class="num">Πόσο</th><th>Σημείωση</th></tr></thead>
+        <tbody>
+          <tr><td>Σταθμοί με συντεταγμένες</td><td class="num">{int(cov.stations)}</td><td data-claim="ekby-station-km-range">{d(near.km)} – {d(near.farthestKm)} km από τη Νέα Παραλία</td></tr>
+          <tr><td>Προφίλ βάθους με οξυγόνο</td><td class="num">{int(cov.profiles)}</td><td>{month(per.ctdFirst)} ως {month(per.ctdLast)}· πυθμένας, διάμεσος {d(cov.depthMedianM, 1)} m, μέγιστο {d(cov.depthMaxM, 1)} m</td></tr>
+          <tr><td>Οξυγόνο πυθμένα</td><td class="num">{d(o2.medianMgL)} mg/L</td><td>διάμεσος· ελάχιστο {d(o2.minMgL)}. {valueText({ value: o2.hypoxic, complete: true, scope: 'προφίλ πυθμένα ΕΚΒΥ', format: int }).text} προφίλ κάτω από το κατώφλι υποξίας 2,0 mg/L, {valueText({ value: o2.below5, complete: true, scope: 'προφίλ πυθμένα ΕΚΒΥ', format: int }).text} κάτω από 5,0</td></tr>
+          <tr><td>Χλωροφύλλη</td><td class="num" data-claim="ekby-chl-measurements">{int(cov.chlN)}</td><td data-claim="chl-range chl-median chl-surface-median chl-bottom-median">{d(ch.minUgL)} – {d(ch.maxUgL)} µg/L, διάμεσος {d(ch.medianUgL)} · επιφάνεια {d(ch.surfaceMedian)} έναντι πυθμένα {d(ch.bottomMedian)}</td></tr>
+        </tbody>
+      </table></div>
+      <p>{chl.availabilitySentence()}</p>
+    </div>
+  </details>
+
+  <section class="pt" aria-labelledby="more" slot="more">
+    <div class="pt-say"><h2 id="more">Πιο βαθιά</h2></div>
+    <div class="pt-see">
+      <ul class="peek">
+        <li><a href={to('/climate')}><img src={view('/climate', HOME)?.tall} width="900" height="500" loading="lazy" alt="" /><b>Κλίμα</b></a><span>Πώς άλλαξε ο κόλπος από το 1987, κατά το μοντέλο.</span></li>
+        <li><a href={to('/history')}><img src={view('/history', HOME)?.tall} width="900" height="500" loading="lazy" alt="" /><b>Λιμάνι (ΟΛΘ)</b></a><span>{olth.summary.campaigns} ημέρες δειγματοληψίας νερού, {olth.summary.first.slice(0, 4)}–{olth.summary.last.slice(0, 4)}.</span></li>
+        {s2 && s2img && <li><a href={to('/map#s2')}><img src={s2img.src} srcset={s2img.srcset} sizes="(min-width:1000px) 30vw, 100vw" width={s2img.width} height={s2img.height} loading="lazy" alt="" /><b>Ο κόλπος σε φυσικά χρώματα</b></a><span>Η τελευταία καθαρή λήψη, {fmtDate(s2.acquired_at)}.</span></li>}
+        {oc?.image && <li><a href={to('/map#oc-tur')}><img src={ocLayers(oc)[0].src} loading="lazy" alt="" /><b>Χρώμα νερού στον χάρτη</b></a><span>Η τελευταία εικόνα των 100 m από τον Sentinel-2.</span></li>}
       </ul>
     </div>
   </section>

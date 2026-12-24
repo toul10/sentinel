@@ -91,7 +91,7 @@
     ],
     "left": 50,
     "top": 25.8,
-    "sha256": "f9a40e400fb48bb3788af712a7569c0c0534d8f0a5f040791636a4533e3c2fec"
+    "sha256": "3a0a2e58bf46c710ce70983a33f415f8eab46ccee467641d2cf02af925e7b582"
    },
    "weather": {
     "rect": [
@@ -102,7 +102,7 @@
     ],
     "left": 50,
     "top": 26.4,
-    "sha256": "11254e3260f6cc3b9a26224979c1292d31918cd366b48b4d1929748f41210fdb"
+    "sha256": "e6e560114b179528b9bc743ee5eb34e003fae5bcfb6206622776da07e1e5d9ab"
    },
    "air": {
     "rect": [
@@ -113,7 +113,7 @@
     ],
     "left": 50,
     "top": 29.8,
-    "sha256": "635d37a0a9dc08826ba9962a82d1a02285736d03b239f28fd2f40c289679fe65"
+    "sha256": "99d9c71e26b62e20a377936055070f68afb5eb26a1b32a57a162f4f83be1676f"
    },
    "wave": {
     "rect": [
@@ -124,8 +124,81 @@
     ],
     "left": 50,
     "top": 48.4,
-    "sha256": "66abaf8c884bdd9691be991eaa58824b63e24acfe7502ff52e79c94b929fc709"
+    "sha256": "88f4f19c95d2aa67addfd9e35e8370a15c437059bfe5f6bbfbd143cbeb11c04e"
+   },
+   "shellfish": {
+    "rect": [
+     22.687958,
+     40.4076,
+     22.9597665,
+     40.58425
+    ],
+    "zones": {
+     "Αγία Τριάδα": [
+      54.4,
+      46.5
+     ],
+     "Αγγελοχώρι": [
+      48.7,
+      52.2
+     ],
+     "Επανομή": [
+      63.8,
+      62
+     ],
+     "Κύμινα": [
+      30.5,
+      53.5
+     ],
+     "Παλιομάνα": [
+      49.8,
+      37.1
+     ],
+     "Περαία": [
+      65.1,
+      39.7
+     ],
+     "Χαλάστρα": [
+      41.2,
+      43.3
+     ]
+    },
+    "sha256": "b3531fc8c84ce143f390d6f9aa02e48af19233502054a21c6ec43f0779e495da"
    }
+  },
+  "views": {
+   "/sea": {
+    "wide": "0295798d5a738bf8d853f0d5540fcdc9b49b04474b95f6866cc6dd190cb41f4a",
+    "tall": "d5ac9e34765b50c6a2178809dc9bf6f52f31929afe87e7058a0ba973704e57e5"
+   },
+   "/weather": {
+    "wide": "eb0d15b4590f24c229c1f2042530a928598cfe6e2a376d551c92f185fa5ef73d",
+    "tall": "6560751f49d162a8a95fbac43d959234e950affa58009b4ad62778ea953063af"
+   },
+   "/climate": {
+    "wide": "210bd8a7b905a59f881ef5a05cffa44cec32ecbf7006164751866ff076cb4d9b",
+    "tall": "3f564056bee675de5de019743d9dd1df88f3e693584cc09690a15f147d239b60"
+   },
+   "/history": {
+    "wide": "d3d071cf978cd2d6475a7f96e1d0e65d6d5d1e16a4838cc79efbc6c239e8fbaa",
+    "tall": "b99261efbd29235069f4dec2cc6a70b2db92adb30be309ce543937cccd00d2e0"
+   },
+   "/data": {
+    "wide": "5136bafd6fca7b747c5380e436299b55905dadd91d4643405bbda713a7f1368c",
+    "tall": "ebb0d0568922bde23659e432d6eaef7be1366ad84f8eb81ea5501f1a806a429b"
+   },
+   "/method": {
+    "wide": "a301dde4728ea808d7867aecbd0b5763a3c18a7c2664e32c802aeef8f8d7eb00",
+    "tall": "ff63f97778050d3f1838f4bed151449d3fecf64091768e085b260764df7d7556"
+   },
+   "/status": {
+    "wide": "728d6f318f1e13ccc1bfb647936accd7f315281c71f07add5b4d1656725c04c0",
+    "tall": "f72f2771f929bcbc9151667fdee530443f1a09537d3dbf00c7a88925146862e6"
+   }
+  },
+  "film": {
+   "wide": "30c85ea9274f158d5390f4304ab6db8ab22db394fba082298e6dc91d3f4d6500",
+   "tall": "5792a328c0863bb813d37a3c842effccd78f7d65abef21cfe60acbfba23395e1"
   }
  }
 }

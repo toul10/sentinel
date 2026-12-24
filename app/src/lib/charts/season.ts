@@ -7,6 +7,8 @@ import { MON, dec, fmtDate, fmtDay } from '../ui/time.ts';
 import type { SeaDay } from '../reference/seaSeason.ts';
 
 export const LINE = '#23365F', COLD = '#3F74B5', WARM = '#C4622D', BAND = '#CDD6E8', USUAL = '#4F5B78';
+/** Μέτρηση τρίτου μέσα στο νερό ή στον αέρα: το ίδιο `--teal` με την κουκκίδα της ετικέτας πηγής. */
+export const OBS = '#0F6C79';
 const T = (v: number) => `${dec(v)}\u00a0°C`;
 
 /** Τα πολύγωνα ανάμεσα στη γραμμή και στην άκρη της ζώνης, με τα σημεία τομής υπολογισμένα. */
@@ -53,8 +55,9 @@ export function seasonChart(days: SeaDay[], near: string, ids: { title: string; 
 
   const weeks: string[] = [];
   for (let e = n - 1; e >= 0; e -= 7) {
-    const s = Math.max(e - 7, 0), d = days[e];
-    weeks.push(`<rect x="${pc(x(s))}" y="0%" width="${pc(x(e) - x(s))}" height="100%" fill="transparent"><title>${fmtDate(d.date)}: ${T(d.value)}. Συνήθως ${T(d.usual)}, από ${dec(d.low)} ως ${dec(d.high)}</title></rect>`);
+    // Κάθε λωρίδα έχει την ημέρα της στη μέση: εκεί στέκεται ο δείκτης του chart.js.
+    const s = Math.max(e - 3.5, 0), d = days[e];
+    weeks.push(`<rect x="${pc(x(s))}" y="0%" width="${pc(x(e + 3.5) - x(s))}" height="100%" fill="transparent"><title>${fmtDate(d.date)}: ${T(d.value)}. Συνήθως ${T(d.usual)}, από ${dec(d.low)} ως ${dec(d.high)}</title></rect>`);
   }
   // Οι δύο αριθμοί που συγκρίνει η πρόταση, ο ένας κάτω από τον άλλο, στην πλευρά όπου η σειρά ΔΕΝ περνά: από κάτω όταν πέφτει, από
   // πάνω όταν ανεβαίνει. Το ύψος το δίνουν οι 110 τελευταίες ημέρες, όσες πιάνει μια ετικέτα στο στενότερο κινητό.

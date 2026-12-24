@@ -2,11 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import { to } from '../../lib/nav';
 import Badge from '../../components/Badge.astro';
-import BadgeLegend from '../../components/BadgeLegend.astro';
 import { official, reasonLabel, isStale, zoneMark, MARK_EL, STATE_EL } from '../../lib/reference/official';
 import { toxic } from '../../lib/reference/hab';
 import { badgeHtml } from '../../lib/badge';
-import { ICON } from '../../lib/icons';
 import { fmtDate } from '../../lib/ui/time';
 import { sentinel2Latest, sentinel2Img, sentinel2Frame } from '../../lib/reference/sentinel2';
 import { oceanColourLatest, ocLayers, coveragePct, colourBarSvg } from '../../lib/reference/oceanColour';
@@ -44,7 +42,8 @@ const fmt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice
 /* ΤΟ ΛΕΞΙΛΟΓΙΟ ΚΑΘΕΣΤΩΤΟΣ ΕΙΝΑΙ ΚΟΙΝΟ ΜΕ ΤΗΝ ΑΡΧΙΚΗ (`official.ts` STATE_EL, 2026-09-13). Εδώ ζούσε δεύτερο
    («χωρίς ενεργό μέτρο» / «ενεργό μέτρο») για τα ίδια γεγονότα. Το «ΠΑΛΙΟ» είναι badge διαθεσιμότητας
    με ημερομηνία, όπως στην αρχική — όχι ένα ελεύθερο «⚠ παλιό». */
-const staleZones = o.zones.filter((z) => isStale(z, o.staleThreshold));
+/* Οι ζώνες με ενεργό περιορισμό πρώτες, όπως στη «Θάλασσα & νερά». */
+const rows = [...o.restricted, ...o.zones.filter((z) => z.status !== 'RESTRICTED')];
 
 /* ⚠ ΤΑ ΠΛΗΘΗ ΤΗΣ ΣΕΛΙΔΑΣ ΕΡΧΟΝΤΑΙ ΑΠΟ ΤΙΣ ΠΗΓΕΣ, ΟΧΙ ΑΠΟ ΤΟ geo JSON (2026-09-13).
    Διαβάζονταν από το `public/geo/thermaikos.json`, που δεν ξαναπαράχθηκε μετά το 84a05f7: η
@@ -154,192 +153,180 @@ const efLayer = ef ? {
   attribution: `${ef.attribution} (EFAS, <a href="${ef.doi_url}" rel="noopener">DOI ${ef.doi}</a>)`,
 } : null;
 ---
-<Base title="Χάρτης" path="/map" bare>
-  <section class="phead"><div class="wrap">
-    <h1><Fragment set:html={ICON.map} />Χάρτης του Θερμαϊκού</h1>
-    <p class="lede maplede">
-      Οι ζώνες αλιείας δίθυρων με το επίσημο καθεστώς τους και τα ιστορικά επεισόδια τοξικού
-      φυτοπλαγκτού.
-    </p>
-  </div></section>
+<Base title="Χάρτης" path="/map" bare over>
+  <h1 slot="head">Χάρτης</h1>
 
-  {/* ΔΙΑΤΑΞΗ: ΥΠΟΜΝΗΜΑ → ΧΑΡΤΗΣ → ΔΙΑΚΟΠΤΕΣ → ΣΗΜΕΙΩΣΕΙΣ. Στο κινητό με αυτή τη σειρά, άρα το κλειδί
-      είναι ΠΑΝΩ από τον χάρτη και οι διακόπτες ΚΑΤΩ, ώστε ο χάρτης να ξεκινά όσο πιο ψηλά γίνεται.
-      Από 940 px (owner 2026-09-14): χάρτης σε ΟΛΟ το πλάτος, διακόπτες σε μία σειρά από κάτω, και κάτω από
-      αυτούς σημειώσεις αριστερά, υπόμνημα δεξιά (app.css «═══ MAP ═══»). */}
-  <div class="mapwrap mapstage">
-    {/* ΥΠΟΜΝΗΜΑ ΣΕ ΔΥΟ ΟΜΑΔΕΣ (design sprint, owner 2026-09-14): ΙΣΧΥΟΝ (επίσημο, με την ημερομηνία της πιο
-        πρόσφατης απόφασης) ≠ ΙΣΤΟΡΙΚΟ (επεισόδια, ημερομηνία απόφασης). Κάθε ομάδα λέει την
-        πηγή της με badge. ΙΔΙΕΣ ΚΛΑΣΕΙΣ ΜΕ ΤΟΥΣ ΔΕΙΚΤΕΣ: το δείγμα του υπομνήματος ΕΙΝΑΙ ο δείκτης. */}
-    <div class="mapkey">
-      <p class="mapkey-h">
-        <span class="mapkey-t">Ισχύον επίσημο καθεστώς ζωνών, ως {fmtDate(o.asOf)}</span>
-        <Badge kind="source" value="official" detail="ΔΑΟΚ" />
-        <b>Αφορά διάθεση οστράκων — Δεν αφορά κολύμβηση.</b>
-      </p>
-      <ul class="maplegend">
-        <li><span class="k mk-ring zs-NO_MEASURE" aria-hidden="true"></span>{STATE_EL.NO_MEASURE}</li>
-        {o.zones.some((z) => zoneMark(z, o.staleThreshold) === 'OLD') && <li><span class="k mk-ring zs-OLD" aria-hidden="true"></span>{MARK_EL.OLD}</li>}
-        <li><span class="k mk-ring zs-RESTRICTED" aria-hidden="true"></span>{STATE_EL.RESTRICTED}</li>
-        <li><span class="k mk-ring zs-UNKNOWN" aria-hidden="true"></span>{STATE_EL.UNKNOWN}</li>
-      </ul>
-      <p class="mapkey-h mapkey-g">
-        <span class="mapkey-t">Ιστορικό — επεισόδια τοξικού φυτοπλαγκτού</span>
-        <Badge kind="source" value="derived" from="official" />
-      </p>
-      <ul class="maplegend">
-        <li><span class="k mk-ep" aria-hidden="true"></span>Επεισόδια · αριθμός = πόσα στο σημείο, ημερομηνία απόφασης</li>
-      </ul>
-    </div>
-
-    <div class="mapbox">
-      <a class="mapskip" href="#status">Παράκαμψη του χάρτη: πίνακας καθεστώτος ζωνών</a>
-      <div id="map" role="region" data-explore={to('/data')} data-status={JSON.stringify(popupStatus)} data-s2={JSON.stringify(s2Layer)} data-oc={JSON.stringify(ocLayer)} data-efas={JSON.stringify(efLayer)}
-           aria-label={`Διαδραστικός χάρτης του Θερμαϊκού: ${drawnZones} από τις ${o.zones.length} ζώνες αλιείας με το επίσημο καθεστώς τους, ${mapped} από τα ${tox.length} ιστορικά επεισόδια. Το ίδιο καθεστώς υπάρχει στον πίνακα που ακολουθεί· τα επεισόδια είναι στη σελίδα των δεδομένων.`}></div>
-      <button type="button" id="map-gate" class="mapgate" aria-pressed="false" hidden>Μετακίνηση χάρτη</button>
-      <p id="map-touchhint" class="maptouch" aria-hidden="true" hidden>Το ένα δάχτυλο κυλά τη σελίδα. Για να σύρετε τον χάρτη, πατήστε «Μετακίνηση χάρτη».</p>
-      <noscript><p class="mapnojs">Χωρίς JavaScript ο χάρτης δεν σχεδιάζεται. Ακολουθεί το καθεστώς των ζωνών· τα επεισόδια υπάρχουν <a href={to('/data#all')}>σε λίστα</a>.</p></noscript>
-    </div>
-
-    {/* ΕΠΙΛΟΓΕΣ ΚΑΤΩ ΑΠΟ ΤΟΝ ΧΑΡΤΗ (owner 2026-09-14): δικό τους μπλοκ, ώστε στο desktop ο χάρτης να πιάνει
-        όλο το πλάτος και οι διακόπτες να είναι μία σειρά αμέσως από κάτω. */}
-    <div class="maptools">
-      {/* Server-rendered, `hidden` μέχρι να σχεδιαστεί ο χάρτης: χωρίς JS ένας διακόπτης θα ήταν νεκρός. */}
-      <fieldset id="map-layers" class="maplayers" hidden>
-        <legend>Στρώματα</legend>
-        <label><input type="checkbox" name="zones" checked /><span class="k mk-ring zs-NO_MEASURE" aria-hidden="true"></span>Επίσημο καθεστώς ζωνών</label>
-        <label><input type="checkbox" name="episodes" checked /><span class="k mk-ep" aria-hidden="true"></span>Ιστορικά επεισόδια</label>
-        <label><input type="checkbox" name="stations" /><span class="k mk-st" aria-hidden="true"></span>Σταθμοί δειγματοληψίας ΔΑΟΚ</label>
-        {s2Layer && <>
-          <label><input type="checkbox" name="s2" id="s2" checked={s2Layer.frame} /><span class="k s2-key" aria-hidden="true"></span>{s2Layer.frame ? <>Δορυφορική βάση — Sentinel-2, λήψη {s2Layer.label}</> : <>Δορυφορική εικόνα Sentinel-2, λήψη {s2Layer.label}</>}</label>
-          <p id="s2-note" class="sub mapnote" hidden={!s2Layer.frame}>{s2Layer.frame && <>Η βάση του χάρτη είναι <b>μία λήψη</b> του δορυφόρου,
-            όχι ζωντανή εικόνα. </>}Παρατήρηση μιας στιγμής, όχι «τώρα»· φυσικά χρώματα, όχι μέτρηση θολότητας,
-            χλωροφύλλης ή άνθισης. Η λεπτή οριζόντια αλλαγή τόνου στο νερό είναι το όριο δύο τμημάτων της ίδιας λήψης, όχι
-            αλλαγή του νερού.{s2Layer.frame && <> Αν την κλείσεις, ο χάρτης δείχνει το απλό υπόβαθρο.</>} {s2Layer.attribution}.</p>
-        </>}
-        {ocLayer && oc?.image && <>
-          <div class="ocgrp" role="radiogroup" aria-labelledby="oc-h">
-            <p id="oc-h" class="ocgrp-h">Δορυφορικό χρώμα νερού — παρατήρηση {ocLayer.day}</p>
-            <div class="ocgrp-r">
-              <label><input type="radio" name="oc" value="" checked />Κανένα</label>
-              {ocL.map((l) => (
-                <label><input type="radio" name="oc" value={l.key} id={`oc-${l.key}`} /><span class="k oc-key" aria-hidden="true"></span>{l.title} ({l.unitLabel})</label>
-              ))}
-            </div>
-          </div>
-          <div id="oc-note" class="ocnote" hidden>
-            {ocL.map((l) => (
-              <figure class="ockey" data-oc={l.key} hidden>
-                <figcaption><b>{l.title}</b>, σε {l.unitLabel}, λογαριθμική κλίμακα</figcaption>
-                <Fragment set:html={colourBarSvg(l)} />
-                <p class="sub">{l.validation}</p>
-              </figure>
-            ))}
-            <p class="sub mapnote">
-              Εκτίμηση επιφάνειας από τον δορυφόρο Sentinel-2 για <b>μία ημέρα</b>, {ocLayer.day} — όχι «τώρα» και όχι
-              μέτρηση στο νερό. Έγκυρες τιμές στο <b data-claim="hr-oc-coverage">{ocLayer.pct} %</b> του νερού του
-              κόλπου{ocLayer.partial && ' — μερική εικόνα'}. Όπου δεν υπάρχει χρώμα, δεν υπάρχει έγκυρη δορυφορική
-              παρατήρηση (σύννεφο, μάσκα του παραγωγού): όχι μηδέν. Δεν είναι δείκτης ποιότητας νερού και δεν προβλέπει
-              πλούμιο. Pixel περίπου εκατό μέτρων, όπως τα δίνει το προϊόν. Το στρώμα καλύπτει μόνο τον κόλπο, όχι όλο το
-              δορυφορικό κάδρο. {oc.attribution}.
-            </p>
-          </div>
-        </>}
-        {efLayer && ef && <>
-          <div class="ocgrp efgrp">
-            <p class="ocgrp-h">Ποτάμια</p>
-            <label><input type="checkbox" name="efas" id="efas" /><span class={`k efk efk-${efState}`} aria-hidden="true"></span>Αξιός — φόρτιση EFAS{ef.latest && <>, ημέρα {fmt(ef.latest.day)}</>}</label>
-          </div>
-          <div id="efas-note" class="efnote sub mapnote" hidden>
-            <p><b>Τελευταία διαθέσιμη φόρτιση EFAS</b>{ef.latest && <> — ημέρα {fmt(ef.latest.day)}</>}: <b>{EFAS_STATE_EL[efState]}</b>.
-              <Badge kind="availability" {...efAvail} /> <Badge kind="source" value="model" detail="EFAS, Copernicus" /></p>
-            <p>«Βάση» είναι το ανώτερο δέκατο των ημερών του ίδιου κελιού του μοντέλου, 1992–2025. Μοντέλο, όχι μέτρηση· καμία
-              παροχή — το μέγεθος του EFAS δεν επικυρώθηκε, μόνο το <b>πότε</b> ανεβαίνει. Ο ρόμβος είναι το κελί του πλέγματος στις
-              εκβολές· ο έλεγχος έγινε ανάντη, στον υδρομετρικό σταθμό του Αξιού.</p>
-            <figure class="efmonths"><Fragment set:html={monthsSvg(ef)} />
-              <figcaption>Μήνες των ημερών πάνω από τη βάση στο αρχείο του μοντέλου. Η εποχή του EFAS είναι λάθος (κορυφή τον
-                Δεκέμβριο, η μέτρηση τον Μάρτιο): η κατάσταση δεν λέει ότι η εποχή είναι υγρή.</figcaption></figure>
-            <p><b>Δεν λέει τίποτα για το νερό του κόλπου</b> — η επίδραση των ποταμών δεν έχει ελεγχθεί. Δεν είναι προειδοποίηση
-              πλημμύρας. <a href={to('/method#learned-river')}>Πώς ελέγχθηκε το EFAS</a> · <a href={to('/status#efas')}>Κατάσταση της πηγής</a>.
-              {ef.attribution}.</p>
-          </div>
-        </>}
-      </fieldset>
-    </div>
-
-    <div class="mapside">
-      <p class="sub mapnote">
-        Ο χάρτης σχεδιάζει <b data-claim="zones-total">{drawnZones} από τις {o.zones.length}</b> ζώνες και
-        <b data-claim="toxic-episodes"> {mapped} από τα {tox.length}</b> επεισόδια.
-        {noPos.length > 0 && <> Χωρίς θέση στο μητρώο σταθμών ΖΔΜ:
-          {noPos.map((z, i) => <>{i > 0 && ', '}<b>{z.zone}</b>{zdist.get(z.zone)!.note && ` (${zdist.get(z.zone)!.note})`}</>)}.</>}
-        {unmappedEps.length > 0 && <> {unmappedEps.length === 1 ? 'Το υπόλοιπο' : 'Τα υπόλοιπα'}
-          <b> {unmappedEps.length}</b> {unmappedEps.length === 1 ? 'επεισόδιο αφορά' : 'επεισόδια αφορούν'} μόνο
-          {unmappedZones.length === 1 ? ' ζώνη' : ' ζώνες'} χωρίς θέση (<b>{unmappedZones.join(', ')}</b>)
-          — χωρίς συντεταγμένες δεν σχεδιάζονται· υπάρχουν
-          <a href={to('/data#all')}> στη λίστα</a>.</>}
-      </p>
-      <p class="sub mapnote">
-        <span class="k mk-lead-key" aria-hidden="true"></span>
-        Όπου δύο δείκτες θα κάλυπταν ο ένας τον άλλον, μετατοπίζονται μόνο στην οθόνη· μια λεπτή
-        γραμμή οδηγεί στη μικρή τελεία της πραγματικής θέσης. Ζώνη και επεισόδια στο ίδιο ακριβώς
-        σημείο είναι ένας δείκτης.
-      </p>
-      <details class="mapread">
-        <summary>Πώς διαβάζεται ο χάρτης</summary>
-        <p class="sub">
-          Η θέση κάθε δείκτη είναι ο <b>μέσος όρος των σταθμών δειγματοληψίας ΔΑΟΚ</b> της ζώνης·
-          για επεισόδιο σε πολλές ζώνες, των σταθμών όλων των ζωνών του — σημείο που μπορεί να μην ανήκει
-          σε καμία. Δεν είναι σημείο δειγματοληψίας ούτε τόπος άνθισης: οι αποφάσεις δεν αναγράφουν πού
-          λήφθηκε το δείγμα. Χωρίς φόντο χαρτογραφικών πλακιδίων: η ακτογραμμή σερβίρεται από εμάς,
-          κανένα αίτημα σε τρίτο διακομιστή.
-        </p>
-        <p class="sub">
-          <b>Πληκτρολόγιο:</b> Tab από δείκτη σε δείκτη, Enter ή Space για τις λεπτομέρειες, Esc για
-          κλείσιμο. Με την εστίαση στον χάρτη, τα βέλη τον μετακινούν και τα + και − αλλάζουν τη
-          μεγέθυνση. <b>Αφή:</b> το ένα δάχτυλο κυλά τη σελίδα· το κουμπί «Μετακίνηση χάρτη» επιτρέπει
-          να σύρετε τον χάρτη, και δύο δάχτυλα αλλάζουν τη μεγέθυνση.
-        </p>
-      </details>
-    </div>
+  {/* Ο ΧΑΡΤΗΣ ΕΙΝΑΙ Η ΕΙΚΟΝΑ ΤΗΣ ΣΕΛΙΔΑΣ (D-68): όλο το πλάτος (owner 2026-09-14), όλη η πρώτη οθόνη, ο τίτλος κρεμασμένος πάνω του. Οι διακόπτες
+      από κάτω είναι και το υπόμνημα: κάθε στρώμα με το σημάδι του, και οι επιφυλάξεις του μόνο όσο είναι ανοιχτό. */}
+  <div class="mapbox">
+    <a class="mapskip" href="#status">Παράκαμψη του χάρτη: πίνακας καθεστώτος ζωνών</a>
+    <div id="map" role="region" data-explore={to('/data')} data-status={JSON.stringify(popupStatus)} data-s2={JSON.stringify(s2Layer)} data-oc={JSON.stringify(ocLayer)} data-efas={JSON.stringify(efLayer)}
+         aria-label={`Διαδραστικός χάρτης του Θερμαϊκού: ${drawnZones} από τις ${o.zones.length} ζώνες αλιείας με το επίσημο καθεστώς τους, ${mapped} από τα ${tox.length} ιστορικά επεισόδια. Το ίδιο καθεστώς υπάρχει σε πίνακα κάτω από τον χάρτη.`}></div>
+    <button type="button" id="map-gate" class="mapgate" aria-pressed="false" hidden>Μετακίνηση χάρτη</button>
+    <p id="map-touchhint" class="maptouch" aria-hidden="true" hidden>Το ένα δάχτυλο κυλά τη σελίδα. Για να σύρετε τον χάρτη, πατήστε «Μετακίνηση χάρτη».</p>
+    <noscript><p class="mapnojs">Χωρίς JavaScript ο χάρτης δεν σχεδιάζεται. Ακολουθεί το καθεστώς των ζωνών· τα επεισόδια υπάρχουν <a href={to('/data#all')}>σε λίστα</a>.</p></noscript>
   </div>
 
-  <section class="wrap pad" id="status">
-    <h2>Επίσημο καθεστώς ζωνών</h2>
-    {/* ΤΟ ΜΗΔΕΝ ΕΙΝΑΙ «ΔΕΝ ΒΡΕΘΗΚΕ», ΟΧΙ «ΔΕΝ ΥΠΑΡΧΕΙ» (2026-09-13, έλεγχος ισχυρισμών). Η παλιά πρόταση
-        έλεγε σε ενεστώτα ότι «η αρχή δεν έχει σε ισχύ απαγόρευση» — ισχυρισμός για το σήμερα, που το
-        αρχείο μας δεν στηρίζει (η Αγία Τριάδα έχει τελευταία απόφαση πάνω από τέσσερα χρόνια πριν). */}
-    <p class="sub">
-      <Badge kind="source" value="official" detail="ΔΑΟΚ Θεσσαλονίκης μέσω Διαύγειας" />{' '}
-      Ισχύει ως {fmt(o.asOf)} — η πιο πρόσφατη απόφαση στο αρχείο μας· νεότερες αποφάσεις δεν
-      περιλαμβάνονται.
-      <b>Αφορά διάθεση οστράκων — Δεν αφορά κολύμβηση.</b>
-      <b>«{STATE_EL.NO_MEASURE}» δεν είναι δήλωση καταλληλότητας</b> — σημαίνει ότι στο αρχείο μας δεν
-      βρέθηκε ενεργή απόφαση περιορισμού, όχι ότι βεβαιώθηκε η απουσία της.
-    </p>
-    <BadgeLegend axis="source" only={['official', 'derived']} />
-    {staleZones.length > 0 && <BadgeLegend axis="availability" only={['STALE']} />}
-    <div class="tw" tabindex="0" role="region" aria-labelledby="cap-status">
-      <table class="zt">
-        <caption id="cap-status" class="sr-only">Το επίσημο καθεστώς των {o.zones.length} ζωνών</caption>
-        <thead><tr><th>Ζώνη</th><th>Καθεστώς</th><th>Από</th><th>Αιτία</th><th>Απόσταση</th><th>Πηγή</th></tr></thead>
-        <tbody>
-          {o.zones.map((z) => (
-            <tr>
-              <td><b>{z.zone}</b></td>
-              <td class:list={['st', z.status.toLowerCase().replace('_', '-')]}>{STATE_EL[z.status]}</td>
-              <td>{fmt(z.since)}{isStale(z, o.staleThreshold) && <> <Badge kind="availability" value="STALE" asOf={z.latest_decision_date} /></>}</td>
-              <td>{z.reason ? reasonLabel(z.reason) : '—'}</td>
-              <td class="num" data-claim="zone-km" data-claim-label={z.zone}>{kmTxt(kmOf(z.zone)) ?? <span class="na">εκτός μητρώου</span>}</td>
-              <td>{z.source_url ? <a href={z.source_url} rel="noopener">ΑΔΑ</a> : '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  {/* Server-rendered, `hidden` μέχρι να σχεδιαστεί ο χάρτης: χωρίς JS ένας διακόπτης θα ήταν νεκρός. Τα σημάδια είναι ΙΔΙΕΣ κλάσεις με τους δείκτες. */}
+  <fieldset id="map-layers" class="maptools" hidden>
+    <legend class="sr-only">Τι δείχνει ο χάρτης</legend>
+    <div class="mt-g">
+      <label class="mt-on"><input type="checkbox" name="zones" checked />Ζώνες οστράκων</label>
+      <ul class="maplegend">
+        <li><span class="k mk-ring zs-RESTRICTED" aria-hidden="true"></span>{STATE_EL.RESTRICTED}</li>
+        <li><span class="k mk-ring zs-NO_MEASURE" aria-hidden="true"></span>{STATE_EL.NO_MEASURE}</li>
+        {o.zones.some((z) => zoneMark(z, o.staleThreshold) === 'OLD') && <li><span class="k mk-ring zs-OLD" aria-hidden="true"></span>{MARK_EL.OLD}</li>}
+        <li><span class="k mk-ring zs-UNKNOWN" aria-hidden="true"></span>{STATE_EL.UNKNOWN}</li>
+      </ul>
+      <p>Επίσημο καθεστώς ως {fmtDate(o.asOf)}. <b>Αφορά διάθεση οστράκων. Δεν αφορά κολύμβηση.</b></p>
+      <label class="mt-on"><input type="checkbox" name="episodes" checked /><span class="k mk-ep" aria-hidden="true"></span>Παλιά επεισόδια τοξικού φυτοπλαγκτού</label>
+      <p>Ο αριθμός λέει πόσα είναι στο ίδιο ή σε κοντινό σημείο. Πλησίασε και χωρίζουν.</p>
+      <label class="mt-on"><input type="checkbox" name="stations" /><span class="k mk-st" aria-hidden="true"></span>Σταθμοί δειγματοληψίας ΔΑΟΚ</label>
     </div>
-    <p class="sub">
-      <a href={to('/data#episodes')}>Όλα τα επεισόδια, με ζώνη και απόφαση</a>
-    </p>
+
+    {ocLayer && oc?.image && (
+    <div class="mt-g" role="radiogroup" aria-labelledby="oc-h">
+      <p id="oc-h" class="mt-h">Χρώμα του νερού από δορυφόρο, {ocLayer.day}</p>
+      <label><input type="radio" name="oc" value="" checked />Κανένα</label>
+      {ocL.map((l) => <label><input type="radio" name="oc" value={l.key} id={`oc-${l.key}`} />{l.title} ({l.unitLabel})</label>)}
+      <div id="oc-note" hidden>
+        {ocL.map((l) => (
+          <figure class="ockey" data-oc={l.key} hidden>
+            <figcaption><b>{l.title}</b>, σε {l.unitLabel}, λογαριθμική κλίμακα</figcaption>
+            <Fragment set:html={colourBarSvg(l)} />
+            <p>{l.validation}</p>
+          </figure>
+        ))}
+        <p>
+          Εκτίμηση επιφάνειας από τον δορυφόρο Sentinel-2 για <b>μία ημέρα</b>, {ocLayer.day}: όχι «τώρα» και όχι
+          μέτρηση στο νερό. Έγκυρες τιμές στο <b data-claim="hr-oc-coverage">{ocLayer.pct} %</b> του νερού του
+          κόλπου{ocLayer.partial && ', μερική εικόνα'}. Όπου δεν υπάρχει χρώμα, δεν υπάρχει έγκυρη δορυφορική
+          παρατήρηση (σύννεφο, μάσκα του παραγωγού): όχι μηδέν.
+        </p>
+        <p>
+          Δεν είναι δείκτης ποιότητας νερού και δεν προβλέπει πλούμιο. Pixel περίπου εκατό μέτρων, όπως τα δίνει το
+          προϊόν. Το στρώμα καλύπτει μόνο τον κόλπο, όχι όλο το δορυφορικό κάδρο. {oc.attribution}.
+        </p>
+      </div>
+    </div>
+    )}
+
+    <div class="mt-g">
+      {s2Layer && <>
+        <label class="mt-on"><input type="checkbox" name="s2" id="s2" checked={s2Layer.frame} />Δορυφορική εικόνα</label>
+        <p id="s2-note" hidden={!s2Layer.frame}>Ο δορυφόρος Sentinel-2 στις {s2Layer.label}. Μία λήψη, όχι ζωντανή εικόνα.</p>
+      </>}
+      {efLayer && ef && <>
+        <label class="mt-on"><input type="checkbox" name="efas" id="efas" /><span class={`k efk efk-${efState}`} aria-hidden="true"></span>Φόρτιση του Αξιού</label>
+        <p>Μοντέλο EFAS, όχι μέτρηση{ef.latest && <>. Τελευταία διαθέσιμη ημέρα: {fmt(ef.latest.day)}</>}.</p>
+        <div id="efas-note" class="efnote" hidden>
+          <p><b>Τελευταία διαθέσιμη φόρτιση EFAS</b>{ef.latest && <>, ημέρα {fmt(ef.latest.day)}</>}: <b>{EFAS_STATE_EL[efState]}</b>.
+            <Badge kind="availability" {...efAvail} /> <Badge kind="source" value="model" detail="EFAS, Copernicus" /></p>
+          <p><b>Δεν λέει τίποτα για το νερό του κόλπου</b>: η επίδραση των ποταμών δεν έχει ελεγχθεί. Δεν είναι προειδοποίηση πλημμύρας.</p>
+          <p>«Βάση» είναι το ανώτερο δέκατο των ημερών του ίδιου κελιού του μοντέλου, 1992–2025. Μοντέλο, όχι μέτρηση· καμία
+            παροχή, γιατί το μέγεθος του EFAS δεν επικυρώθηκε, μόνο το <b>πότε</b> ανεβαίνει. Ο ρόμβος είναι το κελί του πλέγματος στις
+            εκβολές· ο έλεγχος έγινε ανάντη, στον υδρομετρικό σταθμό του Αξιού.</p>
+          <figure class="efmonths"><Fragment set:html={monthsSvg(ef)} />
+            <figcaption>Μήνες των ημερών πάνω από τη βάση στο αρχείο του μοντέλου. Η εποχή του EFAS είναι λάθος (κορυφή τον
+              Δεκέμβριο, η μέτρηση τον Μάρτιο): η κατάσταση δεν λέει ότι η εποχή είναι υγρή.</figcaption></figure>
+          <p><a href={to('/method#learned-river')}>Πώς ελέγχθηκε το EFAS</a> και <a href={to('/status#efas')}>η κατάσταση της πηγής</a>. {ef.attribution}.</p>
+        </div>
+      </>}
+    </div>
+  </fieldset>
+
+  <section class="pt" id="status" aria-labelledby="status-h">
+    <div class="pt-say">
+      <h2 id="status-h">Το καθεστώς κάθε ζώνης</h2>
+      <p>Ισχύει ως {fmt(o.asOf)}, την πιο πρόσφατη απόφαση στο αρχείο μας· νεότερες δεν περιλαμβάνονται.
+        <b>Αφορά διάθεση οστράκων. Δεν αφορά κολύμβηση.</b></p>
+      {/* ΤΟ ΜΗΔΕΝ ΕΙΝΑΙ «ΔΕΝ ΒΡΕΘΗΚΕ», ΟΧΙ «ΔΕΝ ΥΠΑΡΧΕΙ» (2026-09-13, έλεγχος ισχυρισμών): η Αγία Τριάδα έχει τελευταία απόφαση πάνω από τέσσερα χρόνια πριν. */}
+      <p><b>«{STATE_EL.NO_MEASURE}» δεν είναι δήλωση καταλληλότητας.</b> Σημαίνει ότι στο αρχείο μας δεν βρέθηκε ενεργή απόφαση, όχι ότι βεβαιώθηκε η απουσία της.</p>
+      <p><Badge kind="source" value="official" detail="ΔΑΟΚ Θεσσαλονίκης μέσω Διαύγειας" /></p>
+    </div>
+    <div class="pt-see">
+      <div class="tw" tabindex="0" role="region" aria-labelledby="cap-status">
+        <table class="zt">
+          <caption id="cap-status" class="sr-only">Το επίσημο καθεστώς των {o.zones.length} ζωνών</caption>
+          <thead><tr><th>Ζώνη</th><th>Καθεστώς</th><th>Από</th><th class="num zt-km">Από τη Νέα Παραλία</th><th>Απόφαση</th></tr></thead>
+          <tbody>
+            {rows.map((z) => (
+              <tr>
+                <td><b>{z.zone}</b></td>
+                <td class="st"><span class="zt-s"><i class={`mk-ring zs-${zoneMark(z, o.staleThreshold)}`} aria-hidden="true"></i><span>{STATE_EL[z.status]}{z.reason && <span class="zt-w">Αιτία: {reasonLabel(z.reason)}</span>}</span></span></td>
+                <td data-l="Από">{fmt(z.since)}{isStale(z, o.staleThreshold) && <> <Badge kind="availability" value="STALE" asOf={z.latest_decision_date} /></>}</td>
+                <td class="num" data-l="Από τη Νέα Παραλία" data-claim="zone-km" data-claim-label={z.zone}>{kmTxt(kmOf(z.zone)) ?? <span class="na">εκτός μητρώου</span>}</td>
+                <td data-l="Απόφαση" data-empty={z.source_url ? undefined : ''}>{z.source_url ? <a href={z.source_url} rel="noopener">ΑΔΑ</a> : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p><a href={to('/data#episodes')}>Όλα τα επεισόδια, με ζώνη και απόφαση</a></p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="how">
+    <div class="pt-say"><h2 id="how">Πώς διαβάζεται</h2><p>Τι σημαίνει η θέση κάθε σημαδιού, και τι δεν χωρά στον χάρτη.</p></div>
+    <div class="pt-see rows">
+      <details class="fold">
+        <summary>Πόσο ακριβής είναι η θέση κάθε σημαδιού</summary>
+        <div class="in">
+          <p>
+            Η θέση κάθε δείκτη είναι ο <b>μέσος όρος των σταθμών δειγματοληψίας ΔΑΟΚ</b> της ζώνης·
+            για επεισόδιο σε πολλές ζώνες, των σταθμών όλων των ζωνών του, δηλαδή σημείο που μπορεί να μην ανήκει
+            σε καμία. Δεν είναι σημείο δειγματοληψίας ούτε τόπος άνθισης: οι αποφάσεις δεν αναγράφουν πού
+            λήφθηκε το δείγμα.
+          </p>
+          <p>
+            <span class="mk-lead-key" aria-hidden="true"></span>
+            Όπου δύο δείκτες θα κάλυπταν ο ένας τον άλλον, μετατοπίζονται μόνο στην οθόνη· μια λεπτή
+            γραμμή οδηγεί στη μικρή τελεία της πραγματικής θέσης. Ζώνη και επεισόδια στο ίδιο ακριβώς
+            σημείο είναι ένας δείκτης.
+          </p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Ποιες ζώνες και ποια επεισόδια λείπουν, και γιατί</summary>
+        <div class="in">
+          <p>
+            Ο χάρτης σχεδιάζει <b data-claim="zones-total">{drawnZones} από τις {o.zones.length}</b> ζώνες και
+            <b data-claim="toxic-episodes"> {mapped} από τα {tox.length}</b> επεισόδια.
+            {noPos.length > 0 && <> Χωρίς θέση στο μητρώο σταθμών ΖΔΜ:
+              {noPos.map((z, i) => <>{i > 0 && ', '}<b>{z.zone}</b>{zdist.get(z.zone)!.note && ` (${zdist.get(z.zone)!.note})`}</>)}.</>}
+            {unmappedEps.length > 0 && <> {unmappedEps.length === 1 ? 'Το υπόλοιπο' : 'Τα υπόλοιπα'}
+              <b> {unmappedEps.length}</b> {unmappedEps.length === 1 ? 'επεισόδιο αφορά' : 'επεισόδια αφορούν'} μόνο
+              {unmappedZones.length === 1 ? ' ζώνη' : ' ζώνες'} χωρίς θέση (<b>{unmappedZones.join(', ')}</b>):
+              χωρίς συντεταγμένες δεν σχεδιάζονται, υπάρχουν
+              <a href={to('/data#all')}> στη λίστα</a>.</>}
+          </p>
+        </div>
+      </details>
+      {s2Layer && (
+      <details class="fold">
+        <summary>Τι δείχνει η δορυφορική εικόνα, και τι όχι</summary>
+        <div class="in">
+          <p>
+            Παρατήρηση μιας στιγμής, στις {s2Layer.label}. Φυσικά χρώματα, όχι μέτρηση θολότητας, χλωροφύλλης ή άνθισης.
+            Η λεπτή οριζόντια αλλαγή τόνου στο νερό είναι το όριο δύο τμημάτων της ίδιας λήψης, όχι αλλαγή του νερού.
+            {s2Layer.frame && <> Αν την κλείσεις, ο χάρτης δείχνει το απλό υπόβαθρο.</>} {s2Layer.attribution}.
+          </p>
+          <p>Η ακτογραμμή και τα ονόματα είναι του OpenStreetMap. Όλα σερβίρονται από εμάς, κανένα αίτημα σε τρίτο διακομιστή.</p>
+        </div>
+      </details>
+      )}
+      <details class="fold">
+        <summary>Χειρισμός με πληκτρολόγιο και με αφή</summary>
+        <div class="in">
+          <p>
+            <b>Πληκτρολόγιο:</b> Tab από δείκτη σε δείκτη, Enter ή Space για τις λεπτομέρειες, Esc για
+            κλείσιμο. Με την εστίαση στον χάρτη, τα βέλη τον μετακινούν και τα + και − αλλάζουν τη
+            μεγέθυνση. <b>Αφή:</b> το ένα δάχτυλο κυλά τη σελίδα· το κουμπί «Μετακίνηση χάρτη» επιτρέπει
+            να σύρετε τον χάρτη, και δύο δάχτυλα αλλάζουν τη μεγέθυνση.
+          </p>
+        </div>
+      </details>
+    </div>
   </section>
 </Base>
 
@@ -364,6 +351,7 @@ const efLayer = ef ? {
     kind: 'ze' | 'st'; ll: L.LatLng;
     zone?: { name: string; s: ZS }; eps: E[]; station?: S;
     marker: L.Marker; on: boolean; dx: number; dy: number;
+    all: E[]; into: Site | null;      // τα επεισόδια που δείχνει σε αυτή τη μεγέθυνση, ή ποιος τα δείχνει στη θέση του
   };
 
   const el = document.getElementById('map');
@@ -388,7 +376,8 @@ const efLayer = ef ? {
     // διαβάζονταν με ελληνική φωνή σε σελίδα `lang="el"`. Το κλείσιμο του popup: στο `popupopen`.
     const map = L.map(el, { zoomControl: false, attributionControl: true, scrollWheelZoom: false,
       dragging: !coarse, zoomSnap: 0.25 });
-    L.control.zoom({ zoomInTitle: 'Μεγέθυνση', zoomOutTitle: 'Σμίκρυνση' }).addTo(map);
+    const wide = el.clientWidth >= 1000;             // σε φαρδιά οθόνη πάνω αριστερά κρέμεται ο τίτλος της σελίδας (D-68)
+    L.control.zoom({ zoomInTitle: 'Μεγέθυνση', zoomOutTitle: 'Σμίκρυνση', position: wide ? 'topright' : 'topleft' }).addTo(map);
     map.attributionControl.setPrefix('');
     // ODbL: η απόδοση του υποβάθρου είναι ΟΡΑΤΗ στον χάρτη (`tools/build/basemap_test.py` T3).
     map.attributionControl.addAttribution(
@@ -466,7 +455,7 @@ const efLayer = ef ? {
 
     const sites: Site[] = [];
     const site = (kind: Site['kind'], lat: number, lon: number, extra: Partial<Site> = {}): Site => {
-      const x: Site = { kind, ll: L.latLng(lat, lon), eps: [], on: false, dx: 0, dy: 0,
+      const x: Site = { kind, ll: L.latLng(lat, lon), eps: [], all: [], into: null, on: false, dx: 0, dy: 0,
         marker: L.marker([lat, lon], { keyboard: true, riseOnHover: true }), ...extra };
       sites.push(x);
       return x;
@@ -532,29 +521,28 @@ const efLayer = ef ? {
 
     // ── ΠΡΟΣΒΑΣΙΜΟ ΟΝΟΜΑ (audit UX 10: role=button χωρίς όνομα) ─────────────────────
     // Το `alt` του Leaflet δεν κάνει τίποτα σε divIcon· γράφεται `aria-label` σε κάθε νέο στοιχείο.
+    const zonesOf = (es: E[]) => [...new Set(es.map((e) => e.zones.join(', ')))];
     const epsName = (es: E[]) => `${es.length} ${es.length === 1 ? 'ιστορικό επεισόδιο' : 'ιστορικά επεισόδια'} ` +
-      `τοξικού φυτοπλαγκτού (${es[0].zones.join(', ')}), νεότερο ${dmy(es[0].date)}`;
+      `τοξικού φυτοπλαγκτού (${zonesOf(es).length === 1 ? zonesOf(es)[0] : 'σε κοντινά σημεία ή με διαφορετικές ζώνες'}), νεότερο ${dmy(es[0].date)}`;
     const name = (x: Site, p: P) => {
       if (x.kind === 'st') return `Σταθμός δειγματοληψίας ΔΑΟΚ ${x.station!.code} ${x.station!.place}`;
-      const z = p.zone ? `Ζώνη ${x.zone!.name}: ${x.zone!.s.label} — επίσημο καθεστώς διάθεσης οστράκων, ` +
+      const z = p.zone ? `Ζώνη ${x.zone!.name}: ${x.zone!.s.label}, επίσημο καθεστώς διάθεσης οστράκων, ` +
         `από ${x.zone!.s.since}${x.zone!.s.stale ? ', παλιό διοικητικό αρχείο' : ''}` : '';
-      const e = p.eps ? epsName(x.eps) : '';
+      const e = p.eps ? epsName(x.all) : '';
       return z && e ? `${z}. Στο ίδιο σημείο: ${e}` : z || e;
     };
 
     // ── POPUP ─────────────────────────────────────────────────────────────────────
     const zoneHtml = (zone: string, s: ZS) =>
-      `<b>${esc(zone)}</b><br>Καθεστώς: ${esc(s.label)}` +
-      `<br>από ${esc(s.since)}${s.staleBadge ? ` ${s.staleBadge}` : ''}` +
-      `${s.reason ? `<br>αιτία: ${esc(s.reason)}` : ''}` +
-      `<br>Αφορά διάθεση οστράκων — Δεν αφορά κολύμβηση` +
-      `<br>ισχύει ως ${esc(st.asOf)} — πιο πρόσφατη απόφαση στο αρχείο μας` +
-      `${s.km !== null ? `<br>${esc(s.km)} από τη Νέα Παραλία` : ''}` +
-      `<br>${st.src.official}` +
-      `${s.url ? ` <a href="${esc(s.url)}" rel="noopener">απόφαση</a>` : ''}` +
-      `<br><a href="${explore}#all">ιστορικά επεισόδια</a>`;
-    const one = (e: E) =>
-      `<li><b>${esc(dmy(e.date))}</b>` +
+      `<b class="pop-t">${esc(zone)}</b>` +
+      `<p class="pop-s"><i class="mk-ring zs-${esc(s.mark)}"></i>${esc(s.label)}</p>` +
+      `<p>Από ${esc(s.since)}${s.staleBadge ? ` ${s.staleBadge}` : ''}${s.reason ? `. Αιτία: ${esc(s.reason)}` : ''}.` +
+      `${s.url ? ` <a href="${esc(s.url)}" rel="noopener">Η απόφαση</a>` : ''}</p>` +
+      `<p><b>Αφορά διάθεση οστράκων. Δεν αφορά κολύμβηση.</b></p>` +
+      `<p class="pop-m">Ισχύει ως ${esc(st.asOf)}, την πιο πρόσφατη απόφαση στο αρχείο μας. ${st.src.official}` +
+      `${s.km !== null ? `. ${esc(s.km)} από τη Νέα Παραλία` : ''}.</p>`;
+    const one = (e: E, many: boolean) =>
+      `<li><b>${esc(dmy(e.date))}</b>${many ? ` ${esc(e.zones.join(', '))}` : ''}` +
       `${e.genera.length ? ` <i>${esc(e.genera.join(' + '))}</i>` : ''}` +
       `${e.cells !== null ? ` · ${esc(cellsTxt(e.cells))} κυτ./L` : ''}` +
       // ⚠ ΟΧΙ «απαγόρευση Ν ημέρες»: το `days` είναι ημέρες από την πρώτη απόφαση ως την ΠΡΩΤΗ άρση σε
@@ -562,18 +550,21 @@ const efLayer = ef ? {
       `${e.days !== null ? ` · ${e.days} ημέρες ως την πρώτη άρση (σε μία από τις ζώνες)` : ''}` +
       ` <a href="https://diavgeia.gov.gr/doc/${esc(e.ada)}" rel="noopener">ΑΔΑ</a>` +
       ` <a href="${explore}#${esc(e.id)}">καρτέλα</a></li>`;
-    const epsHtml = (es: E[]) =>
-      `<b>${esc(es[0].zones.join(', '))}</b> — ${es.length} ${es.length === 1 ? 'επεισόδιο' : 'επεισόδια'}` +
-      `<br>${st.src.derived} <span class="pv">ημερομηνία ΑΠΟΦΑΣΗΣ, όχι δειγματοληψίας · θέση = μέσος όρος σταθμών των ζωνών, όχι τόπος άνθισης</span>` +
-      `<ul class="eplist">${es.map(one).join('')}</ul>`;
+    const epsHtml = (es: E[], merged: boolean) => {
+      const many = zonesOf(es).length > 1;
+      return `<b class="pop-t">${es.length === 1 ? 'Παλιό επεισόδιο' : `${es.length} παλιά επεισόδια`} τοξικού φυτοπλαγκτού</b>` +
+        `<p>${merged ? 'Από κοντινά σημεία μαζί. Πλησίασε για να χωρίσουν.' : many ? 'Το καθένα με τις ζώνες του.' : esc(zonesOf(es)[0])}</p>` +
+        `<ul class="eplist">${es.map((e) => one(e, many)).join('')}</ul>` +
+        `<p class="pop-m">Ημερομηνία της απόφασης, όχι του δείγματος. Θέση: ο μέσος όρος των σταθμών των ζωνών, όχι ο τόπος της άνθισης. ${st.src.derived}.` +
+        ` <a href="${explore}#all">Όλα τα επεισόδια</a></p>`;
+    };
     const html = (x: Site) => {
       const p = parts(x);
       if (x.kind === 'st') {
         const s = x.station!;
-        return `<b>${esc(s.code)}</b> ${esc(s.place)}<br>${s.km.toFixed(1).replace('.', ',')} km από τη Νέα Παραλία` +
-          `<br><span class="pv">σημείο δειγματοληψίας ΔΑΟΚ</span>`;
+        return `<b class="pop-t">${esc(s.code)} ${esc(s.place)}</b><p class="pop-m">Σημείο δειγματοληψίας της ΔΑΟΚ, ${s.km.toFixed(1).replace('.', ',')} km από τη Νέα Παραλία.</p>`;
       }
-      const secs = [p.zone ? zoneHtml(x.zone!.name, x.zone!.s) : '', p.eps ? epsHtml(x.eps) : ''].filter(Boolean);
+      const secs = [p.zone ? zoneHtml(x.zone!.name, x.zone!.s) : '', p.eps ? epsHtml(x.all, x.all.length > x.eps.length) : ''].filter(Boolean);
       return secs.map((h) => `<div class="popsec">${h}</div>`).join('');
     };
 
@@ -584,7 +575,7 @@ const efLayer = ef ? {
       let inner = '';
       if (x.kind === 'st') inner = '<span class="mk-hit"><span class="mk-st"></span></span>';
       else {
-        const n = x.eps.length;
+        const n = x.all.length;
         inner = '<span class="mk-hit">' +
           (p.zone ? `<span class="mk-ring zs-${esc(x.zone!.s.mark)}"></span>` : '') +
           (p.eps ? `<span class="mk-ep${n > 1 ? ' n' : ''}${p.zone ? ' on-ring' : ''}">${n > 1 ? n : ''}</span>` : '') +
@@ -615,15 +606,17 @@ const efLayer = ef ? {
       });
     };
     for (const x of sites) {
-      x.marker.bindPopup(() => html(x), { maxWidth: 300, maxHeight: 300, autoPanPadding: [12, 12] });
+      x.marker.bindPopup(() => html(x), { maxWidth: 300, maxHeight: Math.max(300, Math.min(460, el.clientHeight - 200)), autoPanPadding: [12, 12] });
       x.marker.on('add', () => decorate(x));
       x.marker.on('popupopen', (ev) => {
+        el.classList.add('has-pop');                   // στο κινητό τα κουμπιά του χάρτη έκρυβαν το κλείσιμο του παραθύρου
         ev.popup.getElement()?.querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', 'Κλείσιμο');
         const body = ev.popup.getElement()?.querySelector<HTMLElement>('.leaflet-popup-content');
         if (byKey && body) { body.tabIndex = -1; body.focus({ preventScroll: true }); }
         byKey = false;
       });
       x.marker.on('popupclose', (ev) => {
+        el.classList.remove('has-pop');
         const a = document.activeElement;
         if (!a || a === document.body || ev.popup.getElement()?.contains(a)) {
           x.marker.getElement()?.focus({ preventScroll: true });
@@ -690,10 +683,27 @@ const efLayer = ef ? {
       });
     };
 
+    /* ΚΟΝΤΙΝΑ ΕΠΕΙΣΟΔΙΑ, ΕΝΑ ΣΗΜΑΔΙ (D-68). Η θέση τους είναι μέσος όρος σταθμών, όχι τόπος: όσα πέφτουν σε λιγότερο από GROUP pixel μετριούνται
+       μαζί πάνω στο σημείο με τα περισσότερα, και χωρίζουν όταν ο χάρτης πλησιάσει. Στα 390 px δεκαπέντε σημάδια απλώνονταν ως τη στεριά με
+       γραμμές που διασταυρώνονταν. Ζώνη δεν ομαδοποιείται ποτέ. */
+    const GROUP = 40;
+    const group = () => {
+      const heads: { x: Site; p: L.Point }[] = [];
+      for (const x of sites) { x.into = null; x.all = x.eps; }
+      const solo = sites.filter((x) => parts(x).eps && !parts(x).zone).sort((a, b) => b.eps.length - a.eps.length);
+      for (const x of solo) {
+        const p = map.project(x.ll);
+        const h = heads.find((y) => y.p.distanceTo(p) < GROUP);
+        if (h) { x.into = h.x; h.x.all = [...h.x.all, ...x.eps]; } else heads.push({ x, p });
+      }
+      for (const { x } of heads) x.all = [...x.all].sort((a, b) => b.date.localeCompare(a.date));
+    };
+
     const sync = () => {
+      group();
       for (const x of sites) {
         const p = parts(x);
-        if (!(p.zone || p.eps || p.st)) {
+        if (x.into || !(p.zone || p.eps || p.st)) {
           if (x.on) { x.marker.remove(); x.on = false; }
           continue;
         }
@@ -705,7 +715,7 @@ const efLayer = ef ? {
       declutter();
     };
     sync();
-    map.on('zoomend', declutter);
+    map.on('zoomend', sync);
 
     // ── SENTINEL-2 (live-data Phase 4): εικόνα κάτω από τους δείκτες, κλειστή από προεπιλογή ────────────────────
     type S2 = { frame: boolean; src: string; srcLarge: string; smallWidth: number;
@@ -738,12 +748,12 @@ const efLayer = ef ? {
       }
     };
     // Η ημέρα της λήψης ΠΑΝΩ στον χάρτη, όχι μόνο στο υπόμνημα: όταν η εικόνα είναι η βάση, η ημέρα πρέπει να ταξιδεύει μαζί της.
-    const s2Chip = new L.Control({ position: 'topleft' });
+    const s2Chip = new L.Control({ position: wide ? 'topright' : 'topleft' });
     const s2ChipEl = L.DomUtil.create('p', 'occhip s2chip');
     // ΣΥΝΤΟΜΟ: στα 390 px η πλήρης φράση έπιανε δύο γραμμές και σκέπαζε τη «Θεσσαλονίκη» (screenshot 2026-09-16). Το
     // «μία στιγμή, όχι «τώρα»» μένει στο υπόμνημα, ανοιχτό μαζί με τη βάση· η ΗΜΕΡΑ μένει πάνω στον χάρτη.
-    s2ChipEl.textContent = s2d ? `Sentinel-2 · ${s2d.label}` : '';
-    s2ChipEl.title = s2d ? `Λήψη ${s2d.label} — μία στιγμή, όχι «τώρα»` : '';
+    s2ChipEl.textContent = s2d ? `Δορυφόρος, ${s2d.label}` : '';
+    s2ChipEl.title = s2d ? `Sentinel-2, λήψη ${s2d.label}: μία στιγμή, όχι «τώρα»` : '';
     s2Chip.onAdd = () => s2ChipEl;
     let s2ChipOn = false;
     const drawS2 = () => {
@@ -752,6 +762,7 @@ const efLayer = ef ? {
       else { s2Overlay.remove(); map.attributionControl.removeAttribution(s2d.attribution); }
       if (s2d.frame && show.s2 && !s2ChipOn) { s2Chip.addTo(map); s2ChipOn = true; }
       if ((!show.s2 || !s2d.frame) && s2ChipOn) { s2Chip.remove(); s2ChipOn = false; }
+      el.classList.toggle('is-sat', show.s2);          // λευκά ονόματα και γραμμές πάνω στην εικόνα
       clamp();
       const note = document.getElementById('s2-note');
       if (note) note.hidden = !show.s2;
@@ -767,7 +778,7 @@ const efLayer = ef ? {
     let ocOn = '';
     // ΠΑΝΩ ΑΡΙΣΤΕΡΑ, κάτω από το zoom: κάτω αριστερά το attribution των 390 px απλωνόταν από πάνω του και έκρυβε την
     // ημέρα (screenshot κινητού 2026-09-14) — και η ημέρα είναι ο όρος του brief. Πάνω δεξιά ζει το «Μετακίνηση χάρτη».
-    const ocChip = new L.Control({ position: 'topleft' });
+    const ocChip = new L.Control({ position: wide ? 'topright' : 'topleft' });
     const chipEl = L.DomUtil.create('p', 'occhip');
     ocChip.onAdd = () => chipEl;
     const drawOc = (k: string) => {
@@ -778,7 +789,7 @@ const efLayer = ef ? {
         { pane: 'oc', className: 'ocov', interactive: false, alt: `${lay.title}, δορυφορική παρατήρηση ${ocd.day}` }).addTo(map) : null;
       if (lay && !ocOn) { ocChip.addTo(map); map.attributionControl.addAttribution(ocd.attribution); }
       if (!lay && ocOn) { ocChip.remove(); map.attributionControl.removeAttribution(ocd.attribution); }
-      if (lay) chipEl.textContent = `${lay.title} (${lay.unit}) · παρατήρηση ${ocd.day} · κάλυψη ${ocd.pct} %${ocd.partial ? ' · μερική' : ''}`;
+      if (lay) chipEl.textContent = `${lay.title} (${lay.unit}), ${ocd.day}. Κάλυψη ${ocd.pct} %${ocd.partial ? ', μερική' : ''}`;
       ocOn = lay ? k : '';
       const note = document.getElementById('oc-note');
       if (note) note.hidden = !ocOn;

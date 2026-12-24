@@ -46,8 +46,8 @@ export function windChart(hours: Hour[], says: { upto: number; claim: string }, 
   return frame({
     titleId: ids.title, describedBy: ids.desc,
     title: `Άνεμος στην πρόγνωση, ώρα με την ώρα, σε μποφόρ. Ψηλότερα: ${beaufort(hours[peak].wind)} μποφόρ, ${t.when(peak)}. Η πρόταση γράφει ${says.claim}.`,
-    gutter: { ...GUTTER, t: 26, b: 8 }, height: PLOT,
-    body: grid + t.midnights + t.days
+    gutter: { ...GUTTER, t: 26, b: 28 }, height: PLOT,
+    body: grid + t.midnights + t.days + t.clock
       + `<line x1="0" x2="100%" y1="${pc(y(said))}" y2="${pc(y(said))}" stroke="${REF}" stroke-width="1.5" stroke-dasharray="5 4"/>`
       + text('100%', pc(y(said)), `η πρόταση: ${says.claim}`, { anchor: 'end', dy: -7, fill: INK, cls: 'ch-b' })
       + geo(line)

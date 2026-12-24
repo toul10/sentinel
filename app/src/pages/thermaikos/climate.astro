@@ -5,8 +5,7 @@
  * ΟΛΗ Η ΣΕΛΙΔΑ ΕΙΝΑΙ ΜΟΝΤΕΛΟ. Καμία γραμμή της δεν είναι μέτρηση του Θερμαϊκού: το Copernicus
  * MEDSEA είναι **reanalysis** 4,2 km και το κοντινότερο υγρό κελί απέχει 19,5 km από τη Νέα
  * Παραλία. Γι' αυτό (docs/24 §5.2):
- *   - το badge ΜΟΝΤΕΛΟ μπαίνει ΜΕΣΑ σε κάθε κάρτα και στον ΤΙΤΛΟ κάθε γραφήματος, όχι στη
- *     λεζάντα και όχι μόνο σε banner κορυφής — η μονάδα που ταξιδεύει είναι η κάρτα·
+ *   - κάθε ενότητα έχει την ετικέτα «Μοντέλο» δίπλα στην πρότασή της, και κάθε γράφημα στον τίτλο του SVG·
  *   - η λέξη «reanalysis» εξηγείται μία φορά στη σελίδα·
  *   - η θέση («19,5 km ΝΔ από τη Νέα Παραλία») λέγεται σε κάθε ενότητα, όχι σε υποσημείωση·
  *   - καμία δεκαδική ακρίβεια που το μοντέλο δεν έχει: **θερμοκρασία με 1 δεκαδικό**. Οι κλίσεις
@@ -44,13 +43,12 @@
  * αλατότητα (N9, N12)· κανένας γυμνός αριθμός MHW (N4)· καμία κατάταξη για το 2025 (N13)· καμία
  * λέξη για κολύμβηση ή ασφάλεια (§5.4)· καμία δήλωση για υποξία πυθμένα (N10).
  *
- * Zero client JS: τα γραφήματα είναι inline SVG server-rendered, με <title> και με μία πρόταση
- * κειμένου που λέει το ίδιο πράγμα (docs/30 §11 Charts).
+ * Τα γραφήματα είναι inline SVG server-rendered, με <title> και με μία πρόταση
+ * κειμένου που λέει το ίδιο πράγμα (docs/30 §11 Charts). Το `chart.js` δείχνει τους ίδιους τίτλους κάτω από το ποντίκι ή το δάχτυλο.
  */
 import Base from '../../layouts/Base.astro';
 import { label, to } from '../../lib/nav';
 import Badge from '../../components/Badge.astro';
-import BadgeLegend from '../../components/BadgeLegend.astro';
 import { num, niceTicks } from '../../lib/format';
 import { frame, text, geo, scale, thin } from '../../lib/charts/frame';
 import * as lt from '../../lib/reference/longterm';
@@ -77,9 +75,8 @@ const monthsAcc = monthsFull.map((m) => (m.endsWith('ς') ? m.slice(0, -1) : m))
 const T = lt.trend;
 const cell = `${num(lt.CELL.lat, 3)} N, ${num(lt.CELL.lon, 3)} E`;
 const period = `${T.yearFirst}–${T.yearLast}`;
-const INK = '#137F8E';
-const WARM = '#BE2F79';
-const GREY = '#8E98AA';
+/* Ίδια χρώματα με τη «Θάλασσα & νερά»: μπλε πιο κρύο, πορτοκαλί πιο ζεστό. Το teal είναι των μετρήσεων τρίτων, και εδώ όλα είναι μοντέλο. */
+const INK = '#23365F', COLD = '#3F74B5', WARM = '#C4622D', MUTE = '#4F5B78';
 
 // ---------------------------------------------------------------------------
 // Γραφήματα — inline SVG μέσα από το κοινό πλαίσιο `lib/charts/frame.ts`: θέσεις σε ποσοστά, κείμενο σε rem, χωρίς JS.
@@ -90,41 +87,50 @@ const W = 960, H = 280, L = 54, R = 16, TOP = 16, BOT = 34;
 const pw = W - L - R, ph = H - TOP - BOT;
 
 interface Pt { year: number; value: number; interim?: boolean }
-interface Seg { x0: number; x1: number; y0: number; y1: number }
+interface Seg { x0: number; x1: number; y0: number; y1: number; label?: string }
 
 interface YearChart {
   id: string;
-  /** Ο τίτλος του SVG — φέρει ΜΟΝΤΕΛΟ, γιατί το SVG ταξιδεύει χωρίς τη σελίδα του. */
+  /** Ο τίτλος του SVG λέει «Μοντέλο», γιατί το SVG ταξιδεύει χωρίς τη σελίδα του. */
   title: string;
   unit: string;
   d: number;
-  bars?: Pt[];
-  barColour?: string;
-  dots?: Pt[];
-  dotColour?: string;
+  bars: Pt[];
+  /** Από πού ξεκινούν οι στήλες: 0 για πλήθη, ο μέσος των ετών για θερμοκρασίες. Από κάτω του μπλε, από πάνω πορτοκαλί. */
+  base: number;
+  /** Γράφεται δεξιά και κάτω από τη γραμμή, γιατί τα τελευταία έτη είναι από πάνω της. */
+  baseLabel?: string;
   segments?: Seg[];
-  lo?: number;
-  highlight?: number;
+  /** Το έτος που γράφει την τιμή του πάνω στο γράφημα. */
+  mark?: number;
 }
 
-/** Ένα γράφημα ανά έτος: μπάρες ή/και κουκκίδες, με προαιρετικά ευθύγραμμα τμήματα (τάση, μέσοι). */
+/** Μία στήλη ανά έτος, με προαιρετικά ευθύγραμμα τμήματα (τάση, μέσοι περιόδων). */
 function yearChart(c: YearChart): string {
-  const pts = [...(c.bars ?? []), ...(c.dots ?? [])];
-  const years = pts.map((p) => p.year);
+  const years = c.bars.map((p) => p.year), vals = c.bars.map((p) => p.value);
   const y0 = Math.min(...years), y1 = Math.max(...years);
-  const vals = pts.map((p) => p.value);
   const segVals = (c.segments ?? []).flatMap((s) => [s.y0, s.y1]);
-  let lo = c.lo ?? Math.min(...vals, ...segVals);
-  let hi = Math.max(...vals, ...segVals);
-  const pad = (hi - lo || 1) * 0.08;
+  let lo = Math.min(c.base, ...vals, ...segVals), hi = Math.max(c.base, ...vals, ...segVals);
+  const pad = (hi - lo || 1) * 0.1;
   hi += pad;
-  if (c.lo === undefined) lo -= pad;
+  if (c.base !== 0) lo -= pad;
   const { ticks, decimals } = niceTicks(lo, hi, 5);
   const x = (yr: number) => L + ((yr - y0 + 0.5) / (y1 - y0 + 1)) * pw;
   const y = (v: number) => TOP + ph - ((v - lo) / (hi - lo)) * ph;
-  const bw = Math.max(3, (pw / (y1 - y0 + 1)) * 0.62);
+  const bw = (pw / (y1 - y0 + 1)) * 0.8;
   const S = scale(L, TOP, pw, ph);
   const hl = (u: number) => `<line x1="0" x2="100%" y1="${S.Y(u)}" y2="${S.Y(u)}"`;
+
+  /** Το μέσο του πλατύτερου κενού: εκεί που οι στήλες μένουν κάτω από τη γραμμή, ώστε η τιμή της να μη γράφεται πάνω τους. */
+  const gap = (sg: Seg) => {
+    let best = [sg.x0, sg.x0], from: number | null = null;
+    for (let yr = sg.x0; yr <= sg.x1 + 1; yr++) {
+      const v = c.bars.find((p) => p.year === yr)?.value;
+      if (yr <= sg.x1 && v !== undefined && v < Math.min(sg.y0, sg.y1)) from ??= yr;
+      else if (from !== null) { if (yr - 1 - from > best[1] - best[0]) best = [from, yr - 1]; from = null; }
+    }
+    return (best[0] + best[1]) / 2;
+  };
 
   const grid = ticks.map((t) =>
     `${hl(y(t))} stroke="#CBD5E4" stroke-width="0.8"/>` +
@@ -135,30 +141,26 @@ function yearChart(c: YearChart): string {
   const yCls = thin(labelled.map((yr) => ({ at: (x(yr) - L) / pw, label: String(yr) })), L + R);
   const xLabels = labelled.map((yr, i) =>
     text(S.X(x(yr)), '100%', String(yr), { anchor: 'middle', dy: BOT - 12, cls: yCls[i] || undefined }));
-  const bars = (c.bars ?? []).map((p) => {
-    const top = y(p.value), base = y(Math.max(lo, 0));
-    const fill = p.year === c.highlight ? WARM : (c.barColour ?? INK);
-    const op = p.interim ? '0.35' : '0.8';
-    return `<rect x="${S.X(x(p.year) - bw / 2)}" y="${S.Y(top)}" width="${S.W(bw)}" height="${S.H(Math.max(0.6, base - top))}"` +
-      ` fill="${fill}" fill-opacity="${op}"><title>${esc(`${p.year}${p.interim ? ' †' : ''}: ${num(p.value, c.d)} ${c.unit}`)}</title></rect>`;
-  }).join('');
-  const dots = (c.dots ?? []).map((p) => {
-    const fill = p.year === c.highlight ? WARM : (c.dotColour ?? GREY);
-    return p.interim
-      ? `<circle cx="${S.X(x(p.year))}" cy="${S.Y(y(p.value))}" r="3.4" fill="#fff" stroke="${fill}" stroke-width="1.6"><title>${esc(`${p.year} †: ${num(p.value, c.d)} ${c.unit}`)}</title></circle>`
-      : `<circle cx="${S.X(x(p.year))}" cy="${S.Y(y(p.value))}" r="3.2" fill="${fill}"><title>${esc(`${p.year}: ${num(p.value, c.d)} ${c.unit}`)}</title></circle>`;
+  const bars = c.bars.map((p) => {
+    const a = y(Math.max(p.value, c.base)), b = y(Math.min(p.value, c.base));
+    return `<rect x="${S.X(x(p.year) - bw / 2)}" y="${S.Y(a)}" width="${S.W(bw)}" height="${S.H(Math.max(0.6, b - a))}"` +
+      ` fill="${p.value < c.base ? COLD : WARM}"${p.interim ? ' fill-opacity="0.45"' : ''}><title>${esc(`${p.year}${p.interim ? ' †' : ''}: ${num(p.value, c.d)} ${c.unit}`)}</title></rect>`;
   }).join('');
   const segs = (c.segments ?? []).map((s) =>
     `<line x1="${S.X(x(s.x0))}" x2="${S.X(x(s.x1))}" y1="${S.Y(y(s.y0))}" y2="${S.Y(y(s.y1))}"` +
-    ` stroke="${WARM}" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>`,
+    ` stroke="${INK}" stroke-width="2" stroke-dasharray="7 5"/>` +
+    (s.label ? text(S.X(x(gap(s))), S.Y(y(s.y0)), s.label, { anchor: 'middle', dy: -7, fill: INK, cls: 'ch-b' }) : ''),
   ).join('');
+  const m = c.bars.find((p) => p.year === c.mark);
+  const mark = m ? text(S.X(x(m.year)), S.Y(y(m.value)), `${m.year}: ${num(m.value, c.d)} ${c.unit}`, { anchor: 'end', dx: 14, dy: -7, fill: INK, cls: 'ch-b' }) : '';
 
   return frame({
     titleId: `${c.id}-t`, title: c.title, describedBy: `${c.id}-s`,
     gutter: { l: L, r: R, t: TOP, b: BOT }, height: ph,
-    body: grid + xLabels.join('')
-      + `${hl(y(Math.max(lo, 0)))} stroke="#CBD5E4" stroke-width="1"/>`
-      + bars + segs + dots,
+    body: grid + xLabels.join('') + bars
+      + `${hl(y(c.base))} stroke="${MUTE}" stroke-width="1"/>`
+      + (c.baseLabel ? text('100%', S.Y(y(c.base)), c.baseLabel, { anchor: 'end', dy: 24, fill: INK }) : '')
+      + segs + mark,
   });
 }
 
@@ -170,13 +172,15 @@ interface CurveChart {
   mean: number[];
   bandLo: number[];
   bandHi: number[];
+  /** Τι γράφει κάθε σημείο κάτω από το ποντίκι ή το δάχτυλο (`chart.js`), και στον αναγνώστη οθόνης. */
+  tips: string[];
   /** Οριζόντια γραμμή αναφοράς — εδώ μόνο το απόλυτο κατώφλι των 26 °C του §2.3. */
   rule?: { v: number; label: string };
   xTicks: { at: number; label: string }[];
   colour: string;
 }
 
-/** Καμπύλη με ζώνη: ο εποχικός κύκλος (12 μήνες) και η βάση 1991–2020 (366 ημέρες). */
+/** Καμπύλη με ζώνη: ο εποχικός κύκλος. Κάθε μήνας έχει τη λωρίδα του, ώστε η τιμή του να διαβάζεται παντού από πάνω ως κάτω. */
 function curveChart(c: CurveChart): string {
   const HH = 260, PH = HH - TOP - BOT;
   const all = [...c.bandLo, ...c.bandHi, ...(c.rule ? [c.rule.v] : [])];
@@ -184,7 +188,7 @@ function curveChart(c: CurveChart): string {
   const pad = (hi - lo || 1) * 0.08;
   lo -= pad; hi += pad;
   const { ticks, decimals } = niceTicks(lo, hi, 5);
-  const xMin = Math.min(...c.xs), xMax = Math.max(...c.xs);
+  const step = pw / c.xs.length, xMin = Math.min(...c.xs) - 0.5, xMax = Math.max(...c.xs) + 0.5;
   const x = (v: number) => L + ((v - xMin) / (xMax - xMin)) * pw;
   const y = (v: number) => TOP + PH - ((v - lo) / (hi - lo)) * PH;
   const S = scale(L, TOP, pw, PH);
@@ -202,17 +206,18 @@ function curveChart(c: CurveChart): string {
   const dn = c.xs.map((v, i) => `${S.gx(x(v))},${S.gy(y(c.bandLo[i]))}`).reverse();
   const line = c.xs.map((v, i) => `${i ? 'L' : 'M'}${S.gx(x(v))},${S.gy(y(c.mean[i]))}`).join(' ');
   const rule = c.rule
-    ? `${hl(y(c.rule.v))} stroke="${WARM}" stroke-width="1.4" stroke-dasharray="5 4"/>` +
-      text('100%', S.Y(y(c.rule.v)), c.rule.label, { anchor: 'end', dx: -4, dy: -5, fill: WARM })
+    ? `${hl(y(c.rule.v))} stroke="${MUTE}" stroke-width="1.4" stroke-dasharray="5 4"/>` +
+      text('0', S.Y(y(c.rule.v)), c.rule.label, { dx: 4, dy: -6, fill: MUTE })
     : '';
   return frame({
     titleId: `${c.id}-t`, title: c.title, describedBy: `${c.id}-s`,
     gutter: { l: L, r: R, t: TOP, b: BOT }, height: PH,
     body: grid + xt
       + `${hl(TOP + PH)} stroke="#CBD5E4" stroke-width="1"/>`
-      + geo(`<polygon points="${[...up, ...dn].join(' ')}" fill="${c.colour}" fill-opacity="0.16"/>`
-        + `<path d="${line}" fill="none" stroke="${c.colour}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
-      + rule,
+      + geo(`<polygon points="${[...up, ...dn].join(' ')}" fill="#CDD6E8"/>`
+        + `<path d="${line}" fill="none" stroke="${c.colour}" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`)
+      + rule
+      + c.xs.map((v, i) => `<rect x="${S.X(x(v) - step / 2)}" y="0" width="${S.W(step)}" height="100%" fill="#FFFFFF" fill-opacity="0"><title>${esc(c.tips[i])}</title></rect>`).join(''),
   });
 }
 
@@ -237,14 +242,14 @@ function cellStrip(id: string, title: string): string {
     const jitter = ((i % 5) - 2) * 5.2;
     return `<circle cx="${S.X(x(c.slopeDec))}" cy="${S.Y(yMid + jitter)}" r="${isInner ? 5 : 3.2}"` +
       ` fill="${isInner ? WARM : INK}" fill-opacity="${isInner ? 1 : 0.55}">` +
-      `<title>${esc(`${c.cellId}: ${sig(c.slopeDec)} °C/δεκαετία${isInner ? ' — το κελί της σελίδας' : ''}`)}</title></circle>`;
+      `<title>${esc(`${c.cellId}: ${sig(c.slopeDec)} °C/δεκαετία${isInner ? ', το κελί της σελίδας' : ''}`)}</title></circle>`;
   }).join('');
   // Η λεζάντα ήταν `<text>` μίας γραμμής κάτω από τον άξονα· ως `.ch-note` αναδιπλώνεται στα στενά.
   return frame({
     titleId: `${id}-t`, title, describedBy: `${id}-s`,
     gutter: { l: L, r: R, t: TOP, b: 26 }, height: PH,
     body: ci + grid + dots,
-    after: [`σκιασμένο: το 95 % CI του ενός κελιού (${lt.CELL.id}) · κουκκίδες: οι ${lt.cellTrends.length} κλίσεις, μία ανά κελί · °C ανά δεκαετία`],
+    after: [`Σκιασμένο: το 95 % CI του ενός κελιού (${lt.CELL.id}). Κουκκίδες: οι ${lt.cellTrends.length} κλίσεις, μία ανά κελί, σε °C ανά δεκαετία.`],
   });
 }
 
@@ -255,33 +260,34 @@ const fit = (yr: number) => T.meanAll + (T.slopeDec / 10) * (yr - midYear);
 
 const annualSvg = yearChart({
   id: 'ann',
-  title: `ΜΟΝΤΕΛΟ — ετήσιος μέσος θερμοκρασίας ${period} στο κελί ${lt.CELL.id} (reanalysis Copernicus, 19,5 km από τη Νέα Παραλία), με τη γραμμή τάσης OLS`,
+  title: `Μοντέλο: ετήσιος μέσος θερμοκρασίας ${period} στο κελί ${lt.CELL.id} (reanalysis Copernicus, 19,5 km από τη Νέα Παραλία), σε σχέση με τον μέσο όλων των ετών, με τη γραμμή τάσης OLS`,
   unit: '°C', d: 1,
-  dots: lt.annualMeans.map((a) => ({ year: a.year, value: a.mean, interim: lt.yearRanks.interimYears.includes(a.year) })),
-  dotColour: INK,
-  highlight: lt.yearRanks.first.year,
+  bars: lt.annualMeans.map((a) => ({ year: a.year, value: a.mean, interim: lt.yearRanks.interimYears.includes(a.year) })),
+  base: T.meanAll, baseLabel: `μέσος των ${T.n} ετών: ${degC(T.meanAll)} °C`,
+  mark: lt.yearRanks.first.year,
   segments: [{ x0: T.yearFirst, x1: T.yearLast, y0: fit(T.yearFirst), y1: fit(T.yearLast) }],
 });
 
 const warmSvg = yearChart({
   id: 'warm',
-  title: `ΜΟΝΤΕΛΟ — ημέρες με θερμοκρασία ≥ 26 °C ανά έτος, ${period}, κελί ${lt.CELL.id} στο 1 m· απόλυτο κατώφλι, καμία περίοδος αναφοράς`,
-  unit: 'ημέρες', d: 0, lo: 0,
+  title: `Μοντέλο: ημέρες με θερμοκρασία ≥ 26 °C ανά έτος, ${period}, κελί ${lt.CELL.id} στο 1 m· απόλυτο κατώφλι, καμία περίοδος αναφοράς`,
+  unit: 'ημέρες', d: 0, base: 0,
   bars: lt.warmDays.map((w) => ({ year: w.year, value: w.days, interim: w.interim })),
   segments: [
-    { x0: lt.warmPeriods.early.y0, x1: lt.warmPeriods.early.y1, y0: lt.warmPeriods.early.mean, y1: lt.warmPeriods.early.mean },
-    { x0: lt.warmPeriods.late.y0, x1: lt.warmPeriods.late.y1, y0: lt.warmPeriods.late.mean, y1: lt.warmPeriods.late.mean },
+    { x0: lt.warmPeriods.early.y0, x1: lt.warmPeriods.early.y1, y0: lt.warmPeriods.early.mean, y1: lt.warmPeriods.early.mean, label: num(lt.warmPeriods.early.mean, 1) },
+    { x0: lt.warmPeriods.late.y0, x1: lt.warmPeriods.late.y1, y0: lt.warmPeriods.late.mean, y1: lt.warmPeriods.late.mean, label: num(lt.warmPeriods.late.mean, 1) },
   ],
 });
 
 const cycleSvg = curveChart({
   id: 'cyc',
-  title: `ΜΟΝΤΕΛΟ — εποχικός κύκλος θερμοκρασίας: μηνιαίος μέσος των πλήρων ετών 2019–2025 και η ζώνη ελάχιστου–μέγιστου έτους, κελί ${lt.CELL.id}`,
+  title: `Μοντέλο: εποχικός κύκλος θερμοκρασίας: μηνιαίος μέσος των πλήρων ετών 2019–2025 και η ζώνη ελάχιστου–μέγιστου έτους, κελί ${lt.CELL.id}`,
   unit: '°C',
   xs: lt.seasonalCycle.map((m) => m.month),
   mean: lt.seasonalCycle.map((m) => m.mean),
   bandLo: lt.seasonalCycle.map((m) => m.minYearMean),
   bandHi: lt.seasonalCycle.map((m) => m.maxYearMean),
+  tips: lt.seasonalCycle.map((m) => `${monthsFull[m.month - 1]}: ${degC(m.mean)} °C, από ${degC(m.minYearMean)} ως ${degC(m.maxYearMean)}`),
   rule: { v: lt.THRESHOLD_C, label: `${lt.THRESHOLD_C} °C` },
   xTicks: monthsShort.map((m, i) => ({ at: i + 1, label: m })),
   colour: INK,
@@ -289,7 +295,7 @@ const cycleSvg = curveChart({
 
 const stripSvg = cellStrip(
   'strip',
-  `ΜΟΝΤΕΛΟ — η τάση θερμοκρασίας ${period} σε καθένα από τα ${lt.cellTrends.length} υγρά κελιά του πλέγματος, σε °C ανά δεκαετία, με φόντο το 95 % CI του κελιού ${lt.CELL.id}`,
+  `Μοντέλο: η τάση θερμοκρασίας ${period} σε καθένα από τα ${lt.cellTrends.length} υγρά κελιά του πλέγματος, σε °C ανά δεκαετία, με φόντο το 95 % CI του κελιού ${lt.CELL.id}`,
 );
 
 // ---------------------------------------------------------------------------
@@ -308,9 +314,9 @@ const satScripts = sat.SCRIPTS.filter((s) => !s.startsWith('tools/model/') && !s
  * αριθμό κολλημένο σε γράμμα. Ο κωδικός ταξιδεύει εκεί που πρέπει — στο `<code>` του product ID.
  */
 const SAT_ROLE: Record<string, string> = {
-  'SST_MED_SST_L3S_NRT_OBSERVATIONS_010_012_b': 'ωμή ανάκτηση ραδιομέτρου, πλέγμα 1 km, με κενά όπου έχει σύννεφα — ΠΑΡΑΤΗΡΗΣΗ',
-  'SST_MED_SST_L4_NRT_OBSERVATIONS_010_004_c_V2': 'παρεμβολή των ίδιων ανακτήσεων, πλέγμα 1 km, χωρίς κενά — ΑΝΑΛΥΣΗ',
-  'cmems_SST_MED_SST_L4_REP_OBSERVATIONS_010_021': 'επανεπεξεργασμένο αρχείο, πλέγμα 5 km, από το 1982 — ΑΝΑΛΥΣΗ',
+  'SST_MED_SST_L3S_NRT_OBSERVATIONS_010_012_b': 'ωμή ανάκτηση ραδιομέτρου, πλέγμα 1 km, με κενά όπου έχει σύννεφα, παρατήρηση',
+  'SST_MED_SST_L4_NRT_OBSERVATIONS_010_004_c_V2': 'παρεμβολή των ίδιων ανακτήσεων, πλέγμα 1 km, χωρίς κενά, ανάλυση',
+  'cmems_SST_MED_SST_L4_REP_OBSERVATIONS_010_021': 'επανεπεξεργασμένο αρχείο, πλέγμα 5 km, από το 1982, ανάλυση',
 };
 const satDatasets = sat.PRODUCTS.datasets.map((d) => {
   const role = SAT_ROLE[d.id];
@@ -365,17 +371,17 @@ const diffWarmest = sat.diffTotalByMonth.reduce((a, b) => (b.mean > a.mean ? b :
 /** Οι τρεις σειρές του §2.21, με το badge τους να βγαίνει από το `involvesModel` — όχι από εμάς. */
 const s3Rows = [
   {
-    label: `ΣΥΝΟΛΟ — ο μυχός έναντι του κελιού ${lt.CELL.id} του μοντέλου`,
+    label: `Σύνολο: ο μυχός έναντι του κελιού ${lt.CELL.id} του μοντέλου`,
     what: `το δορυφορικό pixel στη Νέα Παραλία έναντι του ${lt.CELL.id} του μοντέλου στο 1 m`,
     d: sat.diffTotal,
   },
   {
-    label: `ΧΩΡΙΚΟΣ — μόνο τα ${num(lt.CELL.distanceKm, 1)} km`,
+    label: `Χωρικός: μόνο τα ${num(lt.CELL.distanceKm, 1)} km`,
     what: 'το ίδιο δορυφορικό προϊόν στα δύο σημεία — καθαρά απόσταση, καμία μέθοδος',
     d: sat.diffSpatial,
   },
   {
-    label: 'ΜΕΘΟΔΟΥ — ίδιο σημείο, άλλο εργαλείο',
+    label: 'Μεθόδου: ίδιο σημείο, άλλο εργαλείο',
     what: `ο δορυφόρος έναντι του μοντέλου μέσα στο ίδιο κελί ${lt.CELL.id}`,
     d: sat.diffMethod,
   },
@@ -387,48 +393,102 @@ const cuts = [...new Set(lt.trendSplit.map((s) => s.cutYear))].sort((a, b) => a 
 const jja = lt.seasonalTrends.find((s) => s.season === 'JJA')!;
 const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
 ---
-<Base title="Κλίμα" path="/climate">
-  {/* Ο ΤΙΤΛΟΣ ΜΠΑΙΝΕΙ ΣΤΗ ΖΩΝΗ ΕΠΙΚΕΦΑΛΙΔΑΣ (2026-09-12, `app.css` §ΙΕ). */}
+<Base title="Κλίμα" path="/climate" bare>
   <Fragment slot="head">
     <h1>Κλίμα του κόλπου</h1>
     <p class="lede">Πόσο ζεστάθηκε η θάλασσα σε {T.n} χρόνια, κατά το μοντέλο της Μεσογείου.</p>
   </Fragment>
-  {/* ΤΑ ΙΣΧΥΡΟΤΕΡΑ ΕΥΡΗΜΑΤΑ ΠΡΩΤΑ (design sprint, owner 2026-09-14): οι τέσσερις κάρτες του μοντέλου ανέβηκαν
-      πάνω από την πρόζα — ίδιο περιεχόμενο, ίδια ράγα, ίδιο badge ΜΟΝΤΕΛΟ σε καθεμία. */}
-  <div class="rail r-mod">
-  <div class="grid g4">
-    <div class="card">
-      <div class="k">Τάση {period} <Badge kind="source" value="model" /></div>
-      <div class="v">{sig(T.slopeDec)}<span class="u">°C/δεκαετία</span></div>
-      <div class="n">± {num(T.halfCiDec, 3)} (95 % CI {sig(T.ciLoDec)} … {sig(T.ciHiDec)}) · n = {T.n} έτη · κελί {lt.CELL.id}</div>
-    </div>
-    <div class="card">
-      {/* Είναι κλίση × έτη, όχι μετρημένη διαφορά δύο ετών — και το «38» είναι η διαφορά 2025 − 1987
-          μιας σειράς 39 ετών· λέγεται ώστε το «38 χρόνια» δίπλα στο «n = 39 έτη» να μη διαβαστεί ως
-          ασυμφωνία (audit «reader» R-08). */}
-      <div class="k">Κατασκευή: κλίση × {T.totalYears} έτη ({T.yearFirst}→{T.yearLast}) <Badge kind="source" value="model" /></div>
-      <div class="v">{sig(T.totalC, 1)}<span class="u">°C</span></div>
-      <div class="n">όχι μετρημένη διαφορά δύο ετών · ο μέσος της περιόδου είναι {degC(T.meanAll)} °C</div>
-    </div>
-    <div class="card">
-      <div class="k">Κατάταξη {lt.yearRanks.first.year} <Badge kind="source" value="model" /></div>
-      <div class="v">#{lt.yearRanks.first.rank}<span class="u">σε {lt.yearRanks.nYears} έτη</span></div>
-      <div class="n">ετήσιος μέσος {degC(lt.yearRanks.first.value)} °C · {sig(lt.yearRanks.first.anomVsPeriod, 1)} °C πάνω από τον μέσο των {lt.yearRanks.nYears} ετών</div>
-    </div>
-    <div class="card">
-      <div class="k">Ημέρες ≥ {lt.THRESHOLD_C} °C <Badge kind="source" value="model" /></div>
-      <div class="v">{num(lt.warmPeriods.late.mean, 1)}<span class="u">ημέρες/έτος</span></div>
-      <div class="n">{lt.warmPeriods.late.y0}–{lt.warmPeriods.late.y1} (περιλαμβάνει το {lt.yearRanks.interimYears.join(', ')}†), έναντι {num(lt.warmPeriods.early.mean, 1)} στα {lt.warmPeriods.early.y0}–{lt.warmPeriods.early.y1} (×{num(lt.warmPeriods.ratio, 1)})</div>
-    </div>
-  </div>
-  </div>
 
-  {/* ΜΙΑ ΠΡΟΤΑΣΗ ΟΡΙΟΥ, ΟΧΙ ΠΑΡΑΓΡΑΦΟΣ (owner 2026-09-14): η πλήρης περιγραφή του προϊόντος πήγε μέσα στα «Όρια». */}
-  <p class="sub"><b>Μοντέλο, όχι μέτρηση:</b> Copernicus MEDSEA reanalysis σε κελί {num(lt.CELL.distanceKm, 1)} km από τη Νέα Παραλία. <a href={to('/method')}>Διαβάστε τη μέθοδο</a></p>
+  <section class="pt" aria-labelledby="trend">
+    <div class="pt-say">
+      <h2 id="trend">Πιο ζεστή, δεκαετία με δεκαετία</h2>
+      {/* Το «+1,9» είναι κλίση × έτη, όχι μετρημένη διαφορά δύο ετών, και λέγεται (audit «reader» R-08). */}
+      <p>Από το {T.yearFirst} ως το {T.yearLast} το μοντέλο δίνει <b>{sig(T.slopeDec)}{'\u00a0'}±{'\u00a0'}{num(T.halfCiDec, 3)}{'\u00a0'}°C</b> ανά δεκαετία.
+        Σε {T.totalYears} χρόνια αυτό κάνει <b>{sig(T.totalC, 1)}{'\u00a0'}°C</b>: κλίση επί έτη, όχι διαφορά δύο ετών.</p>
+      <p>Το {lt.yearRanks.first.year} βγαίνει το θερμότερο από τα {lt.yearRanks.nYears} έτη. Πιο στέρεο είναι το άλλο: κανένα από τα δέκα θερμότερα
+        δεν είναι πριν από το {lt.yearRanks.oldestInTop}.</p>
+      <p><Badge kind="source" value="model" detail="Copernicus reanalysis" /></p>
+      <p class="small">Μοντέλο, όχι μέτρηση, σε κελί {num(lt.CELL.distanceKm, 1)} km από τη Νέα Παραλία.</p>
+    </div>
+    <div class="pt-see">
+      <h3>Κάθε έτος σε σχέση με τον μέσο των {T.n} ετών</h3>
+      <ul class="ckey">
+        <li><i class="ck-cold"></i>πιο κρύο από τον μέσο</li>
+        <li><i class="ck-warm"></i>πιο ζεστό από τον μέσο</li>
+        <li><i class="ck-dash"></i>η τάση</li>
+      </ul>
+      <div class="ch-big"><Fragment set:html={annualSvg} /></div>
+      <p class="small" id="ann-s" data-claim="annual-mean-first">
+        Οι ετήσιοι μέσοι πάνε από {degC(lt.annualMeans[0].mean)} °C το {lt.annualMeans[0].year} έως {degC(lt.yearRanks.first.value)} °C το{' '}
+        {lt.yearRanks.first.year}, που είναι {sig(lt.yearRanks.first.anomVsPeriod, 1)} °C πάνω από τον μέσο. Το {lt.yearRanks.interimYears.join(', ')}<b>†</b>, πιο
+        αχνό, είναι μεικτό έτος και μένει εκτός κατάταξης.
+      </p>
+    </div>
+  </section>
 
-  <details class="fold">
-    <summary>Το προϊόν, το κελί και γιατί ο μυχός δεν υπάρχει στο πλέγμα</summary>
-    <div class="in">
+  <section class="pt" aria-labelledby="warm">
+    <div class="pt-say">
+      <h2 id="warm">Πιο πολλές ημέρες πάνω από {lt.THRESHOLD_C} °C</h2>
+      <p>Από <b>{num(lt.warmPeriods.early.mean, 1)}{'\u00a0'}ημέρες</b> τον χρόνο στα {lt.warmPeriods.early.y0}–{lt.warmPeriods.early.y1} σε{' '}
+        <b>{num(lt.warmPeriods.late.mean, 1)}{'\u00a0'}ημέρες</b> στα {lt.warmPeriods.late.y0}–{lt.warmPeriods.late.y1}: ×{num(lt.warmPeriods.ratio, 1)}.</p>
+      <p>Οι περισσότερες ήταν {lt.warmPeriods.maxYear.days}, το {lt.warmPeriods.maxYear.year}. Η πιο ζεστή ημέρα του μοντέλου
+        έφτασε τους {degC(lt.warmPeriods.hottestDayC)} °C, το {lt.warmPeriods.hottestDayYear}.</p>
+      <p><Badge kind="source" value="model" detail="Copernicus reanalysis" /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Ημέρες τον χρόνο με {lt.THRESHOLD_C} °C ή πάνω, στο 1 m</h3>
+      <ul class="ckey">
+        <li><i class="ck-warm"></i>ημέρες του έτους</li>
+        <li><i class="ck-dash"></i>ο μέσος κάθε περιόδου</li>
+      </ul>
+      <div class="ch-big"><Fragment set:html={warmSvg} /></div>
+      <p class="small" id="warm-s">
+        {lt.warmPeriods.early.y0}–{lt.warmPeriods.early.y1} ({lt.warmPeriods.early.n} έτη) και {lt.warmPeriods.late.y0}–{lt.warmPeriods.late.y1} ({lt.warmPeriods.late.n} έτη).
+        Η πιο αχνή στήλη είναι το {lt.yearRanks.interimYears.join(', ')}: πέντε μήνες του είναι interim, από 01/08/2025. Μετριέται και
+        μπαίνει στον μέσο της δεύτερης περιόδου, αλλά δεν κατατάσσεται.
+      </p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="cycle">
+    <div class="pt-say">
+      <h2 id="cycle">Από χειμώνα σε καλοκαίρι</h2>
+      <p>Από <b data-claim="seasonal-min">{degC(lt.seasonalSummary.meanMin)} °C τον {monthsAcc[lt.seasonalSummary.monthMin - 1]}</b> ως{' '}
+        <b data-claim="seasonal-max">{degC(lt.seasonalSummary.meanMax)} °C τον {monthsAcc[lt.seasonalSummary.monthMax - 1]}</b>.</p>
+      <p>Η διαφορά χειμώνα και καλοκαιριού είναι πολύ μεγαλύτερη από τη διαφορά μιας χρονιάς από την άλλη. Γι' αυτό μια τιμή χωρίς
+        την εποχή της δεν σημαίνει τίποτα.</p>
+      <p><Badge kind="source" value="model" detail="Copernicus reanalysis" /></p>
+    </div>
+    <div class="pt-see">
+      <h3>Ο μέσος κάθε μήνα, 2019–2025</h3>
+      <ul class="ckey">
+        <li><i class="ck-line"></i>μέσος των {lt.seasonalSummary.nYears} ετών</li>
+        <li><i class="ck-band"></i>από το πιο κρύο ως το πιο ζεστό έτος</li>
+        <li><i class="ck-dash"></i>{lt.THRESHOLD_C} °C</li>
+      </ul>
+      <div class="ch-big"><Fragment set:html={cycleSvg} /></div>
+      <p class="small" id="cyc-s">
+        Πλάτος {degC(lt.seasonalSummary.amplitude)} °C, δηλαδή {num(lt.seasonalSummary.amplitudeOverInterannual, 1)} φορές την τυπική απόκλιση
+        μεταξύ των ετών. Είναι ο μεσο-κόλπος στο 1 m· η ακτή και ο μυχός έχουν μεγαλύτερα ακραία και δεν φαίνονται εδώ.
+      </p>
+    </div>
+  </section>
+
+  <section class="pt" aria-labelledby="checked">
+    <div class="pt-say">
+      <h2 id="checked">Πώς το ξέρουμε</h2>
+      <p>Όλη η σελίδα είναι ένα μοντέλο. Το ελέγξαμε με δορυφόρο{ships ? ', με τα δύο μισά της σειράς και με θερμόμετρα πλοίων' : ' και με τα δύο μισά της σειράς'}.
+        Όργανο στο νερό που να κρίνει την τάση δεν υπάρχει.</p>
+      <p>Στη Νέα Παραλία η επιφάνεια διαφέρει από το κελί του μοντέλου κατά <b>{num(sat.diffTotal.mad.value, 2)}{'\u00a0'}°C</b> την ημέρα, κατά μέσο όρο. Το
+        μεγαλύτερο μισό δεν είναι η απόσταση ({num(sat.diffSpatial.mad.value, 2)} °C), είναι ότι δορυφόρος και μοντέλο δεν μετρούν το ίδιο πράγμα
+        ({num(sat.diffMethod.mad.value, 2)} °C).</p>
+      <p><Badge kind="source" value="satellite" with="model" detail="Copernicus SST" /></p>
+    </div>
+    <div class="pt-see rows">
+      <h3>Τι είναι αυτοί οι αριθμοί</h3>
+      <details class="fold">
+        <summary>Το προϊόν, το κελί, και γιατί ο μυχός δεν υπάρχει στο πλέγμα</summary>
+        <div class="in">
   <p class="sub">
     Copernicus MEDSEA <b>reanalysis</b>, {period}, ημερήσιες τιμές σε πλέγμα {num(lt.CELL.gridKm, 1)} km,
     βάθος {degC(lt.CELL.depthM)} m, στο κοντινότερο <b>υγρό</b> κελί ({cell}) — <b>{num(lt.CELL.distanceKm, 1)} km
@@ -438,32 +498,22 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     <b>δεν υπάρχει στο πλέγμα</b>: είναι mask στεριάς στα {num(lt.CELL.gridKm, 1)} km — τον βλέπει
     όμως ο δορυφόρος, σε πλέγμα 1 km, {num(sat.HEAD.distanceM, 0)} m από τη Νέα Παραλία (§2.19).
   </p>
-    </div>
-  </details>
-
-  {/* Η λεζάντα της ράγας — κείμενο-ισοδύναμο ενός κώδικα που αλλιώς θα ήταν μόνο οπτικός.
-      Καμία λέξη της δεν έχει ψηφίο: οι αποστάσεις ζουν μετρημένες στις κάρτες και στους
-      πίνακες, εδώ λέγεται μόνο τι σημαίνει το σχέδιο. Και λέει και την απουσία. */}
-  <p class="raillegend">
-    <span class="row"><i class="r-mod"></i>Η ράγα αριστερά είναι η <b>απόσταση από το νερό</b> της Νέας Παραλίας — και είναι <b>μία, αραιή, παντού</b>: οι αριθμοί του <b>μοντέλου</b> βγαίνουν από κελί σε <b>άλλο κομμάτι θάλασσας</b>· οι δορυφορικοί φέρουν δικό τους badge.</span>
-  </p>
-  {/* ΕΝΑ υπόμνημα ανά άξονα ανά σελίδα (ia_plan 02): μόνο οι δύο τύποι πηγής που δείχνει η σελίδα. */}
-  <BadgeLegend axis="source" only={['model', 'satellite']} />
-
-  <details class="fold">
-    <summary>Όρια αυτού του τεκμηρίου: είναι μοντέλο και όχι μέτρηση, τα κελιά είναι ένα δείγμα, ο δορυφορικός έλεγχος δεν είναι ανεξάρτητος, το εύρημα δεν είναι δικό μας</summary>
-    <div class="in">
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Τι δεν στηρίζει αυτή η σελίδα</summary>
+        <div class="in">
   <blockquote class="caveat">
-    <b>Τι δεν στηρίζει αυτή η σελίδα.</b> Τέσσερα πράγματα, πριν από κάθε αριθμό:
+    Τέσσερα πράγματα που διαβάζονται πριν από κάθε αριθμό:
     <ol>
       <li><b>Είναι μοντέλο, όχι μέτρηση.</b> Καμία τιμή εδώ δεν βγήκε από θερμόμετρο στον Θερμαϊκό.
         Το μοντέλο δίνει· η θάλασσα δεν «είναι».</li>
-      <li data-claim="field-r-min"><b>Τα {lt.fieldDependence.nCells} κελιά είναι ΕΝΑ δείγμα, όχι {lt.fieldDependence.nCells}.</b>{' '}
+      <li data-claim="field-r-min"><b>Τα {lt.fieldDependence.nCells} κελιά είναι ένα δείγμα, όχι {lt.fieldDependence.nCells}.</b>{' '}
         Οι ετήσιοι μέσοι τους συσχετίζονται pairwise με r = {num(lt.fieldDependence.rMean, 3)}{' '}
         (ελάχιστο {num(lt.fieldDependence.rMin, 3)}) και το ενεργό μέγεθος δείγματος είναι{' '}
         <b>N_eff = {num(lt.fieldDependence.nEff, 2)}</b> (Bretherton 1999). Η συμφωνία των κελιών
         αποκλείει <b>single-cell artefact</b> — και τίποτε άλλο.</li>
-      <li><b>Ελέγχθηκε απέναντι σε δορυφορικό SST — αλλά ο έλεγχος ΔΕΝ είναι ανεξάρτητος.</b>{' '}
+      <li><b>Ελέγχθηκε απέναντι σε δορυφορικό SST — αλλά ο έλεγχος δεν είναι ανεξάρτητος.</b>{' '}
         <Badge kind="source" value="satellite" product="REP" detail="Copernicus SST" /> Στην ίδια περίοδο ({period})
         το μοντέλο δίνει {sig(T.slopeDec)} [{sig(T.ciLoDec)} … {sig(T.ciHiDec)}] και ο δορυφόρος{' '}
         {sig(satTrend.slopeDec)} [{sig(satTrend.ciLoDec)} … {sig(satTrend.ciHiDec)}] °C ανά
@@ -483,9 +533,9 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
         όργανο στο νερό</b>: καμία in-situ σειρά δεν κρίνει την τάση των {T.n} ετών — οι συγκρίσεις
         με όργανα που υπάρχουν (δείγματα ΟΛΘ, προφίλ CTD του ΕΚΒΥ) αφορούν στάθμη σε λίγες ημέρες,
         όχι κλίση (docs/24 §8, E-04 — μερικώς κλειστό, όχι κλειστό). <b>Πόσο κοστίζουν αυτά τα {num(lt.CELL.distanceKm, 1)} km
-        είναι πλέον μετρημένο</b> — παρακάτω, σε δική του ενότητα.
+        είναι πλέον μετρημένο</b> — παρακάτω, στους ελέγχους.
         <br /><b>Και ο δορυφόρος δεν μετρά το ίδιο πράγμα:</b> {sat.SKIN_SENTENCE}. Η ετήσια κορυφή
-        της δορυφορικής ανάλυσης L4 (ΑΝΑΛΥΣΗ) έρχεται {peakLeadDays} ημέρες νωρίτερα ({num(sat.seasonalPhase.satPeakDoy, 1)}{' '}
+        της δορυφορικής ανάλυσης L4 (ανάλυση) έρχεται {peakLeadDays} ημέρες νωρίτερα ({num(sat.seasonalPhase.satPeakDoy, 1)}{' '}
         έναντι {num(sat.seasonalPhase.modelPeakDoy, 1)} ημέρα του έτους) και αυτό μόνο του παράγει
         εποχική διαφορά {sig(sat.skinBias.may, 2)} °C τον Μάιο έως {sig(sat.skinBias.september, 2)} °C
         τον Σεπτέμβριο. Είναι <b>αναμενόμενο από τη διαφορά βάθους — δεν είναι σφάλμα του μοντέλου
@@ -495,15 +545,65 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
         για τον Θερμαϊκό υπάρχουν δεκαετίες δουλειάς από ΕΛΚΕΘΕ και ΑΠΘ.</li>
     </ol>
   </blockquote>
-    </div>
-  </details>
+        </div>
+      </details>
+      <details class="fold" id="notsay">
+        <summary>Πέντε ερωτήσεις που η σελίδα δεν απαντά</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-limits"><table>
+    <caption id="cap-limits" class="sr-only">Τι δεν λέει αυτή η σελίδα: ερώτηση και απάντηση</caption>
+    <tbody>
+      <tr>
+        <th style="width:34%">«Η θερμοκρασία στη Νέα Παραλία είναι Χ»</th>
+        <td><b>«Είναι» δεν το λέει καμία πηγή μας.</b> Δεν υπάρχει τρέχουσα
+          μέτρηση οργάνου — οι μετρήσεις τρίτων (ΟΛΘ, ΕΚΒΥ) είναι ιστορικές και σε
+          άλλα σημεία. Το
+          κοντινότερο κελί του μοντέλου απέχει {num(lt.CELL.distanceKm, 1)} km — ο μυχός είναι mask
+          στεριάς στα {num(lt.CELL.gridKm, 1)} km. Από το 2008 υπάρχει <b>δορυφορική παρατήρηση</b>{' '}
+          {num(sat.HEAD.distanceM, 0)} m μακριά, σε πλέγμα 1 km: λέει τι <b>έδειξε</b> ο δορυφόρος
+          για την <b>επιφάνεια</b> — και μόνο στο {num(sat.coverageAll.pctDays, 1)} % των ημερών·
+          τις υπόλοιπες τον κρύβουν τα σύννεφα και η τιμή είναι <b>υπολογισμένη, όχι μετρημένη</b>.
+          Δεν είναι το νερό στο ένα μέτρο, και δεν είναι τώρα.</td>
+      </tr>
+      <tr>
+        <th>«Το μοντέλο δείχνει ότι το νερό είναι εντάξει»</th>
+        <td>Το reanalysis είναι μοντέλο, στο <b>1 m</b> βάθος, σε πλέγμα {num(lt.CELL.gridKm, 1)} km. Δεν
+          βλέπει τη λιμενολεκάνη, τον μυχό, τον πυθμένα ούτε τοπική εκβολή. <b>Κανένας δείκτης,
+          score ή κρίση για την ποιότητα του νερού δεν υπολογίζεται σε αυτό το site.</b></td>
+      </tr>
+      <tr>
+        <th>«Δεν υπάρχει υποξία στον Θερμαϊκό»</th>
+        <td>Η υποξία του Θερμαϊκού είναι φαινόμενο <b>πυθμένα</b>, το καλοκαίρι, στον μυχό. Αυτή η
+          σελίδα χρησιμοποιεί <b>μόνο</b> το επίπεδο του {degC(lt.CELL.depthM)} m στον μεσο-κόλπο και
+          δεν μπορεί να πει τίποτα για υποξία πυθμένα· για τα προφίλ οργάνων του ΕΚΒΥ βλ.{' '}
+          <a href={to('/sea#insitu')}>{label('/sea')}</a>.</td>
+      </tr>
+      <tr>
+        <th>«Η αλατότητα του κόλπου αλλάζει»</th>
+        <td>Δεν εμφανίζεται καμία τάση, κατάταξη ή εποχική καμπύλη αλατότητας. Το πεδίο του μοντέλου
+          έχει δεκαετείς εσωτερικές μετατοπίσεις μεγαλύτερες από την ανωμαλία που θα θέλαμε να
+          δείξουμε — ένα <b>ψεύτικο</b> seam στο 2013 «ανιχνεύεται» σε 24 από τα{' '}
+          {lt.cellTrends.length} κελιά (docs/24 §1.3 N9, N12).</td>
+      </tr>
+      <tr>
+        <th>«Πόσο αξιόπιστη είναι η τάση του Copernicus εδώ;»</th>
+        <td><b>Έγινε η μισή δουλειά.</b> Η τάση συγκρίθηκε με δορυφορικό SST και τα δύο διαστήματα
+          εμπιστοσύνης επικαλύπτονται (παραπάνω). <b>Δεν είναι ανεξάρτητη επικύρωση:</b> το
+          reanalysis αφομοιώνει δορυφορικό SST στην επιφάνειά του, άρα τα δύο δεν είναι ξένα μεταξύ
+          τους. Οι δύο εσωτερικοί έλεγχοι δείχνουν ότι η τάση <b>δεν</b> είναι τεχνούργημα της
+          ένωσης ή της πύκνωσης των παρατηρήσεων· ο δορυφορικός, ότι δεν είναι τεχνούργημα{' '}
+          <b>μόνο του μοντέλου</b>. Λείπει σειρά από <b>όργανο στο νερό</b> (docs/24 §8, E-04 —
+          μερικώς κλειστό).</td>
+      </tr>
+    </tbody>
+  </table></div>
+        </div>
+      </details>
 
-  <div class="rail r-mod">
-
-  <h2 id="trend">Η τάση: {sig(T.slopeDec)} ± {num(T.halfCiDec, 3)} °C ανά δεκαετία</h2>
-  <details class="fold">
-    <summary>Η μέθοδος της τάσης: OLS σε ετήσιους μέσους, το CI διορθωμένο για αυτοσυσχέτιση, ο ανθεκτικός έλεγχος Theil–Sen, και τι σημαίνει το ± σε όλη τη σελίδα</summary>
-    <div class="in">
+      <h3>Η τάση</h3>
+      <details class="fold">
+        <summary>Πώς υπολογίζεται, και τι σημαίνει το ±</summary>
+        <div class="in">
   <p class="sub">
     OLS σε <b>ετήσιους μέσους</b> (όχι σε ημερήσιες τιμές), με 95 % CI διορθωμένο για lag-1
     αυτοσυσχέτιση των residuals (Weatherhead 1998): r₁ = {sig(T.r1, 2)}, n_eff = {num(T.nEff, 1)} από
@@ -511,29 +611,16 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     Theil–Sen: {sig(T.tsSlopeDec)} [{sig(T.tsCiLoDec)} … {sig(T.tsCiHiDec)}], Kendall τ = {num(T.kendallTau, 2)}.
     Το ± σε όλη τη σελίδα σημαίνει <b>μισό 95 % CI</b>.
   </p>
-    </div>
-  </details>
-
-  <div class="chart" tabindex="0">
-    <h3>Ετήσιος μέσος θερμοκρασίας, {period} <Badge kind="source" value="model" detail="Copernicus reanalysis" /></h3>
-    <div class="r">κελί {lt.CELL.id} ({cell}), βάθος {degC(lt.CELL.depthM)} m — {num(lt.CELL.distanceKm, 1)} km από τη Νέα Παραλία</div>
-    <Fragment set:html={annualSvg} />
-    <p class="alt" id="ann-s" data-claim="annual-mean-first">
-      Κάθε κουκκίδα είναι ο μέσος ενός έτους: από {degC(lt.annualMeans[0].mean)} °C το {lt.annualMeans[0].year} έως{' '}
-      {degC(lt.yearRanks.first.value)} °C το {lt.yearRanks.first.year}, το θερμότερο. Η διακεκομμένη γραμμή είναι η τάση. Το{' '}
-      {lt.yearRanks.interimYears.join(', ')}<b>†</b> μένει εκτός κατάταξης.
-    </p>
-  </div>
-
-  <details class="fold">
-    <summary>Η συνέπεια όλων των κελιών του πλέγματος — το γράφημα των κλίσεων, και γιατί η συμφωνία τους δεν είναι τόσα ανεξάρτητα τεκμήρια αλλά ένα</summary>
-    <div class="in">
-  <h3 class="h3s">Η συνέπεια των {lt.cellTrends.length} κελιών — και γιατί δεν είναι {lt.cellTrends.length} τεκμήρια</h3>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Όλα τα κελιά του κόλπου δίνουν παρόμοια τάση, και γιατί αυτό είναι ένα τεκμήριο</summary>
+        <div class="in">
   <div class="chart" tabindex="0">
     <h3>Τάση ανά κελί του πλέγματος, {period} <Badge kind="source" value="model" /></h3>
     <div class="r">
-      εύρος {sig(T.spread.lo)} … {sig(T.spread.hi)} °C/δεκαετία · διάμεσος {sig(T.spread.median)} ·
-      το κελί της σελίδας ({lt.CELL.id}) {sig(T.slopeDec)}
+      Από {sig(T.spread.lo)} ως {sig(T.spread.hi)} °C ανά δεκαετία, διάμεσος {sig(T.spread.median)}.
+      Το κελί της σελίδας ({lt.CELL.id}) δίνει {sig(T.slopeDec)}.
     </div>
     <Fragment set:html={stripSvg} />
     <p class="alt" id="strip-s">
@@ -546,13 +633,11 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
       διακύμανσης). Αποκλείει ότι το νούμερο είναι artefact ενός κελιού. Τίποτε άλλο.
     </p>
   </div>
-    </div>
-  </details>
-
-  <details class="fold">
-    <summary>Ανά εποχή — ο πίνακας των τεσσάρων εποχών, γιατί το καλοκαίρι ζεσταίνεται πιο γρήγορα από τον χειμώνα, και γιατί ο χειμώνας έχει ένα έτος λιγότερο</summary>
-    <div class="in">
-  <h3 class="h3s">Ανά εποχή — το καλοκαίρι ζεσταίνεται πιο γρήγορα από τον χειμώνα</h3>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Το καλοκαίρι ζεσταίνεται πιο γρήγορα από τον χειμώνα</summary>
+        <div class="in">
   <div class="tw" tabindex="0" role="region" aria-labelledby="cap-seasons"><table>
     <caption id="cap-seasons">Κλίση της θερμοκρασίας ανά εποχή: το κελί της σελίδας με το διάστημα εμπιστοσύνης του, η διάμεσος όλων των κελιών και τα έτη. <Badge kind="source" value="model" detail="Copernicus reanalysis" /></caption>
     <thead>
@@ -577,7 +662,7 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     </tbody>
   </table></div>
   <p class="sub">
-    Μονάδα: °C ανά δεκαετία, <b>ΜΟΝΤΕΛΟ</b>. Οι δύο αριθμητικές στήλες είναι <b>δύο διαφορετικά
+    Μονάδα: °C ανά δεκαετία, <b>μοντέλο</b>. Οι δύο αριθμητικές στήλες είναι <b>δύο διαφορετικά
     πράγματα</b> και δεν αθροίζονται: η πρώτη είναι το ένα κελί της σελίδας, η δεύτερη η διάμεσος
     των {lt.cellTrends.length} κελιών του πλέγματος. Το καλοκαίρι (διάμεσος {sig(jja.medianSlopeDec)})
     τρέχει περίπου {num(jja.medianSlopeDec / djf.medianSlopeDec, 1)} φορές τον χειμώνα
@@ -585,15 +670,68 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     τον Δεκέμβριο του προηγούμενου έτους, οπότε ο πρώτος χειμώνας της σειράς είναι ελλιπής και
     εξαιρείται.
   </p>
-    </div>
-  </details>
-  </div>
+        </div>
+      </details>
+      <details class="fold" id="rank">
+        <summary>Γιατί μετράει η δεκαετία και όχι το ρεκόρ ενός έτους</summary>
+        <div class="in">
+  <p class="sub">
+    Ο ετήσιος μέσος κάθε πλήρους έτους, ταξινομημένος. <b>Ο ανθεκτικός ισχυρισμός δεν είναι το
+    μονοετές ρεκόρ — είναι η δεκαετία:</b> κανένα από τα δέκα θερμότερα έτη δεν είναι πριν από το{' '}
+    {lt.yearRanks.oldestInTop}. Το {lt.yearRanks.interimYears.join(', ')} φέρει <b>†</b> και{' '}
+    <b>εξαιρείται από την κατάταξη</b>: είναι <b>μεικτό έτος</b> — επτά μήνες consolidated
+    reanalysis έως <b>31/07/2025</b> και πέντε μήνες interim από <b>01/08/2025</b>. Το όριο δεν
+    είναι εικασία: επαληθεύτηκε από τα ονόματα των αρχείων, <b>ίδιο σε 8 από 8 datasets</b>, χωρίς
+    καμία ημέρα επικάλυψης, και αναπαράγεται με <code>tools/copernicus/check_interim.py</code>
+    (docs/24 §1.3 N13, §8 E-06).
+    Το {lt.annualMeans[lt.annualMeans.length - 1].year + 1} εξαιρείται ως ελλιπές έτος.
+  </p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Τα θερμότερα έτη σε πίνακα, και τα όριά του</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-warmest"><table>
+      <caption id="cap-warmest">Τα θερμότερα έτη του κελιού κατά ετήσιο μέσο, με την απόκλιση από τον μέσο της περιόδου. <Badge kind="source" value="model" detail="Copernicus reanalysis" /></caption>
+      <thead><tr><th style="width:16%">#</th><th>Έτος</th><th class="num">Ετήσιος μέσος</th><th class="num">Έναντι μέσου {lt.yearRanks.nYears} ετών</th></tr></thead>
+      <tbody>
+        {lt.yearRanks.top.map((r, i) => (
+          <tr class:list={[{ hi: i === 0 }]}>
+            <td>{i + 1}</td>
+            <td>{r.year}</td>
+            <td class="num">{degC(r.value)} °C</td>
+            <td class="num">{sig(r.anomVsPeriod, 1)} °C</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="4" class="foot">
+          Οι θερμοκρασίες τυπώνονται με <b>ένα δεκαδικό</b> — τόση ακρίβεια δικαιολογεί το μοντέλο
+          (docs/24 §5.2). Γειτονικά έτη μπορεί έτσι να δείχνουν την ίδια τιμή ενώ διαφέρουν στα
+          εκατοστά· η σειρά βγαίνει από το CSV, όχι από το στρογγυλεμένο νούμερο.
+        </td></tr>
+      </tfoot>
+    </table></div>
+      <ul class="what">
+        <li>Είναι κατάταξη <b>μέσα στο μοντέλο</b>, σε {lt.yearRanks.nYears} έτη, στο ένα κελί. Δεν
+          είναι μέτρηση και δεν είναι «ρεκόρ του Θερμαϊκού».</li>
+        <li>Το καλοκαίρι του {lt.yearRanks.jjaFirst.year} βγαίνει επίσης{' '}
+          <b>#{lt.yearRanks.jjaFirst.rank} σε {lt.yearRanks.jjaFirst.nYears}</b>: μέσος JJA{' '}
+          {degC(lt.yearRanks.jjaFirst.value)} °C, {sig(lt.yearRanks.jjaFirst.anomVsPeriod, 1)} °C πάνω
+          από τον μέσο των {lt.yearRanks.jjaFirst.nYears} ετών.</li>
+        <li>Η στήλη της απόκλισης είναι <b>έναντι του μέσου των {lt.yearRanks.nYears} ετών του κελιού</b>
+          — όχι έναντι κάποιου WMO normal. Δύο διαφορετικές βάσεις δίνουν δύο διαφορετικούς αριθμούς
+          για το ίδιο έτος· εδώ γράφεται ποια είναι.</li>
+        <li><b>Δεν είναι δικό μας εύρημα.</b> Το {lt.yearRanks.first.year} ως θερμότερο έτος έχει
+          καταγραφεί για όλη τη Μεσόγειο. Εδώ φαίνεται στο δικό μας κομμάτι θάλασσας.</li>
+      </ul>
+        </div>
+      </details>
 
-  <div class="rail r-mod">
-  <h2 id="checked">Το ελέγξαμε — και να πώς</h2>
-  <details class="fold">
-    <summary>{ships ? 'Οι τρεις ενστάσεις' : 'Οι δύο ενστάσεις'} που κάνει κάθε ειδικός — το ράψιμο των δύο downloads, η πύκνωση του observing system{ships ? ' και η σύγκριση με θερμόμετρο στο νερό' : ''} — με τον υπολογισμό που απαντά την καθεμία</summary>
-    <div class="in">
+      <h3>Οι έλεγχοι</h3>
+      <details class="fold">
+        <summary>{ships ? 'Τρεις ενστάσεις' : 'Δύο ενστάσεις'}, και ο υπολογισμός που απαντά την καθεμία</summary>
+        <div class="in">
   <p class="sub">
     {ships ? 'Τρεις ενστάσεις' : 'Δύο ενστάσεις'} που τις κάνει κάθε ειδικός σε τάση 39 ετών από reanalysis.
     {ships ? 'Οι δύο πρώτες απαντήθηκαν' : 'Και οι δύο απαντήθηκαν'}
@@ -601,13 +739,13 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     ξεχωριστό παρατηρησιακό προϊόν.</b> Αυτή έγινε — παραπάνω, με δορυφορικό SST — και{' '}
     <b>δεν άλλαξε το νούμερο</b>· δεν είναι όμως <b>ανεξάρτητη</b>, γιατί το reanalysis αφομοιώνει
     δορυφορικό SST στην επιφάνειά του. <b>Σύγκριση με όργανο στο νερό που να κρίνει την τάση δεν υπάρχει ακόμη.</b>
-    {ships && <>Υπάρχει πλέον σύγκριση <b>στάθμης</b> με θερμόμετρα πλοίων — η τρίτη κάρτα — και λέει
+    {ships && <>Υπάρχει πλέον σύγκριση <b>στάθμης</b> με θερμόμετρα πλοίων — η τρίτη ένσταση — και λέει
     ακριβώς γιατί δεν κρίνει την τάση.</>}
   </p>
 
   <div class="grid g2">
     <div class="card">
-      <div class="k">Ένσταση 1 — «είναι το ράψιμο των δύο downloads;» <Badge kind="source" value="model" /></div>
+      <div class="k">Ένσταση 1. «είναι το ράψιμο των δύο downloads;» <Badge kind="source" value="model" /></div>
       <p class="q">
         Η σειρά είναι δύο κατεβάσματα: {T.yearFirst}–2018 και από το 2019 — και από 01/08/2025 το
         προϊόν συνεχίζει σε <b>interim</b> λειτουργία, με δικό του DOI. Αν στο σημείο ένωσης υπάρχει
@@ -622,19 +760,19 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
         Ο έλεγχος συνέχειας βρήκε {lt.joinCheck.gaps} κενά και {lt.joinCheck.dups} διπλές ημέρες.
       </p>
       <p class="n">
-        <b>Τι ΔΕΝ είναι το επιχείρημα:</b> ότι «κανένα κελί δεν δείχνει σημαντικό βήμα». Το ίδιο τεστ
+        <b>Τι δεν είναι το επιχείρημα:</b> ότι «κανένα κελί δεν δείχνει σημαντικό βήμα». Το ίδιο τεστ
         δίνει το ίδιο αποτέλεσμα και σε <b>ψεύτικα</b> seams — δεν έχει τη δύναμη να ξεχωρίσει
         (<code>a7_placebo_seams.csv</code>, docs/24 §2.5).
       </p>
     </div>
     <div class="card">
-      <div class="k">Ένσταση 2 — «είναι η πύκνωση του observing system;» <Badge kind="source" value="model" /></div>
+      <div class="k">Ένσταση 2. «είναι η πύκνωση του observing system;» <Badge kind="source" value="model" /></div>
       <p class="q">
         Το reanalysis αφομοιώνει παρατηρήσεις, και οι παρατηρήσεις πύκνωσαν με τον χρόνο. Αν η τάση
         είναι τεχνούργημα αυτού, θα έπρεπε να εμφανίζεται στο δεύτερο μισό της σειράς.
       </p>
       <div class="tw" tabindex="0" role="region" aria-labelledby="cap-halves"><table class="mini">
-        <caption id="cap-halves" class="sr-only">Η τάση στο πρώτο και στο δεύτερο μισό της σειράς, για δύο τομές — ΜΟΝΤΕΛΟ, Copernicus reanalysis</caption>
+        <caption id="cap-halves" class="sr-only">Η τάση στο πρώτο και στο δεύτερο μισό της σειράς, για δύο τομές — μοντέλο, Copernicus reanalysis</caption>
         <thead><tr><th>Τομή</th><th>Πρώτο μισό</th><th>Δεύτερο μισό</th></tr></thead>
         <tbody>
           {cuts.map((c) => {
@@ -661,7 +799,7 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     </div>
     {ships && shipHead && (
     <div class="card">
-      <div class="k">Ένσταση 3 — «πόσο απέχει το μοντέλο από θερμόμετρο μέσα στο νερό;» <Badge kind="source" value="in_situ" thirdParty /></div>
+      <div class="k">Ένσταση 3. «πόσο απέχει το μοντέλο από θερμόμετρο μέσα στο νερό;» <Badge kind="source" value="in_situ" thirdParty /></div>
       <p class="q">
         Οι δύο έλεγχοι παραπάνω συγκρίνουν το μοντέλο με τον εαυτό του, και ο δορυφόρος είναι ήδη μέσα
         στο μοντέλο. Χρειάζεται μέτρηση που το μοντέλο <b>δεν</b> έχει δει.
@@ -689,7 +827,7 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
           : <>η απόκλιση εμφανίζεται στις περισσότερες παραλλαγές· το μέγεθός της μένει αβέβαιο.</>}
       </p>
       <div class="tw" tabindex="0" role="region" aria-labelledby="cap-ships"><table class="mini">
-        <caption id="cap-ships" class="sr-only">SST πλοίων μείον μοντέλο, ανά απόσταση από το κελί — ΜΕΤΡΗΣΗ ICOADS έναντι ΜΟΝΤΕΛΟΥ</caption>
+        <caption id="cap-ships" class="sr-only">SST πλοίων μείον μοντέλο, ανά απόσταση από το κελί — μέτρηση ICOADS έναντι μοντέλου</caption>
         <thead><tr><th>Έως</th><th>Ημέρες (έτη)</th><th>Πλοίο − μοντέλο, διάμεσος</th><th>Μέση απόλυτη διαφορά ημέρας</th></tr></thead>
         <tbody>
           {ships.tiers.map((t) => (
@@ -712,8 +850,8 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
         εσωτερικό κόλπο και μετρά άλλο νερό.
       </p>
       <p class="n">
-        <b>Τι ΔΕΝ είναι το επιχείρημα:</b> έλεγχος της τάσης — λίγες ημέρες, μοιρασμένες άνισα στις
-        δεκαετίες ({Object.entries(shipHead.decades).map(([d, n]) => `${d.replace('s', '')}: ${n}`).join(' · ')}).{' '}
+        <b>Τι δεν είναι το επιχείρημα:</b> έλεγχος της τάσης — λίγες ημέρες, μοιρασμένες άνισα στις
+        δεκαετίες ({Object.entries(shipHead.decades).map(([d, n]) => `${d.replace('s', '')}: ${n}`).join(', ')}).{' '}
         <b>Γιατί είναι ανεξάρτητη:</b> κατά την τεκμηρίωση του προϊόντος το μοντέλο αφομοιώνει
         κατακόρυφα προφίλ και διορθώνεται προς δορυφορικό SST — όχι επιφανειακές αναφορές πλοίων. Τα
         προφίλ του ίδιου αρχείου (CTD, XBT, MBT, φιάλες) <b>εξαιρούνται</b>{shipHead.removedDays > 0 && <>, όπως
@@ -723,18 +861,11 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     </div>
     )}
   </div>
-    </div>
-  </details>
-  </div>
-
-  <div class="rail r-mod">
-  <h2 id="cost">Πόσο κοστίζουν τα {num(lt.CELL.distanceKm, 1)} km — μετρημένο, όχι υποτεθειμένο</h2>
-  <p>Ημέρα με ημέρα, η επιφάνεια στη Νέα Παραλία διαφέρει από το κελί του μοντέλου κατά <b>{num(sat.diffTotal.mad.value, 2)} °C</b> κατά μέσο όρο. Το
-    μεγαλύτερο μισό δεν είναι η απόσταση ({num(sat.diffSpatial.mad.value, 2)} °C), είναι ότι δορυφόρος και μοντέλο δεν μετρούν το ίδιο πράγμα
-    ({num(sat.diffMethod.mad.value, 2)} °C). <Badge kind="source" value="satellite" with="model" detail="Copernicus SST" /></p>
-  <details class="fold">
-    <summary>Πώς μετρήθηκε η απόσταση αντί να υποτεθεί: με το ίδιο δορυφορικό προϊόν στα δύο σημεία, ημέρα με ημέρα, και μόνο στις ημέρες με πραγματική ανάκτηση</summary>
-    <div class="in">
+        </div>
+      </details>
+      <details class="fold" id="cost">
+        <summary>Πόσο διαφέρει η Νέα Παραλία από το κελί του μοντέλου</summary>
+        <div class="in">
   <p class="sub">
     Ως τώρα η απόσταση ανάμεσα στο κελί του μοντέλου και στη Νέα Παραλία ήταν <b>χειρόγραφη
     επιφύλαξη</b>: «είναι αλλού, άρα προσοχή». Τώρα έχει μέγεθος. Από το 2008 υπάρχει δορυφορικό
@@ -784,24 +915,24 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     </tbody>
     <tfoot>
       <tr><td colspan="4" class="foot">
-        <b>Το μεγαλύτερο μισό του σφάλματος ΔΕΝ ήταν ποτέ η απόσταση:</b> ο όρος ΜΕΘΟΔΟΥ{' '}
-        ({num(sat.diffMethod.mad.value, 2)} °C) είναι μεγαλύτερος από τον ΧΩΡΙΚΟ{' '}
+        <b>Το μεγαλύτερο μισό του σφάλματος δεν ήταν ποτέ η απόσταση:</b> ο όρος μεθόδου{' '}
+        ({num(sat.diffMethod.mad.value, 2)} °C) είναι μεγαλύτερος από τον χωρικό{' '}
         ({num(sat.diffSpatial.mad.value, 2)} °C). Και <b>τα τρία μεγέθη δεν αθροίζονται</b> — το
-        άθροισμα των δύο κομματιών βγαίνει μεγαλύτερο από το ΣΥΝΟΛΟ, ακριβώς επειδή τις περισσότερες
+        άθροισμα των δύο κομματιών βγαίνει μεγαλύτερο από το Σύνολο, ακριβώς επειδή τις περισσότερες
         ημέρες έχουν <b>αντίθετο πρόσημο</b> και αλληλοακυρώνονται εν μέρει. Η αποσύνθεση κλείνει
-        μόνο στους <b>προσημασμένους</b> μέσους: ΣΥΝΟΛΟ {sig(dec.total)} °C = ΧΩΡΙΚΟΣ{' '}
-        {sig(dec.spatial)} + ΜΕΘΟΔΟΥ {sig(dec.method)}, στις ίδιες ημέρες.
+        μόνο στους <b>προσημασμένους</b> μέσους: Σύνολο {sig(dec.total)} °C = χωρικός{' '}
+        {sig(dec.spatial)} + μεθόδου {sig(dec.method)}, στις ίδιες ημέρες.
       </td></tr>
     </tfoot>
   </table></div>
-    </div>
-  </details>
-  <details class="fold">
-    <summary>Τι είναι μπλεγμένο μέσα στον όρο ΜΕΘΟΔΟΥ και γιατί δεν χωρίζεται χωρίς όργανο στο νερό, σε ποια εποχή ζει το σφάλμα, και γιατί ο αριθμός δεν είναι διόρθωση</summary>
-    <div class="in">
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Τι είναι μπλεγμένο σε αυτή τη διαφορά, και γιατί δεν είναι διόρθωση</summary>
+        <div class="in">
   <div class="grid g2">
     <div class="card">
-      <div class="k">Τι σημαίνει ο όρος ΜΕΘΟΔΟΥ <Badge kind="source" value="satellite" with="model" /></div>
+      <div class="k">Τι σημαίνει ο όρος μεθόδου <Badge kind="source" value="satellite" with="model" /></div>
       <p class="a">
         Μέσα του υπάρχουν <b>δύο πράγματα μαζί</b> και δεν χωρίζονται με τα δεδομένα που έχουμε: ο
         δορυφόρος βλέπει άλλο βάθος από το μοντέλο (η μία πρόταση της σελίδας γι' αυτό είναι στην
@@ -809,8 +940,8 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
         διαχωρισμός θέλει <b>όργανο στο νερό</b> — δεν βγαίνει ούτε από δορυφόρο ούτε από μοντέλο.
       </p>
       <p class="n">
-        Γι' αυτό ο όρος ΜΕΘΟΔΟΥ και το ΣΥΝΟΛΟ φέρουν badge <b>ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ (+ ΜΟΝΤΕΛΟ)</b>,
-        ενώ ο ΧΩΡΙΚΟΣ όρος — ίδιο προϊόν στα δύο σημεία — είναι <b>μόνο</b> δορυφόρος.
+        Γι' αυτό ο όρος μεθόδου και το Σύνολο φέρουν badge <b>Παρατήρηση δορυφόρου (+ Μοντέλο)</b>,
+        ενώ ο χωρικός όρος — ίδιο προϊόν στα δύο σημεία — είναι <b>μόνο</b> δορυφόρος.
       </p>
     </div>
     <div class="card">
@@ -820,131 +951,41 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
         <b>{sig(diffColdest.mean, 2)} °C τον {monthsAcc[diffColdest.month - 1]}</b> ως{' '}
         <b>{sig(diffWarmest.mean, 2)} °C τον {monthsAcc[diffWarmest.month - 1]}</b>. Ο δορυφόρος
         βλέπει κυρίως ξάστερες ημέρες, και αυτές δεν είναι ίδιες σε κάθε μήνα: αν ισοσταθμιστούν οι
-        μήνες, το ΣΥΝΟΛΟ ανεβαίνει στους{' '}
+        μήνες, το Σύνολο ανεβαίνει στους{' '}
         {num(sat.diffTotalMonthBalanced.mad.value, 2)} °C. Γι' αυτό το{' '}
         {num(sat.diffTotal.mad.value, 2)} °C δίνεται ως <b>συντηρητικό</b> νούμερο, όχι ως το
         μεγαλύτερο που θα μπορούσαμε να γράψουμε.
       </p>
       <p class="n">
-        <b>ΔΕΝ είναι διόρθωση.</b> Δεν προστίθεται σε καμία σειρά του μοντέλου για να «γίνει» σειρά
+        <b>Δεν είναι διόρθωση.</b> Δεν προστίθεται σε καμία σειρά του μοντέλου για να «γίνει» σειρά
         του μυχού. Είναι μέγεθος <b>σφάλματος αντιπροσωπευτικότητας</b> — δηλαδή ο λόγος για τον
         οποίο χρειάζεται μέτρηση στη Νέα Παραλία, όχι υποκατάστατό της.
       </p>
     </div>
   </div>
-    </div>
-  </details>
-  </div>
+        </div>
+      </details>
 
-  <div class="rail r-mod">
-  <h2 id="rank">Κατάταξη ετών — το {lt.yearRanks.first.year} και η δεκαετία</h2>
-  <p>Το {lt.yearRanks.first.year} βγαίνει το θερμότερο από τα {lt.yearRanks.nYears} έτη. Πιο στέρεο είναι το άλλο: κανένα από τα δέκα θερμότερα δεν
-    είναι πριν από το {lt.yearRanks.oldestInTop}. <Badge kind="source" value="model" detail="Copernicus reanalysis" /></p>
-  <details class="fold">
-    <summary>Ποιος είναι ο ανθεκτικός ισχυρισμός — η δεκαετία, όχι το μονοετές ρεκόρ — και γιατί ένα έτος φέρει σταυρό και μένει εκτός κατάταξης</summary>
-    <div class="in">
-  <p class="sub">
-    Ο ετήσιος μέσος κάθε πλήρους έτους, ταξινομημένος. <b>Ο ανθεκτικός ισχυρισμός δεν είναι το
-    μονοετές ρεκόρ — είναι η δεκαετία:</b> κανένα από τα δέκα θερμότερα έτη δεν είναι πριν από το{' '}
-    {lt.yearRanks.oldestInTop}. Το {lt.yearRanks.interimYears.join(', ')} φέρει <b>†</b> και{' '}
-    <b>εξαιρείται από την κατάταξη</b>: είναι <b>μεικτό έτος</b> — επτά μήνες consolidated
-    reanalysis έως <b>31/07/2025</b> και πέντε μήνες interim από <b>01/08/2025</b>. Το όριο δεν
-    είναι εικασία: επαληθεύτηκε από τα ονόματα των αρχείων, <b>ίδιο σε 8 από 8 datasets</b>, χωρίς
-    καμία ημέρα επικάλυψης, και αναπαράγεται με <code>tools/copernicus/check_interim.py</code>
-    (docs/24 §1.3 N13, §8 E-06).
-    Το {lt.annualMeans[lt.annualMeans.length - 1].year + 1} εξαιρείται ως ελλιπές έτος.
-  </p>
-    </div>
-  </details>
-  <details class="fold">
-    <summary>Ο πίνακας με τα θερμότερα έτη, και τα όριά του: είναι μέσα στο μοντέλο, σε ένα κελί, και δεν είναι δικό μας εύρημα</summary>
-    <div class="in">
-    <div class="tw" tabindex="0" role="region" aria-labelledby="cap-warmest"><table>
-      <caption id="cap-warmest">Τα θερμότερα έτη του κελιού κατά ετήσιο μέσο, με την απόκλιση από τον μέσο της περιόδου. <Badge kind="source" value="model" detail="Copernicus reanalysis" /></caption>
-      <thead><tr><th style="width:16%">#</th><th>Έτος</th><th class="num">Ετήσιος μέσος</th><th class="num">Έναντι μέσου {lt.yearRanks.nYears} ετών</th></tr></thead>
-      <tbody>
-        {lt.yearRanks.top.map((r, i) => (
-          <tr class:list={[{ hi: i === 0 }]}>
-            <td>{i + 1}</td>
-            <td>{r.year}</td>
-            <td class="num">{degC(r.value)} °C</td>
-            <td class="num">{sig(r.anomVsPeriod, 1)} °C</td>
-          </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr><td colspan="4" class="foot">
-          Οι θερμοκρασίες τυπώνονται με <b>ένα δεκαδικό</b> — τόση ακρίβεια δικαιολογεί το μοντέλο
-          (docs/24 §5.2). Γειτονικά έτη μπορεί έτσι να δείχνουν την ίδια τιμή ενώ διαφέρουν στα
-          εκατοστά· η σειρά βγαίνει από το CSV, όχι από το στρογγυλεμένο νούμερο.
-        </td></tr>
-      </tfoot>
-    </table></div>
-      <ul class="what">
-        <li>Είναι κατάταξη <b>μέσα στο μοντέλο</b>, σε {lt.yearRanks.nYears} έτη, στο ένα κελί. Δεν
-          είναι μέτρηση και δεν είναι «ρεκόρ του Θερμαϊκού».</li>
-        <li>Το καλοκαίρι του {lt.yearRanks.jjaFirst.year} βγαίνει επίσης{' '}
-          <b>#{lt.yearRanks.jjaFirst.rank} σε {lt.yearRanks.jjaFirst.nYears}</b>: μέσος JJA{' '}
-          {degC(lt.yearRanks.jjaFirst.value)} °C, {sig(lt.yearRanks.jjaFirst.anomVsPeriod, 1)} °C πάνω
-          από τον μέσο των {lt.yearRanks.jjaFirst.nYears} ετών.</li>
-        <li>Η στήλη της απόκλισης είναι <b>έναντι του μέσου των {lt.yearRanks.nYears} ετών του κελιού</b>
-          — όχι έναντι κάποιου WMO normal. Δύο διαφορετικές βάσεις δίνουν δύο διαφορετικούς αριθμούς
-          για το ίδιο έτος· εδώ γράφεται ποια είναι.</li>
-        <li><b>Δεν είναι δικό μας εύρημα.</b> Το {lt.yearRanks.first.year} ως θερμότερο έτος έχει
-          καταγραφεί για όλη τη Μεσόγειο. Εδώ φαίνεται στο δικό μας κομμάτι θάλασσας.</li>
-      </ul>
-    </div>
-  </details>
-  </div>
-
-  <div class="rail r-mod">
-  <h2 id="warm">Ημέρες με θερμοκρασία ≥ {lt.THRESHOLD_C} °C</h2>
-  <details class="fold">
-    <summary>Γιατί αυτός ο μετρητής είναι απόλυτο κατώφλι — καμία περίοδος αναφοράς, κανένα percentile, καμία βάση που μπορεί να διαλέξει κανείς</summary>
-    <div class="in">
+      <h3>Οι ζεστές ημέρες και ο κύκλος</h3>
+      <details class="fold">
+        <summary>Γιατί μετράμε με σταθερό όριο θερμοκρασίας</summary>
+        <div class="in">
   <p class="sub">
     Πόσες ημέρες τον χρόνο το μοντέλο δίνει {lt.THRESHOLD_C} °C ή πάνω, στο 1 m, στο κελί{' '}
     {lt.CELL.id}. <b>Απόλυτο κατώφλι: καμία περίοδος αναφοράς, κανένα percentile, καμία «βάση» να
     διαλέξει κανείς.</b> Γι' αυτό είναι ο μετρητής που δείχνουμε σε κοινό — δεν μπορεί να αλλάξει
     τιμή επειδή αλλάξαμε τη βάση.
   </p>
-    </div>
-  </details>
-  <div class="chart" tabindex="0">
-    <h3>Ημέρες ≥ {lt.THRESHOLD_C} °C ανά έτος, {period} <Badge kind="source" value="model" detail="Copernicus reanalysis" /></h3>
-    <div class="r">οι δύο διακεκομμένες: ο μέσος κάθε περιόδου — {lt.warmPeriods.early.y0}–{lt.warmPeriods.early.y1} και {lt.warmPeriods.late.y0}–{lt.warmPeriods.late.y1}</div>
-    <Fragment set:html={warmSvg} />
-    <p class="alt" id="warm-s">
-      Ο μέσος όρος πάει από <b>{num(lt.warmPeriods.early.mean, 1)} ημέρες/έτος</b> στα{' '}
-      {lt.warmPeriods.early.y0}–{lt.warmPeriods.early.y1} ({lt.warmPeriods.early.n} έτη) σε{' '}
-      <b>{num(lt.warmPeriods.late.mean, 1)} ημέρες/έτος</b> στα {lt.warmPeriods.late.y0}–{lt.warmPeriods.late.y1}{' '}
-      ({lt.warmPeriods.late.n} έτη) — <b>×{num(lt.warmPeriods.ratio, 1)}</b>. Το μέγιστο της σειράς είναι{' '}
-      {lt.warmPeriods.maxYear.days} ημέρες ({lt.warmPeriods.maxYear.year}) και η θερμότερη ημέρα του
-      μοντέλου {degC(lt.warmPeriods.hottestDayC)} °C ({lt.warmPeriods.hottestDayYear}). Η{' '}
-      <b>ξεθωριασμένη μπάρα</b> είναι το {lt.yearRanks.interimYears.join(', ')}, μεικτό έτος: πέντε
-      μήνες του είναι interim, από 01/08/2025 — μετριέται, μπαίνει στον μέσο των{' '}
-      {lt.warmPeriods.late.y0}–{lt.warmPeriods.late.y1} (docs/24 §2.3), αλλά δεν κατατάσσεται.
-    </p>
-    <details class="fold">
-      <summary>Η αβεβαιότητα που ισχύει και για αυτόν τον μετρητή, και γιατί το βήμα ανάμεσα στα δύο downloads τον μετακινεί λιγότερο από ό,τι τον MHW</summary>
-      <div class="in">
-    <p class="legend">
+  <p class="sub">
       Αβεβαιότητα που ισχύει και εδώ: <b>τιμές μοντέλου· δύο downloads με βήμα{' '}
       {sig(lt.joinCheck.cellStepC, 3)} °C στο όριο 2018/2019</b>. Επειδή το κατώφλι είναι σταθερό και
       δεν χτίζεται πάνω στη βάση, το βήμα μετακινεί τον μετρητή <b>πολύ λιγότερο</b> από ό,τι τον MHW.
     </p>
-      </div>
-    </details>
-  </div>
-  </div>
-
-  {/* ΚΑΜΙΑ ΡΑΓΑ: η ενότητα δεν φέρνει αριθμό από πηγή — εξηγεί γιατί ένας δείκτης ΛΕΙΠΕΙ.
-      Η ράγα μπαίνει μόνο εκεί που υπάρχει πηγή με badge (§5.2 κανόνας 1). */}
-  <div>
-  <h2 id="mhw">Ημέρες MHW (Hobday) — γιατί δεν είναι σε αυτή τη σελίδα</h2>
-  <details class="fold">
-    <summary>Από τι εξαρτάται ο διεθνής δείκτης, γιατί γυμνός δεν λέει τίποτα, και ποιος μετρητής τον αντικαθιστά εδώ</summary>
-    <div class="in">
+        </div>
+      </details>
+      <details class="fold" id="mhw">
+        <summary>Γιατί λείπει ο διεθνής δείκτης θαλάσσιου καύσωνα</summary>
+        <div class="in">
   <p class="sub">
     Ο διεθνής δείκτης «marine heatwave» (Hobday 2016) μετράει ημέρες πάνω από το <b>p90 της κάθε
     ημέρας του έτους</b> μιας βάσης αναφοράς. Πόσες ημέρες βγαίνουν εξαρτάται από <b>ποια βάση
@@ -959,15 +1000,11 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     κατώφλι, καμία βάση να διαλέξει κανείς, καμία τιμή που αλλάζει επειδή αλλάξαμε την περίοδο
     αναφοράς. Είναι το ίδιο φαινόμενο, μετρημένο με τρόπο που δεν εξαρτάται από παραδοχή.
   </p>
-    </div>
-  </details>
-  </div>
-
-  <div class="rail r-mod">
-  <h2 id="cycle">Ο εποχικός κύκλος</h2>
-  <details class="fold">
-    <summary>Από ποια περίοδο βγαίνει ο κύκλος — άλλη από την τάση — και γιατί ο κύκλος είναι του μεσο-κόλπου και όχι της ακτής</summary>
-    <div class="in">
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Από ποια έτη βγαίνει ο κύκλος της χρονιάς</summary>
+        <div class="in">
   <p class="sub">
     Το επαναλαμβανόμενο ετήσιο σχήμα, από τη δική μας ανάλυση: μηνιαίος μέσος των{' '}
     <b>{lt.seasonalSummary.nYears} ετών 2019–2025</b>, με το 2025 μεικτό — πέντε μήνες interim
@@ -975,27 +1012,13 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
     την τάση των {T.n} ετών παραπάνω, γι' αυτό γράφεται εδώ). Ο κύκλος είναι του{' '}
     <b>μεσο-κόλπου στο 1 m</b>· η ακτή και ο μυχός έχουν μεγαλύτερα ακραία και δεν φαίνονται εδώ.
   </p>
-    </div>
-  </details>
-  <div class="chart" tabindex="0">
-    <h3>Εποχικός κύκλος θερμοκρασίας, μηνιαίοι μέσοι 2019–2025 <Badge kind="source" value="model" /></h3>
-    <div class="r">η ζώνη είναι το εύρος ελάχιστου–μέγιστου έτους ανά μήνα, σε {lt.seasonalSummary.nYears} έτη · κελί {lt.CELL.id}</div>
-    <Fragment set:html={cycleSvg} />
-    <p class="alt" id="cyc-s">
-      Ο κύκλος πάει από <b data-claim="seasonal-min">{degC(lt.seasonalSummary.meanMin)} °C τον {monthsAcc[lt.seasonalSummary.monthMin - 1]}</b>{' '}
-      στους <b data-claim="seasonal-max">{degC(lt.seasonalSummary.meanMax)} °C τον {monthsAcc[lt.seasonalSummary.monthMax - 1]}</b>:
-      πλάτος {degC(lt.seasonalSummary.amplitude)} °C, δηλαδή <b>{num(lt.seasonalSummary.amplitudeOverInterannual, 1)}{' '}
-      φορές</b> την τυπική απόκλιση μεταξύ των ετών. Με άλλα λόγια, το σχήμα της χρονιάς είναι ασύγκριτα
-      μεγαλύτερο από τη διαφορά μιας χρονιάς από την άλλη — γι' αυτό μια τιμή χωρίς την εποχή της δεν
-      σημαίνει τίποτα.
-    </p>
-    {/* Το «(κείμενο)» στο τέλος του summary ΕΙΝΑΙ σημασιολογικό: το `check_numbers.mjs`
-        αναγνωρίζει έτσι το κείμενο-ισοδύναμο ενός γραφήματος. Μένει ως έχει — κανένα άλλο
-        `<summary>` της σελίδας δεν τελειώνει έτσι. */}
-    <details class="fold">
-      <summary>Οι δώδεκα μήνες (κείμενο)</summary>
-      <div class="tw" tabindex="0" role="region" aria-labelledby="cap-cycle"><table class="mon">
-        <caption id="cap-cycle" class="sr-only">Οι δώδεκα μήνες του εποχικού κύκλου: μέσος, εύρος ετών και ψυχρότερο/θερμότερο έτος ανά μήνα — ΜΟΝΤΕΛΟ, Copernicus reanalysis</caption>
+        </div>
+      </details>
+      <details class="fold">
+        <summary>Οι δώδεκα μήνες (κείμενο)</summary>
+        <div class="in">
+  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-cycle"><table class="mon">
+        <caption id="cap-cycle" class="sr-only">Οι δώδεκα μήνες του εποχικού κύκλου: μέσος, εύρος ετών και ψυχρότερο/θερμότερο έτος ανά μήνα — μοντέλο, Copernicus reanalysis</caption>
         <thead><tr><th>Μήνας</th><th class="num">Μέσος</th><th class="num">Εύρος ετών</th><th class="num">Ψυχρότερο / θερμότερο έτος</th></tr></thead>
         <tbody>
           {lt.seasonalCycle.map((m) => (
@@ -1015,71 +1038,13 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
           </td></tr>
         </tfoot>
       </table></div>
-    </details>
-  </div>
-  </div>
+        </div>
+      </details>
 
-  <div>
-  <h2 id="notsay">Τι ΔΕΝ λέει αυτή η σελίδα</h2>
-  <details class="fold">
-    <summary>Πέντε ερωτήσεις που αυτή η σελίδα δεν απαντά — θερμοκρασία «τώρα», αν το νερό είναι εντάξει, η υποξία, η αλατότητα, και πόσο αξιόπιστη είναι η τάση</summary>
-    <div class="in">
-  <div class="tw" tabindex="0" role="region" aria-labelledby="cap-limits"><table>
-    <caption id="cap-limits" class="sr-only">Τι δεν λέει αυτή η σελίδα: ερώτηση και απάντηση</caption>
-    <tbody>
-      <tr>
-        <th style="width:34%">«Η θερμοκρασία στη Νέα Παραλία είναι Χ»</th>
-        <td><b>«Είναι» δεν το λέει καμία πηγή μας.</b> Δεν υπάρχει τρέχουσα
-          μέτρηση οργάνου — οι μετρήσεις τρίτων (ΟΛΘ, ΕΚΒΥ) είναι ιστορικές και σε
-          άλλα σημεία. Το
-          κοντινότερο κελί του μοντέλου απέχει {num(lt.CELL.distanceKm, 1)} km — ο μυχός είναι mask
-          στεριάς στα {num(lt.CELL.gridKm, 1)} km. Από το 2008 υπάρχει <b>δορυφορική παρατήρηση</b>{' '}
-          {num(sat.HEAD.distanceM, 0)} m μακριά, σε πλέγμα 1 km: λέει τι <b>έδειξε</b> ο δορυφόρος
-          για την <b>επιφάνεια</b> — και μόνο στο {num(sat.coverageAll.pctDays, 1)} % των ημερών·
-          τις υπόλοιπες τον κρύβουν τα σύννεφα και η τιμή είναι <b>υπολογισμένη, όχι μετρημένη</b>.
-          Δεν είναι το νερό στο ένα μέτρο, και δεν είναι τώρα.</td>
-      </tr>
-      <tr>
-        <th>«Το μοντέλο δείχνει ότι το νερό είναι εντάξει»</th>
-        <td>Το reanalysis είναι μοντέλο, στο <b>1 m</b> βάθος, σε πλέγμα {num(lt.CELL.gridKm, 1)} km. Δεν
-          βλέπει τη λιμενολεκάνη, τον μυχό, τον πυθμένα ούτε τοπική εκβολή. <b>Κανένας δείκτης,
-          score ή κρίση για την ποιότητα του νερού δεν υπολογίζεται σε αυτό το site.</b></td>
-      </tr>
-      <tr>
-        <th>«Δεν υπάρχει υποξία στον Θερμαϊκό»</th>
-        <td>Η υποξία του Θερμαϊκού είναι φαινόμενο <b>πυθμένα</b>, το καλοκαίρι, στον μυχό. Αυτή η
-          σελίδα χρησιμοποιεί <b>μόνο</b> το επίπεδο του {degC(lt.CELL.depthM)} m στον μεσο-κόλπο και
-          δεν μπορεί να πει τίποτα για υποξία πυθμένα· για τα προφίλ οργάνων του ΕΚΒΥ βλ.{' '}
-          <a href={to('/sea#insitu')}>{label('/sea')}</a>.</td>
-      </tr>
-      <tr>
-        <th>«Η αλατότητα του κόλπου αλλάζει»</th>
-        <td>Δεν εμφανίζεται καμία τάση, κατάταξη ή εποχική καμπύλη αλατότητας. Το πεδίο του μοντέλου
-          έχει δεκαετείς εσωτερικές μετατοπίσεις μεγαλύτερες από την ανωμαλία που θα θέλαμε να
-          δείξουμε — ένα <b>ψεύτικο</b> seam στο 2013 «ανιχνεύεται» σε 24 από τα{' '}
-          {lt.cellTrends.length} κελιά (docs/24 §1.3 N9, N12).</td>
-      </tr>
-      <tr>
-        <th>«Πόσο αξιόπιστη είναι η τάση του Copernicus εδώ;»</th>
-        <td><b>Έγινε η μισή δουλειά.</b> Η τάση συγκρίθηκε με δορυφορικό SST και τα δύο διαστήματα
-          εμπιστοσύνης επικαλύπτονται (παραπάνω). <b>Δεν είναι ανεξάρτητη επικύρωση:</b> το
-          reanalysis αφομοιώνει δορυφορικό SST στην επιφάνειά του, άρα τα δύο δεν είναι ξένα μεταξύ
-          τους. Οι δύο εσωτερικοί έλεγχοι δείχνουν ότι η τάση <b>δεν</b> είναι τεχνούργημα της
-          ένωσης ή της πύκνωσης των παρατηρήσεων· ο δορυφορικός, ότι δεν είναι τεχνούργημα{' '}
-          <b>μόνο του μοντέλου</b>. Λείπει σειρά από <b>όργανο στο νερό</b> (docs/24 §8, E-04 —
-          μερικώς κλειστό).</td>
-      </tr>
-    </tbody>
-  </table></div>
-    </div>
-  </details>
-  </div>
-
-  <div>
-  <h2 id="prov">Προέλευση, άδεια και πώς ελέγχεται</h2>
-  <details class="fold">
-    <summary>Ποιο προϊόν, με ποια άδεια και ποια υποχρέωση αναφοράς, ποια scripts το υπολογίζουν, ποια αρχεία το κρατούν — και τι δεν έγινε σε καμία τιμή</summary>
-    <div class="in">
+      <h3>Πηγές και αρχεία</h3>
+      <details class="fold" id="prov">
+        <summary>Προϊόντα, άδειες, scripts, αρχεία, και τι δεν έγινε σε καμία τιμή</summary>
+        <div class="in">
   <div class="tw" tabindex="0" role="region" aria-labelledby="cap-provenance"><table>
     <caption id="cap-provenance" class="sr-only">Προέλευση, άδεια και έλεγχος των δεδομένων της σελίδας — μοντέλου και δορυφόρου — ανά πεδίο</caption>
     <tbody>
@@ -1140,57 +1105,9 @@ const djf = lt.seasonalTrends.find((s) => s.season === 'DJF')!;
       </tr>
     </tbody>
   </table></div>
+        </div>
+      </details>
     </div>
-  </details>
-  </div>
+  </section>
+  <script is:inline src="/js/chart.js" defer></script>
 </Base>
-
-<style>
-  /* Η ράγα της πηγής (`.rail`, `.r-sat`, `.r-mod`) ορίζεται μία φορά, στο app.css. Κάθε μπλοκ κρατά μέσα του και το badge. */
-  /* Τα πτυσσόμενα είναι τα κοινά `.fold` του app.css (2026-12-23): ίδιο τρίγωνο και ίδια στοίχιση με κάθε άλλη σελίδα. */
-  .fold{font-size:13.5px}
-  .fold .in>:first-child{margin-top:0}
-
-  .caveat{margin:16px 0 20px;padding:14px 18px;background:var(--paper);border:1px solid var(--line);
-    border-left:4px solid var(--anomaly);border-radius:5px;font-size:14px;line-height:1.55}
-  .caveat ol{margin:8px 0 0;padding-left:20px}
-  .caveat li{margin:6px 0}
-  /* ΤΑ BADGES ΠΗΓΗΣ (2026-09-13, ia_plan 02). Οι παλιές `.mdl` (teal pill, `nowrap`) και `.sat` /
-     `.sat.withmodel` (κεχριμπαρί, `nowrap`) διαγράφηκαν: το badge ΜΟΝΤΕΛΟ και το ΠΑΡΑΤΗΡΗΣΗ
-     ΔΟΡΥΦΟΡΟΥ είναι πια `components/Badge.astro`, με το ΙΔΙΟ χρώμα και την ΙΔΙΑ διατύπωση σε κάθε
-     σελίδα. Ο κανόνας του §5.2 μένει: το badge ζει ΜΕΣΑ στην κάρτα και στον τίτλο του γραφήματος.
-     Το `nowrap` τους ήταν και η αιτία της οριζόντιας κύλισης στα 320 px: ένα «ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ ·
-     Copernicus SST» που δεν σπάει μέσα σε `.caveat li` ή `.card .k`. Το `.bdg` αναδιπλώνεται. */
-  /* `:global`: το markup του badge έρχεται από το `set:html` του component, χωρίς το data-astro-cid της σελίδας. */
-  .chart h3 :global(.bdg),.card .k :global(.bdg),caption :global(.bdg),th :global(.bdg){margin-left:4px}
-
-  /* 320 px ΧΩΡΙΣ ΟΡΙΖΟΝΤΙΑ ΚΥΛΙΣΗ (UX audit mobile, 2026-09-13: +36 px από πρόζα). Κανένα σταθερό
-     πλάτος: οι μακριές λέξεις χωρίς κενό — `tools/copernicus/check_interim.py`, product IDs,
-     «N_eff», «1987→2025» — σπάνε όπου χρειάζεται, και τα παιδιά του grid παύουν να επιβάλλουν το
-     `min-width:auto` του περιεχομένου τους. */
-  .caveat,.caveat li,.card .k,.card .q,.card .a,.card .n,.sub,.alt,.what li{overflow-wrap:anywhere}
-  .caveat code,.card code,.sub code,td code{overflow-wrap:anywhere;word-break:break-word}
-  .caveat ol{padding-left:18px}
-  .grid>*{min-width:0}
-  .chart{margin:14px 0}
-  .chart h3{font-size:15px;margin:0 0 3px}
-  .h3s{font-size:16px;margin:26px 0 8px}
-  .alt{font-size:13.5px;color:var(--mut);line-height:1.55;margin:8px 0 0}
-  .legend{font-size:12.5px;color:var(--mut);margin:8px 0 0;line-height:1.5}
-  .what{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
-  .what li{margin:5px 0}
-  .card .q{font-size:13.5px;color:var(--mut);margin:8px 0;line-height:1.5}
-  .card .a{font-size:13.5px;margin:8px 0 0;line-height:1.5}
-  .card .n{margin-top:10px}
-  th.num,td.num{text-align:right}
-  tr.hi td{background:#FBF0F6}
-  .ci{color:var(--mut);font-size:12px}
-  table.mini{margin:6px 0 2px;font-size:12.5px}
-  table.mini th,table.mini td{padding:5px 7px}
-  table.mon{margin-top:6px;font-size:13px}
-  table.mon th,table.mon td{padding:5px 8px}
-  details{margin-top:8px;font-size:13px}
-  td.foot{color:var(--mut);font-size:12.5px;line-height:1.5;background:#F5F7FB}
-  td.files{font-size:12.5px;line-height:1.7}
-  code{font-size:.92em}
-</style>

@@ -25,7 +25,7 @@ const CHL_MONTH = 's9_chlorophyll_by_month.csv';
 const PH = 's9_ph_quality.csv';
 
 /** Η σήμανση που ταξιδεύει με κάθε τιμή αυτού του module (§2.22). */
-export const sourceLabel = 'ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ · ΕΚΒΥ / Δήμος Θεσσαλονίκης';
+export const sourceLabel = 'Μέτρηση τρίτου: ΕΚΒΥ / Δήμος Θεσσαλονίκης';
 
 let cache: Map<string, string> | null = null;
 function summary(): Map<string, string> {

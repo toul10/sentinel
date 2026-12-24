@@ -24,6 +24,7 @@
 - `app/package-lock.json`
 - `app/package.json`
 - `app/public/mark.svg`
+- `app/public/js/chart.js`
 - `app/public/js/deeplink.js`
 - `app/public/js/explore-filter.js`
 - `app/public/js/fresh.js`
@@ -46,9 +47,11 @@
 - `app/src/components/ui/EpisodeHeatStrip.astro`
 - `app/src/components/ui/EvidenceDrawer.astro`
 - `app/src/components/ui/HeroMap.astro`
-- `app/src/components/ui/MiniMap.astro`
+- `app/src/components/ui/Hundred.astro`
 - `app/src/components/ui/Said.astro`
 - `app/src/components/ui/Scene.astro`
+- `app/src/components/ui/SeaFilm.astro`
+- `app/src/components/ui/TopicSay.astro`
 - `app/src/layouts/Base.astro`
 - `app/src/lib/a11y.test.ts`
 - `app/src/lib/badge.test.ts`
@@ -80,6 +83,7 @@
 - `app/src/lib/sea.test.ts`
 - `app/src/lib/semantics.test.ts`
 - `app/src/lib/baseline/index.ts`
+- `app/src/lib/charts/checks.ts`
 - `app/src/lib/charts/frame.ts`
 - `app/src/lib/charts/hours.ts`
 - `app/src/lib/charts/season.ts`
@@ -88,10 +92,12 @@
 - `app/src/lib/claims/numparse.mjs`
 - `app/src/lib/claims/readers.mjs`
 - `app/src/lib/claims/registry.mjs`
-- `app/src/lib/reference/* (48 αρχεία)`
+- `app/src/lib/reference/* (49 αρχεία)`
+- `app/src/lib/scene/film.js`
 - `app/src/lib/scene/gulf.js`
 - `app/src/lib/scene/load.js`
 - `app/src/lib/scene/page.js`
+- `app/src/lib/scene/sea.js`
 - `app/src/lib/ui/changes.test.ts`
 - `app/src/lib/ui/changes.ts`
 - `app/src/lib/ui/episodes.ts`
@@ -229,6 +235,8 @@
 - `tools/scene/fetch_field_test.py`
 - `tools/scene/poster.mjs`
 - `tools/scene/requirements.txt`
+- `tools/scene/sea_film.py`
+- `tools/scene/sea_film_test.py`
 - `tools/sentinel2/fetch_s2_latest.py`
 - `tools/sentinel2/requirements.txt`
 - `tools/ui-audit/package-lock.json`
@@ -288,6 +296,7 @@
 - `app/public/sat/oc100-chl-20261213.webp`
 - `app/public/sat/oc100-spm-20261213.webp`
 - `app/public/sat/oc100-tur-20261213.webp`
+- `app/public/scene/thermaikos-sea.json`
 - `app/src/lib/baseline/climatology.json`
 - `data/derived/climatology.json`
 - `data/derived/climatology_daily.json`
@@ -355,8 +364,11 @@
 
 - `app/public/scene/thermaikos-at-air.webp`
 - `app/public/scene/thermaikos-at-sea.webp`
+- `app/public/scene/thermaikos-at-shellfish.webp`
 - `app/public/scene/thermaikos-at-wave.webp`
 - `app/public/scene/thermaikos-at-weather.webp`
+- `app/public/scene/thermaikos-film-tall.webp`
+- `app/public/scene/thermaikos-film-wide.webp`
 - `app/public/scene/thermaikos-mask-l.webp`
 - `app/public/scene/thermaikos-mask-s.webp`
 - `app/public/scene/thermaikos-relief-l.bin`
@@ -365,6 +377,20 @@
 - `app/public/scene/thermaikos-skin-s.webp`
 - `app/public/scene/thermaikos-still-tall.webp`
 - `app/public/scene/thermaikos-still-wide.webp`
+- `app/public/scene/thermaikos-view-climate-tall.webp`
+- `app/public/scene/thermaikos-view-climate-wide.webp`
+- `app/public/scene/thermaikos-view-data-tall.webp`
+- `app/public/scene/thermaikos-view-data-wide.webp`
+- `app/public/scene/thermaikos-view-history-tall.webp`
+- `app/public/scene/thermaikos-view-history-wide.webp`
+- `app/public/scene/thermaikos-view-method-tall.webp`
+- `app/public/scene/thermaikos-view-method-wide.webp`
+- `app/public/scene/thermaikos-view-sea-tall.webp`
+- `app/public/scene/thermaikos-view-sea-wide.webp`
+- `app/public/scene/thermaikos-view-status-tall.webp`
+- `app/public/scene/thermaikos-view-status-wide.webp`
+- `app/public/scene/thermaikos-view-weather-tall.webp`
+- `app/public/scene/thermaikos-view-weather-wide.webp`
 - `data/derived/scene.json`
 
 ## Commissioner: η γραμματοσειρά των τίτλων

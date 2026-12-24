@@ -43,7 +43,7 @@ test('λεξιλόγια: έξι κατηγορίες πηγής, πέντε δ�
   assert.deepEqual([...B.SOURCE_CLASSES].sort(),
     ['derived', 'in_situ', 'meteorology', 'model', 'official', 'satellite']);
   // 2026-09-13 — owner 2026-09-13 production closure: η διαθεσιμότητα γίνεται ΕΞΙ τιμές. Προστέθηκε το
-  // NO_CURRENT_OBSERVATION («ΚΑΜΙΑ ΤΡΕΧΟΥΣΑ ΠΑΡΑΤΗΡΗΣΗ — η πηγή λειτουργεί»): ο δορυφόρος που παρέδωσε
+  // NO_CURRENT_OBSERVATION («Καμία τρέχουσα παρατήρηση, η πηγή λειτουργεί»): ο δορυφόρος που παρέδωσε
   // αρχείο χωρίς έγκυρη ανάκτηση (σύννεφο/βροχή/μάσκα) δεν είναι ούτε STALE ούτε UNAVAILABLE. Το
   // λεξιλόγιο μένει ΚΛΕΙΣΤΟ — μία ακόμη τιμή σπάει αυτή τη γραμμή όπως πριν.
   // 2026-12-22 (D-60): έφυγε το PRE_DEPLOYMENT, η κατάσταση του δικού μας σταθμού.
@@ -52,7 +52,10 @@ test('λεξιλόγια: έξι κατηγορίες πηγής, πέντε δ�
   for (const v of B.SOURCE_CLASSES) {
     assert.ok(B.SOURCE_EL[v] && B.SOURCE_EN[v] && B.SOURCE_COLOR[v], `κατηγορία ${v} χωρίς ετικέτα ή χρώμα`);
   }
-  assert.equal(B.SOURCE_EL.satellite, 'ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ', 'ο δορυφόρος γράφει «ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ» παντού (§5.6)');
+  assert.equal(B.SOURCE_EL.satellite, 'Παρατήρηση δορυφόρου', 'ο δορυφόρος γράφει «Παρατήρηση δορυφόρου» παντού (§5.6)');
+  // D-68: μια ετικέτα κάθεται δίπλα σε πρόταση, άρα γράφεται όπως η πρόταση, με πεζά.
+  const shown = [...Object.values(B.SOURCE_EL), ...Object.values(B.SOURCE_EL_COMPACT), ...Object.values(B.AVAIL).map((a) => a.label), B.THIRD_PARTY_EL, ...Object.values(B.PRODUCT_EL)];
+  assert.deepEqual(shown.filter((s) => /\p{Lu}{2}/u.test(s.replace(/L3S|L4|REP/g, ''))), [], 'ετικέτα με κεφαλαία');
   assert.ok(!Object.values(B.SOURCE_EL).some((s) => /IN-SITU/.test(s)), 'το «IN-SITU» δεν εμφανίζεται δημόσια');
 });
 
@@ -134,7 +137,7 @@ test('validate(): κάθε απαγορευμένος συνδυασμός ρί�
 test('δορυφόρος: «καμία τρέχουσα παρατήρηση» ΔΕΝ διαβάζεται ως βλάβη πηγής, ως παλιό ή ως μηδέν', () => {
   // owner 2026-09-13 production closure. Κείμενο, γλύφος και χρώμα διαφέρουν από ΚΑΙ τα δύο «αποτυχίας».
   const gap = B.AVAIL.NO_CURRENT_OBSERVATION;
-  assert.match(gap.label, /^ΚΑΜΙΑ ΤΡΕΧΟΥΣΑ ΠΑΡΑΤΗΡΗΣΗ — η πηγή λειτουργεί$/);
+  assert.match(gap.label, /^Καμία τρέχουσα παρατήρηση, η πηγή λειτουργεί$/);
   for (const other of ['UNAVAILABLE', 'STALE'] as const) {
     assert.notEqual(gap.label, B.AVAIL[other].label, `ίδια ετικέτα με ${other}`);
     assert.notEqual(gap.glyph, B.AVAIL[other].glyph, `ίδιος γλύφος με ${other}`);
@@ -142,7 +145,7 @@ test('δορυφόρος: «καμία τρέχουσα παρατήρηση» �
   }
   assert.doesNotMatch(gap.label, /ΜΗ ΔΙΑΘΕΣΙΜΟ|ΠΑΛΙΟ|ΒΛΑΒ|ΑΠΟΤΥΧ/i, 'η ετικέτα υπονοεί αποτυχία πηγής');
   const text = B.badgeHtml({ kind: 'availability', value: 'NO_CURRENT_OBSERVATION', asOf: '2026-08-31' }).replace(/<[^>]*>/g, '');
-  assert.equal(text, 'Διαθεσιμότητα: ◐ΚΑΜΙΑ ΤΡΕΧΟΥΣΑ ΠΑΡΑΤΗΡΗΣΗ — η πηγή λειτουργεί ως 31 Αυγ 2026');
+  assert.equal(text, 'Διαθεσιμότητα: ◐Καμία τρέχουσα παρατήρηση, η πηγή λειτουργεί ως 31 Αυγ 2026');
   // Κανένα ψηφίο εκτός από την ημερομηνία: η απουσία ανάκτησης δεν τυπώνεται ποτέ ως «0».
   assert.doesNotMatch(text.replace('31 Αυγ 2026', ''), /\d/, 'ψηφίο μέσα σε badge απουσίας ανάκτησης');
 });
@@ -262,7 +265,7 @@ test('badgeHtml(): escape, και κανένα « · » ως κείμενο αν
   assert.ok(!h.includes('<b>'), 'χωρίς escape');
   assert.ok(h.includes('&lt;b&gt;κελί&lt;/b&gt; &quot;x&quot;'));
   const text = B.badgeHtml({ kind: 'source', value: 'in_situ', thirdParty: true, detail: 'ΟΛΘ Α.Ε.' }).replace(/<[^>]*>/g, '');
-  assert.equal(text, 'Πηγή: ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ ΟΛΘ Α.Ε.');
+  assert.equal(text, 'Πηγή: Μέτρηση τρίτου ΟΛΘ Α.Ε.');
   assert.match(CSS, /\.bdg-d::before\{[^}]*content:/, 'ο διαχωριστής ζωγραφίζεται από το CSS');
 });
 

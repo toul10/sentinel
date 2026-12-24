@@ -238,33 +238,41 @@ if (dupYears.join() !== '2014') {
 const derivedPm25 = air.pm25Derived.map((p) => p.year);
 const AIR_DETAIL = `${air.STATION.operator}, αέρας`;
 const lastWord = partialScopes.length > 0 ? `, το ${partialYears.map((p) => p.year).join(', ')} μόνο ${partialYears.map((p) => p.label).join(', ')}` : '';
+const { part } = Astro.props as { part: 'see' | 'how' };
 ---
-<section class="sec" aria-labelledby="years">
-  <div class="wrap">
-    <h2 id="years">Σωματίδια PM10 στο λιμάνι: ημέρες πάνω από {air.THRESHOLD} µg/m³</h2>
+{/* Η σελίδα το καλεί δύο φορές: `part="see"` το γράφημα με την πρότασή του, `part="how"` οι λεπτομέρειες στο τέλος της σελίδας (D-68). */}
+{part === 'see' ? (
+<section class="pt" aria-labelledby="years">
+  <div class="pt-say">
+    <h2 id="years">Σωματίδια PM10 στο λιμάνι</h2>
     <p>
       Ημερήσιες τιμές του {air.STATION.operator} στην «{air.STATION.label}», {air.span.first}–{air.span.last}{lastWord}. Είναι <b>αέρας, όχι νερό</b>. Ο σταθμός είναι
       ιδιόκτητος και εκτός εθνικού δικτύου, άρα <b>δεν δείχνει συμμόρφωση</b>. Τα όργανα άλλαξαν, άρα <b>δεν δίνουμε τάση</b>.
       {' '}<Badge kind="source" value="in_situ" thirdParty detail={AIR_DETAIL} />
     </p>
-    <div class="chart" tabindex="0">
+  </div>
+  <div class="pt-see">
+    <h3>Ημέρες πάνω από {air.THRESHOLD} µg/m³, κάθε έτος</h3>
     {/* Claim 140: η άδεια λέγεται στο ίδιο το γράφημα/πίνακα, όχι μόνο στο κλειστό fold της προέλευσης. */}
-    <div class="r">ημερήσιος μέσος PM10 · χωρίς φιλτράρισμα σημαιών (ο εναλλακτικός ορισμός δίνει τους ίδιους αριθμούς — βλ. παρακάτω) · πηγή {air.STATION.operator}, άδεια CC BY-SA 4.0</div>
+    <p class="small">Ημερήσιος μέσος PM10. Πηγή {air.STATION.operator}, άδεια CC BY-SA 4.0</p>
     <Fragment set:html={chart} />
-    <p class="legend">
-      <span class="sw solid"></span> ημέρες χωρίς όσες είναι συμβατές με μεταφορά σκόνης
-      &ensp;<span class="sw light"></span> ημέρες συμβατές με μεταφορά σκόνης
-      &ensp;<span class="sw faded"></span> έτος που <b>δεν συγκρίνεται</b> (μερικό έτος, κάλυψη &lt; 90 % ή μεικτή μέθοδος)
-      &ensp;<span class="sw dash"></span> <b>?</b> ο ανιχνευτής σκόνης δεν ορίζεται για το έτος — η στήλη δεν χωρίζεται
-      {partialScopes.length > 0 && <>&ensp;<b>*</b> μερικό έτος: μόνο {partialScopes.join(', ')}</>}
-    </p>
+    <ul class="ckey">
+      <li><i class="sw-pm"></i>ημέρες χωρίς όσες είναι συμβατές με μεταφορά σκόνης</li>
+      <li><i class="sw-pm is-dust"></i>ημέρες συμβατές με μεταφορά σκόνης</li>
+      <li><i class="sw-pm is-faded"></i><span>έτος που <b>δεν συγκρίνεται</b>: μερικό, με κάλυψη &lt; 90 % ή με μεικτή μέθοδο</span></li>
+      <li><i class="sw-pm is-dash"></i><span><b>?</b> ο ανιχνευτής σκόνης δεν ορίζεται για το έτος, η στήλη δεν χωρίζεται</span></li>
+      {partialScopes.length > 0 && <li><span><b>*</b> μερικό έτος: μόνο {partialScopes.join(', ')}</span></li>}
+    </ul>
+  </div>
+</section>
+) : (<>
     {/* ΠΡΟΣΟΧΗ: το «(κείμενο)» στο τέλος αυτού του summary ΕΙΝΑΙ σημασιολογικό — έτσι το
         `check_numbers.mjs` αναγνωρίζει το κείμενο-ισοδύναμο του γραφήματος. Μένει ως έχει,
         και ΔΕΝ φωλιάζεται μέσα σε άλλο <details>. */}
     <details id="pm-tbl" class="fold">
-      <summary>Το ίδιο σε λέξεις, και ο πίνακας όλων των ετών (κείμενο)</summary>
+      <summary>Οι ημέρες κάθε έτους σε πίνακα, και ποια έτη συγκρίνονται (κείμενο)</summary>
     <p id="pm-txt" class="say">
-      Το ίδιο σε λέξεις: στα <b>{cmp.length} συγκρίσιμα έτη</b> ({cmp.map((y) => y.year).join(', ')} —
+      Στα <b>{cmp.length} συγκρίσιμα έτη</b> ({cmp.map((y) => y.year).join(', ')} —
       πλήρες ημερολογιακό έτος, κάλυψη ≥ 90 %, μία μέθοδος) οι
       ημέρες με PM10 πάνω από {air.THRESHOLD} µg/m³ είναι <b>{cmp.map((y) => `${y.year}: ${y.exceedances}`).join(' · ')}</b>.
       {eraRest.length > 0 && <>Είναι όμως {eraGroups.length} εποχές οργάνου ({eraGroups.map((g) => `${eraEl(g.era)} ${yrs(g.years)}`).join(' · ')}), που <b>δεν συγκρίνονται μεταξύ τους</b>.</>}
@@ -320,12 +328,11 @@ const lastWord = partialScopes.length > 0 ? `, το ${partialYears.map((p) => p.
         σήμανση, άρα η απουσία της <b>δεν είναι μηδέν</b> — δείτε την κάλυψη.
       </p>
     </details>
-    </div>
       <details class="fold">
         <summary>Ο σταθμός: ιδιόκτητος, εκτός εθνικού δικτύου, και με ποιο όργανο κάθε έτος</summary>
         <div class="in">
   <blockquote class="guard">
-    <b>Τρία πράγματα, πριν από κάθε αριθμό αυτής της σελίδας.</b>
+    <b>Τρία πράγματα, πριν από κάθε αριθμό αυτού του σταθμού.</b>
     <ol>
       <li>
         <b>Είναι αέρας, όχι νερό.</b> Καμία θαλάσσια σύνδεση δεν τεκμηριώθηκε — τη δοκιμάσαμε και
@@ -587,15 +594,8 @@ const lastWord = partialScopes.length > 0 ? `, το ${partialYears.map((p) => p.
   </p>
     </div>
   </details>
-  </div>
-</section>
-
-<section class="sec sec--paper" aria-labelledby="sea">
-  <div class="wrap">
-    <h2 id="sea">Φέρνει η σκόνη κάτι στη θάλασσα; Το δοκιμάσαμε, δεν βγήκε</h2>
-    <p>Καμία αποδεδειγμένη σύνδεση με τη θάλασσα. Η υπόθεση «σκόνη Σαχάρας, άρα περισσότερη χλωροφύλλη» <b>δεν τεκμηριώθηκε</b>, και το γράφουμε γιατί ένα σαφές αρνητικό είναι αποτέλεσμα.</p>
-      <details class="fold">
-        <summary>Τι δοκιμάσαμε, και γιατί δεν στέκει ως εύρημα</summary>
+      <details class="fold" id="sea">
+        <summary>Φέρνει η σκόνη κάτι στη θάλασσα; Το δοκιμάσαμε, δεν βγήκε</summary>
         <div class="in">
   <blockquote class="neg">
     <p>
@@ -647,27 +647,23 @@ const lastWord = partialScopes.length > 0 ? `, το ${partialYears.map((p) => p.
   </blockquote>
         </div>
       </details>
-  </div>
-</section>
+</>)}
 
 <style>
   .card .t{font-size:13.5px;line-height:1.5;margin:0;color:var(--tx)}
   code{font-size:.92em}
   code.cmd{display:inline-block;font-size:12px;background:var(--foam);padding:2px 6px;border-radius:3px;word-break:break-all}
-  .guard{margin:14px 0 0;padding:12px 16px 12px 8px;background:var(--paper);border:1px solid var(--line); border-left:4px solid var(--deep);border-radius:5px;font-size:14px;line-height:1.55}
+  .guard,.neg{margin:0;padding:0;max-width:var(--measure)}
   .guard ol{margin:8px 0 0;padding-left:22px}
   .guard li{margin:6px 0}
-  .neg{margin:12px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line); border-left:4px solid #8E98AA;border-radius:5px;font-size:14px;line-height:1.55}
   .neg p{margin:0 0 8px}
   .neg ol{margin:0 0 8px;padding-left:22px}
   .neg li{margin:6px 0}
   .neg .sm{font-size:13px;color:var(--mut);margin-bottom:0}
-  .legend{font-size:12.5px;color:var(--mut);margin:6px 0 4px;line-height:1.5}
-  .sw{display:inline-block;width:12px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:3px}
-  .sw.solid{background:#137F8E;opacity:.8}
-  .sw.light{background:#137F8E;opacity:.26;border:1px solid rgba(19,127,142,.5)}
-  .sw.faded{background:#137F8E;opacity:.3}
-  .sw.dash{background:rgba(19,127,142,.4);border:1px dashed #137F8E}
+  .sw-pm{background:#137F8E;opacity:.8}
+  .sw-pm.is-dust{background:#137F8E;opacity:.26;border:1px solid rgba(19,127,142,.5)}
+  .sw-pm.is-faded{background:#137F8E;opacity:.3}
+  .sw-pm.is-dash{background:rgba(19,127,142,.4);border:1px dashed #137F8E}
   .tw{overflow-x:auto}
   table th.num,table td.num{text-align:right;white-space:nowrap}
   table.mon{margin-top:6px;font-size:13px}

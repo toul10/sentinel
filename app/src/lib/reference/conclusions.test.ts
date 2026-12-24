@@ -59,13 +59,14 @@ test('συμπεράσματα: λειψό αρχείο σπάει το build, �
 // ── dist/ ──
 const page = (p: string) => file(`../../../dist${BASE}${p === '/' ? '' : p}/index.html`);
 const text = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-/** Οι γραμμές της λίστας μιας σελίδας: τι θέμα, τι λέει, τι γράφει από κάτω, και τα attributes της. */
+/** Οι προτάσεις μιας σελίδας: στην αρχική μία λίστα, στη σελίδα του θέματος η καθεμία δίπλα στο τεκμήριό της (D-68). */
 const rowsOf = (p: string) => {
   assert.ok(existsSync(page(p)), 'χρειάζεται build στο dist/ — τρέξε npm run build');
-  const html = readFileSync(page(p), 'utf8'), at0 = html.search(/<ul class="cn[ "]/);
-  assert.ok(at0 > 0, `${p}: χωρίς λίστα συμπερασμάτων`);
+  const html = readFileSync(page(p), 'utf8'), at0 = p === '/' ? html.search(/<ul class="cn[ "]/) : html.search(/<article class="pt-say cn-one[ "]/);
+  assert.ok(at0 > 0, `${p}: χωρίς συμπεράσματα`);
   const inner = (h: string, cls: string) => { const m = new RegExp(`<(\\w+)[^>]*class="${cls}"[^>]*>([\\s\\S]*?)</\\1>`).exec(h); return m ? text(m[2]) : null; };
-  return { html, at0, rows: [...html.slice(at0, html.indexOf('</ul>', at0)).matchAll(/<li([^>]*)>([\s\S]*?)<\/li>/g)].map((m) => ({
+  const found = p === '/' ? html.slice(at0, html.indexOf('</ul>', at0)).matchAll(/<li([^>]*)>([\s\S]*?)<\/li>/g) : html.matchAll(/<article class="pt-say cn-one([^>]*)>([\s\S]*?)<\/article>/g);
+  return { html, at0, rows: [...found].map((m) => ({
     attrs: m[1], html: m[2], topic: /data-topic="(\w+)"/.exec(m[1])![1] as (typeof TOPICS)[number], said: inner(m[2], 'cn-s')!, why: inner(m[2], 'cn-w'),
   })) };
 };
@@ -99,6 +100,9 @@ test('dist/: κάθε πρόταση και κάθε «γιατί» είναι �
       if (p === '/') continue;
       if (speaks) whys++;
       assert.equal(r.why, speaks ? text(w.why.join(' ')) : null, `${who}: το «γιατί» δεν είναι αυτό του αρχείου`);
+      // Το κουτί εξαιρείται από τη σάρωση των αριθμών: ό,τι άλλο γράφει εκτός από την πρόταση, το «γιατί» και την πηγή δεν έχει ψηφίο.
+      const rest = text(r.html.replace(/<p class="cn-(?:s|w|src)"[\s\S]*?<\/p>/g, ' '));
+      assert.doesNotMatch(rest, /\d/, `${who}: αριθμός μέσα στο κουτί, έξω από την πρόταση — «${rest}»`);
     }
   }
   assert.ok(whys > 0 || TOPICS.every((t) => !want[t].speaks), 'καμία σελίδα δεν γράφει το «γιατί» μιας πρότασης — ο έλεγχος τυφλώθηκε');

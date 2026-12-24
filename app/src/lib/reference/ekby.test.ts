@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import * as ekby from './ekby.ts';
 
 test('§2.22: η σήμανση ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ ταξιδεύει με το module', () => {
-  assert.match(ekby.sourceLabel, /ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ/);
+  assert.match(ekby.sourceLabel, /Μέτρηση τρίτου/);
   assert.match(ekby.sourceLabel, /ΕΚΒΥ/);
 });
 

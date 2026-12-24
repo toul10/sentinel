@@ -1,4 +1,4 @@
-/* Deep link /data#TOX-20: ανοίγει την καρτέλα ΚΑΙ κάθε γονέα της (έτος, φίλτρο, σελίδα). */
+/* Deep link /data#TOX-20 ή #src-sst: ανοίγει την καρτέλα, κάθε γονέα της (έτος, φίλτρο, σελίδα), και τη γραμμή που κρατά μέσα της. */
 (function () {
   function go() {
     var t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
@@ -7,7 +7,9 @@
       if (p.hidden) p.hidden = false;
       if (p.tagName === 'DETAILS') p.open = true;
     }
-    if (t.tagName === 'DETAILS') t.scrollIntoView({ block: 'center' });
+    var d = t.tagName === 'LI' && t.querySelector('details');
+    if (d) d.open = true;
+    if (d || t.tagName === 'DETAILS') t.scrollIntoView({ block: 'center' });
   }
   go();
   addEventListener('hashchange', go);

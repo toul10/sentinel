@@ -346,13 +346,13 @@ export const CLAIMS = [
   {
     id: 'band-temp', unit: '°C', rule: D(1), docs24: '2.2',
     source: 'data/derived/climatology.json vars.thetao.avg → min–max των 12 μηνών',
-    pages: { '/history': /μηνιαίοι μέσοι (?<n>\d+,\d+ – \d+,\d+)/u },
+    pages: { '/history': /μηνιαίους μέσους (?<n>\d+,\d+ – \d+,\d+)/u },
     expected: () => climBand('thetao', 1),
   },
   {
     id: 'band-do', unit: 'mg/L', rule: D(2), docs24: '2.2',
     source: 'data/derived/climatology.json vars.o2.avg × 32/1000 → min–max των 12 μηνών',
-    pages: { '/history': /μηνιαίοι μέσοι (?<n>\d+,\d+ – \d+,\d+)/u },
+    pages: { '/history': /μηνιαίους μέσους (?<n>\d+,\d+ – \d+,\d+)/u },
     expected: () => climBand('o2', O2_MG_PER_MMOL),
   },
   {

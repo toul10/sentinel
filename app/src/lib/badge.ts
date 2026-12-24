@@ -10,10 +10,8 @@
  * δύο εντελώς διαφορετικές αλήθειες. Γι' αυτό το `BadgeProps` είναι discriminated union: ένα badge
  * έχει ΕΝΑ `kind` και ΜΙΑ τιμή από το λεξιλόγιο αυτού του kind.
  *
- * ΓΙΑΤΙ ΟΧΙ ΑΡΙΣΤΕΡΗ ΜΠΑΡΑ ΣΤΗΝ ΕΤΟΙΜΟΤΗΤΑ (απόκλιση από το plan 02 §ii): το `design.test.ts`
- * («το χρωματιστό αριστερό άκρο ανήκει ΜΟΝΟ στη ράγα») απαγορεύει border-left ≥ 3 px εκτός ράγας,
- * και λέει ρητά ότι η έμφαση κουτιού πάει στο ΠΑΝΩ άκρο. Η ράγα σημαίνει απόσταση πηγής· ένα
- * δεύτερο νόημα στο ίδιο κανάλι θα την ακύρωνε.
+ * ΓΙΑΤΙ ΟΧΙ ΑΡΙΣΤΕΡΗ ΜΠΑΡΑ ΣΤΗΝ ΕΤΟΙΜΟΤΗΤΑ (απόκλιση από το plan 02 §ii): το `design.test.ts` απαγορεύει border-left ≥ 3 px,
+ * και λέει ρητά ότι η έμφαση κουτιού πάει στο ΠΑΝΩ άκρο. Ως το D-68 το αριστερό άκρο ήταν της ράγας προέλευσης, που αποσύρθηκε.
  *
  * ΚΑΘΑΡΕΣ ΣΥΝΑΡΤΗΣΕΙΣ, ΚΑΝΕΝΑ node:* IMPORT: το `badgeHtml()` θα τρέξει και σε client script
  * (`data.astro` legend, `map.astro` popups). Γι' αυτό ο τύπος `SourceClass` έρχεται από τον κατάλογο
@@ -35,24 +33,30 @@ export const SOURCE_EN: Record<SourceClass, string> = {
   model: 'MODEL', meteorology: 'METEOROLOGY', derived: 'DERIVED',
 };
 
-/** Η δημόσια ετικέτα. Ο δορυφόρος γράφει «ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ» παντού (`docs/24` §5.6). */
+/** Η δημόσια ετικέτα. Ο δορυφόρος γράφει «Παρατήρηση δορυφόρου» παντού (`docs/24` §5.6). Πεζά από το D-68: μια ετικέτα δεν φωνάζει δίπλα σε πρόταση. */
 export const SOURCE_EL: Record<SourceClass, string> = {
-  official: 'ΕΠΙΣΗΜΟ', in_situ: 'ΜΕΤΡΗΣΗ', satellite: 'ΠΑΡΑΤΗΡΗΣΗ ΔΟΡΥΦΟΡΟΥ',
-  model: 'ΜΟΝΤΕΛΟ', meteorology: 'ΜΕΤΕΩΡΟΛΟΓΙΑ', derived: 'ΠΑΡΑΓΩΓΟ',
+  official: 'Επίσημη πηγή', in_situ: 'Μέτρηση', satellite: 'Παρατήρηση δορυφόρου',
+  model: 'Μοντέλο', meteorology: 'Μετεωρολογία', derived: 'Παράγωγο',
 };
 
 /**
  * Συμπαγής μορφή — μόνο σε πυκνό πίνακα (`/data`, ≥ 20 γραμμές). ΙΣΗ με το `SOURCE_EL` του
  * `reference/catalog.ts` (το ελέγχει το `badge.test.ts`): αυτό διαβάζει σήμερα το `/data`.
  */
-export const SOURCE_EL_COMPACT: Record<SourceClass, string> = { ...SOURCE_EL, satellite: 'ΔΟΡΥΦΟΡΟΣ' };
+export const SOURCE_EL_COMPACT: Record<SourceClass, string> = { ...SOURCE_EL, satellite: 'Δορυφόρος' };
 
-export const THIRD_PARTY_EL = 'ΜΕΤΡΗΣΗ ΤΡΙΤΟΥ';
+/** «Παράγωγο από …»: από τι υπολογίστηκε. */
+export const FROM_EL: Record<SourceClass, string> = {
+  official: 'από επίσημη πηγή', in_situ: 'από μέτρηση', satellite: 'από παρατήρηση δορυφόρου',
+  model: 'από μοντέλο', meteorology: 'από μετεωρολογία', derived: 'από παράγωγο',
+};
+
+export const THIRD_PARTY_EL = 'Μέτρηση τρίτου';
 
 export type Product = 'L3S' | 'L4' | 'REP';
 /** Ίδια μορφή με τα chips που κλειδώνει το `point.test.ts` §5.6.2: L3S παρατήρηση, L4/REP ανάλυση. */
 export const PRODUCT_EL: Record<Product, string> = {
-  L3S: 'L3S (ΠΑΡΑΤΗΡΗΣΗ)', L4: 'L4 (ΑΝΑΛΥΣΗ)', REP: 'L4 REP (ΑΝΑΛΥΣΗ)',
+  L3S: 'L3S (παρατήρηση)', L4: 'L4 (ανάλυση)', REP: 'L4 REP (ανάλυση)',
 };
 
 /** Τα μετρημένα pale ζεύγη του `/data` (`app.css` `.cls.*`). Καθρέφτης των `--src-*` του app.css. */
@@ -84,17 +88,17 @@ export type Availability = (typeof AVAILABILITY)[number];
 export const AVAIL: Record<Availability, {
   label: string; glyph: string; fg: string; bg: string | null; border: 'solid' | 'dashed'; gloss: string;
 }> = {
-  CURRENT:        { label: 'ΠΡΟΣΦΑΤΟ',             glyph: '◆', fg: '#17203A', bg: null,      border: 'solid',
+  CURRENT:        { label: 'Πρόσφατο',             glyph: '◆', fg: '#17203A', bg: null,      border: 'solid',
                     gloss: 'υπάρχει τιμή εντός του ορίου της πηγής' },
-  STALE:          { label: 'ΠΑΛΙΟ',                glyph: '◇', fg: '#6B4E05', bg: '#FFF4D6', border: 'solid',
+  STALE:          { label: 'Παλιό',                glyph: '◇', fg: '#6B4E05', bg: '#FFF4D6', border: 'solid',
                     gloss: 'υπάρχει τιμή, πιο παλιά από το όριο της πηγής — πάντα με ημερομηνία' },
-  UNAVAILABLE:    { label: 'ΜΗ ΔΙΑΘΕΣΙΜΟ',         glyph: '○', fg: '#3F4E6B', bg: null,      border: 'solid',
+  UNAVAILABLE:    { label: 'Μη διαθέσιμο',         glyph: '○', fg: '#3F4E6B', bg: null,      border: 'solid',
                     gloss: 'αναμενόταν τιμή και δεν ήρθε — πάντα με λόγο' },
   // ◐ = πηγή παρούσα, θέα κρυμμένη. Χωρίς fill: μετριέται στο χειρότερο έδαφος (--foam 6,99:1).
   NO_CURRENT_OBSERVATION:
-                  { label: 'ΚΑΜΙΑ ΤΡΕΧΟΥΣΑ ΠΑΡΑΤΗΡΗΣΗ — η πηγή λειτουργεί', glyph: '◐', fg: '#3A4F7A', bg: null, border: 'solid',
+                  { label: 'Καμία τρέχουσα παρατήρηση, η πηγή λειτουργεί', glyph: '◐', fg: '#3A4F7A', bg: null, border: 'solid',
                     gloss: 'το αρχείο της ημέρας ήρθε, αλλά σύννεφα, βροχή ή μάσκα ποιότητας κρύβουν το σημείο — δεν είναι βλάβη πηγής ούτε μηδέν' },
-  NOT_MEASURED:   { label: 'ΔΕΝ ΜΕΤΡΙΕΤΑΙ',         glyph: '—', fg: '#4F5B78', bg: null,      border: 'dashed',
+  NOT_MEASURED:   { label: 'Δεν μετριέται',         glyph: '—', fg: '#4F5B78', bg: null,      border: 'dashed',
                     gloss: 'καμία πηγή του έργου δεν το μετρά' },
 };
 
@@ -352,7 +356,7 @@ export function render(p: BadgeProps): Rendered {
       let text = p.compact ? SOURCE_EL_COMPACT[p.value] : SOURCE_EL[p.value];
       if (p.value === 'in_situ' && p.thirdParty) text = THIRD_PARTY_EL;
       if (p.with) text += ` (+ ${SOURCE_EL[p.with]})`;
-      const detail = [p.from ? `από ${SOURCE_EL[p.from]}` : '', p.detail ?? ''].filter(Boolean).join(', ');
+      const detail = [p.from ? FROM_EL[p.from] : '', p.detail ?? ''].filter(Boolean).join(', ');
       return {
         cls: ['bdg-src', `bdg-src--${p.value}`], sr: `${AXIS_EL.source}: `, text, value: p.value,
         ...(p.product ? { product: PRODUCT_EL[p.product] } : {}),

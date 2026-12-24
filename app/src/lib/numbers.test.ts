@@ -443,13 +443,13 @@ test('ό,τι αλλάζει σε κάθε ανανέωση ζει σε δύο �
   // 2026-12-23 (D-63), στη θέση του κανόνα για την κάρτα «Τελευταίες τιμές» που έφυγε. Το πρόβλημα ήταν το ίδιο: ένας
   // αριθμός που αλλάζει κάθε έξι ώρες περνούσε τη σάρωση μόνο αν κάποιος άσχετος αριθμός του §2 τύχαινε να είναι ίδιος —
   // άρα κάποια νύχτα θα μπλόκαρε το deploy. Το αντάλλαγμα κάθε εξαίρεσης είναι έλεγχος της τιμής έναντι του αρχείου:
-  // `.cn` στο `conclusions.test.ts`, `.daily` στο `charts.test.ts`.
+  // `.cn` (αρχική) και `.cn-one` (σελίδα θέματος) στο `conclusions.test.ts`, `.daily` στο `charts.test.ts`.
   assert.equal(SKIP_CONTEXT.length, 2, 'νέα εξαίρεση θέλει δικό της αντάλλαγμα, γραμμένο εδώ');
   const hit = (classes: string) => SKIP_CONTEXT.some((r) => r.hit({ classes, text: '13,6 °C' } as never));
-  for (const c of ['bare console cn', 'wrap cn cn--full cn-w', 'sec wrap daily ch ch-svg', 'until daily fold in tw']) assert.ok(hit(c), `δεν πιάνει το «${c}»`);
-  for (const c of ['facts', 'sts dg-d kvs', 'hs hs-grid', 'cn-src', 'card nval', 'daily-old', 'scn']) assert.ok(!hit(c), `πιάνει το «${c}», έξω από τα δύο κουτιά`);
+  for (const c of ['bare console cn', 'pt pt-say cn-one cn-w', 'pt-see daily ch ch-svg', 'pt rows fold in until daily until-now tw']) assert.ok(hit(c), `δεν πιάνει το «${c}»`);
+  for (const c of ['pt pt-say', 'cn-one-old', 'facts', 'sts dg-d kvs', 'hs hs-grid', 'cn-src', 'card nval', 'daily-old', 'scn']) assert.ok(!hit(c), `πιάνει το «${c}», έξω από τα δύο κουτιά`);
   const where = (cls: string) => distPages()!.filter(({ file }) => new RegExp(`class="(?:[^"]* )?${cls}(?: [^"]*)?"`).test(readFileSync(file, 'utf8'))).map((p) => p.page).sort();
-  assert.deepEqual(where('cn'), ['/', '/sea', '/weather']);
+  assert.deepEqual([where('cn'), where('cn-one')], [['/'], ['/sea', '/weather']]);
   assert.ok(where('daily').every((p) => ['/sea', '/weather'].includes(p)) && where('daily').includes('/sea'), `κουτί .daily σε: ${where('daily')}`);
 });
 

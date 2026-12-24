@@ -331,7 +331,7 @@ def main() -> int:
     for par, pts in g.items():
         base = dict(
             variable=par, label=VAR[par][0], unit=VAR[par][1],
-            location="Κελί μοντέλου r04c07 — 19,5 km από το σημείο",
+            location="Κελί μοντέλου, 19,5 km από τη Νέα Παραλία",
             dataset="Copernicus MEDSEA reanalysis", source="model", render="line",
             resolution="μηνιαίος μέσος",
             provider="https://data.marine.copernicus.eu/", licence="Copernicus Marine — απαιτεί αναφορά",

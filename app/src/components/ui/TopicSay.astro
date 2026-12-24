@@ -1,0 +1,25 @@
+---
+/**
+ * ΜΙΑ ΠΡΟΤΑΣΗ ΣΤΗ ΣΕΛΙΔΑ ΤΗΣ (docs/50 D-62, D-68). Το θέμα είναι ο τίτλος της ενότητας, η πρόταση ό,τι έχει να πει, και το τεκμήριό της
+ * κάθεται δίπλα, στο `.pt-see` της ίδιας ενότητας. Από κάτω το «γιατί», η πηγή, και πού ισχύει (καρέ της σκηνής), όσο μιλά η πρόταση.
+ *
+ * ΤΟ ΚΕΙΜΕΝΟ ΤΟΥ `.cn-s` ΕΙΝΑΙ ΑΥΤΟΥΣΙΑ Η ΠΡΟΤΑΣΗ του κανόνα, όπως στην αρχική (`Conclusions.astro`). Κανένα χρώμα «καλό/κακό».
+ * Η λήξη ξανακρίνεται στην ανάγνωση από το `/js/fresh.js`: τότε φεύγουν η πρόταση, το «γιατί» και η εικόνα μαζί.
+ */
+import { EXPIRED, type Conclusion } from '../../lib/reference/conclusions';
+import { shot } from '../../lib/reference/scene';
+import type { Region } from '../../lib/regions';
+import Said from './Said.astro';
+
+/** `pic`: μικρή εικόνα του σημείου κάτω από την πρόταση. Όπου η εικόνα είναι το ίδιο το τεκμήριο, τη δείχνει μεγάλη η σελίδα. */
+const { c, id, region, pic = true } = Astro.props as { c: Conclusion; id: string; region: Region; pic?: boolean };
+const at = pic && c.speaks ? shot(c.topic, region) : null;
+---
+<article class:list={['pt-say cn-one', !c.speaks && 'is-silent']} data-topic={c.topic} data-valid-until={c.speaks ? c.validUntil : null} data-expired={c.speaks && c.validUntil ? EXPIRED : null}>
+  <h2 class="cn-t" id={id}>{c.label}</h2>
+  <p class="cn-s"><Said c={c} /></p>
+  {c.speaks && <p class="cn-w">{c.why.join(' ')}</p>}
+  <p class="cn-src">{c.source.word}: <a href={c.source.url} rel="noopener">{c.source.name}</a>{c.source.when && <>, {c.source.when}</>}</p>
+  {at && <span class="cn-at"><img src={at.src} width="960" height="540" loading="lazy" alt={`Το σημείο στον κόλπο: ${at.pin}`} /><span class="cn-pin" aria-hidden="true" style={`left:${at.left}%;top:${at.top}%`}>{at.pin}</span></span>}
+  <slot />
+</article>

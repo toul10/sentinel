@@ -40,7 +40,7 @@
     "eo_cloud_cover": 2.19
    }
   ],
-  "fetched_at": "2026-12-23T10:55:49Z",
+  "fetched_at": "2026-12-23T22:58:44Z",
   "bbox": {
    "west": 22.62,
    "east": 23.08,
@@ -83,6 +83,18 @@
    "text": "νεότερο datatake που καλύπτει όλο το κουτί με tiles του ίδιου datatake· σύννεφο μετρημένο από το SCL μέσα στο κουτί"
   },
   "evaluated": [
+   {
+    "datatake": "GS2B_20261223T092319_051170_N05.13",
+    "acquired_at": "2026-12-23T09:29:09Z",
+    "tiles": [
+     "MGRS-34TFK",
+     "MGRS-34TFL"
+    ],
+    "accepted": false,
+    "reason": "σύννεφο/σκιά/cirrus 100.0 % > 10.0 %",
+    "nodata_pct": 0.0,
+    "cloud_shadow_cirrus_pct_of_valid": 100.0
+   },
    {
     "datatake": "GS2A_20261220T092311_060036_N05.13",
     "acquired_at": "2026-12-20T09:29:06Z",

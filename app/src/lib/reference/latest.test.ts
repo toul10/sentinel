@@ -35,6 +35,18 @@ test('όταν μια πρόταση μιλά, η πηγή της δεν λέγ�
   }
 });
 
+test('το σχήμα της /status και η ετυμηγορία έχουν ένα όριο: πρόσφατη πηγή ⇒ η κουκκίδα μέσα στη ζώνη της', () => {
+  let out = 0;
+  for (let h = 0; h <= 24 * 40; h += 5) {
+    for (const [k, l] of Object.entries(latestOf(new Date(now.getTime() + h * 3_600_000)))) {
+      const inside = l.clock !== null && l.clock >= l.due;
+      if (!l.late) assert.ok(inside, `${k}, ${h} ώρες μετά: λέγεται πρόσφατη με την κουκκίδα έξω από τη ζώνη`);
+      if (!inside) { out++; assert.ok(l.late, `${k}, ${h} ώρες μετά: έξω από τη ζώνη και λέγεται πρόσφατη`); }
+    }
+  }
+  assert.ok(out > 100, `${out} περιπτώσεις έξω από τη ζώνη — ο έλεγχος τυφλώθηκε`);
+});
+
 test('dist/: η νεότερη ημερομηνία κάθε πηγής είναι ίδια στο /data και στο /status', () => {
   const html = Object.fromEntries((distPages() ?? []).map((p) => [p.page, readFileSync(p.file, 'utf8')]));
   assert.ok(html['/data'] && html['/status'], 'χρειάζεται build στο dist/');

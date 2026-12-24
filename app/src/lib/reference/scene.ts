@@ -2,8 +2,8 @@
  * Η ΣΚΗΝΗ ΤΗΣ ΑΡΧΙΚΗΣ, ΟΠΩΣ ΤΗ ΔΙΝΕΙ ΤΟ BUILD ΣΤΟ `lib/scene/page.js` (docs/50 D-67 · docs/24 §2.118).
  *
  * ΤΡΕΙΣ ΚΑΝΟΝΕΣ
- *  1. Η σκηνή δείχνει ΠΟΥ ισχύει κάθε πρόταση, ποτέ τιμή. Το πού βγαίνει από τα ίδια αρχεία που έκριναν την πρόταση: το pixel του δορυφόρου, ο
- *     σταθμός του αεροδρομίου, το κελί του CAMS, η περιοχή του κύματος.
+ *  1. Η σκηνή της αρχικής δείχνει ΠΟΥ ισχύει κάθε πρόταση, ποτέ τιμή. Τιμή πάνω στο νερό έχει μόνο το `/sea` (`film.ts`). Το πού βγαίνει από τα
+ *     ίδια αρχεία που έκριναν την πρόταση: το pixel του δορυφόρου, ο σταθμός του αεροδρομίου, το κελί του CAMS, η περιοχή του κύματος.
  *  2. Άνεμος και βροχή ΜΟΝΟ όσο μιλά η πρόταση του καιρού και το πεδίο είναι από το ΙΔΙΟ run. Αλλιώς η οθόνη θα έδειχνε άλλη πρόγνωση από αυτή που
  *     γράφει. Πεδίο από άλλο run δεν σπάει το build: η ανανέωση μπορεί να πετύχει τη μία λήψη και όχι την άλλη.
  *  3. Θέμα που σωπαίνει ή έληξε δεν έχει ούτε σημείο.
@@ -49,26 +49,48 @@ export function shot(t: Topic, r: Region): Shot | null {
   return { src: `/scene/${r.slug}-at-${t}.webp?v=${m.sha256.slice(0, 8)}`, pin: spot.pin, left: m.left, top: m.top, shotAt: derivedJson(r, 'scene.json')._meta.image.acquired_at };
 }
 
+export type View = { label: string; wide: string; tall: string; shotAt: string };
+/** Η ίδια σκηνή από άλλη πλευρά, στην αρχή μιας σελίδας (D-68). Null όπου η περιοχή δεν έχει σκηνή ή κάδρο γι' αυτήν. */
+export function view(path: string, r: Region): View | null {
+  const cfg = r.scene?.views?.[path];
+  if (!cfg) return null;
+  const m = derivedJson(r, 'scene.json')._meta, v = m.views?.[path] as Record<'wide' | 'tall', string> | undefined;
+  const url = (k: 'wide' | 'tall') => `/scene/${r.slug}-view-${path.slice(1)}-${k}.webp?v=${v![k].slice(0, 8)}`;
+  return v ? { label: cfg.label, wide: url('wide'), tall: url('tall'), shotAt: m.image.acquired_at } : null;
+}
+
+/** Η εικόνα των ζωνών οστράκων ΧΩΡΙΣ σημάδια, με τη θέση κάθε ζώνης σε ποσοστά. Τα σημάδια τα βάζει η σελίδα: η κατάσταση αλλάζει, η εικόνα όχι. */
+export function zoneShot(r: Region, zones: { lat: number; lon: number }[]): { src: string; at: Record<string, [number, number]> } | null {
+  const m = r.scene && derivedJson(r, 'scene.json')._meta.shots?.shellfish, spot = m && spotOf('shellfish', r, zones);
+  return spot && JSON.stringify(m.rect) === JSON.stringify(spot.rect) ? { src: `/scene/${r.slug}-at-shellfish.webp?v=${m.sha256.slice(0, 8)}`, at: m.zones } : null;
+}
+
 /** Η αναφορά που ζητούν οι τρεις πηγές της σκηνής. Γράφεται όπου φαίνεται η σκηνή ή ένα καρέ της. */
 export const sceneCredit = (shotAt: string) => `Contains modified Copernicus Sentinel data ${shotAt.slice(0, 4)}. EMODnet Bathymetry DTM και ESA WorldCover 2021, CC BY 4.0.`;
 
-export function scene(now: Date, r: Region, zones: { lat: number; lon: number }[] = []): Scene | null {
-  const cfg = r.scene;
-  if (!cfg) return null;
-  const meta = derivedJson(r, 'scene.json')._meta, b = cfg.box;
+/** Ό,τι χρειάζεται η μηχανή για να ζωγραφίσει τον κόλπο, σε όποια σελίδα κι αν είναι: κουτί, υπερύψωση, αρχεία. */
+export function ground(r: Region): Pick<SceneClient, 'box' | 'km' | 'land_x' | 'sea_x' | 'files'> {
+  const cfg = r.scene!, meta = derivedJson(r, 'scene.json')._meta, b = cfg.box;
   if (JSON.stringify(meta.box) !== JSON.stringify(b) || meta.land_x !== cfg.land_x || meta.sea_x !== cfg.sea_x) throw new Error('scene.json: άλλο κουτί ή υπερύψωση από το αρχείο της περιοχής — ξανατρέξε το tools/scene/build_scene.py');
   const file = (name: string) => {
     const f = meta.files[name];
     if (!f || !existsSync(join(PUBLIC, 'scene', name))) throw new Error(`σκηνή: λείπει το app/public/scene/${name}`);
     return { url: `/scene/${name}?v=${f.sha256.slice(0, 8)}`, w: f.width, h: f.height, unit: meta.unit_m };
   };
-  const files = Object.fromEntries((['l', 's'] as const).map((k) => [k, { relief: file(`${r.slug}-relief-${k}.bin`), mask: file(`${r.slug}-mask-${k}.webp`).url, skin: file(`${r.slug}-skin-${k}.webp`).url }])) as SceneClient['files'];
+  return {
+    box: b, km: [(b.east - b.west) * 111.195 * Math.cos((((b.south + b.north) / 2) * Math.PI) / 180), (b.north - b.south) * 111.195], land_x: cfg.land_x, sea_x: cfg.sea_x,
+    files: Object.fromEntries((['l', 's'] as const).map((k) => [k, { relief: file(`${r.slug}-relief-${k}.bin`), mask: file(`${r.slug}-mask-${k}.webp`).url, skin: file(`${r.slug}-skin-${k}.webp`).url }])) as SceneClient['files'],
+  };
+}
 
+export function scene(now: Date, r: Region, zones: { lat: number; lon: number }[] = []): Scene | null {
+  if (!r.scene) return null;
+  const g = ground(r), b = g.box;
   const spots: SceneClient['spots'] = {};
   for (const c of conclusions(now, r)) { const s = c.speaks && spotOf(c.topic, r, zones); if (s) spots[c.topic] = s; }
   return {
-    client: { box: b, km: [(b.east - b.west) * 111.195 * Math.cos((((b.south + b.north) / 2) * Math.PI) / 180), (b.north - b.south) * 111.195], at: [(b.south + b.north) / 2, (b.west + b.east) / 2], land_x: cfg.land_x, sea_x: cfg.sea_x, files, spots, field: field(now, r) },
-    shotAt: meta.image.acquired_at,
+    client: { ...g, at: [(b.south + b.north) / 2, (b.west + b.east) / 2], spots, field: field(now, r) },
+    shotAt: derivedJson(r, 'scene.json')._meta.image.acquired_at,
     still: { wide: `/scene/${r.slug}-still-wide.webp`, tall: `/scene/${r.slug}-still-tall.webp` },
   };
 }

@@ -42,7 +42,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { distPages } from '../../scripts/check_numbers.mjs';
 import { THIN, textWidth, thin, thinEven } from './charts/frame.ts';
-import { BAND, COLD, LINE, USUAL, WARM } from './charts/season.ts';
+import { BAND, COLD, LINE, OBS, USUAL, WARM } from './charts/season.ts';
+import { film } from './reference/film.ts';
 import { seaSeason } from './reference/seaSeason.ts';
 import { beaufort, weatherHours } from './reference/weather.ts';
 import { HOME } from './regions.ts';
@@ -85,7 +86,7 @@ const notesOf = (block: string) => [...block.matchAll(/<p class="ch-note">([^<]*
  * `text` = `<text>` του SVG + `.ch-note` (οι μακριές σημειώσεις βγήκαν σε HTML που αναδιπλώνεται — ίδιο
  * κείμενο, ίδιο πλήθος). `poly`/`pathV` = κορυφές ανά `<polygon>`/`<path>` με τη σειρά εμφάνισης.
  */
-const INVENTORY: { page: string; id: string; rect: number; circle: number; tips: number; text: number; poly: number[]; pathV: number[] }[] = [
+const INVENTORY: { page: string; id: string; rect: number; circle: number; tips: number; text: number; poly: number[]; pathV: (number | 'ακτή')[] }[] = [
   // 2026-09-13 (owner production closure): ο owner ήρε το κλείδωμα κειμένου ΑΥΤΟΥ του γραφήματος για ένα
   // πράγμα — το tooltip της στήλης του μερικού έτους αρχίζει πια «Ιαν–Ιούν 2024:» αντί «2024:», ώστε η
   // «κάλυψη 90,1 %» να μη διαβάζεται ως κάλυψη έτους. Η αλλαγή είναι ΜΕΣΑ σε <title>: δεν αλλάζει ούτε
@@ -95,17 +96,27 @@ const INVENTORY: { page: string; id: string; rect: number; circle: number; tips:
   // owner 2026-09-14 (live-data Phase 6 μέσω ADS, D-50): ΝΕΟ γράφημα, όχι refactor — πρόγνωση CAMS σκόνης και καπνού, δύο
   // γραμμές 97 ωριαίων βημάτων, καμία τελεία και κανένα tooltip (οι τιμές είναι πειραματικές, μόνο ετικέτες άξονα).
   { page: '/weather', id: 'cams-t', rect: 0, circle: 0, tips: 0, text: 10, poly: [], pathV: [97, 97] },
-  { page: '/climate', id: 'ann-t', rect: 0, circle: 39, tips: 39, text: 11, poly: [], pathV: [] },
+  // D-68 (2026-12-24): οι ετήσιοι μέσοι έγιναν στήλες από τον μέσο των ετών (ήταν κουκκίδες), με γραμμένο το θερμότερο έτος και τον μέσο. Στις ζεστές
+  // ημέρες γράφονται οι δύο μέσοι περιόδων, και στον κύκλο κάθε μήνας απέκτησε λωρίδα με την τιμή του. Τα έτη και οι μήνες είναι όσα ήταν.
+  { page: '/climate', id: 'ann-t', rect: 39, circle: 0, tips: 39, text: 13, poly: [], pathV: [] },
   { page: '/climate', id: 'strip-t', rect: 1, circle: 37, tips: 37, text: 6, poly: [], pathV: [] },
-  { page: '/climate', id: 'warm-t', rect: 39, circle: 0, tips: 39, text: 13, poly: [], pathV: [] },
-  { page: '/climate', id: 'cyc-t', rect: 0, circle: 0, tips: 0, text: 18, poly: [24], pathV: [12] },
-  { page: '/history', id: 'temp-title', rect: 0, circle: 84, tips: 84, text: 17, poly: [24], pathV: [12] },
-  { page: '/history', id: 'do-title', rect: 0, circle: 76, tips: 84, text: 18, poly: [24], pathV: [12, 3, 3, 3, 3, 3, 3, 3, 3] },
-  { page: '/history', id: 'map-wide-title', rect: 4, circle: 3, tips: 7, text: 8, poly: [], pathV: [] },
-  { page: '/history', id: 'map-port-title', rect: 0, circle: 7, tips: 11, text: 8, poly: [], pathV: [] },
+  { page: '/climate', id: 'warm-t', rect: 39, circle: 0, tips: 39, text: 15, poly: [], pathV: [] },
+  { page: '/climate', id: 'cyc-t', rect: 12, circle: 0, tips: 12, text: 18, poly: [24], pathV: [12] },
+  // D-68 (2026-12-24): τα δείγματα μιας ημέρας έχουν ΕΝΑ κείμενο με όλες τις τιμές τους (ήταν ένα ανά κουκκίδα), άρα 84 → 21. Η σημείωση
+  // «τι είναι η ζώνη» πέρασε στο υπόμνημα, μπήκε η μονάδα πάνω από τον άξονα και το όνομα της ομάδας με τη νέα μέθοδο. Οι δύο χάρτες απέκτησαν
+  // νερό και ακτογραμμή. Τρία νέα γραφήματα: διαφορά ανά ημέρα, η μικρότερη αλλαγή που θα φαινόταν, τα όρια του αρσενικού.
+  { page: '/history', id: 'temp-title', rect: 0, circle: 84, tips: 21, text: 17, poly: [24], pathV: [12] },
+  { page: '/history', id: 'do-title', rect: 0, circle: 76, tips: 21, text: 19, poly: [24], pathV: [12, 3, 3, 3, 3, 3, 3, 3, 3] },
+  { page: '/history', id: 'spread-t', rect: 21, circle: 0, tips: 21, text: 18, poly: [], pathV: [] },
+  { page: '/history', id: 'map-wide-title', rect: 5, circle: 3, tips: 6, text: 6, poly: [], pathV: ['ακτή'] },
+  { page: '/history', id: 'map-port-title', rect: 1, circle: 7, tips: 7, text: 8, poly: [], pathV: ['ακτή'] },
+  { page: '/history', id: 'mdt-t', rect: 2, circle: 0, tips: 2, text: 9, poly: [], pathV: [] },
+  { page: '/history', id: 'as-t', rect: 2, circle: 0, tips: 2, text: 10, poly: [], pathV: [] },
   { page: '/method', id: 'mhw-t', rect: 39, circle: 39, tips: 78, text: 17, poly: [], pathV: [39] },
   { page: '/method', id: 'base-t', rect: 0, circle: 0, tips: 0, text: 17, poly: [732], pathV: [366] },
-  { page: '/method', id: 'acf-t', rect: 30, circle: 0, tips: 30, text: 12, poly: [], pathV: [30] },
+  // D-68 (2026-12-24): η χλωροφύλλη βγήκε από το πτυσσόμενο με λιγότερες ετικέτες (επτά αντί για δώδεκα), και μπήκε το οξυγόνο ανά μήνα.
+  { page: '/method', id: 'oxy-t', rect: 24, circle: 0, tips: 12, text: 19, poly: [], pathV: [] },
+  { page: '/method', id: 'acf-t', rect: 30, circle: 0, tips: 30, text: 7, poly: [], pathV: [30] },
 ];
 
 /**
@@ -136,7 +147,7 @@ test('απογραφή: κάθε γράφημα του site είναι γνωσ�
     total += frames;
   }
   assert.equal(total, INVENTORY.length + DAILY.length);
-  assert.equal(INVENTORY.length, 13, '10 του refactor που ζουν ακόμη, το PM10, η πρόγνωση CAMS και η δομή autocorrelation');
+  assert.equal(INVENTORY.length, 17, '10 του refactor που ζουν ακόμη, το PM10, η πρόγνωση CAMS, η δομή autocorrelation, τρία του λιμανιού και το οξυγόνο της Μεθόδου');
 });
 
 test('κάθε γράφημα: role="img", <title> πρώτο παιδί με κείμενο, aria-describedby σε υπαρκτά ids', () => {
@@ -226,7 +237,7 @@ test('αραίωση ετικετών: κάθε κλάση ch-hN του dist έ�
 test('υπόμνημα: κάθε δείγμα έχει το χρώμα που ζωγραφίζει το γράφημα της θάλασσας', () => {
   // Το δείγμα ζει στο app.css και το χρώμα στο season.ts: δύο αντίγραφα που αλλιώς θα απέκλιναν σιωπηλά.
   const css = readFileSync('src/styles/app.css', 'utf8');
-  for (const [cls, hex] of [['ck-line', LINE], ['ck-band', BAND], ['ck-dash', USUAL], ['ck-cold', COLD], ['ck-warm', WARM]]) {
+  for (const [cls, hex] of [['ck-line', LINE], ['ck-band', BAND], ['ck-dash', USUAL], ['ck-cold', COLD], ['ck-warm', WARM], ['ck-obs', OBS]]) {
     const rule = new RegExp(`\\.ckey \\.${cls}\\{([^}]*)\\}`).exec(css);
     assert.ok(rule?.[1].includes(hex), `${cls}: το υπόμνημα δεν έχει το ${hex} του γραφήματος`);
   }
@@ -294,7 +305,9 @@ test('τα πλήθη σημείων κάθε γραφήματος είναι ί
     assert.equal(cnt(/<circle\b/g), c.circle, `${c.id}: κουκκίδες`);
     assert.equal(cnt(/<title\b/g) - 1, c.tips, `${c.id}: tooltips`);
     assert.deepEqual([...block.matchAll(/<polygon points="([^"]*)"/g)].map((m) => m[1].trim().split(/\s+/).length), c.poly, `${c.id}: κορυφές ζώνης`);
-    assert.deepEqual([...block.matchAll(/<path d="([^"]*)"/g)].map((m) => (m[1].match(/[ML]/g) ?? []).length), c.pathV, `${c.id}: κορυφές καμπύλης`);
+    // Η ακτογραμμή έχει όσες κορυφές έχει το basemap· καμία καμπύλη δεδομένων δεν φτάνει τις 400.
+    const vertices = [...block.matchAll(/<path d="([^"]*)"/g)].map((m) => (m[1].match(/[ML]/g) ?? []).length);
+    assert.deepEqual(vertices.map((n) => (n >= 400 ? 'ακτή' : n)), c.pathV, `${c.id}: κορυφές καμπύλης`);
     // Οι καμπύλες που τεντώνονται κρατούν πάχος γραμμής σε px.
     for (const m of block.matchAll(/<svg class="ch-geo"[^>]*>([\s\S]*?)<\/svg>/g)) {
       for (const p of m[1].matchAll(/<path\b[^>]*>/g)) {
@@ -353,17 +366,23 @@ test('/sea: το γράφημα της χρονιάς έχει δύο γραμμ
  * ΤΟ ΑΝΤΑΛΛΑΓΜΑ ΤΗΣ ΕΞΑΙΡΕΣΗΣ (docs/24 §2.115, §2.116). Τα κουτιά `.daily` δεν περνούν από τη σάρωση του `check_numbers.mjs`, γιατί αλλάζουν
  * σε κάθε ανανέωση. Εδώ λοιπόν κάθε αριθμός τους ξαναβγαίνει από το αρχείο, και ό,τι δεκαδικό περισσέψει σπάει το test.
  */
+/** ΟΛΑ τα κουτιά `.daily` της σελίδας: το γράφημα δίπλα στην πρόταση και ο πίνακάς του στο τέλος (D-68). */
 const dailyBox = (p: string): string => {
-  const html = page(p), i = html.search(/<div class="(?:[^"]* )?daily"/);
-  assert.ok(i > 0, `${p}: χωρίς κουτί .daily`);
-  const re = /<\/?div\b/g; re.lastIndex = i;
-  for (let depth = 0, m = re.exec(html); m; m = re.exec(html)) {
-    depth += m[0] === '<div' ? 1 : -1;
-    if (depth === 0) return html.slice(i, m.index);
+  const html = page(p), out: string[] = [];
+  for (const at of html.matchAll(/<div class="(?:[^"]* )?daily(?: [^"]*)?"/g)) {
+    const re = /<\/?div\b/g; re.lastIndex = at.index;
+    let depth = 0, end = -1;
+    for (let m = re.exec(html); m && end < 0; m = re.exec(html)) {
+      depth += m[0] === '<div' ? 1 : -1;
+      if (depth === 0) end = m.index;
+    }
+    assert.ok(end > 0, `${p}: το κουτί .daily δεν κλείνει`);
+    out.push(html.slice(at.index, end));
   }
-  throw new Error(`${p}: το κουτί .daily δεν κλείνει`);
+  assert.ok(out.length > 0, `${p}: χωρίς κουτί .daily`);
+  return out.join('\n');
 };
-const words = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const words = (h: string) => h.replace(/<[^>]*>|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const rowsOf = (h: string) => [...h.matchAll(/<tr><td[\s\S]*?<\/tr>/g)].map((m) => [...m[0].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => words(c[1])));
 /** Ό,τι δεκαδικό μένει αφού φύγουν όσα ελέγχθηκαν. */
 const unexplained = (h: string, known: string[]) => {
@@ -372,8 +391,19 @@ const unexplained = (h: string, known: string[]) => {
   return t.match(/.{0,30}\d,\d.{0,20}/g) ?? [];
 };
 
-test('/sea: κάθε αριθμός του κουτιού .daily ξαναβγαίνει από το sea_daily.csv', () => {
-  const box = dailyBox('/sea'), days = seaSeason(HOME), by = new Map(days.map((d) => [fmtDate(d.date), d])), last = days.at(-1)!;
+test('/sea: κάθε αριθμός του κουτιού .daily ξαναβγαίνει από το sea_daily.csv ή από το αρχείο της σκηνής', () => {
+  // Δύο αρχεία από το 2026-12-24 (D-68): το γράφημα του ενός σημείου, και όλος ο κόλπος ημέρα με την ημέρα. Ο δεύτερος πίνακας κρίνεται χωριστά.
+  const all = dailyBox('/sea'), bay = /<caption id="cap-film"[\s\S]*?<\/table>/.exec(all)?.[0] ?? '', box = all.replace(bay, ' '), f = film(new Date(), HOME);
+  assert.equal(Boolean(bay), Boolean(f), 'η ενότητα «όλος ο κόλπος» και το αρχείο της δεν συμφωνούν');
+  const bayDays = new Map((f?.days ?? []).map((d) => [fmtDate(d.date), d]));
+  for (const [date, ...cells] of rowsOf(bay)) {
+    const d = bayDays.get(date);
+    assert.ok(d, `ημέρα εκτός αρχείου σκηνής: ${date}`);
+    assert.deepEqual(cells, [dec(d!.min), dec(d!.max), dec(d!.pin!)], date);
+  }
+  // Το κείμενο λέει ένα σημείο στον χρόνο, όχι το πιο κρύο με το πιο ζεστό: το L4 μικραίνει τις διαφορές μέσα στον κόλπο (docs/24 §5.6).
+  const [a, z] = [f?.days[0], f?.days.at(-1)], bayText = a && z ? [`Η επιφάνεια ${HOME.sea!.near} είχε ${dec(a.pin!)}\u00a0°C στις ${fmtDate(a.date)} και ${dec(z.pin!)}\u00a0°C στις ${fmtDate(z.date)}.`] : [];
+  const days = seaSeason(HOME), by = new Map(days.map((d) => [fmtDate(d.date), d])), last = days.at(-1)!;
   const T = (v: number) => `${dec(v)}\u00a0°C`;
   const tips = tipsOf(box);
   for (const t of tips) {
@@ -389,7 +419,7 @@ test('/sea: κάθε αριθμός του κουτιού .daily ξαναβγα�
     assert.deepEqual(cells, [dec(d!.value), dec(d!.usual), `${dec(d!.low)}–${dec(d!.high)}`], date);
   }
   assert.equal(rows[0][0], fmtDate(last.date), 'ο πίνακας δεν αρχίζει από τη νεότερη ημέρα');
-  const known = [...tips, ...rows.map((r) => r.join(' ')), `Τελευταία τιμή ${T(last.value)}, συνήθως ${T(last.usual)}`, `${fmtDay(last.date)}: ${T(last.value)}`, `συνήθως ${T(last.usual)}`];
+  const known = [...bayText, ...tips, ...rows.map((r) => r.join(' ')), `Τελευταία τιμή ${T(last.value)}, συνήθως ${T(last.usual)}`, `${fmtDay(last.date)}: ${T(last.value)}`, `συνήθως ${T(last.usual)}`];
   assert.deepEqual(unexplained(box, known), [], 'αριθμός στο κουτί που δεν βγαίνει από το αρχείο');
 });
 
@@ -427,13 +457,6 @@ test('/weather: κάθε αριθμός του κουτιού .daily ξαναβ�
 
 // ─── §2.51 — /history ─────────────────────────────────────────────────────────────────────────────
 
-/** Τιμή από tooltip σημείου: «… · 8,11 mg/L …» ή «… · 22,70 mg/L · qc: suspect …». */
-const UNITS = /· (−?[\d.,]+) (?:mg\/L|°C)/;
-const tipValue = (tip: string): number | null => {
-  const m = tip.match(UNITS);
-  return m ? el(m[1]) : null;
-};
-
 interface Band { id: string; ticks: number[]; ok: number[]; okCy: number[]; inside: number[]; off: number[]; notes: string[] }
 
 function bandCharts(html: string): Band[] {
@@ -441,14 +464,20 @@ function bandCharts(html: string): Band[] {
     const block = chart(html, id);
     const svg = svgOf(block);
     const ticks = [...svg.matchAll(/<text x="0" y="[\d.]+%" dx="-6" dy=".35em" text-anchor="end"[^>]*>([−\d.,]+)<\/text>/g)].map((t) => el(t[1]));
-    const grab = (re: RegExp) =>
-      [...svg.matchAll(re)].map((t) => tipValue(t[1])).filter((v): v is number => v !== null);
+    // Μία ομάδα ανά ημέρα δειγματοληψίας: ένα κείμενο με όλες τις τιμές της, και τα σημάδια της.
+    const days = [...svg.matchAll(/<g><title>([^<]*)<\/title>([\s\S]*?)<\/g>/g)].map(([, tip, marks]) => {
+      const values = [...tip.slice(tip.indexOf(':')).matchAll(/−?\d+,\d+/g)].map((v) => el(v[0]));
+      const dots = (marks.match(/<circle /g) ?? []).length, off = (marks.match(/<path d="M[^"]*Z"/g) ?? []).length;
+      assert.equal(values.length, dots + off, `${id}: το κείμενο λέει ${values.length} τιμές και σχεδιάζονται ${dots + off}: ${tip}`);
+      return { suspect: /qc suspect/.test(tip), values, off };
+    });
+    const pick = (f: (d: (typeof days)[number]) => boolean) => days.filter(f).flatMap((d) => d.values);
     return {
       id, ticks,
-      ok: grab(/<circle cx="[\d.]+%" cy="[\d.]+%" r="3" [^>]*><title>([^<]*)<\/title>/g),
-      okCy: [...svg.matchAll(/<circle cx="[\d.]+%" cy="([\d.]+)%" r="3" /g)].map((t) => Number(t[1])),
-      inside: grab(/<circle cx="[\d.]+%" cy="[\d.]+%" r="3\.4"[^>]*><title>([^<]*)<\/title>/g),
-      off: grab(/<path d="M[^"]*Z"[^>]*><title>([^<]*)<\/title>/g),
+      ok: pick((d) => !d.suspect),
+      okCy: [...svg.matchAll(/<circle cx="[\d.]+%" cy="([\d.]+)%" r="4" /g)].map((t) => Number(t[1])),
+      inside: pick((d) => d.suspect && d.off === 0),
+      off: pick((d) => d.off > 0),
       notes: notesOf(block),
     };
   });
@@ -496,10 +525,11 @@ test('/history: τα suspect εκτός κλίμακας ΣΗΜΑΙΝΟΝΤΑΙ,
     assert.match(note!, new RegExp(`^${c.off.length} τιμές qc suspect εκτός κλίμακας`),
       `${c.id}: η σημείωση δεν συμφωνεί με το πλήθος των marks`);
     // Κάθε mark φέρει την ΠΡΑΓΜΑΤΙΚΗ του τιμή και τη ρητή προειδοποίηση — όχι μόνο σχήμα.
-    const tips = [...html.matchAll(/<path d="M[^"]*Z"[^>]*><title>([^<]*)<\/title>/g)].map((m) => m[1]);
+    const tips = [...html.matchAll(/<g><title>([^<]*)<\/title><svg x="[\d.]+%" y="(?:0|100)%" overflow="visible"><path /g)].map((m) => m[1]);
+    assert.ok(tips.length > 0, `${c.id}: κανένα κείμενο για τα σημάδια εκτός κλίμακας`);
     for (const t of tips) {
-      assert.match(t, /qc: suspect/, `mark εκτός κλίμακας χωρίς σήμανση qc: ${t}`);
-      assert.match(t, /ΕΚΤΟΣ ΚΛΙΜΑΚΑΣ/, `mark χωρίς ρητή δήλωση ότι είναι εκτός κλίμακας: ${t}`);
+      assert.match(t, /qc suspect/, `mark εκτός κλίμακας χωρίς σήμανση qc: ${t}`);
+      assert.match(t, /(πάνω|κάτω) από την κλίμακα/, `mark χωρίς ρητή δήλωση ότι είναι εκτός κλίμακας: ${t}`);
     }
     // …και οι τιμές συνεχίζουν να υπάρχουν σε ΚΕΙΜΕΝΟ, στον μηνιαίο πίνακα από κάτω.
     for (const v of c.off) {
@@ -582,8 +612,8 @@ test('/method: το «0» των στηλών εξηγείται ΜΕΣΑ στο
   const before = notesOf(block.slice(0, box)), after = notesOf(block.slice(end));
   assert.equal(before.length + after.length, 2, 'κάθε πλαίσιο οφείλει να λέει ΠΟΙΟ ερώτημα απαντά');
   assert.equal(before.length, 1, 'η λεζάντα του πάνω πλαισίου πρέπει να στέκεται πάνω από το γράφημα');
-  assert.match(before[0], /ΣΤΑΘΕΡΗ ΒΑΣΗ/, 'πάνω από το γράφημα πρέπει να είναι η λεζάντα των στηλών');
-  assert.match(after[0], /DETREND/, 'κάτω από το γράφημα πρέπει να είναι η λεζάντα της detrended');
+  assert.match(before[0], /σταθερή βάση/i, 'πάνω από το γράφημα πρέπει να είναι η λεζάντα των στηλών');
+  assert.match(after[0], /detrend/i, 'κάτω από το γράφημα πρέπει να είναι η λεζάντα της detrended');
   const all = [...before, ...after].join(' ');
   // Χωρίς αυτό, μια μηδενική στήλη διαβάζεται «δεν έγινε τίποτα» αντί για «κάτω από κατώφλι
   // ορισμένο από μεταγενέστερη, θερμότερη περίοδο».
