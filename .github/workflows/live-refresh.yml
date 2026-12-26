@@ -11,13 +11,12 @@
 # άρα ένα site χωρίς deploy κρατά «ΠΡΟΣΦΑΤΟ» για δεδομένα ημερών. Εδώ: fetch → πύλες → φύλακες → commit → deploy.
 #
 # ΤΙ ΤΡΕΧΕΙ (με τη σειρά της τοπικής διαδικασίας): καιρός · κύματα · CAMS · Sentinel-2 · χρώμα νερού 100 m · EFAS ·
-# Διαύγεια · στόχος SST του shadow · θάλασσα · συμπεράσματα (ΤΕΛΕΥΤΑΙΑ: διαβάζουν όλα τα προηγούμενα). Κάθε πηγή μόνη της (`tools/live/step.sh`): αν σπάσει, τα αρχεία της γυρίζουν στο HEAD και οι
+# Διαύγεια · ιστορικό SST · θάλασσα · συμπεράσματα (ΤΕΛΕΥΤΑΙΑ: διαβάζουν όλα τα προηγούμενα). Κάθε πηγή μόνη της (`tools/live/step.sh`): αν σπάσει, τα αρχεία της γυρίζουν στο HEAD και οι
 # υπόλοιπες δημοσιεύονται κανονικά.
 #
 # ΤΙ ΔΕΝ ΤΡΕΧΕΙ ΕΔΩ, ΕΠΙΤΗΔΕΣ:
 #   • πλήρης ενημέρωση NOAA — το αρχείο (με τα `raw-superseded/` που δεν ξανακατεβαίνουν) ζει τοπικά κατά D-55· ο
 #     ημερήσιος έλεγχος πηγής μένει στο `noaa-archive-check.yml`.
-#   • η καθημερινή πρόβλεψη θερμοκρασίας σε δοκιμή — δεν είναι σε αυτό το repo. Εδώ μόνο το ιστορικό στόχου (append-only).
 #   • άρσεις μέτρων της Διαύγειας — περιμένουν ανάγνωση (`tools/import/diavgeia_ci_gate.py`, issue).
 #   • έρευνα (MEDSEA, Open-Meteo archive), POSEIDON, SeaDataNet, Hydro-Stations.
 #
@@ -193,8 +192,9 @@ jobs:
           path: data/raw/diavgeia
           key: diavgeia-pdf-${{ github.run_id }}
 
-      # Μόνο το ιστορικό στόχου (append-only, μόνο ημέρες κλειστές τη στιγμή της λήψης). Το score το κάνει το sst-shadow.
-      - name: Στόχος SST του shadow (L3S NRT)
+      # Το κοντινότερο καθαρό pixel κάθε ημέρας (append-only, μόνο ημέρες κλειστές τη στιγμή της λήψης). Το διαβάζουν η «Κατάσταση
+      # πηγών» (`satDay.ts`) και το `regional_context.py`.
+      - name: Ιστορικό SST, κοντινότερο καθαρό pixel (L3S NRT)
         id: sst
         if: steps.mode.outputs.full == 'true'
         continue-on-error: true
@@ -202,7 +202,7 @@ jobs:
           tools/live/step.sh data/derived/sst_target_history.csv
           -- bash -c "python tools/copernicus/fetch_sst_satellite.py --recent 60 && python tools/model/sst_target_history.py"
 
-      # Χωριστό βήμα από το προηγούμενο, αν και διαβάζει το ίδιο L3S: αν λείψει το L4, ο στόχος του shadow γράφεται κανονικά.
+      # Χωριστό βήμα από το προηγούμενο, αν και διαβάζει το ίδιο L3S: αν λείψει το L4, το ιστορικό SST γράφεται κανονικά.
       - name: Θάλασσα (L4 και L3S, σταθερό σημείο)
         id: sea
         if: steps.mode.outputs.full == 'true'

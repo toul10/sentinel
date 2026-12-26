@@ -83,7 +83,8 @@ test('ετοιμότητα: οι αποφάσεις του owner αποδίδο�
   assert.equal(t.river_response.value, 'BLOCKED');
   assert.equal(t.river_response.sublabel,
     'NOT YET TESTED · PREDICTOR VALIDATED · PREPROCESSING PROTOCOL FAILED BEFORE TARGET ACCESS');
-  assert.equal(t.sst_shadow.value, 'SHADOW');
+  // 2026-12-26 (D-70): η δοκιμή σταμάτησε πριν κριθεί, άρα ούτε «τρέχει» ούτε «απορρίφθηκε».
+  assert.deepEqual([t.sst_shadow.value, t.sst_shadow.sublabel], ['BLOCKED', 'PROSPECTIVE TRIAL STOPPED BEFORE VERDICT, NOT PUBLIC']);
   assert.deepEqual([t.phytoplankton.value, t.phytoplankton.label], ['RESEARCH', 'READY FOR MODEL RESEARCH']);
   assert.deepEqual([t.hab.value, t.hab.label], ['BLOCKED', 'BLOCKED ON TEMPORAL GROUND TRUTH']);
   assert.deepEqual([t.oxygen.value, t.oxygen.label], ['BLOCKED', 'BLOCKED ON DEPTH-AWARE GROUND TRUTH']);

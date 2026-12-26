@@ -140,8 +140,9 @@ export type ReadinessTopic =
 export const READINESS_TOPICS: Record<ReadinessTopic, {
   topic: string; value: Readiness; label: string; sublabel?: string;
 }> = {
-  sst_shadow:     { topic: 'Θερμοκρασία επιφάνειας — εκτίμηση τέλους ημέρας', value: 'SHADOW',
-                    label: 'SHADOW', sublabel: 'PROSPECTIVE VALIDATION, NOT PUBLIC' },
+  // D-70: η δοκιμή σταμάτησε πριν κριθεί. Ούτε SHADOW (δεν τρέχει) ούτε REJECTED (δεν βγήκε κρίση).
+  sst_shadow:     { topic: 'Θερμοκρασία επιφάνειας — εκτίμηση τέλους ημέρας', value: 'BLOCKED',
+                    label: 'BLOCKED', sublabel: 'PROSPECTIVE TRIAL STOPPED BEFORE VERDICT, NOT PUBLIC' },
   anomaly:        { topic: 'Ανίχνευση ανωμαλίας', value: 'READY', label: 'READY' },
   phytoplankton:  { topic: 'Αφθονία φυτοπλαγκτού (ολική, όχι τοξικό)', value: 'RESEARCH',
                     label: 'READY FOR MODEL RESEARCH' },
