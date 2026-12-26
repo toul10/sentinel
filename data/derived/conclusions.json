@@ -4,7 +4,7 @@
   "rules": "tools/conclusions/rules.py",
   "region": "thermaikos",
   "tested_in": "data/derived/conclusions_backtest.json",
-  "generated_at": "2026-12-26T01:35:05Z",
+  "generated_at": "2026-12-26T01:41:46Z",
   "note": "Σταθεροί κανόνες, όχι κείμενο από γλωσσικό μοντέλο. Μετά το valid_until η πρόταση δεν ισχύει."
  },
  "items": [
@@ -128,7 +128,7 @@
    "sentence": "Ενεργός περιορισμός διάθεσης: Κλειδί Ημαθίας.",
    "note": "Αφορά διάθεση οστράκων. Δεν αφορά κολύμβηση.",
    "evidence": "Αποφάσεις της ΔΑΟΚ Θεσσαλονίκης στη Διαύγεια, η πιο πρόσφατη στις 17/12/2026.",
-   "base_time": "2026-12-26T01:34:00Z",
+   "base_time": "2026-12-26T01:41:00Z",
    "valid_until": null,
    "values": {
     "restricted": [
