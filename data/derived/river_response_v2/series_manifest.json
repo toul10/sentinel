@@ -1,0 +1,209 @@
+{
+ "purpose": "RIVER RESPONSE V2 — σειρές εισόδου φραγής εποχικής προσαρμογής· καμία τιμή στόχου",
+ "cells": {
+  "ax": {
+   "river": "Αξιός",
+   "slug": "axios",
+   "lat": 40.525,
+   "lon": 22.708333333333336,
+   "up_area_km2": 24397.76171875,
+   "published_km2": [
+    23700,
+    25000
+   ],
+   "dist_km": 0.5741885360937851
+  },
+  "al": {
+   "river": "Αλιάκμονας",
+   "slug": "aliakmonas",
+   "lat": 40.475,
+   "lon": 22.608333333333334,
+   "up_area_km2": 6865.18798828125,
+   "published_km2": [
+    9200,
+    9500
+   ],
+   "dist_km": 2.738688112982978
+  },
+  "ge": {
+   "lat": 41.141666666666666,
+   "lon": 22.525,
+   "up_area_km2": 22466.857421875,
+   "dist_km": 1.0179717947934004
+  },
+  "gevgelija_station": {
+   "id": "MK63090",
+   "lat": 41.15,
+   "lon": 22.53
+  },
+  "friver": "r04c05"
+ },
+ "counts": {
+  "efas_days": 12671,
+  "efas_first": "1992-01-01",
+  "efas_last": "2026-09-09",
+  "obs_days": 1096,
+  "friver_days": 2404,
+  "friver_first": "2019-01-01",
+  "friver_last": "2025-07-31"
+ },
+ "sources": [
+  {
+   "name": "efas_v5_discharge6h_1992.nc",
+   "sha256": "4cf71aa4fc34b8698225a895fe050906ce1c05547d8e72e901b09e5f80794fcc"
+  },
+  {
+   "name": "efas_v5_discharge6h_1993.nc",
+   "sha256": "64f3c1b5e78acd68201581f7f85edf88adc5932fe57ba11ce95dca8d2d1bd1b0"
+  },
+  {
+   "name": "efas_v5_discharge6h_1994.nc",
+   "sha256": "8bfcdeeeb1aed97bd1b90266c1f7c7937b0c097d416a9b20b5460dbf619a2d49"
+  },
+  {
+   "name": "efas_v5_discharge6h_1995.nc",
+   "sha256": "1916456cc4f12110a979bbd08fba58d0fb8d2c061eff01dbab61065048040f1f"
+  },
+  {
+   "name": "efas_v5_discharge6h_1996.nc",
+   "sha256": "16789b5c793d40fdc36e8da018e40e040dac61748b5839a221a5dd0639231b2b"
+  },
+  {
+   "name": "efas_v5_discharge6h_1997.nc",
+   "sha256": "3a47969108569f515bdf0735993774c276a443cae8dd17f89e02e16d7914f685"
+  },
+  {
+   "name": "efas_v5_discharge6h_1998.nc",
+   "sha256": "dbedfe6e15a8a306e2482d3d8cdae6b00423fc89aac9a694bb9eea3d9afa15e7"
+  },
+  {
+   "name": "efas_v5_discharge6h_1999.nc",
+   "sha256": "6f8139fff50cca7fa94574e50e88d9ed0ba47a11aebc91edb095cb7413fa4c0f"
+  },
+  {
+   "name": "efas_v5_discharge6h_2000.nc",
+   "sha256": "ef365da16ec8060c0725591d854671fe7d6811e53cee77a72194401eeadc339f"
+  },
+  {
+   "name": "efas_v5_discharge6h_2001.nc",
+   "sha256": "7bf3cf4ed8da96a1c9475d902adf06713914edaca05191d7395a7ea0dac388e5"
+  },
+  {
+   "name": "efas_v5_discharge6h_2002.nc",
+   "sha256": "0b4e11d1ba8fee8b2db6c2e1079a711b27fb00749eb17d672c10e6387ac34b87"
+  },
+  {
+   "name": "efas_v5_discharge6h_2003.nc",
+   "sha256": "5a21cb1e415d6b3cd9a1957cc4e3d79edbed9c044f780ef8a702c31e5df7db84"
+  },
+  {
+   "name": "efas_v5_discharge6h_2004.nc",
+   "sha256": "b2c6fa703e19deaba265720ad60d69acbc9bd8a8120b7ef32b5106ac4704d302"
+  },
+  {
+   "name": "efas_v5_discharge6h_2005.nc",
+   "sha256": "33579b48782ed0867fa3688bac1f2eccc196d625461feea32d6e529d9d86c4f0"
+  },
+  {
+   "name": "efas_v5_discharge6h_2006.nc",
+   "sha256": "59a7e2953b772c617a812c744a15f4384c59c594c2716c1941fa110829b10937"
+  },
+  {
+   "name": "efas_v5_discharge6h_2007.nc",
+   "sha256": "7e375d589c46b4ceb867fde7461b8f7aa200af118a4352f607371ce01849879f"
+  },
+  {
+   "name": "efas_v5_discharge6h_2008.nc",
+   "sha256": "e5f25e9fa3dd12017a0a922f1910cfab950b4cf5f32c18a6b52c38620b969817"
+  },
+  {
+   "name": "efas_v5_discharge6h_2009.nc",
+   "sha256": "c97abac3fe99e3a7a1eee9fde9a6d230172f842c874e571315174e9bfdccc05a"
+  },
+  {
+   "name": "efas_v5_discharge6h_2010.nc",
+   "sha256": "0362ca61607cc870ffa4b8d857ee1f44d5d81c127fbde46d1d3ac8522d4c3da1"
+  },
+  {
+   "name": "efas_v5_discharge6h_2011.nc",
+   "sha256": "d0c29ca98a891566d6c5069b8d867c77677359e43f7a80f37d5dd040efdc87c3"
+  },
+  {
+   "name": "efas_v5_discharge6h_2012.nc",
+   "sha256": "14df95f144e96b523ab51cad1bb676d57d1b6acdbffdef06fd6f33706900f398"
+  },
+  {
+   "name": "efas_v5_discharge6h_2013.nc",
+   "sha256": "d6e34cc8a80eb10ba470e4ed527c046518a124a22667809196358ab08d58cdb5"
+  },
+  {
+   "name": "efas_v5_discharge6h_2014.nc",
+   "sha256": "532418bd09acb5a59bb57dcb35bd902a445b944602b4e56a114af3d7d73b198f"
+  },
+  {
+   "name": "efas_v5_discharge6h_2015.nc",
+   "sha256": "19b48cde813efbf874c65d5efc7cd69f66f897a03ca490448685b9f5a2237d05"
+  },
+  {
+   "name": "efas_v5_discharge6h_2016.nc",
+   "sha256": "9302b4a9defbbae21f3495fea7d601d039251fe2d10f6aae06cd169e65b4b701"
+  },
+  {
+   "name": "efas_v5_discharge6h_2017.nc",
+   "sha256": "e382c321bed0c20bcc4ef46e8e634b4063c3f54c894ae021c354d71d327c11fc"
+  },
+  {
+   "name": "efas_v5_discharge6h_2018.nc",
+   "sha256": "ffe44a3cbffb00120625de5f6816e3e83b2d67582bcddc6fa0f544813b033147"
+  },
+  {
+   "name": "efas_v5_discharge6h_2019.nc",
+   "sha256": "ea0a8a03009103509923facce7f402a4b4356ca0755801b2cdebb7ea49c0c3aa"
+  },
+  {
+   "name": "efas_v5_discharge6h_2020.nc",
+   "sha256": "e42920b21df55feb83d047ad7523b931aef93aabf1e5be4d83e2773e25c11dd7"
+  },
+  {
+   "name": "efas_v5_discharge6h_2021.nc",
+   "sha256": "42e6f786abd3a208678d9d61714b22eb0dc9879622847b941611722002352ebe"
+  },
+  {
+   "name": "efas_v5_discharge6h_2022.nc",
+   "sha256": "ebf4f239be9ffabc5d41d04fda1730e2aadb96082a45830753e8bca55481b673"
+  },
+  {
+   "name": "efas_v5_discharge6h_2023.nc",
+   "sha256": "95ca2620cf92184e649c16944ac7d6c55f26df1edede0023c173949e85969403"
+  },
+  {
+   "name": "efas_v5_discharge6h_2024.nc",
+   "sha256": "f4d6d92bab3e3ac92794ebb60d9843bb02d7bdd85dce58487413e0139afd127a"
+  },
+  {
+   "name": "efas_v5_discharge6h_2025.nc",
+   "sha256": "2dceaa7e4a75953090cd722f5f451b8db48e1e626d0c8e04766b99a84a3d0528"
+  },
+  {
+   "name": "efas_v5_discharge6h_2026.nc",
+   "sha256": "595c844b6f49f78fd1ec987f56f173c74c3c86217d4cbbd56a1ffbf9bb0e48e8"
+  },
+  {
+   "name": "efas_v5_upstream_area.nc",
+   "sha256": "27622904c95fd6b41a2f22ba13310e6b55f8e70f5853e75eb2eedd0f847fd5aa"
+  },
+  {
+   "name": "data/curated/river_discharge.csv",
+   "sha256": "016a6005fb30dbbe8d68ffe3b41272170d683fabf66598fa324d904e35801e03"
+  },
+  {
+   "name": "data/external/copernicus/waterflux/waterflux.csv",
+   "sha256": "16ee5e70dbde524096774636f5824b96a4326567fe6594ca8a0d045185bfa423"
+  }
+ ],
+ "outputs": {
+  "efas_daily.csv": "47ffdaf4fe0cc75f412da9eb92b676b27ddd88a54e2406029e8f11968ff63f13",
+  "gevgelija_obs.csv": "70c46c4b5d7519b90615d9d3db7d02f526864000ba677c90e58aff0a949bea81",
+  "friver_r04c05.csv": "198ec7c89496fad1fc780f4176cf8838fb7a81086e715faeaac9a883b423245b"
+ }
+}

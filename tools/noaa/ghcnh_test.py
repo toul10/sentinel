@@ -22,6 +22,7 @@
   T14 αλλαγή μεταδεδομένων σταθμού δεν περνά σιωπηλά
   T15 τα artefacts στον δίσκο είναι εσωτερικά συνεπή (αν υπάρχουν)
   T16 σε ΠΡΑΓΜΑΤΙΚΑ δεδομένα: οι αδύνατες τιμές που σημάδεψε η NOAA επιβιώνουν ΜΕ τη σημαία τους
+  T17 έλεγχος πηγής χωρίς μητρώο αποτυγχάνει, δεν βγαίνει πράσινος
 """
 from __future__ import annotations
 
@@ -561,6 +562,36 @@ if real.exists():
           df[(df.variable == "temperature") & df.value.notna()]["value"].between(-30, 55).all())
 else:
     print("  · (το αρχείο 2026 δεν υπάρχει τοπικά — παραλείπεται)")
+
+# ── T17 έλεγχος πηγής ΧΩΡΙΣ μητρώο ───────────────────────────────────────────────────────────
+# 2026-12-26: σε clone χωρίς τα μητρώα ο έλεγχος του ICOADS βγήκε πράσινος, δεν σύγκρινε τίποτα και έγραψε ότι άλλαξαν και
+# μήνες που δεν είχαν αλλάξει. Τώρα αποτυγχάνει, πριν πάει στο δίκτυο και πριν γράψει υγεία.
+print("T17 έλεγχος πηγής χωρίς μητρώο")
+import update as U  # noqa: E402
+
+
+def _no_net(*_a, **_k):
+    raise AssertionError("πήγε στο δίκτυο χωρίς μητρώο")
+
+
+_old = (sys.argv, G._request, G.load_manifest, A.load_manifest, A.HEALTH)
+rcs: dict = {}
+with tempfile.TemporaryDirectory() as td:
+    try:
+        G._request, G.load_manifest, A.load_manifest = _no_net, (lambda *a, **k: {}), (lambda: {})
+        A.HEALTH = Path(td) / "icoads.json"
+        for _name, _main, _args in (("GHCNh", U.main, ["--health", str(Path(td) / "ghcnh.json")]), ("ICOADS", A.main, ["--months", "1"])):
+            sys.argv = [_name, "--check-only", *_args]
+            try:
+                rcs[_name] = _main()
+            except AssertionError as e:
+                rcs[_name] = str(e)
+        wrote = sorted(x.name for x in Path(td).iterdir())
+    finally:
+        sys.argv, G._request, G.load_manifest, A.load_manifest, A.HEALTH = _old
+for _name, _rc in rcs.items():
+    check(f"χωρίς μητρώο ο έλεγχος {_name} αποτυγχάνει", _rc == 3, str(_rc))
+check("και δεν γράφει υγεία", not wrote, str(wrote))
 
 print()
 if fails:

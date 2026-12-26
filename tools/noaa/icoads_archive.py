@@ -343,6 +343,9 @@ def main() -> int:
         return 0
 
     manifest = load_manifest()
+    if a.check_only and not manifest:      # χωρίς μητρώο ο έλεγχος δεν συγκρίνει τίποτα, και θα έβγαινε πράσινος
+        print(f"✗ λείπει το μητρώο {MANIFEST}", file=sys.stderr)
+        return 3
     months = months_arg(a.months)
     tally: Counter = Counter()
 

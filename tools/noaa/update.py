@@ -172,6 +172,9 @@ def main() -> int:
         return 3
 
     manifest = G.load_manifest()
+    if a.check_only and not manifest:      # χωρίς μητρώο ο έλεγχος δεν συγκρίνει τίποτα, και θα έβγαινε πράσινος
+        print(f"✗ λείπει το μητρώο {G.MANIFEST}", file=sys.stderr)
+        return 3
     results: dict = {}
     keys = (("unchanged", "stale", "absent", "fail") if a.check_only
             else ("new", "updated", "skip", "absent", "fail"))

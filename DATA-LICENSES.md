@@ -341,6 +341,8 @@
 Δεν είναι προειδοποίηση πλημμύρας. Ούτε η Ευρωπαϊκή Επιτροπή ούτε το ECMWF ευθύνονται για τη χρήση τους εδώ.
 
 - `data/derived/efas_forcing_latest.json`
+- `data/derived/river_response_v2/efas_daily.csv`
+- `data/derived/river_response_v2/series_manifest.json`
 
 ## Sentinel-2: εικόνες
 
@@ -527,8 +529,12 @@ Share-alike: και οι πίνακες που βγήκαν από αυτά εί
 
 **Αναφορά:** GHCNh: doi.org/10.25921/jp3d-3v19. ICOADS: NOAA NCEI.
 
-Καμία τιμή σταθμού ή πλοίου δεν υπάρχει εδώ.
+Καμία τιμή σταθμού ή πλοίου δεν υπάρχει εδώ. Τα δύο μητρώα έχουν διευθύνσεις, checksums και πλήθη γραμμών.
 
+- `data/catalog/noaa_ghcnh_manifest.csv`
+- `data/catalog/noaa_icoads_manifest.csv`
+- `data/source-audits/noaa_ghcnh_station_inventory.csv`
+- `data/source-audits/noaa_ghcnh_station_inventory.json`
 - `data/derived/noaa_archive_health.json`
 - `data/derived/noaa_icoads_health.json`
 - `data/derived/noaa_icoads_sst_match.json`

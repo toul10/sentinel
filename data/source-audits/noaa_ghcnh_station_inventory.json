@@ -1,0 +1,357 @@
+{
+ "generated": "2026-09-16T11:05:48+00:00",
+ "source": {
+  "dataset": "GHCNh",
+  "version": "v1.1.0",
+  "station_list": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-station-list.csv",
+  "inventory": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-inventory.txt",
+  "documentation": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh_DOCUMENTATION.pdf",
+  "licence": "CC0-1.0 (NOAA/NCEI, μεταδεδομένα C01688 «Use Constraints»)"
+ },
+ "reference_point": {
+  "lat": 40.616,
+  "lon": 22.936,
+  "note": "ίδιο με common.TARGETS['inner']"
+ },
+ "radius_km": 100.0,
+ "tiers": {
+  "CORE_km": 50.0,
+  "REGIONAL_km": 100.0
+ },
+ "note": "Η απογραφή της NOAA μετρήθηκε ΠΑΛΙΑ ως προς το τρέχον έτος (3.073 έναντι 13.317 πραγματικών records για το 2026 του GRMU0016622). Χρησιμοποιείται για περίοδο και βάθος, ΟΧΙ για φρεσκάδα.",
+ "stations": [
+  {
+   "station_id": "GRM00016620",
+   "station_name": "SEDES(GAFB)",
+   "latitude": 40.55,
+   "longitude": 23.017,
+   "elevation_m": 57.0,
+   "wmo_id": "16620",
+   "icao": null,
+   "iso_code": "GR",
+   "distance_km": 10.03,
+   "tier": "CORE",
+   "first_year": 1949,
+   "last_year": 1970,
+   "years_present": 19,
+   "records": 12779,
+   "blocks": [
+    [
+     1949,
+     1960
+    ],
+    [
+     1964,
+     1970
+    ]
+   ],
+   "missing_years": 3,
+   "variables": "wind_direction;wind_speed;visibility;temperature;dew_point_temperature;relative_humidity;sea_level_pressure;pressure_3hr_change;snow_depth",
+   "first_observation": "1949-10-01T06:00:00",
+   "last_observation": "1970-05-20T06:00:00",
+   "year_completeness": 0.864,
+   "recommended": "yes",
+   "reason": "CORE 10.03 km αλλά σιωπά από 1970 — ΜΟΝΟ ιστορικό, ποτέ τρέχουσα κατάσταση"
+  },
+  {
+   "station_id": "GRMU0016622",
+   "station_name": "THESSALONIKI GREECE (MIKRA)",
+   "latitude": 40.52,
+   "longitude": 22.97,
+   "elevation_m": 4.0,
+   "wmo_id": null,
+   "icao": "LGTS",
+   "iso_code": "GR",
+   "distance_km": 11.05,
+   "tier": "CORE",
+   "first_year": 1875,
+   "last_year": 2026,
+   "years_present": 68,
+   "records": 986289,
+   "blocks": [
+    [
+     1875,
+     1876
+    ],
+    [
+     1960,
+     1971
+    ],
+    [
+     1973,
+     2026
+    ]
+   ],
+   "missing_years": 84,
+   "variables": "wind_speed;wind_direction;temperature;dew_point_temperature;relative_humidity;visibility;altimeter;sea_level_pressure;pressure_3hr_change;station_level_pressure;wet_bulb_temperature;precipitation_6_hour;wind_gust;precipitation_12_hour;precipitation_24_hour;snow_depth;precipitation;precipitation_18_hour;precipitation_3_hour;precipitation_15_hour",
+   "first_observation": "1875-02-01T12:43:00",
+   "last_observation": "2026-09-01T15:20:00",
+   "year_completeness": 0.447,
+   "recommended": "yes",
+   "reason": "CORE 11.05 km, ενεργός ως 2026 — τοπικό πλαίσιο· ΑΡΧΕΙΟ με καθυστέρηση εβδομάδων, όχι τρέχουσα κατάσταση"
+  },
+  {
+   "station_id": "MKM00013597",
+   "station_name": "GEVGELIJA",
+   "latitude": 41.15,
+   "longitude": 22.5,
+   "elevation_m": 59.0,
+   "wmo_id": "13597",
+   "icao": null,
+   "iso_code": "MK",
+   "distance_km": 69.78,
+   "tier": "REGIONAL",
+   "first_year": 2001,
+   "last_year": 2026,
+   "years_present": 26,
+   "records": 63156,
+   "blocks": [
+    [
+     2001,
+     2026
+    ]
+   ],
+   "missing_years": 0,
+   "variables": "temperature;dew_point_temperature;relative_humidity;station_level_pressure;sea_level_pressure;wet_bulb_temperature;wind_direction;wind_speed;pressure_3hr_change;visibility;precipitation_12_hour;precipitation_6_hour;precipitation_24_hour;snow_depth;precipitation;precipitation_18_hour;precipitation_15_hour;precipitation_9_hour",
+   "first_observation": "2001-07-05T03:00:00",
+   "last_observation": "2026-09-01T15:00:00",
+   "year_completeness": 1.0,
+   "recommended": "yes",
+   "reason": "REGIONAL 69.78 km, ενεργός ως 2026 — πλαίσιο λεκάνης (Αξιός/Αλιάκμονας/Στρυμόνας)"
+  },
+  {
+   "station_id": "GRM00016606",
+   "station_name": "SERRAI",
+   "latitude": 41.0667,
+   "longitude": 23.5667,
+   "elevation_m": 35.0,
+   "wmo_id": "16606",
+   "icao": null,
+   "iso_code": "GR",
+   "distance_km": 72.98,
+   "tier": "REGIONAL",
+   "first_year": 1932,
+   "last_year": 2026,
+   "years_present": 30,
+   "records": 41535,
+   "blocks": [
+    [
+     1932,
+     1940
+    ],
+    [
+     1965,
+     1970
+    ],
+    [
+     2009,
+     2009
+    ],
+    [
+     2012,
+     2012
+    ],
+    [
+     2014,
+     2026
+    ]
+   ],
+   "missing_years": 65,
+   "variables": "wind_direction;wind_speed;temperature;sea_level_pressure;dew_point_temperature;relative_humidity;pressure_3hr_change;station_level_pressure;wet_bulb_temperature;visibility;precipitation_12_hour;precipitation_6_hour;precipitation_24_hour;snow_depth;wind_gust;precipitation",
+   "first_observation": "1932-11-01T06:00:00",
+   "last_observation": "2026-09-01T15:00:00",
+   "year_completeness": 0.316,
+   "recommended": "yes",
+   "reason": "REGIONAL 72.98 km, ενεργός ως 2026 — πλαίσιο λεκάνης (Αξιός/Αλιάκμονας/Στρυμόνας)"
+  },
+  {
+   "station_id": "GRU00073045",
+   "station_name": "SERRAI GREECE",
+   "latitude": 41.08,
+   "longitude": 23.57,
+   "elevation_m": 28.0,
+   "wmo_id": null,
+   "icao": null,
+   "iso_code": "GR",
+   "distance_km": 74.2,
+   "tier": "REGIONAL",
+   "first_year": 1932,
+   "last_year": 1940,
+   "years_present": 9,
+   "records": 6679,
+   "blocks": [
+    [
+     1932,
+     1940
+    ]
+   ],
+   "missing_years": 0,
+   "variables": null,
+   "first_observation": null,
+   "last_observation": null,
+   "year_completeness": 1.0,
+   "recommended": "no",
+   "reason": "REGIONAL 74.2 km και σιωπά από 1940 — ούτε τοπικό ούτε τρέχον"
+  },
+  {
+   "station_id": "GRM00016618",
+   "station_name": "EDESSA",
+   "latitude": 40.8144,
+   "longitude": 22.0458,
+   "elevation_m": 314.0,
+   "wmo_id": "16618",
+   "icao": null,
+   "iso_code": "GR",
+   "distance_km": 78.2,
+   "tier": "REGIONAL",
+   "first_year": 2017,
+   "last_year": 2026,
+   "years_present": 10,
+   "records": 22197,
+   "blocks": [
+    [
+     2017,
+     2026
+    ]
+   ],
+   "missing_years": 0,
+   "variables": "wind_direction;wind_speed;sea_level_pressure;temperature;dew_point_temperature;relative_humidity;pressure_3hr_change;station_level_pressure;wet_bulb_temperature;wind_gust;precipitation_12_hour;precipitation;precipitation_6_hour;snow_depth",
+   "first_observation": "2017-12-07T12:00:00",
+   "last_observation": "2026-09-01T15:00:00",
+   "year_completeness": 1.0,
+   "recommended": "yes",
+   "reason": "REGIONAL 78.2 km, ενεργός ως 2026 — πλαίσιο λεκάνης (Αξιός/Αλιάκμονας/Στρυμόνας)"
+  },
+  {
+   "station_id": "MKM00013593",
+   "station_name": "POZAR-PGC",
+   "latitude": 41.3,
+   "longitude": 22.4167,
+   "elevation_m": 1030.0,
+   "wmo_id": "13593",
+   "icao": null,
+   "iso_code": "MK",
+   "distance_km": 87.67,
+   "tier": "REGIONAL",
+   "first_year": 2001,
+   "last_year": 2026,
+   "years_present": 14,
+   "records": 31478,
+   "blocks": [
+    [
+     2001,
+     2002
+    ],
+    [
+     2004,
+     2004
+    ],
+    [
+     2007,
+     2007
+    ],
+    [
+     2013,
+     2013
+    ],
+    [
+     2015,
+     2016
+    ],
+    [
+     2019,
+     2019
+    ],
+    [
+     2021,
+     2026
+    ]
+   ],
+   "missing_years": 12,
+   "variables": null,
+   "first_observation": null,
+   "last_observation": null,
+   "year_completeness": 0.538,
+   "recommended": "no",
+   "reason": "REGIONAL 87.67 km, ενεργός ως 2026 — πολύ μακριά για να προσθέσει στο τοπικό πλαίσιο· το brief απαγορεύει αυτόματη εισαγωγή στα 100 km"
+  },
+  {
+   "station_id": "MKM00013595",
+   "station_name": "STRUMICA",
+   "latitude": 41.4333,
+   "longitude": 22.65,
+   "elevation_m": 224.0,
+   "wmo_id": "13595",
+   "icao": null,
+   "iso_code": "MK",
+   "distance_km": 93.99,
+   "tier": "REGIONAL",
+   "first_year": 2001,
+   "last_year": 2026,
+   "years_present": 16,
+   "records": 43281,
+   "blocks": [
+    [
+     2001,
+     2003
+    ],
+    [
+     2013,
+     2013
+    ],
+    [
+     2015,
+     2026
+    ]
+   ],
+   "missing_years": 10,
+   "variables": null,
+   "first_observation": null,
+   "last_observation": null,
+   "year_completeness": 0.615,
+   "recommended": "no",
+   "reason": "REGIONAL 93.99 km, ενεργός ως 2026 — πολύ μακριά για να προσθέσει στο τοπικό πλαίσιο· το brief απαγορεύει αυτόματη εισαγωγή στα 100 km"
+  },
+  {
+   "station_id": "GRI0000LGKZ",
+   "station_name": "FILIPPOS",
+   "latitude": 40.2861,
+   "longitude": 21.8408,
+   "elevation_m": 627.6,
+   "wmo_id": null,
+   "icao": "LGKZ",
+   "iso_code": "GR",
+   "distance_km": 99.67,
+   "tier": "REGIONAL",
+   "first_year": 1938,
+   "last_year": 2026,
+   "years_present": 53,
+   "records": 276925,
+   "blocks": [
+    [
+     1938,
+     1942
+    ],
+    [
+     1949,
+     1953
+    ],
+    [
+     1965,
+     1971
+    ],
+    [
+     1991,
+     2026
+    ]
+   ],
+   "missing_years": 36,
+   "variables": null,
+   "first_observation": null,
+   "last_observation": null,
+   "year_completeness": 0.596,
+   "recommended": "no",
+   "reason": "REGIONAL 99.67 km, ενεργός ως 2026 — πολύ μακριά για να προσθέσει στο τοπικό πλαίσιο· το brief απαγορεύει αυτόματη εισαγωγή στα 100 km"
+  }
+ ]
+}
