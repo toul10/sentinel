@@ -17,10 +17,10 @@
   "timestamp_semantics": "dis06 στο T = μέσος (T−6h, T] · ημέρα = μέσος των 4 παραθύρων με λήξη 06/12/18 της ημέρας και 00 της επόμενης (UTC) · μόνο πλήρεις ημέρες",
   "latency": {
    "documented": "«available from 1992-01-01 up until near-real time, with a delay of 6 days» (EWDS, περιγραφή efas-historical)",
-   "measured": "τελευταίο 6ωρο 2026-11-29T06:00:00Z σε λήψη 2026-12-23T10:56Z"
+   "measured": "τελευταίο 6ωρο 2026-11-29T06:00:00Z σε λήψη 2026-12-25T21:24Z"
   },
-  "fetched_at": "2026-12-23T10:56:17Z",
-  "generated_at": "2026-12-23T10:56:18Z",
+  "fetched_at": "2026-12-25T21:24:25Z",
+  "generated_at": "2026-12-25T21:24:26Z",
   "cells": {
    "mouth": {
     "river": "Αξιός",

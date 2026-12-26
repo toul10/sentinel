@@ -331,7 +331,7 @@
    "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
    "local": {
     "path": "data/external/copernicus/{sst-l3s-1km,sst-l4-1km,sst-med-l3s-nrt,sst-med-l4-nrt}",
-    "bytes": 2300000000
+    "bytes": 219000000
    },
    "caveats": [
     "ανάκτηση 27,06 % των ημερών (Ιαν 17,9 % → Αύγ 58,1 %)· depth = skin ~10 µm",
@@ -371,7 +371,7 @@
    "licence": "Copernicus Marine Service licence: ελεύθερη χρήση, παράγωγα και αναδιανομή, με αναφορά «Generated using E.U. Copernicus Marine Service Information»",
    "local": {
     "path": "data/external/copernicus/{oc-hr-turspmchl,oc-300m-plankton,oc-300m-transp,oc-1km-plankton}",
-    "bytes": 4500000000
+    "bytes": 242000000
    },
    "caveats": [
     "διαθεσιμότητα στο pixel του σημείου αναφοράς: OLCI 300 m 23,21 % · HR 100 m 11,05 % · 1 km 4,70 %",

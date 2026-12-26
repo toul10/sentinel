@@ -51,8 +51,7 @@ INNER_TARGET = C.TARGETS["inner"]
 
 
 def _csv(key: str) -> Path:
-    d = C.EXT / SAT_DIRS[key]
-    return d / f"{SAT_DIRS[key]}.csv"
+    return C.sat_csv(SAT_DIRS[key])
 
 
 def _wet_model_cells() -> set[str]:
@@ -75,7 +74,7 @@ def _build_1km(key: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     valcol = "sea_surface_temperature" if is_l3s else "analysed_sst"
     parts, inner_parts, px_parts = [], [], []
     ql_counts: dict[float, int] = {}
-    for chunk in pd.read_csv(_csv(key), chunksize=CHUNK):
+    for chunk in pd.read_csv(C.open_csv(_csv(key)), chunksize=CHUNK):
         chunk = chunk[chunk[valcol].notna()]
         if chunk.empty:
             continue

@@ -115,7 +115,7 @@ def _build_cache(key: str) -> Path:
     path = C.CACHE / f"{PREFIX}_sat_{key}_1km.npz"
     if path.exists():
         return path
-    csv = C.EXT / folder / f"{folder}.csv"
+    csv = C.sat_csv(folder)
     types = {"time": pa.date32(), "latitude": pa.float32(), "longitude": pa.float32()}
     types.update({c: pa.float32() for c in cols})
     tab = pac.read_csv(csv, convert_options=pac.ConvertOptions(column_types=types))

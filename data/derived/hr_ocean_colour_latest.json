@@ -18,30 +18,12 @@
   "timestamp_semantics": "ΗΜΕΡΑ (UTC) — L3 συγχώνευση των διελεύσεων της ημέρας· το προϊόν δεν δίνει ώρα διέλευσης",
   "qc": "μάσκες του παραγωγού (IdePix: σύννεφο, σκιά, glint, μικτά pixel ακτής, πυθμένας κ.ά.) ⇒ NaN· καμία δική μας μάσκα",
   "latency": "«within 24 hours up to 3 days after end of the day» (περιγραφή προϊόντος, copernicusmarine describe)",
-  "fetched_at": "2026-12-23T22:59:10Z",
-  "generated_at": "2026-12-23T22:59:11Z",
+  "fetched_at": "2026-12-25T21:24:18Z",
+  "generated_at": "2026-12-25T21:24:19Z",
   "window": {
-   "first_day": "2026-12-02",
-   "delivered_last_day": "2026-12-22",
+   "first_day": "2026-12-04",
+   "delivered_last_day": "2026-12-24",
    "days": [
-    {
-     "date": "2026-12-02",
-     "valid_pixels": 0,
-     "valid_fraction": 0.0,
-     "gate_passed": false,
-     "outside_water_mask": 0,
-     "sentinel2_datatakes": []
-    },
-    {
-     "date": "2026-12-03",
-     "valid_pixels": 60169,
-     "valid_fraction": 0.9157,
-     "gate_passed": true,
-     "outside_water_mask": 11,
-     "sentinel2_datatakes": [
-      "GS2B_20261203T092259_050884_N05.13"
-     ]
-    },
     {
      "date": "2026-12-04",
      "valid_pixels": 0,
@@ -198,6 +180,24 @@
     },
     {
      "date": "2026-12-22",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-23",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": [
+      "GS2B_20261223T092319_051170_N05.13"
+     ]
+    },
+    {
+     "date": "2026-12-24",
      "valid_pixels": 0,
      "valid_fraction": 0.0,
      "gate_passed": false,

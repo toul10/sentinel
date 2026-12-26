@@ -104,7 +104,7 @@ def fig(name: str) -> Path:
 def _chunked(csv: Path, cols: list[str]) -> pd.DataFrame:
     """Διαβάζει ένα ~1 GB CSV σε chunks και κρατάει μόνο τα pixel των δύο κουτιών."""
     keep = []
-    for ch in pd.read_csv(csv, usecols=["time", "latitude", "longitude"] + cols,
+    for ch in pd.read_csv(C.open_csv(csv), usecols=["time", "latitude", "longitude"] + cols,
                           parse_dates=["time"], chunksize=2_000_000):
         la, lo = ch.latitude.to_numpy(), ch.longitude.to_numpy()
         m = (((la >= BOX_HEAD["lat"][0]) & (la <= BOX_HEAD["lat"][1])
@@ -129,7 +129,7 @@ def load_l4() -> pd.DataFrame:
     pq = C.CACHE / f"{PREFIX}_l4.parquet"
     if pq.exists():
         return pd.read_parquet(pq)
-    d = _chunked(C.EXT / "sst-l4-1km" / "sst-l4-1km.csv", ["analysed_sst", "analysis_error", "mask"])
+    d = _chunked(C.sat_csv("sst-l4-1km"), ["analysed_sst", "analysis_error", "mask"])
     d = d.rename(columns={"analysed_sst": "sst", "analysis_error": "err"})
     d["sst"] = d["sst"] - KELVIN
     d = _px(d)[["time", "lat", "lon", "px", "sst", "err", "mask"]]
@@ -143,7 +143,7 @@ def load_l3s() -> pd.DataFrame:
     pq = C.CACHE / f"{PREFIX}_l3s.parquet"
     if pq.exists():
         return pd.read_parquet(pq)
-    d = _chunked(C.EXT / "sst-l3s-1km" / "sst-l3s-1km.csv",
+    d = _chunked(C.sat_csv("sst-l3s-1km"),
                  ["sea_surface_temperature", "adjusted_sea_surface_temperature", "quality_level"])
     d = d.rename(columns={"sea_surface_temperature": "sst_skin",
                           "adjusted_sea_surface_temperature": "sst_adj", "quality_level": "ql"})

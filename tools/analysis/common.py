@@ -176,6 +176,24 @@ def dist_km(lat1, lon1, lat2, lon2):
 
 
 # --------------------------------------------------------------------------- loading
+def sat_csv(folder: str) -> Path:
+    """Το αρχείο ενός δορυφορικού SST: `.csv.zst` όπου υπάρχει, αλλιώς `.csv`.
+
+    Τα δύο παλιά προϊόντα 1 km φυλάσσονται συμπιεσμένα από 2026-12-26 (2,24 GB → 171 MB, ίδιο sha256 μετά την αποσυμπίεση).
+    Αποσύρονται 2027-01-12 και δεν ξανακατεβαίνουν. Το REP μένει `.csv`, όπως το γράφει το fetch_sst_satellite.py."""
+    plain = EXT / folder / f"{folder}.csv"
+    packed = plain.with_name(plain.name + ".zst")
+    return packed if packed.exists() else plain
+
+
+def open_csv(path: Path):
+    """Binary stream για το pandas, που δεν ανοίγει `.zst` χωρίς το πακέτο `zstandard`. Το pyarrow το ανοίγει μόνο του."""
+    if path.suffix == ".zst":
+        from compression import zstd          # standard library, Python 3.14
+        return zstd.open(path, "rb")
+    return path.open("rb")
+
+
 def _load_file(name: str) -> pd.DataFrame:
     """Διαβάζει ένα CSV μία φορά και το κρατάει ως parquet στο CACHE. Επιστρέφει ΟΛΑ τα κελιά
     (και τα στεριανά, με NaN) — το φιλτράρισμα γίνεται στο load()."""

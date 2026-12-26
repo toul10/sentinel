@@ -54,7 +54,6 @@ sys.path.insert(0, str(HERE))
 import common as C  # noqa: E402  — ROOT/CACHE/dist_km/rng: μία πηγή, όχι δεύτερη
 
 ROOT = C.ROOT
-EXT = C.EXT
 CACHE = C.CACHE
 KELVIN = 273.15
 
@@ -149,8 +148,8 @@ def _axes(product: str) -> tuple[np.ndarray, np.ndarray, int]:
     """Οι άξονες lat/lon του προϊόντος, από την ΠΡΩΤΗ ημέρα του CSV (που περιέχει όλο το
     πλέγμα, και τα στεριανά pixel ως κενά). Δεν υποθέτουμε σταθερό βήμα — ο άξονας του rep
     είναι ανομοιόμορφος."""
-    csv = EXT / PRODUCTS[product]["folder"] / f"{PRODUCTS[product]['folder']}.csv"
-    head = pd.read_csv(csv, nrows=200_000, usecols=["time", "latitude", "longitude"])
+    csv = C.sat_csv(PRODUCTS[product]["folder"])
+    head = pd.read_csv(C.open_csv(csv), nrows=200_000, usecols=["time", "latitude", "longitude"])
     d0 = head[head.time == head.time.iloc[0]]
     if len(d0) == len(head):
         raise RuntimeError(f"{product}: η πρώτη ημέρα δεν χώρεσε στις 200k γραμμές")
@@ -182,7 +181,7 @@ def _build(product: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Ένα πέρασμα πάνω στο CSV (streaming με pyarrow, ~1 GB): κρατά ΜΟΝΟ τις γραμμές με τιμή,
     μετατρέπει K→°C και γράφει δύο parquet — τα δεδομένα και το ΠΛΗΡΕΣ πλέγμα (με στεριά)."""
     p = PRODUCTS[product]
-    csv = EXT / p["folder"] / f"{p['folder']}.csv"
+    csv = C.sat_csv(p["folder"])
     if not csv.exists():
         how = (
             "Ξανακατεβαίνει με:\n  tools/copernicus/.venv/bin/python tools/copernicus/fetch_sst_satellite.py --only rep"
