@@ -4,7 +4,7 @@
   "rules": "tools/conclusions/rules.py",
   "region": "thermaikos",
   "tested_in": "data/derived/conclusions_backtest.json",
-  "generated_at": "2026-12-26T10:58:54Z",
+  "generated_at": "2026-12-26T20:07:36Z",
   "note": "Σταθεροί κανόνες, όχι κείμενο από γλωσσικό μοντέλο. Μετά το valid_until η πρόταση δεν ισχύει."
  },
  "items": [
@@ -43,21 +43,21 @@
   {
    "topic": "weather",
    "silent": false,
-   "lead": "Άνεμος έως 5 μποφόρ, χωρίς βροχή",
-   "sentence": "Άνεμος έως 5 μποφόρ, χωρίς βροχή, στο αεροδρόμιο, ως και τη Δευτέρα 28/12.",
-   "verdict": "5bft-rain0",
+   "lead": "Άνεμος έως 4 μποφόρ, χωρίς βροχή",
+   "sentence": "Άνεμος έως 4 μποφόρ, χωρίς βροχή, στο αεροδρόμιο, ως και τη Δευτέρα 28/12.",
+   "verdict": "4bft-rain0",
    "note": "Στην ανοιχτή θάλασσα ο άνεμος μπορεί να είναι ισχυρότερος.",
    "evidence": "Πρόγνωση ICON-EU. Ο άνεμος διορθώνεται με τις μετρήσεις του αεροδρομίου.",
-   "base_time": "2026-12-26T06:00:00Z",
-   "valid_until": "2026-12-28T00:00:00Z",
+   "base_time": "2026-12-26T15:00:00Z",
+   "valid_until": "2026-12-28T09:00:00Z",
    "values": {
     "window_end": "2026-12-28T22:00:00Z",
-    "max_forecast_ms": 5.0,
-    "at": "2026-12-26T11:00:00Z",
-    "direction_deg": 354,
-    "beaufort_upto": 5,
+    "max_forecast_ms": 3.6,
+    "at": "2026-12-27T11:00:00Z",
+    "direction_deg": 351,
+    "beaufort_upto": 4,
     "rain_mm": 0.0,
-    "hours": 60
+    "hours": 50
    },
    "source": {
     "kind": "model",
@@ -80,7 +80,7 @@
     "window_end": "2026-12-28T22:00:00Z",
     "band": 2,
     "main": "pm2_5",
-    "hours": 60,
+    "hours": 50,
     "peak": {
      "pm2_5": 36.5,
      "pm10": 41.1,
@@ -105,13 +105,13 @@
    "sentence": "Κύμα έως 1,5 m στον έξω κόλπο, ως και τη Δευτέρα 28/12.",
    "note": "Από το Μεγάλο Έμβολο ως το ύψος της Κατερίνης. Ο μέσα κόλπος δεν καλύπτεται από το μοντέλο.",
    "evidence": "Πρόγνωση ΕΛΚΕΘΕ μέσω Copernicus, το ψηλότερο σημείο της περιοχής.",
-   "base_time": "2026-12-25T12:00:00Z",
-   "valid_until": "2026-12-28T00:00:00Z",
+   "base_time": "2026-12-26T00:00:00Z",
+   "valid_until": "2026-12-28T12:00:00Z",
    "values": {
     "window_end": "2026-12-28T22:00:00Z",
-    "max_forecast_m": 0.93,
+    "max_forecast_m": 0.95,
     "upto_m": 1.5,
-    "hours": 60
+    "hours": 50
    },
    "source": {
     "kind": "model",
