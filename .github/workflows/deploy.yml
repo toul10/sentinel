@@ -1,0 +1,157 @@
+# ΑΥΤΟΜΑΤΗ ΔΗΜΟΣΙΕΥΣΗ ΣΕ ΚΑΘΕ PUSH ΣΤΟ `main`.
+#
+# ΧΩΡΙΣ ΚΛΕΙΔΙΑ. Η ταυτοποίηση γίνεται με Workload Identity Federation: το GitHub εκδίδει
+# βραχύβιο OIDC token, το Google το ανταλλάσσει με διαπιστευτήρια. Δεν υπάρχει service
+# account key σε GitHub secret — δηλαδή δεν υπάρχει μυστικό να διαρρεύσει ή να λήξει.
+# Ο provider είναι κλειδωμένος στο ID αυτού του repo και στο `main` (D-69): κανένα άλλο repo, fork ή branch δεν παίρνει
+# αυτά τα δικαιώματα, και μια μετονομασία δεν τα σπάει ούτε τα χαρίζει σε όποιον πάρει το παλιό όνομα.
+#
+# ΤΑ `GCP_*` ΔΕΝ ΕΙΝΑΙ ΚΩΔΙΚΟΙ, είναι ονόματα. Μένουν secrets για να κρύβονται στα logs, που εδώ τα βλέπει ο καθένας.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write          # απαραίτητο για το OIDC token — τίποτα παραπάνω
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: true
+
+env:
+  PROJECT: ${{ secrets.GCP_PROJECT }}
+  PROJECT_NUMBER: ${{ secrets.GCP_PROJECT_NUMBER }}   # μόνο για να κρύβεται: είναι μέσα στη διεύθυνση του service
+  REGION: europe-west1
+  SERVICE: thermaikos-sentinel
+
+jobs:
+  deploy:
+    if: github.repository == 'toul10/sentinel'     # σε fork δεν τρέχει: δεν έχει τα secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # ── ΟΙ ΦΥΛΑΚΕΣ ΤΡΕΧΟΥΝ ΠΡΙΝ, ΟΧΙ ΜΕΤΑ ──────────────────────────────────────────
+      # Αν πέσει οτιδήποτε εδώ, το job σταματά και **τίποτα δεν δημοσιεύεται**. Ένα CI που
+      # ανεβάζει πρώτα και ελέγχει μετά είναι χειρότερο από κανένα: δίνει την εντύπωση φύλακα.
+      - name: Έλεγχοι του app
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          npm run check:numbers
+
+      - uses: actions/setup-python@v5
+        with: { python-version-file: .python-version }
+
+      # D-60: δύο φραγές, καμία δεν αίρεται με flag.
+      #   • Καμία φράση που υπονοεί δικό μας όργανο, σε HTML, attributes, JS ή JSON του `dist/`.
+      #   • Ο διακόπτης `INDEXABLE` (`app/src/lib/config.ts`) και το site συμφωνούν: κλειστός ⇒ κάθε `.html` φέρει
+      #     `<meta name="robots" content="noindex">` ΚΑΙ το nginx `X-Robots-Tag`· ανοιχτός ⇒ κανένα από τα δύο.
+      #     Αν ο διακόπτης δεν διαβάζεται, ισχύει το κλειστό.
+      - name: Έλεγχος πριν τη δημοσίευση
+        id: preflight
+        run: |
+          pip install --quiet pyyaml
+          python tools/deploy/publish_preflight.py --site
+          python tools/deploy/publish_preflight_test.py
+          need=$(python tools/deploy/publish_preflight.py --signal \
+                 | python -c 'import json,sys; print(str(json.load(sys.stdin)["noindex_required"]).lower())')
+          echo "noindex_required=$need" >> "$GITHUB_OUTPUT"
+
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Δημοσίευση σε Cloud Run
+        run: |
+          cp -R app/dist tools/deploy/site/dist
+          gcloud run deploy "$SERVICE" \
+            --source tools/deploy/site \
+            --project "$PROJECT" \
+            --region "$REGION" \
+            --allow-unauthenticated \
+            --port 8080 --memory 256Mi --min-instances 0 \
+            --quiet
+
+      - name: Επαλήθευση ότι το ζωντανό site απαντά
+        env:
+          # Από το preflight. Κενό ή οτιδήποτε άλλο από «false» ⇒ ελέγχεται το noindex (fail-closed).
+          NOINDEX_REQUIRED: ${{ steps.preflight.outputs.noindex_required }}
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" --project "$PROJECT" \
+                  --region "$REGION" --format='value(status.url)')
+          echo "URL: $URL"
+          # ΚΑΘΕ ΣΕΛΙΔΑ ΚΑΙ ΚΑΘΕ ΠΑΛΙΑ ΔΙΕΥΘΥΝΣΗ, ΑΠΟ ΤΟΝ ΕΝΑΝ ΠΙΝΑΚΑ (`app/src/lib/routes.json`).
+          # Χωρίς `-L` στα redirects: το dist έχει και στατικά stubs για τις ίδιες διευθύνσεις, άρα ένα σπασμένο
+          # nginx θα κατέληγε πάλι στη σωστή σελίδα και ο έλεγχος θα περνούσε. Ελέγχονται status ΚΑΙ Location.
+          R=app/src/lib/routes.json
+          base="/$(jq -r .region.slug "$R")"
+          for p in $(jq -r '.pages[].path' "$R"); do
+            [ "$p" = "/" ] && u="$base/" || u="$base$p/"
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL$u")
+            echo "  $u → $code"
+            [ "$code" = "200" ] || { echo "ΑΠΟΤΥΧΙΑ: $u έδωσε $code"; exit 1; }
+          done
+          jq -r '.redirects[] | [.from, .to, .status] | @tsv' "$R" | while IFS=$'\t' read -r from target status; do
+            [ "$target" = "/" ] && want="$base/" || want="$base$target/"
+            [ "$from" = "/" ] && olds="/" || olds="$from $from/"
+            for o in $olds; do
+              got=$(curl -s -o /dev/null -D - "$URL$o" | tr -d '\r' \
+                      | awk 'NR==1{s=$2} tolower($1)=="location:"{l=$2} END{print s, l}')
+              echo "  $o → $got"
+              [ "$got" = "$status $want" ] || { echo "ΑΠΟΤΥΧΙΑ redirect: $o έδωσε «${got}», όχι «${status} ${want}»"; exit 1; }
+            done
+          done
+          # ΑΓΝΩΣΤΗ ΔΙΕΥΘΥΝΣΗ ⇒ 404, ΚΑΙ Η ΣΕΛΙΔΑ 404 ΤΟΥ SITE. Όχι 200 (soft 404, ευρετηριάζεται ως
+          # περιεχόμενο) και όχι η γυμνή σελίδα του nginx (σπασμένο `error_page`).
+          miss="/__smoke-404-${GITHUB_RUN_ID:-local}/"
+          body404=$(mktemp)
+          code=$(curl -s -o "$body404" -w '%{http_code}' "$URL$miss")
+          echo "  $miss → $code"
+          [ "$code" = "404" ] || { echo "ΑΠΟΤΥΧΙΑ: $miss έδωσε $code, όχι 404"; exit 1; }
+          grep -q 'class="brand"' "$body404" \
+            || { echo "ΑΠΟΤΥΧΙΑ: το 404 δεν είναι η σελίδα του site — το error_page δεν δουλεύει"; exit 1; }
+          # Ο ΔΙΑΚΟΠΤΗΣ noindex ΣΤΟ ΖΩΝΤΑΝΟ, ΟΧΙ ΜΟΝΟ ΣΤΟ dist: meta ΚΑΙ κεφαλίδα, στην αρχική και στο 404.
+          echo "  noindex απαιτείται: ${NOINDEX_REQUIRED:-(κενό ⇒ ναι)}"
+          if [ "$NOINDEX_REQUIRED" != "false" ]; then
+            for p in "$base/" "$miss"; do
+              page=$(mktemp); hdrs=$(mktemp)
+              curl -s -D "$hdrs" -o "$page" "$URL$p"
+              grep -Eiq '<meta[^>]*name="robots"[^>]*content="[^"]*noindex' "$page" \
+                || { echo "ΑΠΟΤΥΧΙΑ noindex: $p χωρίς <meta name=\"robots\" content=\"noindex\">"; exit 1; }
+              tr -d '\r' < "$hdrs" | grep -iq '^x-robots-tag:.*noindex' \
+                || { echo "ΑΠΟΤΥΧΙΑ noindex: $p χωρίς κεφαλίδα X-Robots-Tag: noindex"; exit 1; }
+              echo "  $p → noindex (meta + X-Robots-Tag)"
+            done
+          else
+            # Ο owner το άνοιξε: ένα ξεχασμένο noindex θα το κρατούσε σιωπηλά έξω από τις μηχανές αναζήτησης.
+            page=$(mktemp); hdrs=$(mktemp)
+            curl -s -D "$hdrs" -o "$page" "$URL$base/"
+            if grep -Eiq '<meta[^>]*name="robots"[^>]*content="[^"]*noindex' "$page" \
+               || tr -d '\r' < "$hdrs" | grep -iq '^x-robots-tag:.*noindex'; then
+              echo "ΑΠΟΤΥΧΙΑ noindex: ο διακόπτης INDEXABLE είναι ανοιχτός, αλλά το ζωντανό site φέρει ακόμη noindex"; exit 1
+            fi
+            echo "  $base/ → ανοιχτό στις μηχανές αναζήτησης"
+          fi
+          # Το redirect χωρίς τελική κάθετο ΔΕΝ πρέπει να ξαναδείξει σε θύρα 8080 ή http.
+          loc=$(curl -sI "$URL$base/map" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
+          echo "  $base/map → $loc"
+          [ "$loc" = "$base/map/" ] || { echo "ΑΠΟΤΥΧΙΑ: ${base}/map → «${loc}», όχι ${base}/map/"; exit 1; }
+          case "$loc" in *:8080*|http://*) echo "ΠΑΛΙΝΔΡΟΜΗΣΗ: $loc"; exit 1;; esac

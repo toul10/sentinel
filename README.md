@@ -78,5 +78,8 @@ docs/      ξεκίνα από το docs/README.md
   [`DATA-LICENSES.md`](DATA-LICENSES.md). Όσα βγαίνουν από τον ΟΛΘ και το ΕΚΒΥ είναι share-alike.
 - **Προσοχή στο Open-Meteo:** το δωρεάν API του είναι μόνο για μη εμπορική χρήση.
 
-Η ανανέωση των δεδομένων και το deploy τρέχουν προς το παρόν σε ξεχωριστό, ιδιωτικό repo. Για αλλαγές:
+## Πώς μένει φρέσκο
+
+Όλα τρέχουν από εδώ: η [ανανέωση των δεδομένων](.github/workflows/live-refresh.yml) κάθε 6 ώρες, και το
+[deploy](.github/workflows/deploy.yml) σε κάθε αλλαγή του `main`. Σε fork δεν ξεκινούν. Για αλλαγές:
 [`CONTRIBUTING.md`](CONTRIBUTING.md).

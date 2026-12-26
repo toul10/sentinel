@@ -1,0 +1,75 @@
+# ΗΜΕΡΗΣΙΟΣ ΕΛΕΓΧΟΣ ΤΗΣ ΠΗΓΗΣ NOAA/GHCNh — ο φύλακας, ΟΧΙ ο αγωγός.
+#
+# ΤΙ ΚΑΝΕΙ ΚΑΙ ΤΙ ΔΕΝ ΚΑΝΕΙ. Κάνει `HEAD` σε κάθε αρχείο-έτους που καταγράφει το μητρώο και
+# γράφει στην υγεία πόσα έχει ξαναδημοσιεύσει η NOAA. ΔΕΝ κατεβάζει, ΔΕΝ κανονικοποιεί, ΔΕΝ
+# αγγίζει το αρχείο.
+#
+# ΓΙΑΤΙ ΟΧΙ ΠΛΗΡΗΣ ΕΝΗΜΕΡΩΣΗ ΕΔΩ. Ο runner κάνει checkout ΜΟΝΟ ό,τι είναι σε git. Το αρχείο
+# (~80 MB ωμά + κανονικοποιημένα) είναι εκτός git κατά D-55 — άρα ένας runner που δήλωνε
+# «ενημέρωσα το αρχείο» θα έγραφε ψέμα στην ίδια του την υγεία. Η πλήρης ενημέρωση τρέχει
+# ΤΟΠΙΚΑ: `tools/noaa/update.py`. Αυτό εδώ απαντά σε ένα μόνο ερώτημα, σωστά: «άλλαξε κάτι
+# στην πηγή που δεν το έχουμε;»
+#
+# ΓΙΑΤΙ 09:30 UTC. Μετρήθηκε 2026-09-16 — ΜΙΑ ημέρα δείγμα: η NOAA ξαναδημοσίευσε το τρέχον έτος
+# ΔΥΟ φορές, 08:03 και 09:00 UTC. Τρέχουμε μετά και από τις δύο. Αν η ώρα μετακινηθεί, το επόμενο
+# πέρασμα το πιάνει (ETag/Last-Modified), απλώς μία ημέρα αργότερα.
+#
+# ΠΡΟΣΟΧΗ ΣΤΗ ΓΛΩΣΣΑ. Πουθενά «LIVE NOAA FEED». Η μετρημένη καθυστέρηση των παρατηρήσεων είναι
+# 14,7 ημέρες (Μίκρα, 2026-09-16). Το ΟΝΟΜΑ είναι DAILY ARCHIVE SOURCE CHECK.
+#
+# ⚠ ΔΕΝ ΔΗΜΟΣΙΕΥΕΙ ΤΙΠΟΤΑ. Ο μόνος ενεργός deploy path μένει το `deploy.yml`.
+name: noaa-archive-check
+
+on:
+  schedule:
+    - cron: '30 9 * * *'          # 09:30 UTC, μετά τις δημοσιεύσεις 08:03 και 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write                  # μόνο για το commit της υγείας — τίποτα άλλο
+
+concurrency:
+  group: noaa-archive-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'toul10/sentinel'     # σε fork δεν τρέχει: δεν έχει τα secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version-file: .python-version }
+
+      # Ο έλεγχος πηγής δεν ανοίγει parquet — μόνο HTTP. Καμία εξάρτηση.
+      - name: Έλεγχος πηγής GHCNh (HEAD ανά αρχείο-έτους)
+        run: python tools/noaa/update.py --check-only
+
+      # ICOADS: το service δεν δίνει ETag — ξαναζητιούνται οι 3 τελευταίοι μήνες και συγκρίνονται
+      # με sha256 του μητρώου. Ούτε αυτό γράφει στο αρχείο.
+      - name: Έλεγχος πηγής ICOADS (sha256 τριών τελευταίων μηνών)
+        if: always()
+        run: python tools/noaa/icoads_archive.py --check-only --months 3
+
+      # Η ΥΓΕΙΑ ΓΡΑΦΕΤΑΙ ΠΡΙΝ ΤΟΥΣ ΦΥΛΑΚΕΣ, και ΠΑΝΤΑ. Η πρώτη εκδοχή είχε τους φύλακες πρώτα: ένας
+      # φύλακας που απαιτούσε τα gitignored ωμά αρχεία αποτύγχανε σε κάθε εκτέλεση, και η υγεία δεν
+      # γραφόταν ποτέ — ακριβώς η σιωπή που υπάρχει για να αποτρέψει.
+      - name: Commit της υγείας
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/derived/noaa_archive_health.json data/derived/noaa_icoads_health.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "καμία αλλαγή στην υγεία"
+          else
+            git commit -m "noaa: έλεγχος πηγής $(date -u +%F) [skip ci]"
+            git pull --rebase --quiet origin main && git push --quiet origin HEAD:main
+          fi
+
+      # Οι φύλακες τρέχουν ΚΑΙ εδώ, χωρίς το τοπικό αρχείο: ό,τι το χρειάζεται παραλείπεται ρητά.
+      - name: Φύλακες
+        run: |
+          pip install --quiet pyarrow pandas
+          python tools/noaa/ghcnh_test.py

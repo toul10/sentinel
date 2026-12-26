@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import os
 import re
 import subprocess
 import sys
@@ -57,9 +58,9 @@ def main() -> int:
     js = json.loads((ROOT / "data" / "derived" / "zone_status.json").read_text(encoding="utf-8"))
 
     # ── 1. Η ΣΗΜΑΣΙΑ ΤΗΣ ΠΡΑΞΗΣ. Αυτή στηρίζει ΟΛΟ το μοντέλο κατάστασης. ────────────
-    # Τα PDF δεν μπαίνουν σε git. Παραλείπεται ΜΟΝΟ στο ανοιχτό repo, που δεν έχει κανένα. Εκεί όπου τρέχει η ανανέωση υπάρχει το
-    # `tools/publish/`, που δεν εξάγεται ποτέ: εκεί ο έλεγχος σπάει αν χαθούν τα PDF, δεν σωπαίνει.
-    if any(RAW.glob("*.pdf")) or (ROOT / "tools" / "publish").exists():
+    # Τα PDF δεν μπαίνουν σε git: σε καθαρό clone ο έλεγχος παραλείπεται. Στην ανανέωση το `live-refresh.yml` βάζει
+    # REQUIRE_DIAVGEIA_PDF μόλις πετύχει η Διαύγεια: εκεί σπάει αν χαθούν τα PDF, δεν σωπαίνει.
+    if any(RAW.glob("*.pdf")) or os.environ.get("REQUIRE_DIAVGEIA_PDF"):
         PERMIT, BAN = re.compile(r"ΕΠΙΤΡΕΠ", re.I), re.compile(r"ΑΠΑΓΟΡΕΥ", re.I)
         bad_lift = [x["ada"] for x in rows if x["act_type"] == "άρση" and not PERMIT.search(disp(x["ada"]))]
         bad_ban = [x["ada"] for x in rows if x["act_type"] == "λήψη" and not BAN.search(disp(x["ada"]))]

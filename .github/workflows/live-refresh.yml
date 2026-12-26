@@ -1,0 +1,350 @@
+# ΑΝΑΝΕΩΣΗ ΤΩΝ LIVE ΔΕΔΟΜΕΝΩΝ, ΚΑΘΕ 6 ΩΡΕΣ — ό,τι ως 2026-11-02 έτρεχε τοπικά με το χέρι, στον runner (εντολή owner).
+#
+# ΔΥΟ ΕΚΔΟΣΕΙΣ, ΜΙΑ ΡΟΗ (D-62).
+#   πλήρης   μία φορά την ημέρα: όλες οι πηγές.
+#   ελαφριά  τις υπόλοιπες: μόνο καιρός, αέρας, κύμα και τα συμπεράσματα. Χωρίς Διαύγεια, Sentinel-2, 100 m, EFAS, SST.
+# Ποια θα τρέξει το λέει η ΗΛΙΚΙΑ του τελευταίου συγχρονισμού της Διαύγειας, όχι το ποιο cron χτύπησε: το GitHub ξεκινά τα
+# προγραμματισμένα runs με καθυστέρηση ωρών (διάμεσος 8,5) και μερικά τα παραλείπει. Χειροκίνητη εκκίνηση = πάντα πλήρης.
+#
+# ΓΙΑΤΙ ΥΠΑΡΧΕΙ. Το site είναι στατικό: χτίζεται από ό,τι είναι σε git. Χωρίς αυτή τη ροή κύματα και CAMS παλιώνουν σε
+# ~1 ημέρα, χρώμα νερού 100 m και EFAS σε λίγες, Sentinel-2 σε 7 — και οι ετικέτες φρεσκάδας υπολογίζονται στο BUILD,
+# άρα ένα site χωρίς deploy κρατά «ΠΡΟΣΦΑΤΟ» για δεδομένα ημερών. Εδώ: fetch → πύλες → φύλακες → commit → deploy.
+#
+# ΤΙ ΤΡΕΧΕΙ (με τη σειρά της τοπικής διαδικασίας): καιρός · κύματα · CAMS · Sentinel-2 · χρώμα νερού 100 m · EFAS ·
+# Διαύγεια · στόχος SST του shadow · θάλασσα · συμπεράσματα (ΤΕΛΕΥΤΑΙΑ: διαβάζουν όλα τα προηγούμενα). Κάθε πηγή μόνη της (`tools/live/step.sh`): αν σπάσει, τα αρχεία της γυρίζουν στο HEAD και οι
+# υπόλοιπες δημοσιεύονται κανονικά.
+#
+# ΤΙ ΔΕΝ ΤΡΕΧΕΙ ΕΔΩ, ΕΠΙΤΗΔΕΣ:
+#   • πλήρης ενημέρωση NOAA — το αρχείο (με τα `raw-superseded/` που δεν ξανακατεβαίνουν) ζει τοπικά κατά D-55· ο
+#     ημερήσιος έλεγχος πηγής μένει στο `noaa-archive-check.yml`.
+#   • η καθημερινή πρόβλεψη θερμοκρασίας σε δοκιμή — δεν είναι σε αυτό το repo. Εδώ μόνο το ιστορικό στόχου (append-only).
+#   • άρσεις μέτρων της Διαύγειας — περιμένουν ανάγνωση (`tools/import/diavgeia_ci_gate.py`, issue).
+#   • έρευνα (MEDSEA, Open-Meteo archive), POSEIDON, SeaDataNet, Hydro-Stations.
+#
+# DEPLOY. Push με GITHUB_TOKEN ΔΕΝ ξεκινά άλλο workflow, οπότε στο τέλος γίνεται ρητό `workflow_dispatch` του
+# `deploy.yml` — ο ΜΟΝΟΣ δρόμος δημοσίευσης μένει εκείνος, με τους δικούς του φύλακες. Γίνεται ΚΑΙ χωρίς αλλαγές: το
+# build ξαναφέρνει Open-Meteo και ξαναϋπολογίζει τις ετικέτες φρεσκάδας.
+#
+# ΓΙΑΤΙ 10:17 UTC (και από εκεί κάθε 6 ώρες). Το CAMS εγγυάται τον κύκλο 00Z ως 10:00 UTC (μετά διαλέγει τον σημερινό)· οι cron αυτού του repo
+# μετρήθηκαν να ξεκινούν 5–7 ώρες αργότερα από το προγραμματισμένο (00:20 → ~06:00, 09:30 → ~16:00), άρα το run πέφτει
+# μέσα στην ημέρα της Ελλάδας. Λεπτό 17, όχι 00: λιγότερος συνωστισμός στον scheduler.
+#
+# ΓΙΑΤΙ ubuntu-24.04 ΚΑΙ ΟΧΙ latest. Η Διαύγεια διαβάζεται με `pdftotext`· άλλη έκδοση poppler μπορεί να διαβάσει αλλιώς
+# τα ίδια PDF. Η πύλη το πιάνει (drift), αλλά μια σιωπηλή αλλαγή εικόνας θα σταματούσε τη Διαύγεια χωρίς λόγο.
+#
+# SECRETS (με `gh secret set`, ποτέ σε chat ή log):
+#   COPERNICUSMARINE_SERVICE_USERNAME / _PASSWORD  — Copernicus Marine (κύματα, 100 m, SST)
+#   ECMWF_DATASTORES_KEY                           — ADS (CAMS) και EWDS (EFAS), ο ίδιος λογαριασμός ECMWF
+name: live-refresh
+
+on:
+  schedule:
+    - cron: '17 4,10,16,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write                  # commit των artefacts
+  actions: write                   # dispatch του deploy.yml
+  issues: write                    # issue για νέες πράξεις της Διαύγειας και για drift
+
+concurrency:
+  group: live-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'toul10/sentinel'     # σε fork δεν τρέχει: δεν έχει τα secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: '1'              # ελληνικά σε CSV/JSON ανεξάρτητα από το locale του runner
+      PYTHONUNBUFFERED: '1'
+      COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+      COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 20 ώρες: μία πλήρης την ημέρα, όποτε κι αν ξεκινήσει. Αν η Διαύγεια είναι κάτω, ο συγχρονισμός μένει παλιός και
+      # ξαναδοκιμάζει στο επόμενο run αντί για αύριο.
+      - name: Πλήρης ή ελαφριά
+        id: mode
+        run: |
+          H=$(python3 -c '
+          import datetime as d, json
+          t = d.datetime.fromisoformat(json.load(open("data/derived/zone_status.json"))["_meta"]["synced_at"])
+          print(int((d.datetime.now(d.timezone.utc) - t).total_seconds() // 3600))')
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || [ "$H" -ge 20 ]; then full=true; else full=false; fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "τελευταίος συγχρονισμός Διαύγειας πριν $H ώρες, εκκίνηση $GITHUB_EVENT_NAME → πλήρης: $full"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'   # το venv του έργου (tools/requirements.txt): Python 3.14, ίδια pins
+          cache: pip
+          cache-dependency-path: |
+            tools/requirements.txt
+            tools/sentinel2/requirements.txt
+
+      - name: Εξαρτήσεις
+        run: pip install --quiet -r tools/requirements.txt
+
+      - name: Εξαρτήσεις πλήρους (poppler, Sentinel-2)
+        if: steps.mode.outputs.full == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils >/dev/null
+          pdftotext -v 2>&1 | head -1
+          # Sentinel-2: δικό του venv, όπως τοπικά — το rasterio φέρνει δικό του GDAL.
+          python -m venv "$RUNNER_TEMP/s2" && "$RUNNER_TEMP/s2/bin/pip" install --quiet -r tools/sentinel2/requirements.txt
+
+      - name: Κλειδί ECMWF
+        env:
+          KEY: ${{ secrets.ECMWF_DATASTORES_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::λείπει το secret ECMWF_DATASTORES_KEY"; exit 1; }
+          umask 077
+          printf 'url: https://ewds.climate.copernicus.eu/api\nkey: %s\n' "$KEY" > ~/.ecmwfdatastoresrc
+
+      # ── ΠΗΓΕΣ ───────────────────────────────────────────────────────────────────────────────────────────────────
+      - name: Καιρός (ICON-EU μέσω Open-Meteo)
+        id: weather
+        continue-on-error: true
+        run: tools/live/step.sh data/derived/weather_forecast.json -- python tools/conclusions/fetch_weather.py
+
+      # Ο άνεμος και η βροχή της σκηνής (D-67). ΑΜΕΣΩΣ μετά τον καιρό, για να είναι του ίδιου run: αλλιώς το site δεν τα δείχνει.
+      # Αποτυχία εδώ δεν μετρά ως αποτυχία πηγής: καμία πρόταση και κανένας αριθμός δεν βγαίνει από αυτό το αρχείο.
+      - name: Άνεμος και βροχή της σκηνής
+        id: field
+        continue-on-error: true
+        run: tools/live/step.sh app/public/scene/thermaikos-field.json -- python tools/scene/fetch_field.py
+
+      # `--if-newer`: ένα δελτίο την ημέρα έχουν και τα δύο. Αν το έχουμε ήδη, το αρχείο μένει και το βήμα πετυχαίνει.
+      - name: Κύματα (Copernicus Marine)
+        id: waves
+        continue-on-error: true
+        run: tools/live/step.sh data/derived/waves_copernicus.json -- python tools/copernicus/fetch_waves.py --if-newer
+
+      - name: Αέρας, σκόνη και καπνός (CAMS)
+        id: cams
+        continue-on-error: true
+        run: tools/live/step.sh data/derived/cams_air_forecast.json -- python tools/cams/cams_air_forecast.py --if-newer
+
+      # Έξοδος 4 = όλες οι λήψεις με σύννεφο · 5 = δεκτή εικόνα αλλά απορριφθέν κάδρο. Και στις δύο τίποτα δεν γράφεται.
+      - name: Sentinel-2
+        id: s2
+        if: steps.mode.outputs.full == 'true'
+        continue-on-error: true
+        run: >-
+          tools/live/step.sh --ok 4,5 data/derived/sentinel2_latest.json 'app/public/sat/s2-*' 'app/public/sat/s2frame-*'
+          -- "$RUNNER_TEMP/s2/bin/python" tools/sentinel2/fetch_s2_latest.py
+
+      # ΜΟΝΟ μέσω hr_latest_view: κατεβάζει το `oc-hr-turspmchl` και τίποτε άλλο (κανόνας οπτικών αρχείων — όχι KD490).
+      - name: Χρώμα νερού 100 m
+        id: oc100
+        if: steps.mode.outputs.full == 'true'
+        continue-on-error: true
+        run: >-
+          tools/live/step.sh data/derived/hr_ocean_colour_latest.json data/derived/hr_water_mask.png 'app/public/sat/oc100-*'
+          -- python tools/analysis/hr_latest_view.py
+
+      # ΤΟ ΠΑΡΑΘΥΡΟ ΞΕΚΙΝΑ ΠΑΝΤΑ 2026-09-02. Η διασταύρωση του efas_forcing_latest θέλει ≥ 7 κοινές πλήρεις ημέρες με
+      # την παγωμένη βάση, που τελειώνει 2026-09-08. Το fetch ζητά ολόκληρους μήνες, άρα με σταθερό «--recent 45» ο
+      # Σεπτέμβριος θα έβγαινε από το αίτημα γύρω στις 15/11 και η διασταύρωση θα έσπαγε κάθε μέρα (έξοδος 4).
+      - name: EFAS Αξιός
+        id: efas
+        if: steps.mode.outputs.full == 'true'
+        continue-on-error: true
+        run: |
+          DAYS=$(python -c 'import datetime as d; print((d.datetime.now(d.timezone.utc).date() - d.date(2026, 9, 2)).days)')
+          echo "παράθυρο: $DAYS ημέρες (από 2026-09-02)"
+          tools/live/step.sh data/derived/efas_forcing_latest.json -- \
+            bash -c "python tools/efas/fetch_efas.py --recent $DAYS && python tools/efas/efas_forcing_latest.py"
+
+      # Τα PDF της Διαύγειας: cache ανάμεσα στα runs (η Διαύγεια δεν ξαναχτυπιέται για 500 έγγραφα κάθε μέρα), και το
+      # `build_zone_status` τα χρειάζεται όλα για τις ημερομηνίες άρσης.
+      - name: Cache PDF Διαύγειας (επαναφορά)
+        if: steps.mode.outputs.full == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw/diavgeia
+          key: diavgeia-pdf-${{ github.run_id }}
+          restore-keys: diavgeia-pdf-
+
+      - name: Διαύγεια (μέτρα οστράκων)
+        id: diavgeia
+        if: steps.mode.outputs.full == 'true'
+        continue-on-error: true
+        run: >-
+          tools/live/step.sh data/curated/shellfish_closures.csv data/curated/zone_status_intervals.csv
+          data/curated/event_ledger_closures.csv data/derived/zone_status.json analysis/hab/03_event_inventory.csv
+          analysis/hab/03_event_inventory.parquet app/public/geo/thermaikos.json
+          -- bash -euo pipefail -c '
+          python tools/import/import_diavgeia_shellfish.py;
+          python tools/import/diavgeia_ci_gate.py --after-import --issues "$RUNNER_TEMP/diavgeia_issues.jsonl";
+          python tools/import/build_closure_events.py;
+          python tools/import/build_zone_status.py;
+          python tools/hab/build_inventory.py;
+          python tools/build/build_map_data.py;
+          python tools/import/diavgeia_ci_gate.py --after-build --issues "$RUNNER_TEMP/diavgeia_issues.jsonl"'
+
+      - name: Cache PDF Διαύγειας (αποθήκευση)
+        if: always() && steps.mode.outputs.full == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: data/raw/diavgeia
+          key: diavgeia-pdf-${{ github.run_id }}
+
+      # Μόνο το ιστορικό στόχου (append-only, μόνο ημέρες κλειστές τη στιγμή της λήψης). Το score το κάνει το sst-shadow.
+      - name: Στόχος SST του shadow (L3S NRT)
+        id: sst
+        if: steps.mode.outputs.full == 'true'
+        continue-on-error: true
+        run: >-
+          tools/live/step.sh data/derived/sst_target_history.csv
+          -- bash -c "python tools/copernicus/fetch_sst_satellite.py --recent 60 && python tools/model/sst_target_history.py"
+
+      # Χωριστό βήμα από το προηγούμενο, αν και διαβάζει το ίδιο L3S: αν λείψει το L4, ο στόχος του shadow γράφεται κανονικά.
+      - name: Θάλασσα (L4 και L3S, σταθερό σημείο)
+        id: sea
+        if: steps.mode.outputs.full == 'true'
+        continue-on-error: true
+        run: >-
+          tools/live/step.sh data/derived/sea_daily.csv
+          -- bash -c "python tools/copernicus/fetch_sst_satellite.py --recent 60 --l4 && python tools/conclusions/sea_history.py"
+
+      # Η θερμοκρασία πάνω στο νερό του /sea (D-68), από το ίδιο L4 που κατέβασε το προηγούμενο βήμα. Αποτυχία εδώ δεν μετρά ως αποτυχία
+      # πηγής: μένει το προηγούμενο αρχείο, και αν περάσει η εβδομάδα το site κρύβει μόνο του την ενότητα.
+      - name: Θερμοκρασία όλου του κόλπου για τη σκηνή του /sea
+        id: film
+        if: steps.mode.outputs.full == 'true' && steps.sea.outcome == 'success'
+        continue-on-error: true
+        run: tools/live/step.sh app/public/scene/thermaikos-sea.json -- python tools/scene/sea_film.py
+
+      # ── ΣΥΜΠΕΡΑΣΜΑΤΑ ── πάντα τελευταία. Θέμα χωρίς φρέσκα στοιχεία σωπαίνει μόνο του, το βήμα δεν αποτυγχάνει γι' αυτό.
+      - name: Τα πέντε συμπεράσματα
+        id: conclusions
+        continue-on-error: true
+        run: tools/live/step.sh data/derived/conclusions.json -- python tools/conclusions/build.py
+
+      # ── ISSUES ΓΙΑ ΤΗ ΔΙΑΥΓΕΙΑ ─────────────────────────────────────────────────────────────────────────────────
+      # Ένα ανά νέα πράξη ή drift. Ίδιος τίτλος ανοιχτός ⇒ δεν ξανανοίγει (μια άρση που περιμένει ξαναβγαίνει κάθε μέρα).
+      - name: Issues Διαύγειας
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ISSUES="$RUNNER_TEMP/diavgeia_issues.jsonl"
+          [ -s "$ISSUES" ] || { echo "καμία νέα πράξη"; exit 0; }
+          open=$(gh issue list --state open --limit 300 --json title --jq '.[].title')
+          while IFS= read -r line; do
+            title=$(jq -r .title <<<"$line")
+            if grep -Fxq -- "$title" <<<"$open"; then echo "υπάρχει ήδη: $title"; continue; fi
+            jq -r .body <<<"$line" > "$RUNNER_TEMP/body.md"
+            printf '\n\n— αυτόματη ανανέωση, [run %s](%s/%s/actions/runs/%s)\n' "$GITHUB_RUN_ID" \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$RUNNER_TEMP/body.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          done < "$ISSUES"
+
+      # ── ΦΥΛΑΚΕΣ ΠΡΙΝ ΤΟ COMMIT ────────────────────────────────────────────────────────────────────────────────
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Ίδιοι με του deploy.yml + η μπαταρία Python. ΕΞΑΙΡΕΙΤΑΙ ΡΗΤΑ (`--skip`, denylist) ο φύλακας του καταλόγου: ελέγχει ότι
+      # υπάρχουν όλες ή καμία από τις λήψεις, κι εδώ υπάρχουν οι μισές. Τρέχει στο ci.yml, σε καθαρό clone. Κάθε νέος φύλακας τρέχει εδώ.
+      # Ο φύλακας του καθεστώτος ζωνών θέλει τα PDF. Αν η Διαύγεια πέτυχε, τα ΑΠΑΙΤΕΙ (REQUIRE_DIAVGEIA_PDF): χωρίς αυτά σπάει,
+      # δεν σωπαίνει. Αν απέτυχε ή δεν έτρεξε (ελαφριά), παραλείπεται.
+      - name: Φύλακες
+        id: guards
+        continue-on-error: true
+        env:
+          DIAVGEIA: ${{ steps.diavgeia.outcome }}
+          CONCLUSIONS: ${{ steps.conclusions.outcome }}
+        run: |
+          (cd app && npm ci --no-audit --no-fund && npm test && npm run check:numbers)
+          python tools/deploy/publish_preflight.py --site
+          skip="catalog/sources_test.py"
+          if [ "$DIAVGEIA" = "success" ]; then export REQUIRE_DIAVGEIA_PDF=1; else skip="$skip,zone_status_test.py"; fi
+          # Αν δεν ξαναγράφτηκαν τα συμπεράσματα, το αρχείο έχει τις χθεσινές προτάσεις πάνω σε σημερινά δεδομένα: λήγουν μόνες τους.
+          [ "$CONCLUSIONS" = "success" ] || skip="$skip,conclusions/build_test.py"
+          python tools/run_guards.py --skip "$skip"
+
+      # Σπασμένος φύλακας ⇒ ΚΑΝΕΝΑ νέο δεδομένο. Το deploy τρέχει παρ' όλα αυτά πάνω στο HEAD (Open-Meteo, ετικέτες).
+      - name: Επαναφορά όλων αν έσπασε φύλακας
+        if: steps.guards.outcome == 'failure'
+        run: |
+          git checkout -q HEAD -- data/derived data/curated analysis/hab app/public/sat app/public/geo app/public/scene
+          git clean -fdq -- data/derived data/curated analysis/hab app/public/sat app/public/geo app/public/scene
+          echo "::error::έσπασε φύλακας — κανένα νέο δεδομένο δεν δημοσιεύεται σήμερα"
+
+      - name: Commit και push
+        id: commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- data/derived data/curated analysis/hab app/public/sat app/public/geo app/public/scene
+          if git diff --cached --quiet; then echo "καμία αλλαγή"; exit 0; fi
+          changed=$(git diff --cached --name-only)
+          src=""
+          for pair in "waves_copernicus:κύματα" "cams_air_forecast:CAMS" "sentinel2_latest:Sentinel-2" \
+                      "hr_ocean_colour_latest:100 m" "efas_forcing_latest:EFAS" "shellfish_closures:Διαύγεια (νέα πράξη)" \
+                      "zone_status.json:Διαύγεια" "sst_target_history:SST" "sea_daily:θάλασσα" \
+                      "weather_forecast:καιρός" "derived/conclusions.json:συμπεράσματα"; do
+            if grep -q "${pair%%:*}" <<<"$changed"; then src="$src${src:+, }${pair#*:}"; fi
+          done
+          git commit -q -m "live: ανανέωση $(date -u +%F) — $src [skip ci]" -m "$changed"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --quiet origin main && git push --quiet origin HEAD:main; then
+              echo "✓ push: $src"; exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 15))
+          done
+          echo "::error::το push απέτυχε 5 φορές"; exit 1
+
+      - name: Deploy (dispatch του deploy.yml)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
+
+      - name: Σύνοψη
+        if: always()
+        env:
+          FULL: ${{ steps.mode.outputs.full }}
+          R_WEATHER: ${{ steps.weather.outcome }}
+          R_WAVES: ${{ steps.waves.outcome }}
+          R_CAMS: ${{ steps.cams.outcome }}
+          R_S2: ${{ steps.s2.outcome }}
+          R_OC100: ${{ steps.oc100.outcome }}
+          R_EFAS: ${{ steps.efas.outcome }}
+          R_DIAVGEIA: ${{ steps.diavgeia.outcome }}
+          R_SST: ${{ steps.sst.outcome }}
+          R_SEA: ${{ steps.sea.outcome }}
+          R_CONCLUSIONS: ${{ steps.conclusions.outcome }}
+          R_GUARDS: ${{ steps.guards.outcome }}
+          R_FIELD: ${{ steps.field.outcome }}
+          R_FILM: ${{ steps.film.outcome }}
+        run: |
+          ISSUES="$RUNNER_TEMP/diavgeia_issues.jsonl"
+          if [ "$FULL" = "true" ]; then
+            steps="WEATHER WAVES CAMS S2 OC100 EFAS DIAVGEIA SST SEA CONCLUSIONS GUARDS"
+          else
+            steps="WEATHER WAVES CAMS CONCLUSIONS GUARDS"
+          fi
+          {
+            echo "Πλήρης ανανέωση: $FULL"; echo
+            echo "| βήμα | αποτέλεσμα |"; echo "|---|---|"
+            for v in $steps; do n="R_$v"; echo "| $v | ${!n} |"; done
+            echo "| FIELD (μόνο το σχέδιο της αρχικής) | $R_FIELD |"
+            [ "$FULL" != "true" ] || echo "| FILM (μόνο η σκηνή του /sea) | $R_FILM |"
+            echo; echo "**Συμπεράσματα:**"
+            jq -r '.items[] | "- " + .topic + ": " + (if .silent then "σιωπή, " + .reason else .sentence end)' data/derived/conclusions.json
+            if [ -s "$ISSUES" ]; then echo; echo "**Διαύγεια:**"; jq -r '"- " + .title' "$ISSUES"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$R_FIELD" = "success" ] || echo "::warning::άνεμος και βροχή της σκηνής: $R_FIELD — η αρχική δείχνει τον κόλπο χωρίς αυτά"
+          [ "$FULL" != "true" ] || [ "$R_FILM" = "success" ] || echo "::warning::θερμοκρασία όλου του κόλπου: $R_FILM — το /sea δείχνει τις ημέρες που είχε"
+          bad=""
+          for v in $steps; do n="R_$v"; [ "${!n}" = "success" ] || bad="$bad $v"; done
+          [ -z "$bad" ] || { echo "::error::απέτυχαν:$bad — ό,τι πέτυχε δημοσιεύτηκε"; exit 1; }
