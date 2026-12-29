@@ -18,20 +18,12 @@
   "timestamp_semantics": "ΗΜΕΡΑ (UTC) — L3 συγχώνευση των διελεύσεων της ημέρας· το προϊόν δεν δίνει ώρα διέλευσης",
   "qc": "μάσκες του παραγωγού (IdePix: σύννεφο, σκιά, glint, μικτά pixel ακτής, πυθμένας κ.ά.) ⇒ NaN· καμία δική μας μάσκα",
   "latency": "«within 24 hours up to 3 days after end of the day» (περιγραφή προϊόντος, copernicusmarine describe)",
-  "fetched_at": "2026-12-28T02:09:53Z",
-  "generated_at": "2026-12-28T02:09:53Z",
+  "fetched_at": "2026-12-29T00:39:20Z",
+  "generated_at": "2026-12-29T00:39:20Z",
   "window": {
-   "first_day": "2026-12-07",
-   "delivered_last_day": "2026-12-26",
+   "first_day": "2026-12-08",
+   "delivered_last_day": "2026-12-27",
    "days": [
-    {
-     "date": "2026-12-07",
-     "valid_pixels": 0,
-     "valid_fraction": 0.0,
-     "gate_passed": false,
-     "outside_water_mask": 0,
-     "sentinel2_datatakes": []
-    },
     {
      "date": "2026-12-08",
      "valid_pixels": 57711,
@@ -190,6 +182,14 @@
     },
     {
      "date": "2026-12-26",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-27",
      "valid_pixels": 0,
      "valid_fraction": 0.0,
      "gate_passed": false,
