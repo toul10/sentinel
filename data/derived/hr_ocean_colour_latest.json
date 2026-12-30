@@ -18,22 +18,12 @@
   "timestamp_semantics": "ΗΜΕΡΑ (UTC) — L3 συγχώνευση των διελεύσεων της ημέρας· το προϊόν δεν δίνει ώρα διέλευσης",
   "qc": "μάσκες του παραγωγού (IdePix: σύννεφο, σκιά, glint, μικτά pixel ακτής, πυθμένας κ.ά.) ⇒ NaN· καμία δική μας μάσκα",
   "latency": "«within 24 hours up to 3 days after end of the day» (περιγραφή προϊόντος, copernicusmarine describe)",
-  "fetched_at": "2026-12-29T22:14:47Z",
-  "generated_at": "2026-12-29T22:14:47Z",
+  "fetched_at": "2026-12-30T22:04:20Z",
+  "generated_at": "2026-12-30T22:04:21Z",
   "window": {
-   "first_day": "2026-12-08",
-   "delivered_last_day": "2026-12-28",
+   "first_day": "2026-12-09",
+   "delivered_last_day": "2026-12-29",
    "days": [
-    {
-     "date": "2026-12-08",
-     "valid_pixels": 57711,
-     "valid_fraction": 0.8784,
-     "gate_passed": true,
-     "outside_water_mask": 6,
-     "sentinel2_datatakes": [
-      "GS2C_20261208T092401_011789_N05.13"
-     ]
-    },
     {
      "date": "2026-12-09",
      "valid_pixels": 0,
@@ -205,6 +195,14 @@
      "sentinel2_datatakes": [
       "GS2C_20261228T092411_012075_N05.13"
      ]
+    },
+    {
+     "date": "2026-12-29",
+     "valid_pixels": 0,
+     "valid_fraction": 0.0,
+     "gate_passed": false,
+     "outside_water_mask": 0,
+     "sentinel2_datatakes": []
     }
    ],
    "sentinel2_crosscheck": "Earth Search STAC sentinel-2-l2a"

@@ -3,44 +3,44 @@
   "generator": "tools/sentinel2/fetch_s2_latest.py",
   "source_type": "satellite",
   "mission": "Copernicus Sentinel-2",
-  "platform": "sentinel-2c",
+  "platform": "sentinel-2a",
   "instrument": "MSI",
   "product": "Sentinel-2 Level-2A (ESA), TCI — true colour image",
   "processing_baseline": "05.13",
-  "datatake_id": "GS2C_20261228T092411_012075_N05.13",
-  "acquired_at": "2026-12-28T09:29:08Z",
+  "datatake_id": "GS2A_20261230T092311_060179_N05.13",
+  "acquired_at": "2026-12-30T09:29:04Z",
   "tiles": [
    {
     "tile": "34TFL",
-    "item_id": "S2C_34TFL_20261228_0_L2A",
-    "datetime": "2026-12-28T09:29:08Z",
-    "tile_eo_cloud_cover": 21.345752,
-    "tci_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FL/2026/12/S2C_34TFL_20261228_0_L2A/TCI.tif",
-    "scl_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FL/2026/12/S2C_34TFL_20261228_0_L2A/SCL.tif"
+    "item_id": "S2A_34TFL_20261230_1_L2A",
+    "datetime": "2026-12-30T09:29:04Z",
+    "tile_eo_cloud_cover": 0.050826,
+    "tci_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FL/2026/12/S2A_34TFL_20261230_1_L2A/TCI.tif",
+    "scl_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FL/2026/12/S2A_34TFL_20261230_1_L2A/SCL.tif"
    },
    {
     "tile": "34TFK",
-    "item_id": "S2C_34TFK_20261228_0_L2A",
-    "datetime": "2026-12-28T09:29:23Z",
-    "tile_eo_cloud_cover": 1.384063,
-    "tci_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FK/2026/12/S2C_34TFK_20261228_0_L2A/TCI.tif",
-    "scl_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FK/2026/12/S2C_34TFK_20261228_0_L2A/SCL.tif"
+    "item_id": "S2A_34TFK_20261230_1_L2A",
+    "datetime": "2026-12-30T09:29:19Z",
+    "tile_eo_cloud_cover": 0.009642,
+    "tci_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FK/2026/12/S2A_34TFK_20261230_1_L2A/TCI.tif",
+    "scl_href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/FK/2026/12/S2A_34TFK_20261230_1_L2A/SCL.tif"
    }
   ],
   "catalogue": "https://earth-search.aws.element84.com/v1 (Element 84 Earth Search, AWS Open Data — COG των προϊόντων ESA)",
   "cdse_crosscheck": [
    {
-    "id": "S2C_MSIL2A_20261228T092411_N0513_R093_T34TFK_20261228T130858",
+    "id": "S2A_MSIL2A_20261230T092311_N0513_R093_T34TFK_20261230T142809",
     "tile": "34TFK",
-    "eo_cloud_cover": 1.38
+    "eo_cloud_cover": 0.01
    },
    {
-    "id": "S2C_MSIL2A_20261228T092411_N0513_R093_T34TFL_20261228T130858",
+    "id": "S2A_MSIL2A_20261230T092311_N0513_R093_T34TFL_20261230T142809",
     "tile": "34TFL",
-    "eo_cloud_cover": 21.35
+    "eo_cloud_cover": 0.05
    }
   ],
-  "fetched_at": "2026-12-29T22:14:25Z",
+  "fetched_at": "2026-12-30T22:03:55Z",
   "bbox": {
    "west": 22.62,
    "east": 23.08,
@@ -62,8 +62,8 @@
     1510
    ],
    "nodata_pct": 0.0,
-   "cloud_shadow_cirrus_pct_of_valid": 0.16,
-   "water_pct_of_valid": 38.93,
+   "cloud_shadow_cirrus_pct_of_valid": 0.05,
+   "water_pct_of_valid": 38.9,
    "scl_at_reference_point": {
     "class": 6,
     "name": "water"
@@ -84,8 +84,8 @@
   },
   "evaluated": [
    {
-    "datatake": "GS2C_20261228T092411_012075_N05.13",
-    "acquired_at": "2026-12-28T09:29:08Z",
+    "datatake": "GS2A_20261230T092311_060179_N05.13",
+    "acquired_at": "2026-12-30T09:29:04Z",
     "tiles": [
      "MGRS-34TFK",
      "MGRS-34TFL"
@@ -93,23 +93,23 @@
     "accepted": true,
     "reason": null,
     "nodata_pct": 0.0,
-    "cloud_shadow_cirrus_pct_of_valid": 0.16
+    "cloud_shadow_cirrus_pct_of_valid": 0.05
    }
   ],
   "files": [
    {
-    "path": "/sat/s2-20261228-1600.webp",
+    "path": "/sat/s2-20261230-1600.webp",
     "width": 1600,
     "height": 1510,
-    "bytes": 342388,
-    "sha256": "c64b95420c104b72b67df5ea9435be77db2b2609517fbcac44e8b38f03e69e32"
+    "bytes": 356066,
+    "sha256": "d95fba3ef17b032ef53d9b936aee2629e4855c55358e38a3baa977cde9afd323"
    },
    {
-    "path": "/sat/s2-20261228-800.webp",
+    "path": "/sat/s2-20261230-800.webp",
     "width": 800,
     "height": 755,
-    "bytes": 106588,
-    "sha256": "d54faad34c6ad515ed752fdb7497dbc149027016bb80819e6fdcf8f1cd820711"
+    "bytes": 109912,
+    "sha256": "4a7a9e83ee610d1fb7551c78d316dc8eb7eab1e320daa6e59baca764d5863c20"
    }
   ],
   "frame": {
@@ -131,8 +131,8 @@
      1550
     ],
     "nodata_pct": 0.0,
-    "cloud_shadow_cirrus_pct_of_valid": 0.48,
-    "water_pct_of_valid": 29.66,
+    "cloud_shadow_cirrus_pct_of_valid": 0.02,
+    "water_pct_of_valid": 29.69,
     "scl_at_reference_point": {
      "class": 6,
      "name": "water"
@@ -141,18 +141,18 @@
    },
    "files": [
     {
-     "path": "/sat/s2frame-20261228-2800.webp",
+     "path": "/sat/s2frame-20261230-2800.webp",
      "width": 2800,
      "height": 3101,
-     "bytes": 1223034,
-     "sha256": "8880e7d4530b5442d23f883e0b65bb1cb2d130709fd3cbd04136ca384767f789"
+     "bytes": 1305030,
+     "sha256": "a5086f8f4a43622f29722294b09dd3c6d47a40bf404f67b4f8049f457dfd05fc"
     },
     {
-     "path": "/sat/s2frame-20261228-1400.webp",
+     "path": "/sat/s2frame-20261230-1400.webp",
      "width": 1400,
      "height": 1550,
-     "bytes": 372746,
-     "sha256": "bbd7e30355cd0410b8764a1e47739d82d48b559a17d060c0e9c7b99c5b200676"
+     "bytes": 392142,
+     "sha256": "aeb0539f6046ada26a1c1f0f797bb51b420a01e3606b3870ddfc4f2acf3c8a59"
     }
    ],
    "pixel_size_m_approx": 28.7
