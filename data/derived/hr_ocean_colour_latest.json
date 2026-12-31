@@ -18,20 +18,12 @@
   "timestamp_semantics": "ΗΜΕΡΑ (UTC) — L3 συγχώνευση των διελεύσεων της ημέρας· το προϊόν δεν δίνει ώρα διέλευσης",
   "qc": "μάσκες του παραγωγού (IdePix: σύννεφο, σκιά, glint, μικτά pixel ακτής, πυθμένας κ.ά.) ⇒ NaN· καμία δική μας μάσκα",
   "latency": "«within 24 hours up to 3 days after end of the day» (περιγραφή προϊόντος, copernicusmarine describe)",
-  "fetched_at": "2026-12-30T22:04:20Z",
-  "generated_at": "2026-12-30T22:04:21Z",
+  "fetched_at": "2026-12-31T21:53:19Z",
+  "generated_at": "2026-12-31T21:53:20Z",
   "window": {
-   "first_day": "2026-12-09",
-   "delivered_last_day": "2026-12-29",
+   "first_day": "2026-12-10",
+   "delivered_last_day": "2026-12-30",
    "days": [
-    {
-     "date": "2026-12-09",
-     "valid_pixels": 0,
-     "valid_fraction": 0.0,
-     "gate_passed": false,
-     "outside_water_mask": 0,
-     "sentinel2_datatakes": []
-    },
     {
      "date": "2026-12-10",
      "valid_pixels": 0,
@@ -203,6 +195,16 @@
      "gate_passed": false,
      "outside_water_mask": 0,
      "sentinel2_datatakes": []
+    },
+    {
+     "date": "2026-12-30",
+     "valid_pixels": 63479,
+     "valid_fraction": 0.9661,
+     "gate_passed": true,
+     "outside_water_mask": 10,
+     "sentinel2_datatakes": [
+      "GS2A_20261230T092311_060179_N05.13"
+     ]
     }
    ],
    "sentinel2_crosscheck": "Earth Search STAC sentinel-2-l2a"
@@ -241,18 +243,18 @@
    "applies_to": "ΑΡΙΘΜΟΥΣ (στατιστικά πεδίου) — όχι την εικόνα· κάτω από την πύλη η εικόνα λέγεται ΜΕΡΙΚΗ"
   },
   "image": {
-   "date": "2026-12-28",
-   "valid_pixels": 48336,
-   "valid_fraction": 0.7356,
-   "gate_passed": false,
-   "outside_water_mask": 7,
+   "date": "2026-12-30",
+   "valid_pixels": 63479,
+   "valid_fraction": 0.9661,
+   "gate_passed": true,
+   "outside_water_mask": 10,
    "sentinel2_datatakes": [
-    "GS2C_20261228T092411_012075_N05.13"
+    "GS2A_20261230T092311_060179_N05.13"
    ],
-   "partial": true,
+   "partial": false,
    "carried_over": false
   },
-  "latest_gated_day": "2026-12-13",
+  "latest_gated_day": "2026-12-30",
   "reference_point": {
    "lat": 40.616,
    "lon": 22.936,
@@ -264,7 +266,7 @@
    },
    "valid_on_image_day": true,
    "nearest_valid_on_image_day_m": 26,
-   "last_valid_day_in_window": "2026-12-28",
+   "last_valid_day_in_window": "2026-12-30",
    "values": "ΔΕΝ ΑΠΟΘΗΚΕΥΟΝΤΑΙ — καμία τοπική επικύρωση για TUR/SPM/CHL 100 m· μία τιμή pixel θα διαβαζόταν ως μέτρηση στο σημείο"
   },
   "variables": {
@@ -300,18 +302,18 @@
      ]
     },
     "stats": {
-     "valid": 48336,
-     "transparent": 180192,
+     "valid": 63479,
+     "transparent": 165049,
      "below_scale": 0,
-     "above_scale": 313
+     "above_scale": 433
     },
     "validation": "Δεν έχει επικυρωθεί τοπικά. FNU, όχι NTU — δεν μετατρέπεται. Ετοιμότητα θολότητας: DESCRIPTIVE ONLY.",
     "file": {
-     "path": "/sat/oc100-tur-20261228.webp",
+     "path": "/sat/oc100-tur-20261230.webp",
      "width": 529,
      "height": 432,
-     "bytes": 38410,
-     "sha256": "bf907a3b2909d243453d3e4a636ccad1b47f6e4672cb403c26835dd83f5abfa8"
+     "bytes": 46198,
+     "sha256": "733a9a8ac9bbd06eb888b7edc5633474ffef010d45226c2cd632bdfa7cb3ed8d"
     }
    },
    "SPM": {
@@ -346,18 +348,18 @@
      ]
     },
     "stats": {
-     "valid": 48336,
-     "transparent": 180192,
+     "valid": 63479,
+     "transparent": 165049,
      "below_scale": 0,
-     "above_scale": 365
+     "above_scale": 524
     },
     "validation": "Δεν έχει επικυρωθεί τοπικά.",
     "file": {
-     "path": "/sat/oc100-spm-20261228.webp",
+     "path": "/sat/oc100-spm-20261230.webp",
      "width": 529,
      "height": 432,
-     "bytes": 38588,
-     "sha256": "f61ca28947641e068f93a2450a2126622ac2fd4d7f72335d19d41ee8f0861c74"
+     "bytes": 46098,
+     "sha256": "a5059031b1b62aad6e9d99d837d2397ecc246443564242a63434bee9822ba675"
     }
    },
    "CHL": {
@@ -393,18 +395,18 @@
      ]
     },
     "stats": {
-     "valid": 48333,
-     "transparent": 180195,
+     "valid": 63478,
+     "transparent": 165050,
      "below_scale": 0,
-     "above_scale": 237
+     "above_scale": 340
     },
     "validation": "Δεν έχει επικυρωθεί τοπικά για τα 100 m. Η ετυμηγορία «VALIDATED SAME-DAY SPATIAL CONTEXT» αφορά το OLCI 300 m (GROUND-TRUTH-CLOSURE §2), όχι αυτό το προϊόν.",
     "file": {
-     "path": "/sat/oc100-chl-20261228.webp",
+     "path": "/sat/oc100-chl-20261230.webp",
      "width": 529,
      "height": 432,
-     "bytes": 36436,
-     "sha256": "1aa22ea564b6b176df0f3acbbfc0bcbec516053496b12ee9cea72f53bcf44196"
+     "bytes": 45166,
+     "sha256": "9bf79dd8b41bfd3b5ea6c1390441954c37ed97944acdc2f8c0d3d09b8c1af53a"
     }
    }
   },
