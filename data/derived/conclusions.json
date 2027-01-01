@@ -4,7 +4,7 @@
   "rules": "tools/conclusions/rules.py",
   "region": "thermaikos",
   "tested_in": "data/derived/conclusions_backtest.json",
-  "generated_at": "2026-12-31T22:07:21Z",
+  "generated_at": "2027-01-01T02:43:46Z",
   "note": "Σταθεροί κανόνες, όχι κείμενο από γλωσσικό μοντέλο. Μετά το valid_until η πρόταση δεν ισχύει."
  },
  "items": [
@@ -48,16 +48,16 @@
    "verdict": "4bft-rain0",
    "note": "Στην ανοιχτή θάλασσα ο άνεμος μπορεί να είναι ισχυρότερος.",
    "evidence": "Πρόγνωση ICON-EU. Ο άνεμος διορθώνεται με τις μετρήσεις του αεροδρομίου.",
-   "base_time": "2026-12-31T15:00:00Z",
-   "valid_until": "2027-01-02T09:00:00Z",
+   "base_time": "2026-12-31T21:00:00Z",
+   "valid_until": "2027-01-02T15:00:00Z",
    "values": {
     "window_end": "2027-01-02T22:00:00Z",
-    "max_forecast_ms": 2.0,
-    "at": "2027-01-01T02:00:00Z",
-    "direction_deg": 47,
+    "max_forecast_ms": 2.1,
+    "at": "2027-01-01T03:00:00Z",
+    "direction_deg": 51,
     "beaufort_upto": 4,
     "rain_mm": 0.0,
-    "hours": 48
+    "hours": 44
    },
    "source": {
     "kind": "model",
@@ -80,10 +80,10 @@
     "window_end": "2027-01-02T22:00:00Z",
     "band": 3,
     "main": "no2",
-    "hours": 48,
+    "hours": 44,
     "peak": {
-     "pm2_5": 36.6,
-     "pm10": 39.2,
+     "pm2_5": 27.1,
+     "pm10": 32.6,
      "no2": 61.3,
      "o3": 47.0,
      "so2": 8.3,
@@ -105,13 +105,13 @@
    "sentence": "Κύμα έως 1 m στον έξω κόλπο, ως και το Σάββατο 2/1.",
    "note": "Από το Μεγάλο Έμβολο ως το ύψος της Κατερίνης. Ο μέσα κόλπος δεν καλύπτεται από το μοντέλο.",
    "evidence": "Πρόγνωση ΕΛΚΕΘΕ μέσω Copernicus, το ψηλότερο σημείο της περιοχής.",
-   "base_time": "2026-12-31T00:00:00Z",
-   "valid_until": "2027-01-02T12:00:00Z",
+   "base_time": "2026-12-31T12:00:00Z",
+   "valid_until": "2027-01-02T22:00:00Z",
    "values": {
     "window_end": "2027-01-02T22:00:00Z",
     "max_forecast_m": 0.74,
     "upto_m": 1.0,
-    "hours": 48
+    "hours": 44
    },
    "source": {
     "kind": "model",
